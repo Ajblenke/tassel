@@ -3,8 +3,9 @@
 Final project for DATA 305, Designing AI Agents, Fall 2026.
 Team: Joseph Blenke and Nico Kaplun-Muller.
 
-The working idea is an always on, durable agent that runs in the cloud, comes ready built with tools and sub agents, and keeps working without being prompted.
-The idea is still open, and several parts of it are flagged as open questions in [docs/brainstorm.md](docs/brainstorm.md#open-questions).
+We are building an always on, durable course assistant with LangGraph.
+It wakes on its own, works in a Docker sandbox, asks for approval before anything leaves that sandbox, and stays within course policy when we try to push it not to.
+Decisions are in [docs/brainstorm.md](docs/brainstorm.md#decisions), and what is still undecided is under [open questions](docs/brainstorm.md#open-questions).
 
 ## Deadlines
 
@@ -18,8 +19,8 @@ The rubric and requirements are in [docs/requirements.md](docs/requirements.md).
 
 ## Layout
 
-- `docs/brainstorm.md`: the project idea, the tools we plan to use, the architecture, and open questions.
-- `docs/research.md`: papers, videos, and docs we are reading, with a note on why each matters.
+- `docs/brainstorm.md`: the current plan, with decisions, architecture, course policy tests, long term goals, and open questions.
+- `docs/research.md`: papers, videos, and docs we are reading, with what we found.
 - `docs/milestone-1.md`: our answers to the Milestone 1 questions.
 - `docs/requirements.md`: what the course asks for and how it is graded.
 
