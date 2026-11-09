@@ -33,8 +33,8 @@ The professor's feedback, and what we take from it:
 | --- | --- | --- |
 | Scheduler | New from feedback | Cron (or `scrontab`), wake a few times a day |
 | Host | Changed by feedback | Either keep the VPS and run cron there, or move to the HPC; the HPC likely means Apptainer instead of Docker and SQLite instead of a Postgres server |
-| Interface | Open (question 4) | Discord bot, for digests and approvals |
-| Model provider and budget | Open (question 7) | [choose]; the hard limits cover the worst case |
+| Interface | Decided | Private Discord server: a main agent in `#main` for all courses, one channel and course agent per course, approvals as buttons (see [system-map.html](system-map.html)) |
+| Model provider and budget | Decided | OpenAI key first, Gemini key as backup; the hard limits cover the worst case |
 | "Ready built" wording | Open (question 1) | Say "comes with its tools and its memory already set up", drop "sub agents" from the pitch |
 
 ## Talking points
