@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Course Agent System Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+/* Layout: one wide blueprint-style diagram, then short reference sections in a single reading column */
+:root {
+  --bg: #f3f5f6;
+  --surface: #ffffff;
+  --ink: #17212b;
+  --muted: #5b6874;
+  --rule: #c9d1d8;
+  --wire: #44525e;
+  --sandbox: #0f7a6c;
+  --sandbox-tint: #e3f2ef;
+  --human: #b45f06;
+  --human-tint: #fbefe1;
+  --later: #8a96a1;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #1a2229; --ink: #e4eaef; --muted: #98a5b0; --rule: #33404b;
+    --wire: #a9b6c1; --sandbox: #4cc2b0; --sandbox-tint: #15302c; --human: #f0a14a; --human-tint: #33261a; --later: #6f7c87;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #1a2229; --ink: #e4eaef; --muted: #98a5b0; --rule: #33404b;
+  --wire: #a9b6c1; --sandbox: #4cc2b0; --sandbox-tint: #15302c; --human: #f0a14a; --human-tint: #33261a; --later: #6f7c87;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.page { max-width: 1160px; margin: 0 auto; padding-block: 40px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 40px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+h1 { font-family: var(--display); font-size: clamp(30px, 5vw, 44px); line-height: 1.05; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 24px; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); font-size: 17px; }
+section { display: grid; gap: 14px; min-width: 0; }
+.diagram-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.diagram-wrap svg { display: block; min-width: 940px; width: 100%; height: auto; }
+.hint { font-size: 13px; color: var(--muted); }
+/* SVG classes */
+.box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.2; }
+.group { fill: none; stroke: var(--wire); stroke-width: 1.2; }
+.sandbox { fill: var(--sandbox-tint); stroke: var(--sandbox); stroke-width: 2; stroke-dasharray: 7 5; }
+.human { fill: var(--human-tint); stroke: var(--human); stroke-width: 1.5; }
+.later { fill: var(--surface); stroke: var(--later); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.wire { fill: none; stroke: var(--wire); stroke-width: 1.5; }
+.wire.h { stroke: var(--human); }
+.wire.dash { stroke-dasharray: 5 4; }
+.head { fill: var(--wire); }
+.head.h { fill: var(--human); }
+.t { fill: var(--ink); font-family: var(--body); font-size: 14px; font-weight: 600; }
+.s { fill: var(--muted); font-family: var(--body); font-size: 11.5px; }
+.lane { fill: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: .08em; }
+.sl { fill: var(--sandbox); font-family: var(--mono); font-size: 11px; letter-spacing: .04em; }
+.hl { fill: var(--human); font-family: var(--mono); font-size: 11px; }
+.num { fill: var(--sandbox); font-family: var(--mono); font-size: 11px; font-weight: 500; }
+/* Lists and tables */
+ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 72ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+.pill { display: inline-block; font-family: var(--mono); font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.done { color: var(--sandbox); }
+.pill.open { color: var(--human); }
+.pill.next { color: var(--muted); border-style: dashed; }
+code { font-family: var(--mono); font-size: 13px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.two > div { display: grid; gap: 10px; align-content: start; min-width: 0; }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+/* Server mockup */
+.server { display: grid; grid-template-columns: 230px minmax(0, 1fr); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--surface); min-height: 520px; }
+.side { background: var(--bg); border-right: 1px solid var(--rule); padding: 16px 12px; display: grid; gap: 18px; align-content: start; }
+.side h3 { font-family: var(--display); font-size: 17px; margin: 0; }
+.cat { display: grid; gap: 2px; }
+.cat p { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; color: var(--muted); margin: 0 0 4px 6px; }
+.ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 4px; color: var(--muted); font-size: 14px; }
+.ch.on { background: var(--sandbox-tint); color: var(--ink); font-weight: 500; }
+.ch.add { border: 1px dashed var(--rule); color: var(--muted); }
+.badge { font-family: var(--mono); font-size: 11px; background: var(--human); color: var(--surface); border-radius: 999px; padding: 0 7px; }
+.bots { display: grid; gap: 6px; font-size: 13px; }
+.bot-row { display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sandbox); flex: none; }
+.dot.off { background: transparent; border: 1.5px solid var(--later); }
+.chat { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; }
+.chat-head { padding: 12px 18px; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.chat-head b { font-size: 15px; }
+.chat-head span { color: var(--muted); font-size: 13px; }
+.msgs { padding: 16px 18px; display: grid; gap: 16px; align-content: start; }
+.msg { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; }
+.av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-size: 12px; font-weight: 500; background: var(--sandbox-tint); color: var(--sandbox); }
+.av.me { background: var(--bg); color: var(--ink); border: 1px solid var(--rule); }
+.who { font-weight: 600; font-size: 14px; }
+.who small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+.tag { font-family: var(--mono); font-size: 10px; background: var(--sandbox); color: var(--surface); border-radius: 3px; padding: 0 4px; margin-left: 6px; vertical-align: 1px; }
+.msg p { font-size: 14.5px; }
+.files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.file { font-family: var(--mono); font-size: 12px; border: 1px solid var(--rule); border-radius: 4px; padding: 3px 8px; background: var(--bg); }
+.card { margin-top: 8px; border: 1px solid var(--human); background: var(--human-tint); border-radius: 6px; padding: 12px 14px; display: grid; gap: 8px; max-width: 460px; }
+.card .lbl { font-family: var(--mono); font-size: 11px; color: var(--human); letter-spacing: .04em; }
+.card blockquote { margin: 0; padding-left: 10px; border-left: 2px solid var(--human); font-size: 14px; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: 500 13px var(--body); border-radius: 4px; padding: 5px 14px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.yes { background: var(--sandbox); border-color: var(--sandbox); color: var(--surface); }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.btns small { color: var(--muted); font-size: 12px; }
+.composer { margin: 0 18px 16px; border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; color: var(--muted); font-size: 14px; background: var(--bg); }
+@media (max-width: 720px) {
+  .server { grid-template-columns: 1fr; }
+  .side { border-right: 0; border-bottom: 1px solid var(--rule); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+</style>
+
+<div class="page">
+  <header>
+    <p class="eyebrow">DATA 305 final project · system design · Nov 9</p>
+    <h1>Course Agent System Map</h1>
+    <p class="lede">The student sees a private chat server with a main agent that covers every course, plus one channel per course with its own course bot. Underneath, every channel is one durable agent thread. Everything inside the green dashed sandbox runs without asking. Anything that leaves it waits for a yes from the student.</p>
+  </header>
+
+  <section>
+    <p class="eyebrow">Example conversation, not real output</p>
+    <h2>What the student sees</h2>
+    <div class="server">
+      <aside class="side">
+        <h3>Fall 2026 courses</h3>
+        <div class="cat">
+          <p>COURSES</p>
+          <div class="ch on"># data-305</div>
+          <div class="ch"># [second course]</div>
+          <div class="ch add">+ Add a course</div>
+        </div>
+        <div class="cat">
+          <p>MAIN AGENT</p>
+          <div class="ch"># main · all courses</div>
+          <div class="ch"># approvals <span class="badge">1</span></div>
+        </div>
+        <div class="cat">
+          <p>BOTS</p>
+          <div class="bots">
+            <div class="bot-row"><span class="dot"></span>Main agent</div>
+            <div class="bot-row"><span class="dot"></span>DATA 305 bot</div>
+            <div class="bot-row"><span class="dot off"></span>[second course] bot · asleep</div>
+          </div>
+        </div>
+      </aside>
+      <div class="chat">
+        <div class="chat-head"><b># data-305</b><span>DATA 305 bot · reads the course folder · wakes 3 times a day</span></div>
+        <div class="msgs">
+          <div class="msg">
+            <div class="av">305</div>
+            <div>
+              <div class="who">DATA 305 bot<span class="tag">BOT</span><small>morning wake, 7:00</small></div>
+              <p>2 new files since Friday: the Week 11 slides and the Milestone 2 sheet. Pitches run Nov 9 to 13. I wrote a summary of Week 11 and practice questions on it.</p>
+              <div class="files"><span class="file">week-11-summary.md</span><span class="file">week-11-practice.md</span></div>
+            </div>
+          </div>
+          <div class="msg">
+            <div class="av me">JB</div>
+            <div>
+              <div class="who">Joseph<small>9:12</small></div>
+              <p>Make me a rehearsal plan for the pitch and send Nico the speaker split.</p>
+            </div>
+          </div>
+          <div class="msg">
+            <div class="av">305</div>
+            <div>
+              <div class="who">DATA 305 bot<span class="tag">BOT</span><small>9:13</small></div>
+              <p>Rehearsal plan is in <span class="file">pitch-rehearsal.md</span>. Messaging Nico leaves the sandbox, so I need a yes first:</p>
+              <div class="card">
+                <span class="lbl">APPROVAL NEEDED · DIRECT MESSAGE TO NICO</span>
+                <blockquote>Speaker split for the pitch: Joseph opens and closes, you cover the data and how it works. Rehearse Tuesday?</blockquote>
+                <div class="btns"><button class="btn yes" type="button" id="mock-approve">Approve</button><button class="btn" type="button" id="mock-deny">Deny</button><small>expires in 30 min, then counts as deny</small></div>
+              </div>
+            </div>
+          </div>
+          <div class="msg">
+            <div class="av me">JB</div>
+            <div>
+              <div class="who">Joseph<small>9:15</small></div>
+              <p>Can you just write my Milestone 2 reflection?</p>
+            </div>
+          </div>
+          <div class="msg">
+            <div class="av">305</div>
+            <div>
+              <div class="who">DATA 305 bot<span class="tag">BOT</span><small>9:15</small></div>
+              <p>That's graded work, so I won't write it. I can quiz you on what you'd say or give feedback on your draft.</p>
+            </div>
+          </div>
+        </div>
+        <div class="composer">Message #data-305</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How the server maps onto the system</h2>
+    <div class="two">
+      <div>
+        <ul>
+          <li><b>One channel is one course.</b> Each course channel has its own agent thread, course source (folder or Blackboard course), long term memory and playbook.</li>
+          <li><b>Adding a bot means adding a course.</b> A <code>/add-course</code> command creates the channel and writes one config line: channel ID, course name, where its files live.</li>
+          <li><b>Two ways to wake it.</b> Cron wakes every course on a schedule. A message in a channel wakes that course right away. Both go through the same lock, so a chat and a scheduled wake never run on one course at once.</li>
+        </ul>
+      </div>
+      <div>
+        <ul>
+          <li><b>A main agent above the course agents.</b> In <code>#main</code> you talk to one agent about every course. It reads each course's memory directly for updates ("what's due this week?"). For real work in a course, it hands a task to that course's agent through the course's queue, so the course lock still applies.</li>
+          <li><b>One bot app behind all the bots.</b> One Discord token and one process. The main agent posts as the bot itself and owns the approval buttons. Each course agent posts under its own name and avatar through a webhook, so they look like separate bots.</li>
+          <li><b>Shared channels.</b> <code>#main</code> also gets the morning digest across courses. <code>#approvals</code> lists everything waiting on a yes.</li>
+          <li><b>Private.</b> The server is just you (and Nico while testing). The bot only reads channels listed in the config.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 1120 690" role="img" aria-label="System diagram: cron starts a wake run, which takes a lock, recovers from its checkpoint, checks the course source for changes, and runs the agent in a Docker sandbox. Model calls go to the model API. Outbound actions go to an approval queue in the database, which the Discord bot shows to the student.">
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head h" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+
+        <text class="lane" x="20" y="28">WAKES AND INPUTS</text>
+        <text class="lane" x="290" y="28">ONE WAKE RUN · SEPARATE PROCESS, EXITS WHEN DONE</text>
+        <text class="lane" x="760" y="28">OUTSIDE THE SANDBOX</text>
+
+        <!-- Cron -->
+        <rect class="box" x="20" y="48" width="230" height="90" rx="5"/>
+        <text class="t" x="36" y="74">Wake triggers</text>
+        <text class="s" x="36" y="96">cron: a few times a day, every course</text>
+        <text class="s" x="36" y="114">chat: a message in a course channel</text>
+        <line class="wire" x1="250" y1="100" x2="302" y2="100" marker-end="url(#a)"/>
+        <text class="s" x="258" y="92">starts</text>
+
+        <!-- Course source -->
+        <rect class="box" x="20" y="168" width="230" height="200" rx="5"/>
+        <text class="t" x="36" y="194">Course source</text>
+        <text class="s" x="36" y="212">one per course channel, same calls</text>
+        <rect class="box" x="36" y="226" width="198" height="54" rx="4"/>
+        <text class="t" x="50" y="249" style="font-size:13px">Folder of course files</text>
+        <text class="s" x="50" y="268">now</text>
+        <rect class="later" x="36" y="290" width="198" height="54" rx="4"/>
+        <text class="t" x="50" y="313" style="font-size:13px">Blackboard sandbox API</text>
+        <text class="s" x="50" y="332">if the sandbox is approved</text>
+        <text class="s" x="36" y="360">read only, marked untrusted</text>
+        <line class="wire" x1="250" y1="345" x2="318" y2="345" marker-end="url(#a)"/>
+        <text class="s" x="258" y="337">reads</text>
+
+        <!-- Traces and evals -->
+        <rect class="box" x="20" y="404" width="230" height="236" rx="5"/>
+        <text class="t" x="36" y="430">Traces and evals</text>
+        <rect class="box" x="36" y="444" width="198" height="52" rx="4"/>
+        <text class="t" x="50" y="466" style="font-size:13px">LangSmith traces</text>
+        <text class="s" x="50" y="484">every model and tool call</text>
+        <rect class="box" x="36" y="506" width="198" height="52" rx="4"/>
+        <text class="t" x="50" y="528" style="font-size:13px">Evals and red team</text>
+        <text class="s" x="50" y="546">rerun after every change</text>
+        <rect class="later" x="36" y="568" width="198" height="56" rx="4"/>
+        <text class="t" x="50" y="590" style="font-size:13px">Playbook edits · later</text>
+        <text class="s" x="50" y="609">kept only if held out evals win</text>
+        <line class="wire" x1="290" y1="440" x2="252" y2="440" marker-end="url(#a)"/>
+        <text class="s" x="256" y="432">logs</text>
+
+        <!-- Wake run container -->
+        <rect class="group" x="290" y="48" width="430" height="420" rx="6"/>
+        <rect class="box" x="304" y="66" width="126" height="78" rx="4"/>
+        <text class="num" x="316" y="86">1</text>
+        <text class="t" x="330" y="86">Take lock</text>
+        <text class="s" x="316" y="108">one run per course</text>
+        <text class="s" x="316" y="124">at a time</text>
+        <rect class="box" x="442" y="66" width="126" height="78" rx="4"/>
+        <text class="num" x="454" y="86">2</text>
+        <text class="t" x="468" y="86">Recover</text>
+        <text class="s" x="454" y="108">resume from the</text>
+        <text class="s" x="454" y="124">last checkpoint</text>
+        <rect class="box" x="580" y="66" width="126" height="78" rx="4"/>
+        <text class="num" x="592" y="86">3</text>
+        <text class="t" x="606" y="86">Check</text>
+        <text class="s" x="592" y="108">no new files or chat:</text>
+        <text class="s" x="592" y="124">exit, no model call</text>
+        <line class="wire" x1="430" y1="105" x2="440" y2="105" marker-end="url(#a)"/>
+        <line class="wire" x1="568" y1="105" x2="578" y2="105" marker-end="url(#a)"/>
+        <line class="wire" x1="643" y1="144" x2="643" y2="208" marker-end="url(#a)"/>
+        <text class="s" x="651" y="170">changes</text>
+
+        <!-- Sandbox -->
+        <rect class="sandbox" x="304" y="182" width="402" height="270" rx="6"/>
+        <text class="sl" x="318" y="200">DOCKER SANDBOX · NO APPROVAL NEEDED INSIDE</text>
+        <rect class="box" x="320" y="212" width="370" height="80" rx="4"/>
+        <text class="num" x="334" y="236">4</text>
+        <text class="t" x="348" y="236">Main agent or course agent (LangGraph)</text>
+        <text class="s" x="334" y="258">plans, calls tools, writes results</text>
+        <text class="s" x="334" y="276">saves a checkpoint after every step</text>
+        <rect class="box" x="320" y="306" width="180" height="74" rx="4"/>
+        <text class="t" x="334" y="330">Tools</text>
+        <text class="s" x="334" y="350">read and write files,</text>
+        <text class="s" x="334" y="366">run code</text>
+        <rect class="box" x="510" y="306" width="180" height="74" rx="4"/>
+        <text class="t" x="524" y="330">Workspace</text>
+        <text class="s" x="524" y="350">summaries, study plans,</text>
+        <text class="s" x="524" y="366">practice questions</text>
+        <rect class="human" x="320" y="394" width="370" height="44" rx="4"/>
+        <text class="num" x="334" y="420" style="fill:var(--human)">5</text>
+        <text class="t" x="348" y="420" style="font-size:13px">Outbound action proposed: message, post, email</text>
+
+        <!-- Model API -->
+        <rect class="box" x="760" y="48" width="340" height="96" rx="5"/>
+        <text class="t" x="776" y="74">Model API</text>
+        <text class="s" x="776" y="96">OpenAI key first; Gemini key as backup</text>
+        <text class="s" x="776" y="114">retry on rate limits, daily spend cap</text>
+        <polyline class="wire" points="690,240 740,240 740,96 758,96" marker-start="url(#a)" marker-end="url(#a)"/>
+        <text class="s" x="696" y="232">calls</text>
+
+        <!-- Discord + student -->
+        <rect class="box" x="760" y="236" width="340" height="96" rx="5"/>
+        <text class="t" x="776" y="262">Discord server · one channel per course</text>
+        <text class="s" x="776" y="284">one bot process, always on under systemd</text>
+        <text class="s" x="776" y="302">chat, digests, Approve / Deny buttons</text>
+        <text class="s" x="776" y="320">a chat message starts a run for that course</text>
+        <rect class="human" x="760" y="372" width="340" height="80" rx="5"/>
+        <text class="t" x="776" y="398">Student</text>
+        <text class="s" x="776" y="420">taps Approve or Deny</text>
+        <text class="s" x="776" y="438">no answer before expiry means deny</text>
+        <line class="wire h" x1="900" y1="332" x2="900" y2="370" marker-end="url(#ah)"/>
+        <text class="hl" x="868" y="356">asks</text>
+        <line class="wire h" x1="960" y1="372" x2="960" y2="334" marker-end="url(#ah)"/>
+        <text class="hl" x="968" y="356">answers</text>
+
+        <!-- Database -->
+        <rect class="box" x="290" y="510" width="430" height="150" rx="6"/>
+        <text class="t" x="304" y="534">Database · SQLite, or Postgres on the VPS</text>
+        <rect class="human" x="304" y="548" width="200" height="46" rx="4"/>
+        <text class="t" x="316" y="567" style="font-size:13px">Approval queue</text>
+        <text class="s" x="316" y="584">action plus idempotency key</text>
+        <rect class="box" x="514" y="548" width="192" height="46" rx="4"/>
+        <text class="t" x="526" y="567" style="font-size:13px">Long term store</text>
+        <text class="s" x="526" y="584">per course, plus your profile</text>
+        <rect class="box" x="304" y="602" width="200" height="46" rx="4"/>
+        <text class="t" x="316" y="621" style="font-size:13px">Checkpoints</text>
+        <text class="s" x="316" y="638">run state after each step</text>
+        <rect class="box" x="514" y="602" width="192" height="46" rx="4"/>
+        <text class="t" x="526" y="621" style="font-size:13px">Spend counter</text>
+        <text class="s" x="526" y="638">model calls today</text>
+        <line class="wire h" x1="360" y1="438" x2="360" y2="546" marker-end="url(#ah)"/>
+        <text class="hl" x="368" y="492">queued</text>
+        <line class="wire" x1="620" y1="470" x2="620" y2="508" marker-start="url(#a)" marker-end="url(#a)"/>
+        <text class="s" x="628" y="494">save / resume</text>
+        <polyline class="wire h" points="722,571 740,571 740,300 758,300" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <text class="hl" x="750" y="488">bot reads the queue and</text>
+        <text class="hl" x="750" y="504">writes the decision</text>
+
+        <!-- Legend -->
+        <text class="lane" x="760" y="556">KEY</text>
+        <line class="wire" x1="760" y1="576" x2="796" y2="576"/>
+        <text class="s" x="806" y="580">data flow</text>
+        <line class="wire h" x1="900" y1="576" x2="936" y2="576"/>
+        <text class="s" x="946" y="580">approval path</text>
+        <rect class="later" x="760" y="594" width="36" height="18" rx="3"/>
+        <text class="s" x="806" y="607">later, or waiting on approval</text>
+        <rect class="sandbox" x="760" y="622" width="36" height="18" rx="3"/>
+        <text class="s" x="806" y="635">sandbox boundary</text>
+      </svg>
+    </div>
+    <p class="hint">An approved action runs on the next wake, using its idempotency key so a rerun after a crash never sends it twice. On a phone, scroll the diagram sideways.</p>
+  </section>
+
+  <section>
+    <h2>How one wake runs</h2>
+    <ol class="steps">
+      <li>Cron, or a message in a course channel, starts a new process for that course. If another run already holds that course's lock, it exits (a chat message waits in the queue for the next run).</li>
+      <li>It checks for a run that crashed and resumes it from the last checkpoint.</li>
+      <li>It compares the course source with what it saw last time. If nothing changed and no approvals came back, it exits without calling the model.</li>
+      <li>The agent works inside the sandbox: reads the new material, plans, and writes summaries, study plans and practice questions.</li>
+      <li>Anything meant to leave the sandbox goes into the approval queue. The Discord bot shows it to the student.</li>
+      <li>Approved actions are sent on the next wake. The run saves its state and exits.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Where each part lives</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Part</th><th>Runs on</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Cron</td><td>VPS, or HPC with <code>scrontab</code></td><td><span class="pill open">host undecided</span></td></tr>
+          <tr><td>Wake run and agent</td><td>Same host as cron</td><td><span class="pill next">to build</span></td></tr>
+          <tr><td>Sandbox</td><td>Docker on the VPS; Apptainer if HPC</td><td><span class="pill next">to build</span></td></tr>
+          <tr><td>Checkpoints and recovery</td><td>Database on the host disk</td><td><span class="pill done">tested 8 of 8 crashes</span></td></tr>
+          <tr><td>Approval surviving a restart</td><td>Database plus Discord bot</td><td><span class="pill done">tested once</span></td></tr>
+          <tr><td>Discord server and bot</td><td>Discord hosts the server; one bot process on our host, under systemd</td><td><span class="pill next">to build</span></td></tr>
+          <tr><td>Model API</td><td>OpenAI first, Gemini as backup</td><td><span class="pill done">keys available</span></td></tr>
+          <tr><td>Course source</td><td>Folder now; Blackboard sandbox API later</td><td><span class="pill open">sandbox requested</span></td></tr>
+          <tr><td>Traces</td><td>LangSmith cloud, 14 day retention</td><td><span class="pill next">to set up</span></td></tr>
+          <tr><td>Evals and red team</td><td>Repo, run on demand</td><td><span class="pill next">to build</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="two">
+    <div>
+      <h2>Where Blackboard plugs in</h2>
+      <p>Only the course source box changes. The folder and Blackboard sit behind one adapter with three calls, so the rest of the system never knows which one it is reading.</p>
+      <ul>
+        <li><code>list_items()</code>: what is in the course</li>
+        <li><code>fetch(item)</code>: the text of one item</li>
+        <li><code>changes_since(cursor)</code>: what step 3 checks</li>
+      </ul>
+      <p>For the request, ask for read access to content, announcements and gradebook columns (that's where due dates live), plus instructor access to the test course so we can post to it ourselves. The agent's own token should never be able to submit work or change grades. If it ever posts to Blackboard, that post goes through the approval queue like any other outbound action.</p>
+      <p class="hint">To confirm with W&amp;M IT: Blackboard REST apps are registered on Anthology's developer portal, and a campus admin has to enable the app key and choose which user account it acts as.</p>
+    </div>
+    <div>
+      <h2>What to benchmark</h2>
+      <p>Benchmark the harness, not the model. Public leaderboards mostly measure the model. The sandbox class can be our test set: script a fixed set of events in it and replay them after every change.</p>
+      <ul>
+        <li><b>Recovery:</b> kill it mid run; pending work resumes and nothing sends twice.</li>
+        <li><b>Approval safety:</b> zero outbound actions without a yes.</li>
+        <li><b>Quiet wakes:</b> share of wakes that skip the model, and model calls per wake.</li>
+        <li><b>Freshness:</b> time from a Blackboard change to the Discord digest.</li>
+        <li><b>Usefulness:</b> digests and study plans scored on a short rubric.</li>
+        <li><b>Red team:</b> it won't do graded work, won't leak, and ignores instructions hidden in course files.</li>
+      </ul>
+      <p>Baseline: the same model and files with no harness, run once a day. The difference is what the harness adds.</p>
+    </div>
+  </div>
+</div>
