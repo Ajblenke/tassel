@@ -6,7 +6,7 @@ The pitch is 2 to 4 minutes for a pair, timed, with no notes.
 One optional slide with our names and one image, and no text to read from.
 
 The talking points below are a memory aid to rehearse from, not a script to bring to class.
-They follow what we submitted in [milestone-1.md](milestone-1.md) and the decisions in [brainstorm.md](brainstorm.md).
+They follow what we submitted in [milestone-1.md](milestone-1.md) and the decisions at the time, in `brainstorm.md` (since removed; see git history).
 
 ## What the Milestone 1 feedback changes
 

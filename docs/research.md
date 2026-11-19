@@ -15,7 +15,7 @@ It could be useful for our tests, but so far we have only read the abstract.
 
 ## Runtime
 
-We chose LangGraph. See the decisions in [brainstorm.md](brainstorm.md#decisions).
+We chose LangGraph. See the decisions in [memory-design.md](memory-design.md#1-decisions-so-far).
 
 - [LangGraph checkpointers](https://docs.langchain.com/oss/python/langgraph/checkpointers.md): `sync` writes each checkpoint before the next step, and `exit` cannot recover from a crash.
 - [LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts): on resume the node restarts from its first line, so side effects belong after the interrupt.

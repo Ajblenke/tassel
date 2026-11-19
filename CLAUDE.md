@@ -18,7 +18,7 @@ Read these before proposing designs; they win over older files:
 2. `docs/memory-design.md`: decisions table (D1...), open questions (Q1...), memory, provenance and authority rules, the firewall and classifier.
 3. `docs/requirements.md`: what the course grades.
 
-`docs/brainstorm.md` is the earlier "always on, durable" plan, kept for history.
+The earlier "always on, durable" plan (`docs/brainstorm.md`) was deleted on 2026-11-19; older docs in `reports/` and `research_notes/` still describe it.
 Settled since then: intake is upload only (no Downloads scanning, no scheduler, nothing always on), the agent works in its own sandbox, test data is synthetic, Blackboard is not used.
 
 ## Ownership

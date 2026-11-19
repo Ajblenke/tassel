@@ -38,7 +38,6 @@ The rubric and requirements are in [docs/requirements.md](docs/requirements.md).
 - `docs/research.md`: papers, videos, and docs we are reading, with what we found.
 - `docs/requirements.md`: what the course asks for and how it is graded.
 - `docs/milestone-1.md`, `docs/milestone-2.md`: what we submitted for each milestone.
-- `docs/brainstorm.md`: the earlier "always on" plan, kept for history. Where it conflicts with the files above, they win.
 - `docs/system-map.html`: a visual map of the system.
 - `research_notes/`, `reports/`: research write-ups.
 
