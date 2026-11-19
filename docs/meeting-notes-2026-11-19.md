@@ -11,9 +11,10 @@ Source: a recording of the conversation, cleaned up. Off-topic chatter is left o
   The agent wakes when the student types or uploads something. Focus moves to **long-term memory per class**.
 - Everything runs in the **LLM's own sandbox**, so uploaded files and changes never touch the student's machine.
 - Data will be **synthetic**: a replica of the Designing AI Agents course plus made-up classes, transcripts, and syllabi.
-- Work is split into **two roles**:
-  - **Runtime team**: the main agent loop, personas, subagents, their permissions, and models.
-  - **Safety and testing**: CaMeL-style defenses, the firewall, memory tests, tool-call tests, synthetic data, and the app side.
+- Work is split into **two roles**, and the webapp is built together:
+  - **Runtime team (Nico)**: the main agent loop, personas, subagents, their permissions, and models.
+    The agent architecture is still undecided; Nico researches and decides it.
+  - **Safety and memory team (Joseph)**: the firewall, CaMeL-style defenses, long-term memory, memory and tool-call tests, synthetic data, and folder initialization.
 
 ## Why this product and not plain Claude or ChatGPT
 
@@ -47,7 +48,7 @@ Everything enters by **upload only**, for safety. Scanning the Downloads folder 
 - Has access to every subagent.
 - **Switches persona by class.** When the conversation moves to a class, it "changes hats" for that class.
   Open question: how persona switching actually works (see below).
-- The runtime owner designs this loop.
+- Nico designs this loop.
 
 ### Persona instructions via `AGENTS.md` layering
 
@@ -74,12 +75,12 @@ fall-2026/
 | **Artist** | Makes high-quality **HTML** study artifacts (notes, quizzes, code review sheets), not Markdown, because HTML allows more dynamic visuals. | Needs **templates in its prompt** (quiz template, code-review template, notes template, and so on) so output is consistent. Research which tools other agents and projects use for this; borrow rather than build. |
 | **Reviewer** | Reviews work. | Mentioned in passing; role still to define. |
 | **Chief of staff (COS)** | Brings the subagents' output together for the main agent. | Name can change for this project. |
-| **Firewall** | Safety layer. | Extra / above and beyond. Safety owner can take it. |
+| **Firewall** | Safety layer. | Joseph owns it. |
 | **Worktree watcher** | Tracks agents working on separate git worktrees and how their work connects or overlaps. | From the partner's existing setup; may or may not carry over. |
 
 The subagents don't change between classes; only the persona does.
 
-### Things the runtime owner must decide and justify
+### Things Nico must decide and justify
 
 - For each agent: **what level it sits at, why, what permissions it has, and what it can do.**
 - **How agents talk to each other.** Look at frameworks for this.
@@ -98,21 +99,39 @@ The subagents don't change between classes; only the persona does.
 - Agents make their own branches; work goes into main only through a reviewed pull request. One repo, many branches.
 - Slow down; don't take on more than you can understand.
 
+## Working in parallel
+
+Nico's agent doesn't exist yet, so Joseph builds against agreed **interfaces**, not against Nico's code.
+Each side swaps a fake for the real thing later.
+
+1. **Agree on four contracts first** (one short doc, one pull request, both review it):
+   - **Tool call:** the shape of a tool call and its result (name, arguments, which agent called it, which class).
+     The firewall sits between the agent and every tool, so it only needs this shape.
+   - **Memory API:** a few functions such as `remember(class_id, fact, source)`, `recall(class_id, query)`, `update_persona(class_id, change)`.
+     Nico calls these; Joseph implements them.
+   - **Folder layout:** what initialization creates for each class (see the spec Joseph writes).
+   - **Permissions table:** which agent may call which tool. The firewall enforces it; Nico's design fills it in.
+2. **Joseph builds against a stub agent.** A tiny script that emits scripted tool calls and memory calls from the synthetic data, including attacks.
+   That's enough to build and test the firewall, memory, and initialization with no real agent.
+3. **Nico builds against stub safety and memory.** A firewall that allows everything and an in-memory store with the same functions.
+4. **Separate folders, separate branches.** For example `agent/` for Nico and `safety/`, `memory/` for Joseph, so pull requests rarely conflict.
+   A change to a shared contract is its own pull request that both of you review.
+5. **Shared tests.** Joseph's attack and memory tests run against the stub now and the real agent later; when Nico's agent passes them, it's integrated.
+
 ## Open questions
 
 - **Persona switching:** how does one running model "change hats" per class? Does `AGENTS.md` layering alone do it, or do we need something in the loop?
 - **When does the agent activate,** and does it check for changed files each time the student types?
-- **Is anything "always on"?** Probably not for now. If so, the README still says "always on, durable" and should be updated.
+- **Is anything "always on"?** Probably not for now. The README ("always on, durable") and `memory-design.md` (D7 includes Downloads intake; the diagram has a cron wake and Downloads folder) predate today and conflict with it.
 - **Scout scope:** one global scout vs. per class. Leaning global.
 - **Webhooks** for live documents: possible later, not needed for testing.
 - **Calendar:** Google Calendar connector or a built-in calendar view.
 - **Reviewer** and **chief of staff**: exact roles and boundaries.
-- **Firewall:** who builds it, and does the work stay evenly split?
-- **CaMeL:** the safety owner needs to read the paper to understand it; it is known to work in practice.
+- **CaMeL:** Joseph needs to read the paper to understand it; it is known to work in practice.
 
 ## Next steps
 
-**Runtime owner**
+**Nico (runtime)**
 
 - [ ] Research: multi-agent frameworks, how agents communicate, persona switching, `AGENTS.md` layering, HTML artifact tooling.
 - [ ] Write each persona and subagent's role, and why that's its role.
@@ -120,9 +139,14 @@ The subagents don't change between classes; only the persona does.
 - [ ] Draft the artist's templates (notes, quiz, code review).
 - [ ] Start the main agent loop in LangChain, one subagent per branch.
 
-**Safety and testing owner**
+**Joseph (safety and memory)**
 
 - [ ] Generate synthetic data: replica of Designing AI Agents plus other classes, transcripts, syllabi.
-- [ ] CaMeL-style defenses, firewall, memory tests, tool-call tests.
-- [ ] App development and the shared interface.
+- [ ] Firewall and CaMeL-style defenses, memory, memory tests, tool-call tests.
+- [ ] Write the folder-initialization spec (repository-initialization skill and templates).
 - [ ] Clean up the existing points document with what changed today.
+
+**Together**
+
+- [ ] The webapp.
+- [ ] Agree on the interfaces in [Working in parallel](#working-in-parallel) before either side builds much.
