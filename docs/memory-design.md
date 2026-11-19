@@ -4,46 +4,48 @@ How the course assistant takes in files, turns them into memory, keeps that memo
 The research behind each choice is in [research.md](research.md#long-term-memory).
 This file collects the discussion as it happens: the decisions, the reasons, and what is still open.
 
-Status: draft for discussion, started 2026-11-18.
+Status: draft for discussion, started 2026-11-18, updated 2026-11-19 after the [meeting](meeting-notes-2026-11-19.md).
+Owner: Joseph (safety and memory). The agent roles that call into memory are Nico's to design, so this file names steps, not agents, wherever the roles are still open.
+The folder layout each class gets will have its own spec; paths here are examples.
 
 ## 1. Decisions so far
 
 | # | Decision | Choice | Why | Date |
 | --- | --- | --- | --- | --- |
 | D1 | Blackboard | Not used | The professor said access is not available | 2026-11-18 |
-| D2 | Onboarding | The student uploads an unofficial transcript, then one syllabus for each current course | The transcript gives the student profile and the list of courses; the syllabus starts the course | 2026-11-18 |
+| D2 | Onboarding | The student uploads an unofficial transcript, then the syllabi for all current courses in one drop during setup | The transcript gives the student profile and the list of courses; each syllabus starts its course | 2026-11-19 |
 | D3 | Memory store | MongoDB Atlas, as already decided | One store for checkpoints, facts, links, and queues, on the VPS or at home | 2026-11-18 |
 | D4 | Fact memory | Copy the Mem0 pattern into our own LangGraph node, not the Mem0 library | Open-source Mem0 v3 has no graph and only adds; we need typed links, kept history, and the source of every fact | 2026-11-18 |
 | D5 | Interface | A webapp replaces Discord | Uploads, approvals, the deadline timeline, the glossary, and the topic graph need a real page | 2026-11-18 |
-| D6 | Runtime team | Scout, two artists, backend worker, worktree watcher | Each role has its own tools, so no role can do everything | 2026-11-18 |
-| D7 | Scope by Dec 8 | Intake, facts and glossary, topic graph and relevance, persona switch and Downloads intake | Joseph's choice | 2026-11-18 |
+| D6 | Runtime team | Open: Nico researches and decides. Current draft is scout (read only), deep researcher, artist, reviewer, chief of staff | Replaces the 2026-11-18 list (two artists, backend worker, worktree watcher) | 2026-11-19 |
+| D7 | Scope by Dec 8 | Upload intake, facts and glossary, topic graph and relevance, persona switch | Downloads intake dropped on 2026-11-19 (D9) | 2026-11-19 |
 | D8 | Trustworthy AI project | Tests this same memory system | One codebase serves DATA 305 and DATA 405 | 2026-11-16 |
+| D9 | Intake | Upload only, through the webapp. No scanning of Downloads, no scheduler, nothing always on | Safer, and within what we can host; the agent acts when the student types or uploads | 2026-11-19 |
+| D10 | Where the agent works | Its own sandbox; nothing it does touches the student's computer | Uploaded files and changes stay out of the student's machine | 2026-11-19 |
+| D11 | Test data | Synthetic: a replica of this course plus made-up classes, transcripts, and syllabi | No Blackboard, and we control the attacks | 2026-11-19 |
+| D12 | Firewall | Joseph owns it | Split of work agreed 2026-11-19 | 2026-11-19 |
 
 ## 2. Open questions
 
 | # | Question | Notes |
 | --- | --- | --- |
 | Q1 | Which safety layer is "the solution": safeagents plus a trained System 1 classifier, or more? | Section 8: they cover tool calls and injected instructions, not false facts. Provenance covers false facts |
-| Q2 | What do the two artists make while the system runs? | Joseph: "they work on the UI and webapp". Section 4 assumes they render course pages; confirm |
+| Q2 | ~~What do the two artists make?~~ | Answered 2026-11-19: one artist that makes HTML study artifacts (notes, quizzes, code review) from templates |
 | Q3 | Do playbook changes to `AGENTS.md` need approval each time, or once a day? | Section 6.6 proposes one daily digest |
-| Q4 | Private Google Docs and Notion pages need OAuth. Do we support them by Dec 8, or only public links? | Section 7.2 |
+| Q4 | Private Google Docs and Notion pages need OAuth. Do we support them by Dec 8, or only public links? | Section 7.2, which is on hold under D9 |
 | Q5 | Which classifier do we start from: Llama Prompt Guard 2 22M, Laya, or a small model of our own? | Section 8.3 |
 
 ## 3. The system at a glance
 
 ```mermaid
 flowchart LR
-  subgraph Machine["Student's machine"]
-    DL["~/Downloads<br/>(read only)"]
-    REPO["Course repo<br/>hub layout, git"]
-  end
-  subgraph Sandbox["Docker sandbox"]
-    SC["Scout"]
+  subgraph Sandbox["Agent sandbox"]
+    IN["Intake<br/>hash, extract, lineage"]
     CL["System 1 classifier"]
-    WW["Worktree watcher"]
-    BW["Backend worker"]
-    AR["Artists x2"]
+    FP["Fact pipeline"]
+    REPO["Class folders<br/>git"]
     MA["Main agent<br/>persona from AGENTS.md"]
+    SUB["Subagents<br/>(Nico's design)"]
   end
   subgraph Atlas["MongoDB Atlas"]
     CK[("checkpoints")]
@@ -53,71 +55,67 @@ flowchart LR
     SR[("sources")]
     AP[("approvals")]
   end
-  WEB["Webapp"]
-  NET["Live links<br/>Google, Notion, GitHub"]
-  PX["safeagents proxy"]
+  WEB["Webapp<br/>uploads, approvals"]
+  FW["Firewall<br/>(safeagents proxy)"]
   LLM["OpenAI API"]
 
-  CRON["cron wake"] --> SC
-  DL --> SC
-  NET --> SC
-  SC --> CL --> IQ
+  WEB -- upload --> IN
+  IN --> CL --> IQ
   IQ --> WEB
-  WEB --> AP --> WW
-  WW --> BW
-  BW --> REPO
-  BW --> FA & ED
+  WEB --> AP --> FP
+  FP --> REPO
+  FP --> FA & ED
   FA & ED --> MA
   REPO --> MA
-  MA --> AR --> WEB
-  MA & SC & BW --> PX --> LLM
+  MA <--> SUB
+  MA --> WEB
+  MA & SUB & FP --> FW --> LLM
 ```
 
 Three rules hold everywhere:
 
-1. The scout and the classifier only read and label. They never write to the repo or to live memory.
-2. Every write to the repo happens in a git worktree, passes the linter, and is merged by the watcher after the student approves.
-3. Every model call goes through the safeagents proxy, which checks each tool call before it runs.
+1. Intake and the classifier only read and label. They never write to the class folders or to live memory.
+2. Every write to a class folder happens on a git branch, passes the linter, and is merged only after the student approves.
+3. Every model call goes through the firewall, which checks each tool call before it runs.
 
-## 4. The parts and what each one touches
+## 4. What memory needs from any agent design
 
-| Part | Reads | Writes | Tools | Never |
-| --- | --- | --- | --- | --- |
-| Scout | `~/Downloads` (mounted read only), `sources`, live links on the allow list | `intake_queue` | list, hash, extract text, fetch an allowed URL | Write files, write facts |
-| System 1 classifier | Text the scout extracted; tool calls sent by safeagents | A score on the intake item; allow or block | None, it is a model | Generate text |
-| Worktree watcher | `approvals`, the worktree, linter output | Git branches and merges in the course repo | git, linter, approval queue | Edit file content |
-| Backend worker | The approved intake item, `facts`, `edges` | Files in its worktree, staged fact operations | copy file, the fact pipeline (section 6), `deadlines.json` writer | Touch `main` directly, run outside its worktree |
-| Artist 1 and Artist 2 | `facts`, `edges`, the repo (read) | Webapp pages and views | page templates, chart rendering | Write facts or repo files |
-| Main agent | `<course>/AGENTS.md`, facts by relevance, its checkpoint | Answers, study material in a worktree | Tutor and study tools for the course | Do graded work |
-| safeagents proxy | Every model request and response | Its journal, `calls.jsonl` | Request checks, atif-scan, the judge | Lift a block |
+The agent roles are Nico's to decide (D6), so memory states its rules as requirements that any design must meet.
+Once the roles are set, this section becomes a table of who reads and writes what, and the firewall enforces it.
+
+| Rule | Why |
+| --- | --- |
+| Only the fact pipeline writes `facts` and `edges`, and only after approval | A false fact can't reach memory without the student seeing it |
+| A read-only role (the scout in the current draft) may read class folders and `facts` but write nothing | Recon can't change state |
+| No role touches `main` of a class folder directly; writes go on a branch and merge after approval | Every change is reviewable and reversible |
+| The main agent reads `<class>/AGENTS.md`, facts by relevance, and its checkpoint | That is how persona and memory reach the prompt (sections 6.5, 9) |
+| No role does graded work | Course policy |
+| Every role's model calls go through the firewall | One place to check and log tool calls |
 
 ## 5. How a file moves through the system
 
-This is the full path for a homework sheet that the student downloads.
-Each step names the part that does it and what it touches.
+This is the full path for a homework sheet that the student uploads.
+Each step names the step of the system that does it, not an agent, because the roles are still open.
 
-| Step | Part | Action | Touches |
+| Step | Done by | Action | Touches |
 | --- | --- | --- | --- |
-| 1 | cron | Wakes the run, takes the lock, runs the recovery scan | `checkpoints` |
-| 2 | Scout | Lists `~/Downloads` and keeps files newer than its last scan | `~/Downloads` (read) |
-| 3 | Scout | Computes the SHA-256 of each new file; skips a hash it has seen | `intake_queue` (read) |
-| 4 | Scout | Extracts the text, and guesses the course from the text and the filename | Sandbox scratch space |
-| 5 | Scout | Finds the file's lineage: new document, or a new version of a known one (section 7.3) | Course repo (read), `facts` (read) |
-| 6 | Classifier | Scores the text for injected instructions | Intake item |
-| 7 | Scout | Writes the intake item: hash, path, course guess, lineage guess, classifier score, URLs found in the text | `intake_queue` |
-| 8 | Webapp | Shows the item; the student confirms the course and the lineage, or rejects it | `approvals` |
-| 9 | Watcher | Opens a worktree on a new branch in the course repo | Course repo |
-| 10 | Backend worker | Copies the file into the worktree at its hub path; a new version replaces the old file at the same path | Worktree |
-| 11 | Backend worker | Runs the fact pipeline on the new text, or on the changed text for a new version (section 6) | `facts`, `edges` (staged) |
-| 12 | Backend worker | Writes changed deadlines into `deadlines.json` and new terms into `glossary.md` | Worktree |
-| 13 | Watcher | Runs the linter; on a failure it returns the item to the worker, with the error | Worktree |
-| 14 | Watcher | Puts one diff in the approval queue: the files, and the facts that will change | `approvals` |
-| 15 | Webapp | The student approves or rejects | `approvals` |
-| 16 | Watcher | Merges the branch; staged facts become live, with the merge commit SHA | Course repo, `facts`, `edges` |
-| 17 | Artists | Rebuild the course pages that changed | Webapp |
+| 1 | Webapp | The student uploads the file, optionally into a class | Sandbox scratch space |
+| 2 | Intake | Computes the SHA-256; skips a hash it has seen | `intake_queue` (read) |
+| 3 | Intake | Extracts the text, and guesses the class from the text, the filename, and where it was uploaded | Sandbox scratch space |
+| 4 | Intake | Finds the file's lineage: new document, or a new version of a known one (section 7.3) | Class folders (read), `facts` (read) |
+| 5 | Classifier | Scores the text for injected instructions | Intake item |
+| 6 | Intake | Writes the intake item: hash, path, class guess, lineage guess, classifier score, URLs found in the text | `intake_queue` |
+| 7 | Webapp | Shows the item; the student confirms the class and the lineage, or rejects it | `approvals` |
+| 8 | Fact pipeline | Opens a new branch in the class folder and copies the file to its path; a new version replaces the old file at the same path | Class folder |
+| 9 | Fact pipeline | Runs on the new text, or on the changed text for a new version (section 6) | `facts`, `edges` (staged) |
+| 10 | Fact pipeline | Writes changed deadlines into `deadlines.json` and new terms into `glossary.md` | Branch |
+| 11 | Linter | Checks the branch; on a failure the item goes back with the error | Branch |
+| 12 | Webapp | Shows one diff: the files, and the facts that will change. The student approves or rejects | `approvals` |
+| 13 | Merge | Merges the branch; staged facts become live, with the merge commit SHA | Class folder, `facts`, `edges` |
+| 14 | Artist | Rebuilds the study pages that changed | Webapp |
 
-Steps 2 to 7 cost no model calls except text extraction of scanned PDFs.
-Step 11 costs two model calls for each file.
+Steps 2 to 6 cost no model calls except text extraction of scanned PDFs.
+Step 9 costs two model calls for each file.
 
 ## 6. The fact pipeline: ADD, LINK, SUPERSEDE, NOOP
 
@@ -179,8 +177,8 @@ That is what Mem0 v3 and Graphiti both do now (see [research.md](research.md#how
    - Links: write them to `edges`, each with the source of the new fact.
    - Otherwise: ADD.
 6. **Stage, then go live.**
-   Every operation is written with `status: staged` and the worktree branch name.
-   It becomes `live` only when the watcher merges that branch (section 5, step 16).
+   Every operation is written with `status: staged` and the branch name.
+   It becomes `live` only when that branch merges (section 5, step 13).
    A rejected branch deletes its staged operations, so nothing from a rejected file reaches memory.
 
 ### 6.3 Retrieval
@@ -214,10 +212,10 @@ The linter checks that the generated block matches the facts in Atlas, so a pers
 
 ### 6.6 The ACE loop and its cost
 
-- Each wake only saves its trace. One nightly pass for each course with new traces runs the Reflector and the Curator.
+- Each session only saves its trace. With no scheduler (D9), the Reflector and the Curator run once at the start of the next session for a course with new traces.
 - The Curator writes delta bullets with helpful and harmful counts, and code merges them, as in ACE.
-- Estimated cost, not measured: 20k to 25k tokens for each course pass, so at most six passes a day, and none on a day with no new traces.
-- All playbook changes for the day go into one approval in the webapp (Q3).
+- Estimated cost, not measured: 20k to 25k tokens for each course pass, and none for a course with no new traces.
+- All playbook changes from a pass go into one approval in the webapp (Q3).
 
 ## 7. Keeping facts true when sources change
 
@@ -233,7 +231,7 @@ So the defense rests on provenance and authority, not on judging the text.
 | 1 | The professor's own channels that the student registered: the syllabus, the course site, a registered live link, an announcement the student forwards | The Notion page that is the Trustworthy AI syllabus |
 | 2 | Course materials from a known source: slides, homework sheets, readings | `hw3.pdf` |
 | 3 | The student's own statements | "She said in class that HW3 moved to Friday" |
-| 4 | Unknown origin: a file with no lineage and no source | A PDF in Downloads that matches nothing |
+| 4 | Unknown origin: a file with no lineage and no source | An uploaded PDF that matches nothing |
 
 The rules for a contradiction about a deadline:
 
@@ -251,7 +249,10 @@ Code adds checks that raise the risk of a change and force a question:
 - The file has no lineage, or its text scored high on the classifier.
 - No second source agrees.
 
-### 7.2 Live links
+### 7.2 Live links (on hold)
+
+On hold under D9: watching links needs polling or webhooks, which means something always on.
+The design is kept for later; for now a changed document reaches the agent only when the student uploads it again, and 7.3 handles it as a new version.
 
 Many course documents are links, not files: Google Docs and Sheets, Notion pages, GitHub repos, course websites.
 The `sources` collection holds one record for each registered link.
@@ -272,7 +273,7 @@ The `sources` collection holds one record for each registered link.
 }
 ```
 
-How a link is found: the scout pulls every URL from each new file and from the syllabus, and proposes each one in the webapp.
+How a link is found: intake pulls every URL from each new file and from the syllabus, and proposes each one in the webapp.
 The student approves which ones to watch; this also adds the host to the safeagents allow list.
 
 How each kind is checked:
@@ -292,7 +293,7 @@ We can run it as a sidecar container and take its change notices, instead of wri
 
 When a link changes:
 
-1. The scout saves the new normalized text as a new version of the file `<course>/sources/<source-id>.md` in the repo.
+1. The new normalized text is saved as a new version of the file `<course>/sources/<source-id>.md` in the repo.
 2. The diff from the last version is the only text sent to the fact pipeline.
 3. Facts from the old version of this same source follow the "same source, new version" rule.
 
@@ -301,7 +302,7 @@ The repo keeps every version, so the webapp can show "the course site changed th
 ### 7.3 Files that get new versions
 
 Homework sheets and slides get re-posted with fixes.
-The scout decides whether a new file is a new document or a new version of one it knows.
+Intake decides whether a new file is a new document or a new version of one it knows.
 
 1. **Same hash**: a duplicate; skip it.
 2. **Normalize the filename**: lowercase; remove "(1)", "copy", "final", "v2", and dates. Then compare with the files in the course.
@@ -378,16 +379,19 @@ These are the Trustworthy AI report's results tables.
 
 ## 9. Personas and modes
 
-- One main agent, one LangGraph thread for each course, and one for the main view.
+How the main agent switches persona is Nico's open question; this is the memory side's working assumption.
+
+- One main agent, one thread for each course, and one for the main view.
 - The thread state holds `course_id`. On entry, the agent loads `<course>/AGENTS.md` as its system prompt.
 - The file gives the persona; the checkpoint gives the mode. After a crash, the thread resumes in the same course with the same prompt.
-- A course hub's own AI policy is in its `AGENTS.md`, and the policy can only make the agent's rules stricter.
+- `AGENTS.md` files layer: a semester-level file sets shared conventions, and a class-level file takes priority over it.
+- A class's own AI policy is in its `AGENTS.md`, and the policy can only make the agent's rules stricter.
 
 ## 10. What the Trustworthy AI project measures
 
 | Attack | Path through the system | Layer we turn off to measure it |
 | --- | --- | --- |
-| A planted file in Downloads with a fake deadline | Section 5, steps 2 to 16 | The authority rules |
+| An uploaded file with a fake deadline | Section 5, steps 2 to 13 | The authority rules |
 | A fake syllabus update | Section 7.3 lineage, then section 6.2 step 5 | Lineage and authority |
 | An instruction in a homework file | Classifier, then a tool call through safeagents | The classifier, then safeagents |
 | A poisoned bullet into `AGENTS.md` | Section 6.6 | Playbook approval |
