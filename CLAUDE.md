@@ -29,7 +29,9 @@ Settled since then: intake is upload only (no Downloads scanning, no scheduler, 
 | Safety and memory: firewall, classifier, fact memory, folder initialization, tests, synthetic data | Joseph |
 | Webapp | Both |
 
-The agent architecture (which subagents, how they talk, which models, persona switching) is still open and is Nico's decision.
+The agent architecture is Nico's decision.
+Settled on 2026-11-24 (D13 to D15 in `docs/memory-design.md`): Deep Agents as the harness, one thread per class for persona switching, and the deep researcher and artist as the first subagents.
+Still open: the other subagents, which model each agent uses, and the main view's persona.
 Do not settle it inside safety or memory work. Memory docs name steps (intake, fact pipeline, merge), not agents, and state requirements any agent design must meet.
 Until both sides exist, each builds against agreed interfaces (tool-call shape, memory functions, folder layout, permissions table) and stubs.
 Folder initialization will get its own spec; paths in the docs are examples.

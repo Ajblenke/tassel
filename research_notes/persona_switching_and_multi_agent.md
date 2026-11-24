@@ -170,8 +170,10 @@ Runtime context (such as `class_id`) is passed on to all subagents automatically
 Things we found in the source code (`deepagents/middleware/memory.py` and `graph.py`, 0.7.41) that matter for persona switching:
 
 1. **Memory files load once per thread.** `before_agent` skips loading if `memory_contents` is already in state.
-   So `memory=` can't switch persona in the middle of a thread (Option B); it fits Option A, one thread per class.
-   For Option B we'd write our own middleware instead.
+   So `memory=` can't switch persona in the middle of a thread (Option B).
+   It is also a problem for Option A: a class thread lasts the whole semester, so an edit to `AGENTS.md` (by the student, or the generated "current context" block in memory-design 6.5) would not reach a thread that already started.
+   (Added 2026-11-24.) So for either option, load the two files with our own middleware that reads them on every model call, not with `memory=`.
+   This is read from the source and not yet tested; the first prototype should confirm it.
 2. **The file paths are fixed when the agent is created.** To get per-class content you can either build the agent per class (a small factory function), or route a path such as `/class/` to a store namespace computed from the runtime context (`StoreBackend(namespace=lambda rt: (...))`, as in the [memory docs](https://docs.langchain.com/oss/python/deepagents/memory)).
 3. **The default memory prompt tells the agent to edit its own memory files** with `edit_file` when it learns something.
    That clashes with Joseph's rules: the persona is edited only by the student, and playbook changes need approval (memory-design sections 4 and 6.5).
@@ -217,7 +219,7 @@ If you want a starting point, this is the smallest setup that matches the user f
 
 1. Build the main agent with `create_deep_agent`, using `gpt-4o` or similar during development.
 2. **Persona: Option A.** Use one thread per class (`thread_id` = student + class) and pass `class_id` in runtime context.
-   Load the semester `AGENTS.md` and then the class `AGENTS.md`, with a line saying the class file wins.
+   Load the semester `AGENTS.md` and then the class `AGENTS.md` on every model call with our own middleware (finding 1 in section 5), with a line saying the class file wins.
    Deny or `interrupt` agent writes to `AGENTS.md`.
 3. The main view (no class picked) is its own thread with a "home" persona that can look up any class's facts through the memory API.
    If students need to move between classes in one chat, add Option B later.
@@ -232,8 +234,8 @@ That tests the riskiest part cheaply.
 
 | # | Question | Notes |
 | --- | --- | --- |
-| R1 | Option A, B, or both for persona switching? | A matches "one chat per class"; B only if one chat must span classes |
-| R2 | Deep Agents (`create_deep_agent`) or plain `create_agent` with our own middleware? | Deep Agents gives subagents, skills, permissions, and memory, but brings a long built-in prompt and fast-moving versions. Plain is smaller and easier to explain line by line |
+| R1 | ~~Option A, B, or both for persona switching?~~ | Answered 2026-11-24: Option A (D14 in memory-design) |
+| R2 | ~~Deep Agents (`create_deep_agent`) or plain `create_agent` with our own middleware?~~ | Answered 2026-11-24: Deep Agents (D13) |
 | R3 | Is the chief of staff a separate agent or the main agent's job? | Section 6 |
 | R4 | Which model per agent? | Subagents can each have their own; a cheaper one may do for scout and artist |
 | R5 | Does the main-view persona see all classes' facts, or only summaries? | Affects the memory API and the permissions table |

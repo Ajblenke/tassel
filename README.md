@@ -18,7 +18,7 @@ The current plan is in [docs/meeting-notes-2026-11-19.md](docs/meeting-notes-202
 | Safety and memory: the firewall, injection defenses, long-term memory, folder initialization, tests, synthetic data | Joseph |
 | The webapp | Both |
 
-The agent architecture is still open; Nico is researching it.
+Nico is deciding the agent architecture; the first decisions (D13 to D15, 2026-11-24) are in [docs/memory-design.md](docs/memory-design.md#1-decisions-so-far).
 Until it lands, each side builds against agreed interfaces and stubs (see [Working in parallel](docs/meeting-notes-2026-11-19.md#working-in-parallel)).
 
 ## Deadlines
