@@ -1,0 +1,52 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+The final project for DATA 305, Designing AI Agents (Fall 2026), by Joseph Blenke and Nico Kaplun-Muller. Final due Tue Dec 8, 5:00 PM.
+It is a course assistant for students: a webapp with one main agent that switches persona for each class and calls a set of subagents, with long-term memory per class and safety layers against injected instructions and false facts.
+
+There is no code yet, so there are no build, lint, or test commands.
+The repo holds design docs and research. When code arrives, add its commands here.
+
+## Where the current plan lives
+
+Read these before proposing designs; they win over older files:
+
+1. `docs/meeting-notes-2026-11-19.md`: product, user flow, roles, how the two owners work in parallel, open questions.
+2. `docs/memory-design.md`: decisions table (D1...), open questions (Q1...), memory, provenance and authority rules, the firewall and classifier.
+3. `docs/requirements.md`: what the course grades.
+
+The earlier "always on, durable" plan (`docs/brainstorm.md`) was deleted on 2026-11-19; older docs in `reports/` and `research_notes/` still describe it.
+Settled since then: intake is upload only (no Downloads scanning, no scheduler, nothing always on), the agent works in its own sandbox, test data is synthetic, Blackboard is not used.
+
+## Ownership
+
+| Area | Owner |
+| --- | --- |
+| Runtime: main agent loop, persona switching, subagents, their permissions and models | Nico |
+| Safety and memory: firewall, classifier, fact memory, folder initialization, tests, synthetic data | Joseph |
+| Webapp | Both |
+
+The agent architecture (which subagents, how they talk, which models, persona switching) is still open and is Nico's decision.
+Do not settle it inside safety or memory work. Memory docs name steps (intake, fact pipeline, merge), not agents, and state requirements any agent design must meet.
+Until both sides exist, each builds against agreed interfaces (tool-call shape, memory functions, folder layout, permissions table) and stubs.
+Folder initialization will get its own spec; paths in the docs are examples.
+
+## Stack choices so far
+
+- Python with LangChain/LangGraph; cheap older OpenAI models (e.g. GPT-4o) during development.
+- MongoDB Atlas for checkpoints, facts, edges, sources, intake queue, approvals.
+- Firewall built around the safeagents proxy; every model call goes through it.
+- Per-class `AGENTS.md` files layer: a semester-level file sets conventions, a class-level file takes priority.
+
+## How the team works
+
+- Research first (papers, frameworks, similar projects) before building a piece, and record findings in `docs/research.md` or `research_notes/`.
+- One small piece per branch; pull requests into main, reviewed by the other person. Both must be able to explain every part, so keep changes small and explained, and don't make design decisions on the owners' behalf: surface them as open questions.
+- When a decision is made, add it to the decisions table in `docs/memory-design.md` (with date) or the relevant doc, and fix any file it makes stale.
+
+## Writing style for docs
+
+Match the existing docs: plain, short sentences, one sentence per line in Markdown, tables for decisions and comparisons, and dates in YYYY-MM-DD.
