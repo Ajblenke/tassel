@@ -7,8 +7,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 The final project for DATA 305, Designing AI Agents (Fall 2026), by Joseph Blenke and Nico Kaplun-Muller. Final due Tue Dec 8, 5:00 PM.
 It is a course assistant for students: a webapp with one main agent that switches persona for each class and calls a set of subagents, with long-term memory per class and safety layers against injected instructions and false facts.
 
-There is no code yet, so there are no build, lint, or test commands.
-The repo holds design docs and research. When code arrives, add its commands here.
+The repo holds design docs, research, and the start of the runtime code in `agent/` (Nico's side).
+
+## Commands
+
+Python 3.11 or newer.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'   # install pinned dependencies plus pytest
+.venv/bin/pytest                    # run all tests (they use a fake model, so no API key or cost)
+.venv/bin/pytest tests/test_smoke.py::test_packages_import   # run one test
+```
+
+Real model runs need `OPENAI_API_KEY` in a local `.env` (copy `.env.example`).
+Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own pull request.
 
 ## Where the current plan lives
 
