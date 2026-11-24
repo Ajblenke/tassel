@@ -47,6 +47,13 @@ The [original Google Doc](https://docs.google.com/document/d/10VzMDhpFP4fr2XyuiV
 ## How we work
 
 First time: `git clone https://github.com/Ajblenke/data305-final-project.git`.
+Then set up Python (3.11 or newer) and run the tests:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/pytest
+```
 
 1. Pull main, then make a branch for your change: `git switch -c your-change`.
 2. Commit, push, and open a pull request into main.

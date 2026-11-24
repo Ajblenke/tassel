@@ -1,0 +1,25 @@
+[project]
+name = "course-assistant"
+version = "0.1.0"
+description = "DATA 305 final project: a course assistant with a persona per class."
+requires-python = ">=3.11"
+# Direct dependencies are pinned to exact versions because Deep Agents changes fast.
+dependencies = [
+    "deepagents==0.7.41",
+    "langchain==1.5.2",
+    "langchain-openai==1.8.5",
+    "langgraph==1.2.24",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
