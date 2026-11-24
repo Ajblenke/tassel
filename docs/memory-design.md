@@ -28,6 +28,8 @@ The folder layout each class gets will have its own spec; paths here are example
 | D14 | Persona switching | One thread per class. Each model call's system prompt carries the semester `AGENTS.md`, then the class `AGENTS.md`, and says the class file wins. Agents may not edit `AGENTS.md` (blocked with permissions) | Matches "one chat per class" in the user flow; the simplest option | 2026-11-24 |
 | D15 | First subagents | Deep researcher and artist. The artist is told which class it works for and gets that class's persona. Other roles from D6 wait until a test shows they're needed | Research and HTML pages produce long output that should stay out of the main chat | 2026-11-24 |
 | D16 | How the artist gets the class persona | By code: `class_id` in the runtime context reaches every subagent, and the artist runs the same persona middleware as the main agent | Doesn't depend on the main agent remembering to pass it; easy to test | 2026-11-24 |
+| D17 | Who writes `AGENTS.md` | The student does not write it by hand. The main agent proposes the slots of a template (tone, examples, focus topics) through `propose_persona_change`; code renders the template, code checks the result, and the merge step writes the file. No agent writes the file directly (D14) | Easier setup for the student; the template keeps the section order and safety rules fixed. Proposed by Joseph on #9, accepted by Nico | 2026-11-24 |
+| D18 | When agent prompts move to `prompts/` | In a follow-up pull request after PC1 (template tool) is agreed, not in the persona and main agent pull requests | Keeps those pull requests small; see `docs/prompt-conventions.md` | 2026-11-24 |
 
 ## 2. Open questions
 
@@ -208,7 +210,8 @@ The main agent asks for facts about a question.
 
 Each course's `AGENTS.md` has three parts:
 
-1. **Persona**: written once from the syllabus, edited only by the student.
+1. **Persona**: written from the syllabus through a template; changes are proposed by the main agent and written by the merge step (D17).
+   Whether the student approves each change is open (Nico proposes yes, on #9).
 2. **Playbook**: ACE bullets (section 6.6).
 3. **Current context**: a generated block, rebuilt on each merge: the next three deadlines, the five strongest facts, and the topics of the current week with their `depends-on` links.
 

@@ -240,7 +240,7 @@ That tests the riskiest part cheaply.
 | R4 | Which model per agent? | Subagents can each have their own; a cheaper one may do for scout and artist |
 | R5 | Does the main-view persona see all classes' facts, or only summaries? | Affects the memory API and the permissions table |
 | R6 | How is "a class policy can only make rules stricter" enforced? | Prompt order alone can't guarantee it (section 4); needs a decision with Joseph |
-| R7 | Who may edit the persona part of `AGENTS.md`, and how? | memory-design says the student only; Deep Agents defaults to the agent. Needs a permissions rule both sides agree on |
+| R7 | ~~Who may edit the persona part of `AGENTS.md`, and how?~~ | Answered 2026-11-24 (D17): the agent proposes template slots, code renders and checks, the merge step writes. Student approval of each change is still open |
 
 ## 10. Sources and how deeply each was read
 
