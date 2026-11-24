@@ -121,6 +121,7 @@ Each side swaps a fake for the real thing later.
 ## Open questions
 
 - **Persona switching:** how does one running model "change hats" per class? Does `AGENTS.md` layering alone do it, or do we need something in the loop?
+  Answered 2026-11-24: one thread per class, with the prompt built from both `AGENTS.md` files (D14 in `memory-design.md`).
 - **When does the agent activate,** and does it check for changed files each time the student types?
 - **Is anything "always on"?** Probably not for now. The README ("always on, durable") and `memory-design.md` (D7 includes Downloads intake; the diagram has a cron wake and Downloads folder) predate today and conflict with it.
 - **Scout scope:** one global scout vs. per class. Leaning global.

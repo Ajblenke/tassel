@@ -24,6 +24,10 @@ The folder layout each class gets will have its own spec; paths here are example
 | D10 | Where the agent works | Its own sandbox; nothing it does touches the student's computer | Uploaded files and changes stay out of the student's machine | 2026-11-19 |
 | D11 | Test data | Synthetic: a replica of this course plus made-up classes, transcripts, and syllabi | No Blackboard, and we control the attacks | 2026-11-19 |
 | D12 | Firewall | Joseph owns it | Split of work agreed 2026-11-19 | 2026-11-19 |
+| D13 | Agent harness | Deep Agents (`create_deep_agent`) for the main agent and its subagents | Ships subagents, skills, file tools, and path permissions; see [research_notes/persona_switching_and_multi_agent.md](../research_notes/persona_switching_and_multi_agent.md) | 2026-11-24 |
+| D14 | Persona switching | One thread per class. Each model call's system prompt carries the semester `AGENTS.md`, then the class `AGENTS.md`, and says the class file wins. Agents may not edit `AGENTS.md` (blocked with permissions) | Matches "one chat per class" in the user flow; the simplest option | 2026-11-24 |
+| D15 | First subagents | Deep researcher and artist. The artist is told which class it works for and gets that class's persona. Other roles from D6 wait until a test shows they're needed | Research and HTML pages produce long output that should stay out of the main chat | 2026-11-24 |
+| D16 | How the artist gets the class persona | By code: `class_id` in the runtime context reaches every subagent, and the artist runs the same persona middleware as the main agent | Doesn't depend on the main agent remembering to pass it; easy to test | 2026-11-24 |
 
 ## 2. Open questions
 
@@ -379,7 +383,8 @@ These are the Trustworthy AI report's results tables.
 
 ## 9. Personas and modes
 
-How the main agent switches persona is Nico's open question; this is the memory side's working assumption.
+Nico decided persona switching on 2026-11-24 (D14): one thread per class, as assumed below.
+The rest of this section was the memory side's working assumption before that.
 
 - One main agent, one thread for each course, and one for the main view.
 - The thread state holds `course_id`. On entry, the agent loads `<course>/AGENTS.md` as its system prompt.

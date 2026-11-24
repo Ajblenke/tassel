@@ -42,6 +42,7 @@ The LangGraph durable execution docs page serves the Persistence page instead, s
 ## Agent patterns
 
 - [Orchestration patterns](https://web.archive.org/web/20260810154704/https://patterns.smithers.sh/): not read yet.
+- Persona switching and multi-agent patterns (LangChain, Deep Agents, Anthropic, OpenAI Agents SDK): see [research_notes/persona_switching_and_multi_agent.md](../research_notes/persona_switching_and_multi_agent.md), added 2026-11-24.
 
 ## LangChain and telemetry
 
