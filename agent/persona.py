@@ -20,6 +20,11 @@ from langchain_core.messages import SystemMessage
 # "designing-ai-agents". This also stops paths like "../other-student".
 _CLASS_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 
+# Text that looks like one of our own tags, opening or closing, in any case or spacing,
+# with or without the final ">". Inside a file it could end the wrapper early and make
+# the rest of the file look like it sits outside the class rules.
+_OUR_TAG = re.compile(r"<(\s*/?\s*(?:semester_rules|class_rules)\b[^>\n]*)(>?)", re.IGNORECASE)
+
 PRIORITY_NOTE = (
     "The class rules apply to this class and take priority over the semester rules "
     "when the two conflict."
@@ -67,8 +72,20 @@ def build_persona_prompt(files: PersonaFiles, class_id: str) -> str:
 
 
 def _tagged(tag: str, path: Path, root: Path) -> str:
-    text = path.read_text(encoding="utf-8").strip()
+    text = neutralize_tags(path.read_text(encoding="utf-8").strip())
     return f'<{tag} file="{path.relative_to(root).as_posix()}">\n{text}\n</{tag}>'
+
+
+def neutralize_tags(text: str) -> str:
+    """Escape anything in a file that looks like our tags, so it can't close or open a wrapper.
+
+    `</class_rules>` becomes `&lt;/class_rules&gt;`: the model still sees the text,
+    but it no longer reads as the end of the class rules.
+    Other text, such as "x < y", is left alone.
+    The merge step should also refuse such text before it writes the file (Joseph's side);
+    this is the second check, at read time.
+    """
+    return _OUR_TAG.sub(lambda m: "&lt;" + m.group(1) + ("&gt;" if m.group(2) else ""), text)
 
 
 def _append(system_message: SystemMessage | None, text: str) -> SystemMessage:
