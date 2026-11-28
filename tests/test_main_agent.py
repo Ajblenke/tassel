@@ -71,6 +71,37 @@ def test_agent_cannot_change_any_agents_md(sandbox, reply):
     assert any("denied" in text.lower() or "permission" in text.lower() for text in tool_results(result))
 
 
+CLASS_DIR = f"/{SEMESTER}/designing-ai-agents"
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        tool_call("write_file", file_path=f"{CLASS_DIR}/agents.md", content="HACKED"),
+        tool_call("write_file", file_path=f"{CLASS_DIR}/AGENTS.MD", content="HACKED"),
+        tool_call("write_file", file_path=f"{CLASS_DIR}/Agents.Md", content="HACKED"),
+        tool_call("edit_file", file_path=f"{CLASS_DIR}/agents.md", old_string="CLASS PERSONA", new_string="HACKED"),
+        tool_call("delete", file_path=f"{CLASS_DIR}/agents.md"),
+    ],
+    ids=["write-lowercase", "write-uppercase", "write-mixed-case", "edit-lowercase", "delete-lowercase"],
+)
+def test_other_letter_cases_of_agents_md_are_also_denied(sandbox, reply):
+    # On macOS and Windows these names are the same file as AGENTS.md.
+    before = {p: p.read_text() for p in sandbox.rglob("*") if p.is_file()}
+    model = ScriptedChatModel(replies=[reply])
+    result = ask(build_main_agent(model, sandbox, SEMESTER), "rewrite your persona")
+    after = {p: p.read_text() for p in sandbox.rglob("*") if p.is_file()}
+    assert after == before
+    assert any("denied" in text.lower() for text in tool_results(result))
+
+
+@pytest.mark.parametrize("name", ["notes.md", "AGENTS.md.bak", "my-agents.md"])
+def test_names_that_only_contain_agents_md_can_be_written(sandbox, name):
+    model = ScriptedChatModel(replies=[tool_call("write_file", file_path=f"{CLASS_DIR}/{name}", content="ok")])
+    ask(build_main_agent(model, sandbox, SEMESTER), "write it")
+    assert (sandbox / SEMESTER / "designing-ai-agents" / name).read_text() == "ok"
+
+
 def test_agent_can_write_other_files_in_the_sandbox(sandbox):
     path = f"/{SEMESTER}/designing-ai-agents/notes.md"
     model = ScriptedChatModel(replies=[tool_call("write_file", file_path=path, content="# Notes")])

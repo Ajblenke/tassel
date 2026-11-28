@@ -21,7 +21,12 @@ from agent.prompts import BASE_RULES
 
 # No agent may write, edit, or delete any AGENTS.md (memory-design.md section 4 and D14).
 # This covers Deep Agents' built-in file tools only; a shell or custom tool would need its own check.
-AGENTS_MD_READ_ONLY = FilesystemPermission(operations=["write"], paths=["/**/AGENTS.md"], mode="deny")
+# The pattern matches the name in any letter case. Deep Agents matches paths case-sensitively,
+# but macOS and Windows treat "agents.md" and "AGENTS.md" as the same file, so an exact
+# "/**/AGENTS.md" would let a write to "agents.md" overwrite the persona there.
+AGENTS_MD_READ_ONLY = FilesystemPermission(
+    operations=["write"], paths=["/**/[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]"], mode="deny"
+)
 
 
 def thread_id_for(context: Context) -> str:
