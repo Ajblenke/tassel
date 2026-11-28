@@ -6,7 +6,7 @@ Every open choice is listed as a question under its piece, for Nico and Joseph t
 The research behind the safety pieces is in [reports/Prompt injection defenses beyond CaMeL.md](../reports/Prompt%20injection%20defenses%20beyond%20CaMeL.md) ("the report" below).
 
 Final due 2026-12-08, 5:00 PM.
-That leaves 10 days, so the order below puts the pieces that block others first.
+The order below puts the pieces that block others first.
 
 ## Status key
 
@@ -207,6 +207,7 @@ Tickets:
 
 Measures each layer alone and together (memory-design section 10).
 The report's evaluation plan adds a legitimate-change set, a held-out attack family, a small adaptive loop, and empty versus seeded memory.
+Test queries come from three dimensions (feature, client persona, scenario) in [eval-dimensions.md](eval-dimensions.md).
 
 Decision questions (Joseph's):
 - E1. Which evaluations run before 2026-12-08: the synthetic class only, plus one AgentDojo suite, plus an adaptive loop?

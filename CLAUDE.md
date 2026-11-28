@@ -65,3 +65,4 @@ Folder initialization will get its own spec; paths in the docs are examples.
 ## Writing style for docs
 
 Match the existing docs: plain, short sentences, one sentence per line in Markdown, tables for decisions and comparisons, and dates in YYYY-MM-DD.
+No dates that go stale: never write time relative to now, such as "10 days left" or "due in 3 days". Write the absolute date instead.
