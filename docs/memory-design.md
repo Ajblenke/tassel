@@ -28,6 +28,7 @@ The folder layout each class gets will have its own spec; paths here are example
 | D14 | Persona switching | One thread per class. Each model call's system prompt carries the semester `AGENTS.md`, then the class `AGENTS.md`, and says the class file wins. Agents may not edit `AGENTS.md` (blocked with permissions) | Matches "one chat per class" in the user flow; the simplest option | 2026-11-24 |
 | D15 | First subagents | Deep researcher and artist. The artist is told which class it works for and gets that class's persona. Other roles from D6 wait until a test shows they're needed | Research and HTML pages produce long output that should stay out of the main chat | 2026-11-24 |
 | D16 | How the artist gets the class persona | By code: `class_id` in the runtime context reaches every subagent, and the artist runs the same persona middleware as the main agent | Doesn't depend on the main agent remembering to pass it; easy to test | 2026-11-24 |
+| D19 | Student and class identity | `student_id` and `class_id` are stored as separate fields, never only joined in one key. A class can have many students; each person has exactly one student record, so no one gets two accounts. The `student_id` comes from the transcript and the student's webapp profile at setup | Lets us query, check, and delete one student's data, and stops duplicate accounts. Decided by Joseph on 2026-11-28; D17 and D18 are on `claude/bold-tesla-9s6b0l`, not yet merged | 2026-11-28 |
 
 ## 2. Open questions
 

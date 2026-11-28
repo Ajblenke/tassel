@@ -210,7 +210,7 @@ The report's evaluation plan adds a legitimate-change set, a held-out attack fam
 Test queries come from three dimensions (feature, client persona, scenario) in [eval-dimensions.md](eval-dimensions.md).
 
 Decision questions (Joseph's):
-- E1. Which evaluations run before 2026-12-08: the synthetic class only, plus one AgentDojo suite, plus an adaptive loop?
+- E1. Which evaluations run before 2026-12-08? Joseph chose on 2026-11-28 to use benchmarks, starting with AgentDojo. Still open: which suites, and whether the synthetic class and an adaptive loop also run.
 - E2. Which numbers go in the results tables (report, decision question 15)?
 
 ## 14. Webapp
