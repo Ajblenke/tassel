@@ -1,0 +1,168 @@
+"""Saves an accepted upload: the record in SQLite, the Markdown in materials/, the original outside the sandbox."""
+
+import datetime as dt
+import os
+import re
+import sqlite3
+from contextlib import closing
+from dataclasses import dataclass
+from pathlib import Path
+
+from agent.context import CLASS_ID, Context
+from agent.storage import check_db_path
+from intake.extract import Document, IntakeError
+from intake.lint import Finding, lint
+from intake.match import normalize_name, similarity, verdict
+
+# The student picks a source; code sets the level (memory-design 7.1). The text never does.
+SOURCES = {"professor": 1, "course": 2, "student": 3, "unknown": 4}
+
+# Names that some agent harnesses load as instructions.
+INSTRUCTION_NAMES = {"agents", "claude", "gemini", "skill", "copilot-instructions"}
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS uploads (
+  id INTEGER PRIMARY KEY,
+  student_id TEXT NOT NULL,
+  semester TEXT NOT NULL,
+  class_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  sha256 TEXT NOT NULL,
+  path TEXT NOT NULL,
+  source TEXT NOT NULL,
+  level INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  findings TEXT NOT NULL,
+  added_at TEXT NOT NULL,
+  superseded_by INTEGER REFERENCES uploads(id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uploads_active
+  ON uploads (student_id, semester, class_id, sha256) WHERE superseded_by IS NULL;
+"""
+
+
+@dataclass(frozen=True)
+class Match:
+    id: int
+    name: str
+    score: float
+    verdict: str
+
+
+class Library:
+    def __init__(self, sandbox: Path, db: Path, student_id: str, semester: str) -> None:
+        if not CLASS_ID.fullmatch(semester):
+            raise IntakeError("The semester must be like fall-2026.")
+        self.sandbox, self.db = sandbox.resolve(), check_db_path(db, sandbox)
+        self.student_id, self.semester = student_id, semester
+        self.originals = check_db_path(self.db.parent / "originals", sandbox)
+
+    def _connect(self) -> sqlite3.Connection:
+        self.db.parent.mkdir(parents=True, exist_ok=True)
+        con = sqlite3.connect(self.db, timeout=10, isolation_level=None)
+        con.row_factory = sqlite3.Row
+        con.executescript(SCHEMA)
+        return con
+
+    def _class_dir(self, class_id: str) -> Path:
+        Context(self.student_id, class_id)  # checks both IDs
+        folder = self.sandbox / self.semester / class_id
+        if not folder.is_dir():
+            raise IntakeError(f"There is no class folder for {class_id}.")
+        if folder.resolve() != folder:
+            raise IntakeError("The class folder is a symbolic link.")
+        return folder
+
+    def classes(self) -> list[str]:
+        folder = self.sandbox / self.semester
+        return sorted(p.name for p in folder.iterdir() if p.is_dir() and CLASS_ID.fullmatch(p.name)) if folder.is_dir() else []
+
+    def active(self, class_id: str | None = None) -> list[sqlite3.Row]:
+        with closing(self._connect()) as con:
+            return con.execute(
+                "SELECT * FROM uploads WHERE student_id=? AND semester=? AND superseded_by IS NULL"
+                " AND (? IS NULL OR class_id=?) ORDER BY id",
+                (self.student_id, self.semester, class_id, class_id),
+            ).fetchall()
+
+    def duplicate(self, doc: Document, class_id: str) -> str | None:
+        return next((r["name"] for r in self.active(class_id) if r["sha256"] == doc.sha256), None)
+
+    def matches(self, doc: Document, class_id: str) -> list[Match]:
+        found = []
+        for row in self.active(class_id):
+            score = similarity(doc.text, row["text"])
+            kind = verdict(normalize_name(doc.name) == normalize_name(row["name"]), score)
+            if kind != "new":
+                found.append(Match(row["id"], row["name"], score, kind))
+        return sorted(found, key=lambda m: -m.score)
+
+    def save(self, doc: Document, class_id: str, source: str, *, replaces: int | None = None) -> Path:
+        """Store the upload. The caller has asked the student about the findings and the match."""
+        if source not in SOURCES:
+            raise IntakeError(f"The source must be one of: {', '.join(SOURCES)}.")
+        findings: list[Finding] = lint(doc)
+        if any(f.level == "stop" for f in findings):
+            raise IntakeError("A check stopped this file.")
+        folder = self._class_dir(class_id) / "materials"
+        if folder.is_symlink():
+            raise IntakeError("The materials folder is a symbolic link.")
+        folder.mkdir(exist_ok=True)
+        created: list[Path] = []
+        with closing(self._connect()) as con:
+            con.execute("BEGIN IMMEDIATE")
+            try:
+                key = (self.student_id, self.semester, class_id)
+                where = "student_id=? AND semester=? AND class_id=? AND superseded_by IS NULL"
+                if con.execute(f"SELECT 1 FROM uploads WHERE {where} AND sha256=?", (*key, doc.sha256)).fetchone():
+                    raise IntakeError("This exact file is already added.")
+                old = None
+                if replaces is not None:
+                    old = con.execute(f"SELECT * FROM uploads WHERE {where} AND id=?", (*key, replaces)).fetchone()
+                    if old is None:
+                        raise IntakeError("The upload to replace is not in this class.")
+                target = self._free_path(folder, doc.name)
+                self.originals.mkdir(parents=True, exist_ok=True)
+                original = self.originals / f"{doc.sha256}{doc.suffix}"
+                if not original.exists():
+                    self._write_new(original, doc.data, created)
+                self._write_new(target, doc.markdown.encode("utf-8", "replace"), created)
+                new_id = con.execute(
+                    "INSERT INTO uploads (student_id, semester, class_id, name, sha256, path, source, level, text, findings, added_at)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                    (*key, doc.name, doc.sha256, target.relative_to(self.sandbox).as_posix(), source, SOURCES[source],
+                     doc.text.encode("utf-8", "replace").decode(), ",".join(sorted({f.code for f in findings})),
+                     dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")),
+                ).lastrowid
+                if old is not None:
+                    con.execute("UPDATE uploads SET superseded_by=? WHERE id=?", (new_id, old["id"]))
+                con.execute("COMMIT")
+            except BaseException:
+                if con.in_transaction:
+                    con.execute("ROLLBACK")
+                for path in created:
+                    path.unlink(missing_ok=True)
+                raise
+        if old is not None:
+            # After the commit, so a failure can't lose the old text; the record and original keep it.
+            (self.sandbox / old["path"]).unlink(missing_ok=True)
+        return target
+
+    @staticmethod
+    def _write_new(path: Path, data: bytes, created: list[Path]) -> None:
+        with open(path, "xb") as file:  # never overwrites, and refuses an existing symlink
+            created.append(path)
+            file.write(data)
+            file.flush()
+            os.fsync(file.fileno())
+
+    @staticmethod
+    def _free_path(folder: Path, name: str) -> Path:
+        stem = re.sub(r"[^a-z0-9]+", "-", Path(name).stem.lower()).strip("-")[:60] or "upload"
+        if stem in INSTRUCTION_NAMES:
+            stem = f"upload-{stem}"
+        taken = {p.name.lower() for p in folder.iterdir()}
+        candidate, n = f"{stem}.md", 2
+        while candidate in taken:
+            candidate, n = f"{stem}-{n}.md", n + 1
+        return folder / candidate

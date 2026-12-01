@@ -135,11 +135,31 @@ Decision questions (Joseph's):
 Upload, hash, extract text, guess class and lineage, score, queue (memory-design section 5).
 
 Tickets, once decided:
-- [ ] Upload handler that hashes and stores the file under `materials/`.
-- [ ] Text extraction for Markdown, plain text and PDF.
-- [ ] Reject symlinks and files outside the class folder on upload.
+- [x] Upload handler that hashes the file and stores its Markdown under `materials/` (`intake/store.py`, on branch `intake`).
+- [x] Text extraction for Markdown, plain text and PDF (`intake/extract.py`).
+- [x] Reject symlinks on upload, and never write outside the class folder.
+- [x] Checks on the extracted text (`intake/lint.py`).
+- [ ] Put `course add` in the terminal app, with the menu and Save, Review, or Skip.
+- [ ] Call `quote_in_text` from the fact pipeline.
+- [ ] Tune the check limits on the synthetic files.
 - [ ] One tool-less, schema-bound model call per file that returns candidate facts; code merges them.
-- [ ] Write the intake item to `intake_queue`.
+- [ ] Write the intake item to `intake_queue`. `course add` saves straight away because the student confirms in the command.
+
+### Pick up here (2026-12-01)
+
+1. Set up: `git switch intake`, `python3 -m venv .venv`, then `.venv/bin/pip install -e '.[dev]'`.
+2. Check: run `.venv/bin/pytest`.
+3. Try it: `.venv/bin/course check <file>` saves nothing.
+   `.venv/bin/course add --sandbox <folder> --semester fall-2026` needs `<folder>/fall-2026/<class>/` and a `--db` outside `<folder>`.
+4. Agree with Nico on the filing proposal in [decisions.md](decisions.md#open-questions), then merge `intake` into main.
+
+Known limits:
+- The hidden-text check also fires on white text in a dark box, so it only warns.
+- There is no dictionary check and no OCR.
+- The old Markdown leaves `materials/` when a new version replaces it; the record in SQLite and the original file stay.
+- The original file is kept in `originals/` beside the database, outside the sandbox.
+  This is a starting choice until the filing question is decided.
+- Tables use pypdf's plain text. Docling is the next thing to test.
 
 Decision questions:
 - C1. Does intake use one tool-less, schema-bound call per file (the "map-reduce" pattern in the report)?

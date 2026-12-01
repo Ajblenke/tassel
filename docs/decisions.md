@@ -97,7 +97,7 @@ New decisions get no ID.
 | **Sandbox:** are folder limits and no shell enough on the student's computer, or is a container needed? One sandbox per student or per install? Who makes the semester `AGENTS.md`? | Both | Folder initialization | PR1 (sandbox part), D10, F1, F3, F4 |
 | **Terminal app:** which library, and sync or async SQLite? | Joseph, with Nico | Terminal app | W1, W2, S1 |
 | **Commands and skills (proposal by Joseph, 2026-12-01):** build the features as commands in the harness, and share them as skills that other harnesses can install (`npx skills`)? Which safety rules hold in a harness that lacks our tool gate? | Both | Terminal app | None |
-| **Filing (proposal by Joseph, 2026-12-01):** convert uploads to Markdown once, run deterministic checks on the result, and call an agent only when a check cannot decide? Is the original kept as evidence? | Both | Intake | None |
+| **Filing (proposal by Joseph, 2026-12-01):** convert uploads to Markdown once, run deterministic checks on the result, and call an agent only when a check cannot decide? Is the original kept as evidence? A first version is on branch `intake` | Both | Intake | None |
 | **After an upload (proposal by Joseph, 2026-12-01):** offer a short menu of assignments and topics instead of a list of facts? How does the student still approve each memory write? | Both | Write approval | None |
 | **SQLite file:** where is it by default, and do the memory tables share its connection? | Both | Fact memory | S2, S3 |
 | **Intake:** which file types, and one model call per file? Are private Google Docs and Notion pages supported? | Joseph | Intake | C1, C2, Q4 |
