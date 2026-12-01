@@ -36,7 +36,7 @@ The order below puts the pieces that block others first.
 | 12 | Synthetic data and stub agent | Joseph | Data built, not pushed; stub blocked | 1 (tool-call shape) for the stub |
 | 13 | Evaluation harness | Joseph | Blocked | 12, decision E1 |
 | 14 | Terminal app (D20) | Joseph (D44) | Not started | None |
-| 15 | Checkpointer (SQLite, D43) | Nico | Ready | None |
+| 15 | Checkpointer (SQLite, D43) | Nico | Done | None |
 | 16 | Prompt templates (`prompts/`) | Both | Blocked | PC1, D18 |
 
 ## Housekeeping found on 2026-11-28
@@ -241,7 +241,15 @@ Replaces `InMemorySaver`.
 SQLite, decided 2026-12-01 (D43).
 
 Tickets:
-- [ ] `langgraph-checkpoint-sqlite` behind `build_main_agent(checkpointer=...)` (D43), with the new pin in its own commit.
+- [x] `langgraph-checkpoint-sqlite` behind `build_main_agent(checkpointer=...)` (D43), with the new pin in its own commit.
+- [x] `agent/storage.py`: `open_checkpointer(db_path, sandbox)` opens a `SqliteSaver` and refuses a file inside the sandbox, where the agent's file tools could read or overwrite it.
+- [x] `agent/chat.py` saves chats in `--db` (default `course-assistant.sqlite`), so a class chat goes on after a restart.
+- [x] Tests (`tests/test_storage.py`): a class chat and a subagent result survive rebuilding the agent on the same file; classes stay separate; paths and symlinks into the sandbox are refused.
+
+Decision questions:
+- S1. Sync `SqliteSaver` (built) or `AsyncSqliteSaver`? Sync fits `agent.chat`. If the terminal app is async, it can call the agent from a worker thread, or switch to the async class. Joseph's call with Nico, once the app's framework is picked.
+- S2. Where does the file live by default? `course-assistant.sqlite` in the current folder is a placeholder until the folder-initialization spec (piece 11) sets it.
+- S3. Do the memory tables (piece 8) share this file and connection, or the file only? D43 says one file; two connections to one file work in SQLite's WAL mode, which `SqliteSaver` turns on.
 
 ## 16. Prompt templates
 

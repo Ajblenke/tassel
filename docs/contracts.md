@@ -141,6 +141,7 @@ What the runtime will need soon (proposal):
       glossary.md             from the fact pipeline    agents read only
       deadlines.json          from the fact pipeline    agents read only
 <app>/skills/artist/          the artist's templates    shipped with the app, read only
+<state>/course-assistant.sqlite  checkpoints and memory (D43)  outside the sandbox; agents can't reach it
 ```
 
 ### Questions

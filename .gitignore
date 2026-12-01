@@ -20,3 +20,8 @@ credentials*.json
 
 logs/
 *.log
+
+# Saved chats and memory (D43)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

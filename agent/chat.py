@@ -3,6 +3,8 @@
 Usage:
     .venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents
 
+Chats are saved in a SQLite file (--db, D43), so running it again for the same class goes on where it stopped.
+
 Needs OPENAI_API_KEY, from the environment or a local .env file.
 AGENT_MODEL, ARTIST_MODEL, READER_MODEL and RESEARCHER_MODEL set each agent's model (D25):
 agents that make decisions about the material get a strong model, agents that only collect it a small one.
@@ -18,6 +20,7 @@ from agent.main import build_main_agent, thread_id_for
 from agent.reader import build_reader
 from agent.researcher import build_researcher
 from agent.search import duckduckgo_search
+from agent.storage import check_db_path, open_checkpointer
 
 
 def load_dotenv(path: Path = Path(".env")) -> None:
@@ -37,15 +40,18 @@ def main() -> None:
     parser.add_argument("--semester", required=True, help="semester folder inside the sandbox, e.g. fall-2026")
     parser.add_argument("--class", dest="class_id", required=True, help="class folder, e.g. designing-ai-agents")
     parser.add_argument("--student", default="student-1")
+    # Placeholder location until the folder-initialization spec (piece 11) sets one. Must be outside the sandbox.
+    parser.add_argument("--db", type=Path, default=Path("course-assistant.sqlite"), help="SQLite file for saved chats")
     args = parser.parse_args()
 
+    sandbox = args.sandbox.resolve()
     try:
         context = Context(student_id=args.student, class_id=args.class_id)
+        check_db_path(args.db, sandbox)
     except ValueError as error:
         parser.error(str(error))
 
     load_dotenv()
-    sandbox = args.sandbox.resolve()
     # D25: the main agent and the artist decide, so a strong model; the reader and researcher collect, so a small one.
     model = os.environ.get("AGENT_MODEL", "openai:gpt-4o")
     subagents = [
@@ -53,13 +59,15 @@ def main() -> None:
         build_researcher(args.semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-4o-mini")),
         build_artist(sandbox, args.semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-4o")),
     ]
-    agent = build_main_agent(model, sandbox, args.semester, subagents=subagents)
     config = {"configurable": {"thread_id": thread_id_for(context)}}
 
-    print(f"Chatting about {args.class_id} with {model}. Empty line to quit.")
-    while (text := input("> ").strip()):
-        result = agent.invoke({"messages": [{"role": "user", "content": text}]}, context=context, config=config)
-        print(result["messages"][-1].text)
+    with open_checkpointer(args.db, sandbox) as checkpointer:
+        agent = build_main_agent(model, sandbox, args.semester, subagents=subagents, checkpointer=checkpointer)
+        earlier = len(agent.get_state(config).values.get("messages", []))
+        print(f"Chatting about {args.class_id} with {model}; {earlier} earlier messages in {args.db}. Empty line to quit.")
+        while (text := input("> ").strip()):
+            result = agent.invoke({"messages": [{"role": "user", "content": text}]}, context=context, config=config)
+            print(result["messages"][-1].text)
 
 
 if __name__ == "__main__":

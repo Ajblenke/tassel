@@ -86,7 +86,8 @@ def build_main_agent(
         sandbox: The folder the agent works in. Its file tools can't reach outside it.
         semester: The semester folder inside the sandbox, such as "fall-2026".
         subagents: Subagent specs (the researcher and artist come in later branches).
-        checkpointer: Where threads are saved. In memory by default; SQLite later (D43).
+        checkpointer: Where threads are saved. In memory by default (tests);
+            the app passes `agent.storage.open_checkpointer` so chats survive a restart (D43).
     """
     return create_deep_agent(
         model=_without_general_purpose_subagent(model),
