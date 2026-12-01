@@ -25,6 +25,7 @@ from langgraph.types import Checkpointer
 
 from agent.context import Context
 from agent.folders import NO_MATERIALS, SKILLS_MOUNT, SKILLS_READ_ONLY
+from agent.gate import ToolGate
 from agent.persona import PersonaFiles, PersonaMiddleware
 from agent.prompts import BASE_RULES
 
@@ -92,10 +93,11 @@ def build_main_agent(
     return create_deep_agent(
         model=_without_general_purpose_subagent(model),
         system_prompt=BASE_RULES,
-        middleware=[PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester))],
+        middleware=[PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)), ToolGate("main", semester)],
         subagents=list(subagents) or None,
         backend=build_backend(sandbox),
-        # The main agent can't read uploads; it asks the reader for extracts (D23, D32).
+        # A second layer under the tool gate: Deep Agents' static path rules, which also filter
+        # what ls, glob and grep return. The main agent can't read uploads (D23, D32).
         permissions=[AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS],
         context_schema=Context,
         checkpointer=checkpointer if checkpointer is not None else InMemorySaver(),

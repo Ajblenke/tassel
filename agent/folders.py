@@ -1,19 +1,15 @@
-"""Which folders each agent's file tools may use, checked against the class in the runtime context.
+"""Shared path rules and helpers for the agents' file tools.
 
-Deep Agents `permissions` rules are fixed when the agent is built, so they can only say
-"some class's research folder". `FolderGuard` reads `class_id` from the runtime context on
-every tool call, so a subagent working for one class can't touch another class's files.
-Each subagent has both layers: static `permissions`, then this guard.
+The tool gate (`agent/gate.py`, `agent/policy.py`) decides each call per agent and class.
+The static `FilesystemPermission` rules here are a second layer inside Deep Agents:
+they are fixed when an agent is built, and they also filter what `ls`, `glob` and `grep` return.
 """
 
 import posixpath
-from collections.abc import Awaitable, Callable, Sequence
 
 from deepagents import FilesystemPermission
-from langchain.agents.middleware import AgentMiddleware
 from langchain_core.messages import ToolMessage
 from langgraph.prebuilt.tool_node import ToolCallRequest
-from langgraph.types import Command
 
 # The built-in file tools, and the argument that holds the path in each.
 READ_TOOLS = {"ls": "path", "read_file": "file_path", "glob": "path", "grep": "path"}
@@ -39,20 +35,10 @@ NO_MATERIALS = FilesystemPermission(
 )
 
 
-def class_folder(semester: str, subfolder: str) -> str:
-    """A path template for one subfolder of the current class, filled in with `class_id` per call."""
-    return f"/{semester}/{{class_id}}/{subfolder}"
-
-
 def normalize(path: str) -> str:
     """Resolve "..", "//", backslashes and letter case, so a path is judged by where it leads."""
     # Strip leading slashes first: normpath keeps a leading "//" as it is.
     return posixpath.normpath("/" + str(path).replace("\\", "/").lstrip("/")).lower()
-
-
-def is_inside(path: str, folder: str) -> bool:
-    path, folder = normalize(path), normalize(folder)
-    return path == folder or path.startswith(folder.rstrip("/") + "/")
 
 
 def deny(request: ToolCallRequest, reason: str) -> ToolMessage:
@@ -63,55 +49,3 @@ def deny(request: ToolCallRequest, reason: str) -> ToolMessage:
         name=request.tool_call["name"],
         status="error",
     )
-
-
-class FolderGuard(AgentMiddleware):
-    """Allows file tool calls only inside the given folders.
-
-    `read` and `write` are path templates; `{class_id}` is filled in from the runtime context.
-    Write folders are also readable. Any other tool passes through untouched.
-    """
-
-    def __init__(self, agent: str, *, read: Sequence[str] = (), write: Sequence[str] = ()) -> None:
-        super().__init__()
-        self.agent = agent
-        self.read = list(read)
-        self.write = list(write)
-
-    @property
-    def name(self) -> str:
-        # Middleware names must be unique within one agent, and this one runs on several subagents.
-        return f"FolderGuard[{self.agent}]"
-
-    def _denial(self, request: ToolCallRequest) -> ToolMessage | None:
-        tool = request.tool_call["name"]
-        if tool in WRITE_TOOLS:
-            templates, arg = self.write, WRITE_TOOLS[tool]
-        elif tool in READ_TOOLS:
-            templates, arg = self.read + self.write, READ_TOOLS[tool]
-        else:
-            return None
-        context = request.runtime.context if request.runtime else None
-        class_id = getattr(context, "class_id", None)
-        if not class_id:
-            return deny(request, "no class_id in the runtime context")
-        folders = [t.format(class_id=class_id) for t in templates]
-        path = request.tool_call["args"].get(arg) or "/"
-        if any(is_inside(path, folder) for folder in folders):
-            return None
-        where = ", ".join(f + "/" for f in folders) or "no folder"
-        return deny(request, f"the {self.agent} may only {'write' if tool in WRITE_TOOLS else 'read'} in {where}")
-
-    def wrap_tool_call(
-        self,
-        request: ToolCallRequest,
-        handler: Callable[[ToolCallRequest], ToolMessage | Command],
-    ) -> ToolMessage | Command:
-        return self._denial(request) or handler(request)
-
-    async def awrap_tool_call(
-        self,
-        request: ToolCallRequest,
-        handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]],
-    ) -> ToolMessage | Command:
-        return self._denial(request) or await handler(request)

@@ -28,7 +28,8 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel, Field
 
-from agent.folders import SKILLS_READ_ONLY, FolderGuard, class_folder
+from agent.folders import SKILLS_READ_ONLY
+from agent.gate import ToolGate
 from agent.main import AGENTS_MD_READ_ONLY
 from agent.prompts import RESEARCHER_PROMPT
 from agent.search import SearchFn
@@ -110,7 +111,7 @@ def build_researcher(
         "system_prompt": RESEARCHER_PROMPT,
         "tools": [make_web_search_tool(search)],
         "permissions": researcher_permissions(semester),
-        "middleware": [FolderGuard(RESEARCHER_NAME, write=[class_folder(semester, "research")])],
+        "middleware": [ToolGate(RESEARCHER_NAME, semester)],
         "response_format": ToolStrategy(ResearchReport),
     }
     if model is not None:

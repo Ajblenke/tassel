@@ -34,7 +34,8 @@ from langgraph.prebuilt.tool_node import ToolCallRequest
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
-from agent.folders import NO_MATERIALS, SKILLS_MOUNT, SKILLS_READ_ONLY, FolderGuard, class_folder, deny
+from agent.folders import NO_MATERIALS, SKILLS_MOUNT, SKILLS_READ_ONLY, deny
+from agent.gate import ToolGate
 from agent.main import AGENTS_MD_READ_ONLY
 from agent.persona import PersonaFiles, PersonaMiddleware
 from agent.prompts import ARTIST_PROMPT
@@ -143,7 +144,6 @@ def build_artist(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
         semester: The semester folder, such as "fall-2026".
         model: The artist's own model. It decides what goes on the page, so a strong model (D25).
     """
-    artifacts = class_folder(semester, "artifacts")
     spec: dict[str, Any] = {
         "name": ARTIST_NAME,
         "description": ARTIST_DESCRIPTION,
@@ -153,7 +153,7 @@ def build_artist(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
         "permissions": artist_permissions(semester),
         "middleware": [
             PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)),
-            FolderGuard(ARTIST_NAME, read=[ARTIST_SKILLS], write=[artifacts]),
+            ToolGate(ARTIST_NAME, semester),
             SafeHtmlOnly(),
         ],
         "response_format": ToolStrategy(ArtifactReport),

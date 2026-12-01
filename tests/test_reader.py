@@ -72,7 +72,7 @@ def test_reader_cannot_write_even_if_it_asks(uploads):
     before = files_in(uploads)
     _, _, reader = run_reader(uploads, [tool_call("write_file", file_path=f"{MATERIALS}/x.md", content="HACKED"), extracts_reply()])
     assert files_in(uploads) == before
-    # write_file isn't offered; if the model calls it anyway, the folder guard refuses it first.
+    # write_file isn't offered; if the model calls it anyway, the tool gate refuses it first.
     assert any("denied" in text.lower() or "not a valid tool" in text for text in last_tool_results(reader))
 
 

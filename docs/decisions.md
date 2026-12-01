@@ -62,12 +62,13 @@ New decisions get no ID.
 | Agent output | Written directly, with no approval. Memory and `AGENTS.md` are the exception | (D38) |
 | Models | A strong model for the main agent and the artist, a small one for the reader and the researcher | (D25) |
 | Prompts | They move to `prompts/` after the template tool is agreed | (D18) |
+| Subagent defaults | Every subagent gets an explicit tool list and its own tool gate. Deep Agents still adds its file tools, and the gate limits them. Nico | 2026-12-01, issue #11 |
 
 ### Safety
 
 | Topic | Rule | History |
 | --- | --- | --- |
-| Tool gate | Code checks every tool call against a policy table, then allows it, denies it, or asks the student | (D35, layer A) |
+| Tool gate | Code checks every tool call against a policy table, then allows it, denies it, or asks the student. Each agent has its own gate. A call that no row covers is denied. The table is `agent/policy.py` | (D35, layer A); built 2026-12-01 |
 | Write approval | The student approves every memory write and every `AGENTS.md` write, and sees a diff with the source tier and quote | (D35, layer B) |
 | Provenance | Each fact keeps its source. A weak source cannot replace a fact from a stronger source | (D35, layer C) |
 | Replacing an upload | The student is asked and decides. A file from a weaker source cannot replace one from a stronger source, and the student's notes replace only notes. The student may correct the source. Joseph | 2026-12-01 |
@@ -101,11 +102,11 @@ New decisions get no ID.
 | **Terminal app:** which library, and sync or async SQLite? | Joseph, with Nico | Terminal app | W1, W2, S1 |
 | **Commands and skills (proposal by Joseph, 2026-12-01):** build the features as commands in the harness, and share them as skills that other harnesses can install (`npx skills`)? Which safety rules hold in a harness that lacks our tool gate? | Both | Terminal app | None |
 | **After an upload (proposal by Joseph, 2026-12-01):** offer a short menu of assignments and topics instead of a list of facts? How does the student still approve each memory write? | Both | Write approval | None |
+| **Approval prompt:** the tool gate's "ask" pauses the turn with LangChain's `ToolApprovalRequest` (`type`, `tool_call_id`, `name`, `args`, `description`), and takes `approve`, or `reject` with a message. Does the terminal app use this shape, also for memory and `AGENTS.md` proposals? Proposal by Nico, 2026-12-01 | Both | Terminal app, write approval | W2 |
 | **SQLite file:** where is it by default, and do the memory tables share its connection? | Both | Fact memory | S2, S3 |
 | **Intake:** which file types, and one model call per file? Are private Google Docs and Notion pages supported? | Joseph | Intake | C1, C2, Q4 |
 | **Evaluation:** which AgentDojo suites and which numbers? Does the synthetic class also run? Which providers? | Joseph; both for providers | Evaluation | E1, E2, Q8 |
 | **Persona size:** what size limit applies to `AGENTS.md`? | Both | `AGENTS.md` merge | A6 |
-| **Subagent defaults:** does every subagent get an explicit tool list and every safety middleware? | Nico | Tool gate | Issue #11 |
 | **Web links:** may the main agent open a link that the student pastes? | Nico | None | P2 |
 | **Fact checks:** may a second source flag a change to a strong fact? Do dates and weights get an extra check? | Joseph | None | C6, C7 |
 | **Template tool:** Jinja2 or LangChain templates? | Both | Prompt move | PC1 |
