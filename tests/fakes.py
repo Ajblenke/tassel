@@ -12,10 +12,12 @@ class ScriptedChatModel(BaseChatModel):
     """Returns the scripted replies in order, then "ok", and keeps every request it got.
 
     `calls[i]` is the list of messages sent on call i; `calls[i][0]` is the system message.
+    `tool_names` holds the names of the tools offered each time tools were bound.
     """
 
     replies: list[AIMessage] = Field(default_factory=list)
     calls: list[list[BaseMessage]] = Field(default_factory=list)
+    tool_names: list[list[str]] = Field(default_factory=list)
 
     @property
     def _llm_type(self) -> str:
@@ -27,7 +29,8 @@ class ScriptedChatModel(BaseChatModel):
         return ChatResult(generations=[ChatGeneration(message=reply)])
 
     def bind_tools(self, tools: Any, **kwargs: Any) -> "ScriptedChatModel":
-        # The fake ignores tools; tests script tool calls directly in `replies`.
+        # The fake only records the tool names; tests script tool calls directly in `replies`.
+        self.tool_names.append([t["name"] if isinstance(t, dict) else t.name for t in tools])
         return self
 
     def system_text(self, call: int) -> str:

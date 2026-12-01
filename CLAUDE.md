@@ -27,7 +27,7 @@ To chat with the main agent in the terminal (real model, costs API credits):
 .venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents
 ```
 
-Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, and `tests/fakes.py` has the scripted fake model the tests use.
+Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/researcher.py` builds the deep researcher subagent, and `tests/fakes.py` has the scripted fake model the tests use.
 Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own commit.
 
 ## Where the current plan lives
