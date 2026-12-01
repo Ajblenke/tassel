@@ -20,20 +20,15 @@ It has no tool to open a URL, so it can't follow links found in uploads (D24).
 """
 
 import json
-import posixpath
-from collections.abc import Awaitable, Callable
 from typing import Any
 
 from deepagents import FilesystemPermission, SubAgent
-from langchain.agents.middleware import AgentMiddleware
 from langchain.agents.structured_output import ToolStrategy
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import ToolMessage
 from langchain_core.tools import BaseTool, tool
-from langgraph.prebuilt.tool_node import ToolCallRequest
-from langgraph.types import Command
 from pydantic import BaseModel, Field
 
+from agent.folders import SKILLS_READ_ONLY, FolderGuard, class_folder
 from agent.main import AGENTS_MD_READ_ONLY
 from agent.prompts import RESEARCHER_PROMPT
 from agent.search import SearchFn
@@ -46,11 +41,6 @@ RESEARCHER_DESCRIPTION = (
     "It returns a short answer with the source URL for each claim. "
     "It cannot see the class's uploaded files, so put any needed context in the task."
 )
-
-# The built-in file tools and the argument that holds the path in each.
-_FILE_TOOLS = {"ls": "path", "read_file": "file_path", "write_file": "file_path", "edit_file": "file_path",
-               "delete": "file_path", "glob": "path", "grep": "path"}
-
 
 class Finding(BaseModel):
     """One claim and where it came from."""
@@ -88,64 +78,6 @@ def make_web_search_tool(search: SearchFn, max_results: int = 5) -> BaseTool:
     return web_search
 
 
-def research_folder(semester: str, class_id: str) -> str:
-    """The one folder the researcher may use, as a path inside the sandbox."""
-    return f"/{semester}/{class_id}/research"
-
-
-class ClassResearchFolderOnly(AgentMiddleware):
-    """Denies file tool calls outside `/<semester>/<class_id>/research/`.
-
-    The Deep Agents `permissions` rules are fixed when the agent is built, so they can only say
-    "some class's research folder". This middleware reads `class_id` from the runtime context,
-    so a researcher working for one class can't read or write another class's notes.
-    """
-
-    def __init__(self, semester: str) -> None:
-        super().__init__()
-        self.semester = semester
-
-    def _denial(self, request: ToolCallRequest) -> ToolMessage | None:
-        name = request.tool_call["name"]
-        if name not in _FILE_TOOLS:
-            return None
-        context = request.runtime.context if request.runtime else None
-        class_id = getattr(context, "class_id", None)
-        if not class_id:
-            return self._deny(request, "no class_id in the runtime context")
-        allowed = research_folder(self.semester, class_id)
-        raw = request.tool_call["args"].get(_FILE_TOOLS[name]) or "/"
-        # Normalize "..", "//" and case, so "/x/research/../materials" and "/X/Research" are judged by where they lead.
-        # Strip leading slashes first: normpath keeps a leading "//" as it is.
-        path = posixpath.normpath("/" + str(raw).replace("\\", "/").lstrip("/")).lower()
-        if path == allowed.lower() or path.startswith(allowed.lower() + "/"):
-            return None
-        return self._deny(request, f"the researcher may only use {allowed}/")
-
-    @staticmethod
-    def _deny(request: ToolCallRequest, reason: str) -> ToolMessage:
-        return ToolMessage(
-            content=f"Error: permission denied: {reason}.",
-            tool_call_id=request.tool_call["id"],
-            name=request.tool_call["name"],
-            status="error",
-        )
-
-    def wrap_tool_call(
-        self,
-        request: ToolCallRequest,
-        handler: Callable[[ToolCallRequest], ToolMessage | Command],
-    ) -> ToolMessage | Command:
-        return self._denial(request) or handler(request)
-
-    async def awrap_tool_call(
-        self,
-        request: ToolCallRequest,
-        handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]],
-    ) -> ToolMessage | Command:
-        return self._denial(request) or await handler(request)
-
-
 def researcher_permissions(semester: str) -> list[FilesystemPermission]:
     """Static path rules for the built-in file tools. First match wins.
 
@@ -153,6 +85,7 @@ def researcher_permissions(semester: str) -> list[FilesystemPermission]:
     """
     return [
         AGENTS_MD_READ_ONLY,
+        SKILLS_READ_ONLY,
         FilesystemPermission(operations=["read", "write"], paths=[f"/{semester}/*/research", f"/{semester}/*/research/**"]),
         FilesystemPermission(operations=["read", "write"], paths=["/**"], mode="deny"),
     ]
@@ -177,7 +110,7 @@ def build_researcher(
         "system_prompt": RESEARCHER_PROMPT,
         "tools": [make_web_search_tool(search)],
         "permissions": researcher_permissions(semester),
-        "middleware": [ClassResearchFolderOnly(semester)],
+        "middleware": [FolderGuard(RESEARCHER_NAME, write=[class_folder(semester, "research")])],
         "response_format": ToolStrategy(ResearchReport),
     }
     if model is not None:
