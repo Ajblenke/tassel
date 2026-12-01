@@ -148,7 +148,7 @@ What the runtime will need soon (proposal):
 - F2. **Conflict to settle:** memory-design rules 2 and 4 say every write to a class folder goes on a git branch and merges after approval.
   The main agent today writes files directly (a test writes `notes.md`).
   Options: (a) agent output such as `artifacts/` and `research/` sits outside the git-tracked class repo, so no approval is needed; (b) agent writes go on a branch too, and the student approves them; (c) only some folders need approval.
-  Status 2026-12-01: the researcher and artist are built as in (a): they write `research/` and `artifacts/` directly, with no approval. Still open.
+  Answered 2026-12-01 (D38): kept as built, so agents write their own output directly, with no branch and no approval. Memory and `AGENTS.md` writes still need approval (D35 B).
 - F3. Are class IDs slugs like `designing-ai-agents`? The persona middleware only accepts lowercase letters, digits, and hyphens.
 - F4. Who creates the semester `AGENTS.md`, and from what?
 
@@ -165,7 +165,7 @@ Draft for the agents decided so far (D13 to D15, D32).
 | Tool | Main agent | Reader | Researcher | Artist | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Read class files (`ls`, `read_file`, `glob`, `grep`) | allow, except `materials/` | its class's `materials/` only | its class's `research/` only | its class's `artifacts/` and `/skills/artist/` | Built. Only the reader sees upload text (D23, D32) |
-| Write files in the class folder | see F2 | none; the write tools are not offered | its class's `research/` only | `.html` in its class's `artifacts/` only | Built. Deep Agents `permissions`, plus `FolderGuard` (`agent/folders.py`), which checks `class_id` |
+| Write files in the class folder | allow, except the protected files below (D38) | none; the write tools are not offered | its class's `research/` only | `.html` in its class's `artifacts/` only | Built. Deep Agents `permissions`, plus `FolderGuard` (`agent/folders.py`), which checks `class_id` |
 | Artist pages | | | | no scripts, forms, event handlers, or remote loads; must keep the Content-Security-Policy line | Built (`agent/artist.py`, D33) |
 | Write, edit, or delete any `AGENTS.md` | deny | deny | deny | deny | Built |
 | Write the shipped skills (`/skills/`) | deny | deny | deny | deny | Built |

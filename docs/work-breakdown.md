@@ -202,7 +202,7 @@ What initialization creates for each class.
 
 Tickets:
 - [ ] Write `docs/folder-init.md` from #10 section 3 and memory-design section 5.
-- [ ] Answer F1 (one sandbox per student?) and F2 (which folders are git-tracked and need approval?).
+- [ ] Answer F1 (one sandbox per student?). F2 is answered: agent output needs no approval (D38).
 
 ## 12. Synthetic data and stub agent
 
