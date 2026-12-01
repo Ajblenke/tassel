@@ -39,6 +39,11 @@ def main() -> None:
     parser.add_argument("--student", default="student-1")
     args = parser.parse_args()
 
+    try:
+        context = Context(student_id=args.student, class_id=args.class_id)
+    except ValueError as error:
+        parser.error(str(error))
+
     load_dotenv()
     sandbox = args.sandbox.resolve()
     # D25: the main agent and the artist decide, so a strong model; the reader and researcher collect, so a small one.
@@ -49,7 +54,6 @@ def main() -> None:
         build_artist(sandbox, args.semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-4o")),
     ]
     agent = build_main_agent(model, sandbox, args.semester, subagents=subagents)
-    context = Context(student_id=args.student, class_id=args.class_id)
     config = {"configurable": {"thread_id": thread_id_for(context)}}
 
     print(f"Chatting about {args.class_id} with {model}. Empty line to quit.")
