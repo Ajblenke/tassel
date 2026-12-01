@@ -9,7 +9,15 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from deepagents import FilesystemPermission, SubAgent, create_deep_agent
+from deepagents import (
+    FilesystemPermission,
+    GeneralPurposeSubagentProfile,
+    HarnessProfile,
+    SubAgent,
+    create_deep_agent,
+    register_harness_profile,
+)
+from deepagents._models import get_model_provider, resolve_model
 from deepagents.backends import FilesystemBackend
 from langchain_core.language_models import BaseChatModel
 from langgraph.checkpoint.memory import InMemorySaver
@@ -27,6 +35,22 @@ from agent.prompts import BASE_RULES
 AGENTS_MD_READ_ONLY = FilesystemPermission(
     operations=["write"], paths=["/**/[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]"], mode="deny"
 )
+
+
+def _without_general_purpose_subagent(model: str | BaseChatModel) -> BaseChatModel:
+    """Turn off Deep Agents' default `general-purpose` subagent for this model's provider (A4/P1).
+
+    That subagent has the main agent's file tools but no class persona and no rules of its own.
+    The only switch in deepagents 0.7.41 is a harness profile, registered per provider
+    for the whole process. The two helpers come from a private module, so a version
+    bump may move them; the tests catch that.
+    """
+    resolved = resolve_model(model)
+    provider = get_model_provider(resolved)
+    if not provider:
+        raise ValueError(f"Can't tell the provider of {resolved!r}, so the general-purpose subagent can't be turned off.")
+    register_harness_profile(provider, HarnessProfile(general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)))
+    return resolved
 
 
 def thread_id_for(context: Context) -> str:
@@ -52,7 +76,7 @@ def build_main_agent(
         checkpointer: Where threads are saved. In memory by default; MongoDB later (D3).
     """
     return create_deep_agent(
-        model=model,
+        model=_without_general_purpose_subagent(model),
         system_prompt=BASE_RULES,
         middleware=[PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester))],
         subagents=list(subagents) or None,

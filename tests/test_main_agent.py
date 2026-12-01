@@ -115,3 +115,20 @@ def test_agent_cannot_read_outside_the_sandbox(sandbox, tmp_path_factory):
     model = ScriptedChatModel(replies=[tool_call("read_file", file_path=f"/../{outside.parent.name}/secret.txt")])
     result = ask(build_main_agent(model, sandbox, SEMESTER), "read it")
     assert not any("SECRET" in text for text in tool_results(result))
+
+
+def test_no_task_tool_without_subagents(sandbox):
+    # Deep Agents' default general-purpose subagent is turned off (A4/P1), so with no
+    # subagents of our own the main agent has nothing to delegate to.
+    model = ScriptedChatModel()
+    ask(build_main_agent(model, sandbox, SEMESTER), "hi")
+    assert "task" not in model.tool_names[0]
+
+
+def test_general_purpose_subagent_cannot_be_called(sandbox):
+    # The test researcher spec is enough to make the task tool appear.
+    researcher = {"name": "researcher", "description": "test", "system_prompt": "test", "tools": []}
+    model = ScriptedChatModel(replies=[tool_call("task", description="do it", subagent_type="general-purpose")])
+    result = ask(build_main_agent(model, sandbox, SEMESTER, subagents=[researcher]), "hi")
+    assert "task" in model.tool_names[0]
+    assert any("does not exist" in text for text in tool_results(result))
