@@ -30,8 +30,18 @@ The folder layout each class gets will have its own spec; paths here are example
 | D16 | How the artist gets the class persona | By code: `class_id` in the runtime context reaches every subagent, and the artist runs the same persona middleware as the main agent | Doesn't depend on the main agent remembering to pass it; easy to test | 2026-11-24 |
 | D17 | Who writes `AGENTS.md` | The student does not write it by hand. The main agent proposes the slots of a template (tone, examples, focus topics) through `propose_persona_change`; code renders the template, code checks the result, and the merge step writes the file. No agent writes the file directly (D14) | Easier setup for the student; the template keeps the section order and safety rules fixed. Proposed by Joseph on #9, accepted by Nico | 2026-11-24 |
 | D18 | When agent prompts move to `prompts/` | In a follow-up pull request after PC1 (template tool) is agreed, not in the persona and main agent pull requests | Keeps those pull requests small; see `docs/prompt-conventions.md` | 2026-11-24 |
+| D19 | Student and class identity | `student_id` and `class_id` are stored as separate fields, never only joined in one key. A class can have many students; each person has exactly one student record, so no one gets two accounts. The `student_id` comes from the transcript and the student's webapp profile at setup | Lets us query, check, and delete one student's data, and stops duplicate accounts. Decided by Joseph on 2026-11-28 | 2026-11-28 |
 | D20 | Interface | A terminal app (TUI) instead of a webapp. The agent stays built on LangChain Deep Agents (D13) | Proposed by Joseph as part of PR1 on `claude/funny-dijkstra-eci15r`, accepted by Nico. Only the interface part of PR1 is decided here; SQLite storage and the JSON Lines audit log are still open | 2026-12-01 |
 | D21 | How work reaches main | Push straight to main with no pull requests, and fix problems in later commits. Run the tests before each push; each person reads the other's new commits | Joseph's call on 2026-12-01, to ship faster before the 2026-12-08 deadline | 2026-12-01 |
+
+### Proposals not yet decided
+
+A proposal becomes a D row once Joseph and Nico both agree.
+The interface part of PR1 is now D20; the rest is still open.
+
+| # | Proposal | Would change | Why | Proposed |
+| --- | --- | --- | --- | --- |
+| PR1 | Run as a local terminal app (TUI) instead of a webapp. Store checkpoints, facts, edges, sources and approvals in one local SQLite file. Write every tool call to a local JSON Lines audit log, one line per call, that can be opened in a spreadsheet and annotated | D3 (MongoDB Atlas), D10 (nothing touches the student's computer), D19 (webapp profile), the webapp piece, T2 and F1 in `contracts.md` | Each student's data stays on their own machine, with no server to host or secure. One install is one student. Model calls still send text to OpenAI. The sandbox folder now sits on the student's laptop, so the file-tool limits and having no shell tool matter more. Borrowed from Codewhale (formerly DeepSeek-TUI), not used as a dependency: install straight from the GitHub repo, and a log that records approvals and failures as well as successful calls | Joseph, 2026-12-01 |
 
 ## 2. Open questions
 
