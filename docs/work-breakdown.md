@@ -139,6 +139,9 @@ Tickets, once decided:
 - [x] Text extraction for Markdown, plain text and PDF (`intake/extract.py`).
 - [x] Reject symlinks on upload, and never write outside the class folder.
 - [x] Checks on the extracted text (`intake/lint.py`).
+- [x] A weaker source cannot replace a stronger one (`intake/authority.py`).
+- [ ] A new version keeps the path of the file it replaces.
+- [ ] Write the source and level at the top of each stored Markdown file, so the reader can see them.
 - [ ] Put `course add` in the terminal app, with the menu and Save, Review, or Skip.
 - [ ] Call `quote_in_text` from the fact pipeline.
 - [ ] Tune the check limits on the synthetic files.
@@ -151,14 +154,13 @@ Tickets, once decided:
 2. Check: run `.venv/bin/pytest`.
 3. Try it: `.venv/bin/course check <file>` saves nothing.
    `.venv/bin/course add --sandbox <folder> --semester fall-2026` needs `<folder>/fall-2026/<class>/` and a `--db` outside `<folder>`.
-4. Agree with Nico on the filing proposal in [decisions.md](decisions.md#open-questions), then merge `intake` into main.
+4. Merge `intake` into main. Nico agreed to the filing proposal on 2026-12-01.
 
 Known limits:
 - The hidden-text check also fires on white text in a dark box, so it only warns.
 - There is no dictionary check and no OCR.
 - The old Markdown leaves `materials/` when a new version replaces it; the record in SQLite and the original file stay.
 - The original file is kept in `originals/` beside the database, outside the sandbox.
-  This is a starting choice until the filing question is decided.
 - Tables use pypdf's plain text. Docling is the next thing to test.
 
 Decision questions:

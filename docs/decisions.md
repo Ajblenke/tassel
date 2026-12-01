@@ -30,6 +30,7 @@ New decisions get no ID.
 | Where it runs | On the student's computer | 2026-12-01, with local SQLite |
 | Setup | The student uploads a transcript, then all syllabi | (D2) |
 | Intake | Files enter only when the student uploads them. Nothing scans folders or runs in the background | (D9) |
+| Filing | An upload is converted to Markdown once and checked by code. An agent is called only when a check cannot decide. The original is kept as evidence, outside the sandbox. Both | 2026-12-01 |
 | Scope for 2026-12-08 | Upload intake, facts and glossary, topic graph and relevance, persona switch | (D7) |
 | Blackboard | Not used | (D1) |
 | Test data | Synthetic | (D11) |
@@ -69,6 +70,8 @@ New decisions get no ID.
 | Tool gate | Code checks every tool call against a policy table, then allows it, denies it, or asks the student | (D35, layer A) |
 | Write approval | The student approves every memory write and every `AGENTS.md` write, and sees a diff with the source tier and quote | (D35, layer B) |
 | Provenance | Each fact keeps its source. A weak source cannot replace a fact from a stronger source | (D35, layer C) |
+| Replacing an upload | The student is asked and decides. A file from a weaker source cannot replace one from a stronger source, and the student's notes replace only notes. The student may correct the source. Joseph | 2026-12-01 |
+| New version of an upload | It keeps the path of the file it replaces. Joseph. Not built yet | 2026-12-01 |
 | Policy table | Nico fills in the agents and tools, and Joseph checks each row | (D41) |
 | Denied tool call | The model gets an error result, and the turn continues | (D42) |
 | Upload text and the tool-call record | No flag says that a turn read upload text | (D39) |
@@ -97,7 +100,6 @@ New decisions get no ID.
 | **Sandbox:** are folder limits and no shell enough on the student's computer, or is a container needed? One sandbox per student or per install? Who makes the semester `AGENTS.md`? | Both | Folder initialization | PR1 (sandbox part), D10, F1, F3, F4 |
 | **Terminal app:** which library, and sync or async SQLite? | Joseph, with Nico | Terminal app | W1, W2, S1 |
 | **Commands and skills (proposal by Joseph, 2026-12-01):** build the features as commands in the harness, and share them as skills that other harnesses can install (`npx skills`)? Which safety rules hold in a harness that lacks our tool gate? | Both | Terminal app | None |
-| **Filing (proposal by Joseph, 2026-12-01):** convert uploads to Markdown once, run deterministic checks on the result, and call an agent only when a check cannot decide? Is the original kept as evidence? A first version is on branch `intake` | Both | Intake | None |
 | **After an upload (proposal by Joseph, 2026-12-01):** offer a short menu of assignments and topics instead of a list of facts? How does the student still approve each memory write? | Both | Write approval | None |
 | **SQLite file:** where is it by default, and do the memory tables share its connection? | Both | Fact memory | S2, S3 |
 | **Intake:** which file types, and one model call per file? Are private Google Docs and Notion pages supported? | Joseph | Intake | C1, C2, Q4 |

@@ -28,7 +28,7 @@ To chat with the main agent in the terminal (real model, costs API credits):
 ```
 
 To file a course document (no model call): `.venv/bin/course add --sandbox path/to/sandbox --semester fall-2026`; `course check <file>` runs the checks only.
-`intake/` holds it: `extract.py`, `lint.py`, `match.py`, `store.py`, and `cli.py`.
+`intake/` holds it: `extract.py`, `lint.py`, `match.py`, `authority.py`, `store.py`, and `cli.py`.
 Chats are saved in `course-assistant.sqlite` (change it with `--db`), which must be outside the sandbox.
 
 Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/folders.py` limits which folders each may use, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/skills/artist/` holds the artist's page templates, and `tests/fakes.py` has the scripted fake model the tests use.

@@ -6,6 +6,7 @@ import sqlite3
 import pytest
 
 from intake import cli, store
+from intake.authority import SOURCES, can_replace
 from intake.extract import Document, IntakeError, extract
 from intake.lint import lint, quote_in_text
 from intake.match import guess_class, normalize_name, similarity, verdict
@@ -158,6 +159,18 @@ def test_class_guess_needs_exactly_one_hit():
     assert guess_class("hw.pdf", "nothing", classes) is None
 
 
+# Authority
+
+def test_which_source_may_replace_which():
+    allowed = {(new, old) for new in SOURCES for old in SOURCES if can_replace(new, old)}
+    assert allowed == {
+        ("professor", "professor"), ("professor", "course"), ("professor", "student"), ("professor", "unknown"),
+        ("course", "course"), ("course", "student"), ("course", "unknown"),
+        ("student", "student"),
+        ("unknown", "unknown"),
+    }
+
+
 # Storing
 
 def test_save_stores_text_record_and_original(library, outside):
@@ -194,6 +207,15 @@ def test_replace_must_stay_in_the_class(library, outside):
     library.save(extract(make(outside, "hw3.md", HW3)), "linear-algebra", "course")
     with pytest.raises(IntakeError, match="not in this class"):
         library.save(extract(make(outside, "b.md", "Other text entirely.")), CLASS, "course", replaces=1)
+
+
+@pytest.mark.parametrize("old, new", [("professor", "unknown"), ("course", "student"), ("unknown", "student")])
+def test_save_refuses_a_replacement_the_source_does_not_allow(library, outside, old, new):
+    library.save(extract(make(outside, "hw3.md", HW3)), CLASS, old)
+    with pytest.raises(IntakeError, match="can't replace"):
+        library.save(extract(make(outside, "hw3 v2.md", HW3 + "Due Dec 20.")), CLASS, new, replaces=1)
+    assert [r["name"] for r in library.active(CLASS)] == ["hw3.md"]
+    assert [p.name for p in (library.sandbox / SEMESTER / CLASS / "materials").iterdir()] == ["hw3.md"]
 
 
 def test_same_name_never_overwrites_and_instruction_names_change(library, outside):
@@ -239,6 +261,47 @@ def test_add_asks_for_class_source_and_version(sandbox, outside, monkeypatch, ca
     run(sandbox, outside, "list")
     listed = capsys.readouterr().out.splitlines()[-1]
     assert "hw3 v2.md" in listed and "level 2" in listed
+
+
+def add_weaker(sandbox, outside, monkeypatch, answers, source="unknown"):
+    """File a homework from the course, then a changed copy of it from a weaker source."""
+    flags = ["--class", CLASS, "--source"]
+    assert run(sandbox, outside, "add", str(make(outside, "hw3.md", HW3)), *flags, "course") == 0
+    given = iter(answers)
+    monkeypatch.setattr("builtins.input", lambda *_: next(given))
+    return run(sandbox, outside, "add", str(make(outside, "hw3 v2.md", HW3 + "Due Dec 20.")), *flags, source)
+
+
+def listed(sandbox, outside, capsys):
+    capsys.readouterr()
+    run(sandbox, outside, "list")
+    return [line.split("  ", 2)[2] for line in capsys.readouterr().out.splitlines()]
+
+
+@pytest.mark.parametrize("source", ["unknown", "student"])
+def test_weaker_file_is_not_added_by_default(sandbox, outside, monkeypatch, capsys, source):
+    assert add_weaker(sandbox, outside, monkeypatch, [""], source) == 1
+    out = capsys.readouterr().out
+    assert "can't replace hw3.md" in out and "Yes, it replaces" not in out
+    assert listed(sandbox, outside, capsys) == ["hw3.md  source: course (level 2)"]
+
+
+def test_student_can_add_a_weaker_file_as_a_different_document(sandbox, outside, monkeypatch, capsys):
+    assert add_weaker(sandbox, outside, monkeypatch, ["2"]) == 0
+    assert len(listed(sandbox, outside, capsys)) == 2
+
+
+def test_student_can_correct_the_source_and_then_replace(sandbox, outside, monkeypatch, capsys):
+    assert add_weaker(sandbox, outside, monkeypatch, ["3", "1", "2"]) == 0
+    assert listed(sandbox, outside, capsys) == ["hw3 v2.md  source: professor (level 1)"]
+
+
+def test_replaces_flag_cannot_skip_the_source_rule(sandbox, outside, capsys):
+    flags = ["--class", CLASS, "--source"]
+    run(sandbox, outside, "add", str(make(outside, "hw3.md", HW3)), *flags, "course")
+    path = str(make(outside, "hw3 v2.md", HW3 + "Due Dec 20."))
+    assert run(sandbox, outside, "add", path, *flags, "unknown", "--replaces", "1") == 2
+    assert listed(sandbox, outside, capsys) == ["hw3.md  source: course (level 2)"]
 
 
 def test_problems_default_to_not_added(sandbox, outside, monkeypatch):

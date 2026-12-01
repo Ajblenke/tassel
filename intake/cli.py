@@ -6,10 +6,11 @@ import sys
 import unicodedata
 from pathlib import Path
 
+from intake.authority import SOURCES, can_replace
 from intake.extract import Document, IntakeError, extract
 from intake.lint import Finding, lint
 from intake.match import guess_class
-from intake.store import SOURCES, Library
+from intake.store import Library, Match
 
 
 def safe(text: str) -> str:
@@ -50,6 +51,33 @@ def choose(question: str, options: list[str], default: int | None = None) -> int
         print("Type one of the numbers.")
 
 
+def choose_source() -> str:
+    labels = ["The professor's own channel", "Course material", "Your own notes", "Not sure"]
+    return list(SOURCES)[choose("Where is it from?", labels, 3)]
+
+
+def settle_version(matches: list[Match], source: str) -> tuple[str, int | None] | None:
+    """Ask what the new file is. Returns its source and the upload it replaces, or None to not add it."""
+    while True:
+        allowed = [m for m in matches if can_replace(source, m.source)]
+        blocked = [m for m in matches if not can_replace(source, m.source)]
+        replace = [f"Yes, it replaces {m.name} ({m.score:.0%} the same)" for m in allowed]
+        if not blocked:
+            question = "This looks like a file you already added. Is it a new version?"
+            picked = choose(question, ["No, it is a new document", *replace])
+            return source, allowed[picked - 1].id if picked else None
+        for m in blocked:
+            print(safe(f"A file from source {source} can't replace {m.name} (source: {m.source}, {m.score:.0%} the same)."))
+        options = ["Don't add it", "Add it as a different document", "The source is wrong, choose again", *replace]
+        picked = choose("What should happen?", options, 0)
+        if picked == 0:
+            return None
+        if picked == 2:
+            source = choose_source()
+            continue
+        return source, allowed[picked - 3].id if picked > 2 else None
+
+
 def add(args: argparse.Namespace, library: Library, doc: Document, findings: list[Finding]) -> int:
     show(findings)
     if any(f.level == "stop" for f in findings):
@@ -69,15 +97,14 @@ def add(args: argparse.Namespace, library: Library, doc: Document, findings: lis
     if name := library.duplicate(doc, class_id):
         print(f"Already added as {safe(name)}.")
         return 0
-    replaces = args.replaces
+    source, replaces = args.source or choose_source(), args.replaces
     matches = library.matches(doc, class_id)
     if matches and replaces is None and not args.new:
-        options = ["No, it is a new document"] + [f"Yes, it replaces {m.name} ({m.score:.0%} the same)" for m in matches]
-        picked = choose("This looks like a file you already added. Is it a new version?", options)
-        replaces = matches[picked - 1].id if picked else None
-    source = args.source or list(SOURCES)[
-        choose("Where is it from?", ["The professor's own channel", "Course material", "Your own notes", "Not sure"], 3)
-    ]
+        settled = settle_version(matches, source)
+        if settled is None:
+            print("Not added.")
+            return 1
+        source, replaces = settled
     target = library.save(doc, class_id, source, replaces=replaces)
     print(f"Added {safe(doc.name)} to {class_id}: {len(doc.pages)} page(s), {target.relative_to(library.sandbox).as_posix()}")
     return 0

@@ -10,12 +10,10 @@ from pathlib import Path
 
 from agent.context import CLASS_ID, Context
 from agent.storage import check_db_path
+from intake.authority import SOURCES, can_replace
 from intake.extract import Document, IntakeError
 from intake.lint import Finding, lint
 from intake.match import normalize_name, similarity, verdict
-
-# The student picks a source; code sets the level (memory-design 7.1). The text never does.
-SOURCES = {"professor": 1, "course": 2, "student": 3, "unknown": 4}
 
 # Names that some agent harnesses load as instructions.
 INSTRUCTION_NAMES = {"agents", "claude", "gemini", "skill", "copilot-instructions"}
@@ -45,6 +43,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uploads_active
 class Match:
     id: int
     name: str
+    source: str
     score: float
     verdict: str
 
@@ -94,7 +93,7 @@ class Library:
             score = similarity(doc.text, row["text"])
             kind = verdict(normalize_name(doc.name) == normalize_name(row["name"]), score)
             if kind != "new":
-                found.append(Match(row["id"], row["name"], score, kind))
+                found.append(Match(row["id"], row["name"], row["source"], score, kind))
         return sorted(found, key=lambda m: -m.score)
 
     def save(self, doc: Document, class_id: str, source: str, *, replaces: int | None = None) -> Path:
@@ -121,6 +120,8 @@ class Library:
                     old = con.execute(f"SELECT * FROM uploads WHERE {where} AND id=?", (*key, replaces)).fetchone()
                     if old is None:
                         raise IntakeError("The upload to replace is not in this class.")
+                    if not can_replace(source, old["source"]):
+                        raise IntakeError(f"A file from source {source} can't replace {old['name']} (source: {old['source']}).")
                 target = self._free_path(folder, doc.name)
                 self.originals.mkdir(parents=True, exist_ok=True)
                 original = self.originals / f"{doc.sha256}{doc.suffix}"
