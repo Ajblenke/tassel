@@ -47,7 +47,7 @@ Settled since then: intake is upload only (no Downloads scanning, no scheduler, 
 | --- | --- |
 | Runtime: main agent loop, persona switching, subagents, their permissions and models | Nico |
 | Safety and memory: tool gate, write approvals, provenance, fact memory, folder initialization, tests, synthetic data | Joseph |
-| Terminal interface (D20, replaces the webapp) | Both |
+| Terminal interface (D20, replaces the webapp) | Joseph (D44) |
 
 The agent architecture is Nico's decision.
 Settled on 2026-11-24 (D13 to D15 in `docs/memory-design.md`): Deep Agents as the harness, one thread per class for persona switching, and the deep researcher and artist as the first subagents.
@@ -59,7 +59,7 @@ Folder initialization will get its own spec; paths in the docs are examples.
 ## Stack choices so far
 
 - Python with LangChain/LangGraph; cheap older OpenAI models (e.g. GPT-4o) during development.
-- MongoDB Atlas for checkpoints, facts, edges, sources, intake queue, approvals.
+- One local SQLite file for checkpoints, facts, edges, sources, intake queue, approvals (D43, replaces MongoDB Atlas).
 - Defense (D35 to D37): a tool gate in LangChain middleware, student approval for memory and `AGENTS.md` writes, and provenance tiers, on top of the runtime's folder permissions and quarantined reader. No safeagents, no classifier. Evaluated on AgentDojo.
 - Per-class `AGENTS.md` files layer: a semester-level file sets conventions, a class-level file takes priority.
 

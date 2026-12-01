@@ -60,7 +60,8 @@ class ToolResultRecord(TypedDict):
 - T1. Should safeagents also get `agent` and `class_id` (for example as request headers), or is middleware enough for those checks?
   We have not checked whether safeagents can read custom headers; this is a guess to verify.
 - T2. Where are records stored: MongoDB, LangSmith traces, or both?
-- T3. Does a `denied` result go back to the model as an error message (current behavior in the main agent pull request), or stop the turn?
+  Update 2026-12-01: LangSmith is out (D28) and the store is local SQLite (D43).
+- T3. ~~Does a `denied` result go back to the model as an error message (current behavior in the main agent pull request), or stop the turn?~~ Answered 2026-12-01: it goes back to the model as an error, and the turn goes on (D42).
 
 ## 2. Memory API
 

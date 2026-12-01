@@ -24,7 +24,7 @@ The order below puts the pieces that block others first.
 | --- | --- | --- | --- | --- |
 | 1 | Contracts | Both | Done (#10) | Joseph is simplifying some choices; see PR1 in `memory-design.md` |
 | 2 | Main agent and persona | Nico | Done (#8, #9) | None |
-| 3 | Subagents: researcher and artist | Nico | Blocked | 1 (permissions table), D15 details |
+| 3 | Subagents: reader, researcher and artist | Nico | Done (D32, D33) | None |
 | 4 | Tool gate (`wrap_tool_call` policy), D35 A | Both | Ready | None; B1 to B3 answered by D23 to D25 |
 | 5 | ~~Firewall (safeagents)~~ | Joseph | Dropped by D37 | None |
 | 6 | Intake | Joseph | Blocked | 11, decision C1 |
@@ -35,8 +35,8 @@ The order below puts the pieces that block others first.
 | 11 | Folder initialization spec | Joseph | Ready to write | F1 to F4 in #10 |
 | 12 | Synthetic data and stub agent | Joseph | Data built, not pushed; stub blocked | 1 (tool-call shape) for the stub |
 | 13 | Evaluation harness | Joseph | Blocked | 12, decision E1 |
-| 14 | Webapp, or a TUI under proposal PR1 | Both | Not started | Proposal PR1, decision W1 |
-| 15 | Checkpointer (MongoDB, or SQLite under PR1) | Nico | Blocked | Proposal PR1 |
+| 14 | Terminal app (D20) | Joseph (D44) | Not started | None |
+| 15 | Checkpointer (SQLite, D43) | Nico | Ready | None |
 | 16 | Prompt templates (`prompts/`) | Both | Blocked | PC1, D18 |
 
 ## Housekeeping found on 2026-11-28
@@ -58,6 +58,7 @@ Tickets:
 
 Decision questions:
 - A1. Should `ToolCallRecord` say whether the turn has read upload text (a taint flag), so the tool gate and the judge can act on it? The report (decision question 5) found taint tracking held best against adaptive attacks.
+  Answered 2026-12-01: no flag (D39).
 - A2. Should a `propose_fact` call carry its source tier and quote, so a judge can see them? safeagents' judge never sees tool results (report, decision question 8).
 
 ## 2. Main agent and persona (#8, #9)
@@ -66,11 +67,12 @@ Built by Nico: persona middleware, main agent, per-class threads, read-only `AGE
 
 Tickets:
 - [x] Fix the case bypass in the `AGENTS.md` deny rule (see the #9 review).
-- [ ] Validate `student_id` the way `class_id` is validated, before it becomes a folder name or thread key.
+- [x] Validate `student_id` the way `class_id` is validated, before it becomes a folder name or thread key.
 - [x] Merge #8, then #9.
 
 Decision questions:
 - A3. Under D14, `AGENTS.md` sits in the system prompt, which OpenAI treats as top authority. Can any text that came from an upload ever reach it (report, decision question 10)?
+  Answered 2026-12-01: only through a proposal the student approves (D40).
 - A4. Keep or turn off Deep Agents' default `general-purpose` subagent (P1). It has the main agent's write tools but no persona.
   Answered 2026-12-01: turned off (D26).
 
@@ -106,7 +108,9 @@ Tickets, once decided:
 
 Decision questions:
 - B4. Who owns the policy table file, and does a change to it need both reviews?
+  Answered 2026-12-01: Nico fills the table, Joseph checks it (D41).
 - B5. Does a denied call go back to the model or stop the turn (T3)?
+  Answered 2026-12-01: back to the model as an error (D42).
 
 ## 5. Firewall
 
@@ -157,7 +161,7 @@ Decision questions (Joseph's, Q5):
 
 ## 8. Fact memory and store
 
-The Mem0-style pipeline in our own LangGraph node (D4), stored in MongoDB (D3).
+The Mem0-style pipeline in our own LangGraph node (D4), stored in SQLite (D43).
 
 Tickets, once the memory API is agreed:
 - [ ] Collections and indexes: `facts`, `edges`, `sources`, `approvals`.
@@ -222,10 +226,10 @@ Decision questions (Joseph's):
 - E1. Which evaluations run before 2026-12-08? Joseph chose on 2026-11-28 to use benchmarks, starting with AgentDojo. Still open: which suites, and whether the synthetic class and an adaptive loop also run.
 - E2. Which numbers go in the results tables (report, decision question 15)?
 
-## 14. Webapp
+## 14. Terminal app
 
 Uploads, chat per class, approvals with diffs, the deadline timeline, the glossary.
-Proposal PR1 (2026-12-01) would make this a local terminal app (TUI) instead.
+Replaced by a local terminal app (D20), built by Joseph (D44). W1 no longer applies.
 
 Decision questions:
 - W1. Which web framework, and who builds which page?
@@ -233,11 +237,11 @@ Decision questions:
 
 ## 15. Checkpointer
 
-Replaces `InMemorySaver` (D3).
-Proposal PR1 (2026-12-01) would use `langgraph-checkpoint-sqlite` instead of MongoDB.
+Replaces `InMemorySaver`.
+SQLite, decided 2026-12-01 (D43).
 
 Tickets:
-- [ ] `langgraph-checkpoint-mongodb` behind `build_main_agent(checkpointer=...)`, in its own pull request for the new pin.
+- [ ] `langgraph-checkpoint-sqlite` behind `build_main_agent(checkpointer=...)` (D43), with the new pin in its own commit.
 
 ## 16. Prompt templates
 
