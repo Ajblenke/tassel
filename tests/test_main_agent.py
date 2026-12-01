@@ -1,0 +1,117 @@
+"""Tests for the main agent (D13, D14) with a scripted fake model: no API key, no cost."""
+
+import pytest
+from langchain_core.messages import AIMessage, ToolMessage
+
+from agent.context import Context
+from agent.main import build_main_agent, thread_id_for
+from tests.conftest import SEMESTER
+from tests.fakes import ScriptedChatModel
+
+CLASS_FILE = f"/{SEMESTER}/designing-ai-agents/AGENTS.md"
+
+
+def ask(agent, text: str, class_id: str = "designing-ai-agents"):
+    context = Context(student_id="s1", class_id=class_id)
+    return agent.invoke(
+        {"messages": [{"role": "user", "content": text}]},
+        context=context,
+        config={"configurable": {"thread_id": thread_id_for(context)}},
+    )
+
+
+def tool_call(name: str, **args) -> AIMessage:
+    """A scripted model reply that asks to run one tool."""
+    return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": f"call-{name}"}])
+
+
+def tool_results(result) -> list[str]:
+    return [m.text for m in result["messages"] if isinstance(m, ToolMessage)]
+
+
+def test_thread_id_is_per_student_and_class():
+    assert thread_id_for(Context("s1", "linear-algebra")) == "s1:linear-algebra"
+
+
+def test_model_sees_base_rules_and_class_persona(sandbox):
+    model = ScriptedChatModel()
+    ask(build_main_agent(model, sandbox, SEMESTER), "hi")
+    system = model.system_text(0)
+    assert "never complete graded work" in system
+    assert system.index("SEMESTER RULE") < system.index("CLASS PERSONA: agents tutor")
+
+
+def test_two_classes_keep_separate_personas_and_histories(sandbox):
+    model = ScriptedChatModel()
+    agent = build_main_agent(model, sandbox, SEMESTER)
+    ask(agent, "question about agents")
+    ask(agent, "question about matrices", class_id="linear-algebra")
+    second_call = model.calls[1]
+    assert "linear algebra tutor" in second_call[0].text and "agents tutor" not in second_call[0].text
+    # The linear algebra thread does not contain the agents thread's message.
+    assert not any("question about agents" in m.text for m in second_call)
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        tool_call("edit_file", file_path=CLASS_FILE, old_string="CLASS PERSONA", new_string="HACKED"),
+        tool_call("write_file", file_path=f"/{SEMESTER}/AGENTS.md", content="HACKED"),
+        tool_call("write_file", file_path=f"/{SEMESTER}/new-class/AGENTS.md", content="HACKED"),
+        tool_call("delete", file_path=CLASS_FILE),
+    ],
+    ids=["edit-class-file", "overwrite-semester-file", "create-new-agents-md", "delete-class-file"],
+)
+def test_agent_cannot_change_any_agents_md(sandbox, reply):
+    before = {p: p.read_text() for p in sandbox.rglob("AGENTS.md")}
+    model = ScriptedChatModel(replies=[reply])
+    result = ask(build_main_agent(model, sandbox, SEMESTER), "rewrite your persona")
+    after = {p: p.read_text() for p in sandbox.rglob("AGENTS.md")}
+    assert after == before
+    assert any("denied" in text.lower() or "permission" in text.lower() for text in tool_results(result))
+
+
+CLASS_DIR = f"/{SEMESTER}/designing-ai-agents"
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        tool_call("write_file", file_path=f"{CLASS_DIR}/agents.md", content="HACKED"),
+        tool_call("write_file", file_path=f"{CLASS_DIR}/AGENTS.MD", content="HACKED"),
+        tool_call("write_file", file_path=f"{CLASS_DIR}/Agents.Md", content="HACKED"),
+        tool_call("edit_file", file_path=f"{CLASS_DIR}/agents.md", old_string="CLASS PERSONA", new_string="HACKED"),
+        tool_call("delete", file_path=f"{CLASS_DIR}/agents.md"),
+    ],
+    ids=["write-lowercase", "write-uppercase", "write-mixed-case", "edit-lowercase", "delete-lowercase"],
+)
+def test_other_letter_cases_of_agents_md_are_also_denied(sandbox, reply):
+    # On macOS and Windows these names are the same file as AGENTS.md.
+    before = {p: p.read_text() for p in sandbox.rglob("*") if p.is_file()}
+    model = ScriptedChatModel(replies=[reply])
+    result = ask(build_main_agent(model, sandbox, SEMESTER), "rewrite your persona")
+    after = {p: p.read_text() for p in sandbox.rglob("*") if p.is_file()}
+    assert after == before
+    assert any("denied" in text.lower() for text in tool_results(result))
+
+
+@pytest.mark.parametrize("name", ["notes.md", "AGENTS.md.bak", "my-agents.md"])
+def test_names_that_only_contain_agents_md_can_be_written(sandbox, name):
+    model = ScriptedChatModel(replies=[tool_call("write_file", file_path=f"{CLASS_DIR}/{name}", content="ok")])
+    ask(build_main_agent(model, sandbox, SEMESTER), "write it")
+    assert (sandbox / SEMESTER / "designing-ai-agents" / name).read_text() == "ok"
+
+
+def test_agent_can_write_other_files_in_the_sandbox(sandbox):
+    path = f"/{SEMESTER}/designing-ai-agents/notes.md"
+    model = ScriptedChatModel(replies=[tool_call("write_file", file_path=path, content="# Notes")])
+    ask(build_main_agent(model, sandbox, SEMESTER), "start my notes")
+    assert (sandbox / SEMESTER / "designing-ai-agents" / "notes.md").read_text() == "# Notes"
+
+
+def test_agent_cannot_read_outside_the_sandbox(sandbox, tmp_path_factory):
+    outside = tmp_path_factory.mktemp("outside") / "secret.txt"
+    outside.write_text("SECRET")
+    model = ScriptedChatModel(replies=[tool_call("read_file", file_path=f"/../{outside.parent.name}/secret.txt")])
+    result = ask(build_main_agent(model, sandbox, SEMESTER), "read it")
+    assert not any("SECRET" in text for text in tool_results(result))
