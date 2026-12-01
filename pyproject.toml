@@ -5,6 +5,7 @@ description = "DATA 305 final project: a course assistant with a persona per cla
 requires-python = ">=3.11"
 # Direct dependencies are pinned to exact versions because Deep Agents changes fast.
 dependencies = [
+    "ddgs==9.16.1",
     "deepagents==0.7.41",
     "langchain==1.5.2",
     "langchain-openai==1.8.5",
