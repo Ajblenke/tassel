@@ -28,7 +28,7 @@ To chat with the main agent in the terminal (real model, costs API credits):
 ```
 
 Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, and `tests/fakes.py` has the scripted fake model the tests use.
-Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own pull request.
+Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own commit.
 
 ## Where the current plan lives
 
@@ -66,7 +66,7 @@ Folder initialization will get its own spec; paths in the docs are examples.
 ## How the team works
 
 - Research first (papers, frameworks, similar projects) before building a piece, and record findings in `docs/research.md` or `research_notes/`.
-- One small piece per branch; pull requests into main, reviewed by the other person. Both must be able to explain every part, so keep changes small and explained, and don't make design decisions on the owners' behalf: surface them as open questions.
+- Commit and merge straight to main; no pull requests (Joseph, 2026-12-01). Problems found later go in GitHub issues. Both must be able to explain every part, so keep commits small and explained, and don't make design decisions on the owners' behalf: surface them as open questions.
 - When a decision is made, add it to the decisions table in `docs/memory-design.md` (with date) or the relevant doc, and fix any file it makes stale.
 
 ## Writing style for docs

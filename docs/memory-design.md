@@ -36,7 +36,7 @@ A proposal becomes a D row once Joseph and Nico both agree.
 
 | # | Proposal | Would change | Why | Proposed |
 | --- | --- | --- | --- | --- |
-| PR1 | Run as a local terminal app (TUI) instead of a webapp. Store checkpoints, facts, edges, sources and approvals in one local SQLite file. Write every tool call to a local JSON Lines audit log, one line per call, that can be opened in a spreadsheet and annotated | D3 (MongoDB Atlas), D10 (nothing touches the student's computer), D19 (webapp profile), the webapp piece, T2 and F1 in `contracts.md` | Each student's data stays on their own machine, with no server to host or secure. One install is one student. Model calls still send text to OpenAI. The sandbox folder now sits on the student's laptop, so the file-tool limits and having no shell tool matter more | Joseph, 2026-12-01 |
+| PR1 | Run as a local terminal app (TUI) instead of a webapp. Store checkpoints, facts, edges, sources and approvals in one local SQLite file. Write every tool call to a local JSON Lines audit log, one line per call, that can be opened in a spreadsheet and annotated | D3 (MongoDB Atlas), D10 (nothing touches the student's computer), D19 (webapp profile), the webapp piece, T2 and F1 in `contracts.md` | Each student's data stays on their own machine, with no server to host or secure. One install is one student. Model calls still send text to OpenAI. The sandbox folder now sits on the student's laptop, so the file-tool limits and having no shell tool matter more. Borrowed from Codewhale (formerly DeepSeek-TUI), not used as a dependency: install straight from the GitHub repo, and a log that records approvals and failures as well as successful calls | Joseph, 2026-12-01 |
 
 ## 2. Open questions
 
