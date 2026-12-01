@@ -16,7 +16,7 @@ The current rules and open questions are in [docs/decisions.md](docs/decisions.m
 | --- | --- |
 | Runtime: the main agent loop, personas, subagents, their permissions and models | Nico |
 | Safety and memory: the firewall, injection defenses, long-term memory, folder initialization, tests, synthetic data | Joseph |
-| The terminal interface (replaced the webapp on 2026-12-01, D20) | Both |
+| The terminal interface (replaced the webapp on 2026-12-01, D20) | Joseph (D44) |
 
 Nico is deciding the agent architecture; the first decisions (D13 to D15, 2026-11-24) are in [docs/memory-design.md](docs/memory-design.md#1-decisions-so-far).
 Until it lands, each side builds against agreed interfaces and stubs (see [Working in parallel](docs/meeting-notes-2026-11-19.md#working-in-parallel)).

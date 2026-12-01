@@ -59,10 +59,9 @@ class ToolResultRecord(TypedDict):
 
 - T1. Should safeagents also get `agent` and `class_id` (for example as request headers), or is middleware enough for those checks?
   We have not checked whether safeagents can read custom headers; this is a guess to verify.
-- T2. Where are records stored?
-  Partly answered 2026-12-01: not MongoDB or LangSmith. The log format is open in [decisions.md](decisions.md#open-questions).
-- T3. Does a `denied` result go back to the model as an error message (current behavior in the main agent pull request), or stop the turn?
-  Answered 2026-12-01: an error message, and the turn continues.
+- T2. Where are records stored: MongoDB, LangSmith traces, or both?
+  Update 2026-12-01: LangSmith is out (D28) and the store is local SQLite (D43). The audit log format is open in [decisions.md](decisions.md#open-questions).
+- T3. ~~Does a `denied` result go back to the model as an error message (current behavior in the main agent pull request), or stop the turn?~~ Answered 2026-12-01: it goes back to the model as an error, and the turn goes on (D42).
 
 ## 2. Memory API
 
@@ -142,6 +141,7 @@ What the runtime will need soon (proposal):
       glossary.md             from the fact pipeline    agents read only
       deadlines.json          from the fact pipeline    agents read only
 <app>/skills/artist/          the artist's templates    shipped with the app, read only
+<state>/course-assistant.sqlite  checkpoints and memory (D43)  outside the sandbox; agents can't reach it
 ```
 
 ### Questions

@@ -27,7 +27,9 @@ To chat with the main agent in the terminal (real model, costs API credits):
 .venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents
 ```
 
-Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/folders.py` limits which folders each may use, `agent/search.py` holds the web search backends, `agent/skills/artist/` holds the artist's page templates, and `tests/fakes.py` has the scripted fake model the tests use.
+Chats are saved in `course-assistant.sqlite` (change it with `--db`), which must be outside the sandbox.
+
+Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/folders.py` limits which folders each may use, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/skills/artist/` holds the artist's page templates, and `tests/fakes.py` has the scripted fake model the tests use.
 Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own commit.
 
 ## Where the current plan lives
@@ -51,7 +53,7 @@ Settled since then: intake is upload only (no Downloads scanning, no scheduler, 
 | --- | --- |
 | Runtime: main agent loop, persona switching, subagents, their permissions and models | Nico |
 | Safety and memory: tool gate, write approvals, provenance, fact memory, folder initialization, tests, synthetic data | Joseph |
-| Terminal interface (D20, replaces the webapp) | Both |
+| Terminal interface (D20, replaces the webapp) | Joseph (D44) |
 
 The agent architecture is Nico's decision.
 Settled on 2026-11-24 (D13 to D15 in `docs/memory-design.md`): Deep Agents as the harness, one thread per class for persona switching, and the deep researcher and artist as the first subagents.
@@ -63,7 +65,7 @@ Folder initialization will get its own spec; paths in the docs are examples.
 ## Stack choices so far
 
 - Python with LangChain/LangGraph; cheap older OpenAI models (e.g. GPT-4o) during development.
-- One local SQLite file for checkpoints, facts, links, sources, and approvals.
+- One local SQLite file for checkpoints, facts, edges, sources, intake queue, approvals (D43, replaces MongoDB Atlas).
 - A denied tool call returns an error to the model, and the turn continues.
 - Defense (D35 to D37): a tool gate in LangChain middleware, student approval for memory and `AGENTS.md` writes, and provenance tiers, on top of the runtime's folder permissions and quarantined reader. No safeagents, no classifier. Evaluated on AgentDojo.
 - Per-class `AGENTS.md` files layer: a semester-level file sets conventions, a class-level file takes priority.

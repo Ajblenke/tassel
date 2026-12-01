@@ -26,6 +26,7 @@ New decisions get no ID.
 | Topic | Rule | History |
 | --- | --- | --- |
 | Interface | A terminal app, not a webapp | (D20) |
+| Who builds it | Joseph builds the terminal app; Nico keeps the runtime that it drives | (D44) |
 | Where it runs | On the student's computer | 2026-12-01, with local SQLite |
 | Setup | The student uploads a transcript, then all syllabi | (D2) |
 | Intake | Files enter only when the student uploads them. Nothing scans folders or runs in the background | (D9) |
@@ -38,7 +39,7 @@ New decisions get no ID.
 
 | Topic | Rule | History |
 | --- | --- | --- |
-| Storage | One local SQLite file for checkpoints, facts, links, sources, and approvals. MongoDB Atlas is not used | 2026-12-01, replaces (D3) |
+| Storage | One local SQLite file for checkpoints, facts, links, sources, and approvals. The file is outside the sandbox. MongoDB Atlas is not used | (D43, replaces D3) |
 | Identity | `student_id` and `class_id` are separate fields, and each person has one student record | (D19) |
 | API keys | Each user brings their own key, in a local `.env` | (D30) |
 | Model choice | Any provider, chosen by a `provider:model` string | (D31) |
@@ -68,8 +69,12 @@ New decisions get no ID.
 | Tool gate | Code checks every tool call against a policy table, then allows it, denies it, or asks the student | (D35, layer A) |
 | Write approval | The student approves every memory write and every `AGENTS.md` write, and sees a diff with the source tier and quote | (D35, layer B) |
 | Provenance | Each fact keeps its source. A weak source cannot replace a fact from a stronger source | (D35, layer C) |
-| Denied tool call | The model gets an error result, and the turn continues | 2026-12-01 |
+| Policy table | Nico fills in the agents and tools, and Joseph checks each row | (D41) |
+| Denied tool call | The model gets an error result, and the turn continues | (D42) |
+| Upload text and the tool-call record | No flag says that a turn read upload text | (D39) |
+| Upload text and `AGENTS.md` | It reaches `AGENTS.md` only through a proposal that the student approves | (D40) |
 | Not built | No classifier and no safeagents proxy | (D35, D37) |
+| Sentiment analysis | Not in the app: an attacker can rewrite text to be neutral. Joseph | 2026-12-01 |
 | `AGENTS.md` files for classes | The main agent proposes fields, code fills a template and checks it, and the merge step writes the file. No agent writes it | (D17) |
 | Evaluation | AgentDojo in three settings: no defenses, the runtime's own layers, and all layers | (D36) |
 | Fact memory | Our own LangGraph node that copies the Mem0 pattern | (D4) |
@@ -87,13 +92,17 @@ New decisions get no ID.
 | --- | --- | --- | --- |
 | **Approval batches:** one approval per change, or one for a batch? Do persona and playbook changes use the same path? Section 7.1 of `memory-design.md` lets some facts update before approval; does write approval replace that? | Both | Write approval | Q3, A5, M5 |
 | **Facts:** may agents propose facts, or only intake? Is a fact stored per student? Which names and fields does the memory API use? | Both | Fact memory | M1 to M4, C4, C5 |
-| **Tool-call record:** is the audit log a JSON Lines file beside SQLite? Does a record say that the turn saw upload text, or carry the fact's source? | Both | Tool gate, audit log | PR1 (log part), T2, A1, A2 |
-| **Policy table:** who owns the file, and does a change need both? | Both | Tool gate | B4, P3 |
+| **Tool-call record:** is the audit log a JSON Lines file beside SQLite? Does a record carry the fact's source? | Both | Tool gate, audit log | PR1 (log part), T2, A2 |
+| **Permissions:** is anything that memory or safety needs missing from the table? | Joseph | Tool gate | P3 |
 | **Sandbox:** are folder limits and no shell enough on the student's computer, or is a container needed? One sandbox per student or per install? Who makes the semester `AGENTS.md`? | Both | Folder initialization | PR1 (sandbox part), D10, F1, F3, F4 |
-| **Terminal app:** which library, and who builds which screen? | Both | Terminal app | W1, W2 |
+| **Terminal app:** which library, and sync or async SQLite? | Joseph, with Nico | Terminal app | W1, W2, S1 |
+| **Commands and skills (proposal by Joseph, 2026-12-01):** build the features as commands in the harness, and share them as skills that other harnesses can install (`npx skills`)? Which safety rules hold in a harness that lacks our tool gate? | Both | Terminal app | None |
+| **Filing (proposal by Joseph, 2026-12-01):** convert uploads to Markdown once, run deterministic checks on the result, and call an agent only when a check cannot decide? Is the original kept as evidence? | Both | Intake | None |
+| **After an upload (proposal by Joseph, 2026-12-01):** offer a short menu of assignments and topics instead of a list of facts? How does the student still approve each memory write? | Both | Write approval | None |
+| **SQLite file:** where is it by default, and do the memory tables share its connection? | Both | Fact memory | S2, S3 |
 | **Intake:** which file types, and one model call per file? Are private Google Docs and Notion pages supported? | Joseph | Intake | C1, C2, Q4 |
 | **Evaluation:** which AgentDojo suites and which numbers? Does the synthetic class also run? Which providers? | Joseph; both for providers | Evaluation | E1, E2, Q8 |
-| **Persona text:** can text from an upload reach `AGENTS.md`, and what size limit applies? | Both | `AGENTS.md` merge | A3, A6 |
+| **Persona size:** what size limit applies to `AGENTS.md`? | Both | `AGENTS.md` merge | A6 |
 | **Subagent defaults:** does every subagent get an explicit tool list and every safety middleware? | Nico | Tool gate | Issue #11 |
 | **Web links:** may the main agent open a link that the student pastes? | Nico | None | P2 |
 | **Fact checks:** may a second source flag a change to a strong fact? Do dates and weights get an extra check? | Joseph | None | C6, C7 |

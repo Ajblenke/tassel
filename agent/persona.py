@@ -16,9 +16,8 @@ from pathlib import Path
 from langchain.agents.middleware import AgentMiddleware, ModelRequest, ModelResponse
 from langchain_core.messages import SystemMessage
 
-# Class IDs become folder names, so only allow simple slugs such as
-# "designing-ai-agents". This also stops paths like "../other-student".
-_CLASS_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
+from agent.context import CLASS_ID
+
 
 # Text that looks like one of our own tags, opening or closing, in any case or spacing,
 # with or without the final ">". Inside a file it could end the wrapper early and make
@@ -47,7 +46,8 @@ class PersonaFiles:
         return self.root / self.semester / "AGENTS.md"
 
     def class_file(self, class_id: str) -> Path:
-        if not _CLASS_ID.fullmatch(class_id):
+        # Checked again here because this is called with plain strings too, not only from a Context.
+        if not CLASS_ID.fullmatch(class_id):
             raise ValueError(f"Invalid class_id {class_id!r}: use lowercase letters, digits, and hyphens.")
         return self.root / self.semester / class_id / "AGENTS.md"
 

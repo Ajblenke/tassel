@@ -11,7 +11,7 @@ Read `docs/meeting-notes-2026-11-19.md` for product scope, ownership, and shared
 Read `docs/memory-design.md` for the memory design and the frozen decision history, and `docs/requirements.md` for the course rubric.
 Record research in `docs/research.md` or `research_notes/`.
 Find earlier research in `reports/`.
-Nico owns the runtime and agent architecture, Joseph owns safety and memory, and both own the terminal app.
+Nico owns the runtime and agent architecture, Joseph owns safety and memory, and Joseph builds the terminal app.
 Build against agreed interfaces and stubs while the two tracks develop in parallel.
 
 ## Build, Test, and Development Commands

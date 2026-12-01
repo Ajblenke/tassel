@@ -10,7 +10,7 @@ The folder layout each class gets will have its own spec; paths here are example
 
 ## 1. Decisions so far
 
-Frozen on 2026-12-01: this table is history, so add no rows.
+Frozen on 2026-12-01 after D44: this table is history, so add no rows.
 The current rules and open questions are in [decisions.md](decisions.md), which wins over this file.
 Text below that names MongoDB Atlas, the webapp, safeagents, or a classifier as current is out of date.
 
@@ -18,7 +18,7 @@ Text below that names MongoDB Atlas, the webapp, safeagents, or a classifier as 
 | --- | --- | --- | --- | --- |
 | D1 | Blackboard | Not used | The professor said access is not available | 2026-11-18 |
 | D2 | Onboarding | The student uploads an unofficial transcript, then the syllabi for all current courses in one drop during setup | The transcript gives the student profile and the list of courses; each syllabus starts its course | 2026-11-19 |
-| D3 | Memory store | MongoDB Atlas, as already decided. Superseded 2026-12-01 by local SQLite | One store for checkpoints, facts, links, and queues, on the VPS or at home | 2026-11-18 |
+| D3 | Memory store | MongoDB Atlas, as already decided. Superseded by D43 (SQLite) | One store for checkpoints, facts, links, and queues, on the VPS or at home | 2026-11-18 |
 | D4 | Fact memory | Copy the Mem0 pattern into our own LangGraph node, not the Mem0 library | Open-source Mem0 v3 has no graph and only adds; we need typed links, kept history, and the source of every fact | 2026-11-18 |
 | D5 | Interface | A webapp replaces Discord. Superseded by D20 | Uploads, approvals, the deadline timeline, the glossary, and the topic graph need a real page | 2026-11-18 |
 | D6 | Runtime team | Open: Nico researches and decides. Current draft is scout (read only), deep researcher, artist, reviewer, chief of staff | Replaces the 2026-11-18 list (two artists, backend worker, worktree watcher) | 2026-11-19 |
@@ -54,6 +54,12 @@ Text below that names MongoDB Atlas, the webapp, safeagents, or a classifier as 
 | D36 | How the defense is evaluated | AgentDojo attack success and utility, in three settings: no defenses, Nico's layers only, and Nico's layers plus A to C | Shows what each set of layers adds, on a public benchmark | 2026-12-01 |
 | D37 | safeagents | Not used. The firewall is the tool gate in LangChain middleware (D35 A) | It covered only OpenAI and Anthropic formats (Q8), and its judge was weak under adaptive attack | 2026-12-01 |
 | D38 | Do agent writes go on a git branch with approval? (F2 in `contracts.md`) | No, kept as built: agents write their own output directly, with no branch and no approval. That is the researcher's `research/`, the artist's `artifacts/`, and the main agent's other files. Approval stays for memory and `AGENTS.md` writes (D35 B) | Agent output is not course fact, and no agent that writes reads raw upload text (D23, D32). Nico, 2026-12-01 | 2026-12-01 |
+| D39 | Does a tool-call record carry a "this turn read upload text" flag? (A1) | No | Since D32 only the reader sees raw upload text, and it has no write or web tools, so the flag would add little. Nico, 2026-12-01 | 2026-12-01 |
+| D40 | Can text from an upload reach `AGENTS.md`? (A3) | Only through a proposal the student approves. The main agent never sees raw upload text (D32), proposes template slots only (D17), and every `AGENTS.md` change needs the student's approval (D35 B) | `AGENTS.md` sits in the system prompt, the most trusted place. Nico, 2026-12-01 | 2026-12-01 |
+| D41 | Who owns the tool gate's policy table? (B4) | Nico fills in the agents and tools; Joseph checks each row against the memory and safety rules. Changes go to main like any commit (D21) and the other person reads them | Same split as the permissions table in `contracts.md`. Nico, 2026-12-01 | 2026-12-01 |
+| D42 | What happens to a denied tool call? (B5, T3) | It goes back to the model as an error tool result, and the turn goes on | Current behavior; the model can explain the refusal or try another way, and the student isn't left with a dead turn. Nico, 2026-12-01 | 2026-12-01 |
+| D43 | Where data is stored | One local SQLite file per install for checkpoints, facts, edges, sources, and approvals. Supersedes D3 | The storage part of PR1. The app runs on the student's machine (D20, D29, D30), so there is no server to host. Agreed by Joseph and Nico, 2026-12-01 | 2026-12-01 |
+| D44 | Who builds the terminal app | Joseph | Nico keeps the runtime it drives. Nico, 2026-12-01 | 2026-12-01 |
 
 ### Proposals not yet decided
 
@@ -91,7 +97,7 @@ flowchart LR
     MA["Main agent<br/>persona from AGENTS.md"]
     SUB["Subagents<br/>(Nico's design)"]
   end
-  subgraph Atlas["MongoDB Atlas"]
+  subgraph Atlas["Local SQLite file (D43)"]
     CK[("checkpoints")]
     IQ[("intake_queue")]
     FA[("facts")]
