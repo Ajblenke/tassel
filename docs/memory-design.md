@@ -40,6 +40,9 @@ The folder layout each class gets will have its own spec; paths here are example
 | D26 | Deep Agents' default `general-purpose` subagent (A4, P1) | Turned off | It had the main agent's file tools but no class persona and no rules of its own. Nico, 2026-12-01 | 2026-12-01 |
 | D27 | Annotating the audit log | Joseph's labels and notes go in a separate `annotations.jsonl`, keyed by `call_id`. The audit log itself is never edited. A spreadsheet export is for reading and labeling only | The labels can feed prompt fixes, regression tests, and the evaluation; the audit stays a faithful record | 2026-12-01 |
 | D28 | LangSmith | Not used, in development or in the shipped app. No LangSmith key | Traces would leave the student's machine; a key in a public repo could be taken | 2026-12-01 |
+| D29 | Getting audit logs off a student's machine | Opt-in upload to a server we run. Off by default; the app asks the student, says what is sent, and sends nothing without a yes | Openly collected logs instead of hidden telemetry. What fields are sent, and where the server runs, are still open (Q7) | 2026-12-01 |
+| D30 | Model API keys | Each user brings their own key, stored in their local `.env`. The app ships with no key | Any key shipped in the repo or app could be taken | 2026-12-01 |
+| D31 | Model providers | The harness and tools must be model agnostic: models are chosen by `provider:model` strings, and no code may depend on one provider's features. Which providers we test is still open (Q8) | Follows from D30: users bring keys for whichever provider they have | 2026-12-01 |
 
 ### Proposals not yet decided
 
@@ -60,6 +63,8 @@ The interface part of PR1 is now D20; the rest is still open.
 | Q4 | Private Google Docs and Notion pages need OAuth. Do we support them by Dec 8, or only public links? | Section 7.2, which is on hold under D9 |
 | Q5 | Which classifier do we start from: Llama Prompt Guard 2 22M, Laya, or a small model of our own? | Section 8.3 |
 | Q6 | Under D23, how do the main agent and the artist work with uploads? Both read `materials/` and write files today | Options: they read only approved facts, not raw upload text; every write from a role that read upload text goes to student approval; or a read-only reader subagent passes typed extracts to them |
+| Q7 | Under D29, which audit fields are uploaded, where does the server run, and who can read the uploads? | Tool arguments can hold note and upload text, so the full log carries student data |
+| Q8 | Under D31, which providers and models do we test, and does the firewall still sit in front of every model call? | The safeagents proxy speaks the OpenAI format (contracts.md, section 8.1); calls to other providers would skip it unless the firewall check moves into LangChain middleware. Small local models may handle tool calls poorly |
 
 ## 3. The system at a glance
 
