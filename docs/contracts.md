@@ -147,6 +147,7 @@ What the runtime will need soon (proposal):
 - F2. **Conflict to settle:** memory-design rules 2 and 4 say every write to a class folder goes on a git branch and merges after approval.
   The main agent today writes files directly (a test writes `notes.md`).
   Options: (a) agent output such as `artifacts/` and `research/` sits outside the git-tracked class repo, so no approval is needed; (b) agent writes go on a branch too, and the student approves them; (c) only some folders need approval.
+  Status 2026-12-01: the researcher and artist are built as in (a): they write `research/` and `artifacts/` directly, with no approval. Still open.
 - F3. Are class IDs slugs like `designing-ai-agents`? The persona middleware only accepts lowercase letters, digits, and hyphens.
 - F4. Who creates the semester `AGENTS.md`, and from what?
 
@@ -156,21 +157,25 @@ What the runtime will need soon (proposal):
 **Who makes it:** Nico fills in the agents and tools; Joseph checks it against memory and safety rules.
 **Who enforces it:** middleware in the runtime (section 1), with safeagents as the outer layer.
 
-Draft for the agents decided so far (D13 to D15).
+Draft for the agents decided so far (D13 to D15, D32).
 "ask" means the student must approve first.
+"Built" in the notes means the rule is in the code and tested; the rest is still a plan.
 
-| Tool | Main agent | Researcher | Artist | Notes |
-| --- | --- | --- | --- | --- |
-| Read class files (`ls`, `read_file`, `glob`, `grep`) | allow | its class's `research/` only | allow | Inside the sandbox only. The researcher can't read `materials/` (D23) |
-| Write files in the class folder | see F2 | its class's `research/` only | `artifacts/` only | Path rules in Deep Agents `permissions`, plus a middleware that checks `class_id` (`agent/researcher.py`) |
-| Write, edit, or delete any `AGENTS.md` | deny | deny | deny | In place today (main agent pull request) |
-| Write `materials/`, `glossary.md`, `deadlines.json` | deny | deny | deny | Only intake and the fact pipeline |
-| `recall` | allow | allow | allow | |
-| `propose_fact` | allow | deny | deny | Goes to approval either way |
-| `propose_persona_change` | allow | deny | deny | Goes to approval |
-| Web search and fetch | deny | search only, no fetch | deny | Keeps web text away from the agent that writes; safeagents checks hosts. No fetch tool (D24) |
-| Shell (`execute`) | deny | deny | deny | Not needed yet |
-| Call subagents (`task`) | allow | deny | deny | |
+| Tool | Main agent | Reader | Researcher | Artist | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Read class files (`ls`, `read_file`, `glob`, `grep`) | allow, except `materials/` | its class's `materials/` only | its class's `research/` only | its class's `artifacts/` and `/skills/artist/` | Built. Only the reader sees upload text (D23, D32) |
+| Write files in the class folder | see F2 | none; the write tools are not offered | its class's `research/` only | `.html` in its class's `artifacts/` only | Built. Deep Agents `permissions`, plus `FolderGuard` (`agent/folders.py`), which checks `class_id` |
+| Artist pages | | | | no scripts, forms, event handlers, or remote loads; must keep the Content-Security-Policy line | Built (`agent/artist.py`, D33) |
+| Write, edit, or delete any `AGENTS.md` | deny | deny | deny | deny | Built |
+| Write the shipped skills (`/skills/`) | deny | deny | deny | deny | Built |
+| Write `materials/` | deny | deny | deny | deny | Built. Only intake writes it |
+| Write `glossary.md`, `deadlines.json` | deny | deny | deny | deny | Not built yet for the main agent. Only the fact pipeline writes them |
+| `recall` | allow | deny | allow | allow | Not built (memory API) |
+| `propose_fact` | allow | deny | deny | deny | Goes to approval either way |
+| `propose_persona_change` | allow | deny | deny | deny | Goes to approval |
+| Web search and fetch | deny | deny | search only, no fetch | deny | Built. No fetch tool (D24) |
+| Shell (`execute`) | deny | deny | deny | deny | Built: the file backend has no shell |
+| Call subagents (`task`) | allow | deny | deny | deny | Built: Deep Agents gives subagents no `task` tool, and the general-purpose subagent is off (D26) |
 
 ### Questions
 

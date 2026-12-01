@@ -80,8 +80,9 @@ D15 and D16 decide that these two come first, and how the artist gets its person
 
 Tickets:
 - [x] Researcher subagent with web search (no fetch, D24), writing only to `research/`.
-- [ ] Artist subagent with the persona middleware, writing only to `artifacts/`, with the three templates (notes, quiz, code review).
-- [ ] Tests with the scripted fake model, as in #9.
+- [x] Artist subagent with the persona middleware, writing only to `artifacts/`, with the three templates (notes, quiz, code review) (D33).
+- [x] Reader subagent, the only agent that reads `materials/` (D32).
+- [x] Tests with the scripted fake model, as in #9.
 
 Decision questions (Nico's):
 - B1. Does any role that reads raw upload text also hold a write or outbound tool (the "rule of two" in the report)?
