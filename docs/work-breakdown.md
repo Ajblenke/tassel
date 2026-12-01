@@ -1,0 +1,239 @@
+# Work breakdown
+
+Draft by Joseph, 2026-11-28, for Nico to review.
+Status: proposal. It splits the system into pieces with tickets; it settles no design decision.
+Every open choice is listed as a question under its piece, for Nico and Joseph to decide.
+The research behind the safety pieces is in [reports/Prompt injection defenses beyond CaMeL.md](../reports/Prompt%20injection%20defenses%20beyond%20CaMeL.md) ("the report" below).
+
+Final due 2026-12-08, 5:00 PM.
+The order below puts the pieces that block others first.
+
+## Status key
+
+| Status | Meaning |
+| --- | --- |
+| Done | Merged into main |
+| In review | Open pull request |
+| Built, not pushed | Code exists on a local branch, waiting for the owners |
+| Ready | Decided; can be built now |
+| Blocked | Waits on a decision or another piece |
+
+## The pieces at a glance
+
+| # | Piece | Owner | Status | Blocked by |
+| --- | --- | --- | --- | --- |
+| 1 | Contracts | Both | Done (#10) | Joseph is simplifying some choices; see PR1 in `memory-design.md` |
+| 2 | Main agent and persona | Nico | Done (#8, #9) | None |
+| 3 | Subagents: researcher and artist | Nico | Blocked | 1 (permissions table), D15 details |
+| 4 | Tool gate (`wrap_tool_call` policy) | Both | Blocked | 1, decision questions B1 to B3 |
+| 5 | Firewall (safeagents proxy, plugin, judge) | Joseph | Ready to research, blocked to build | B4 to B6 |
+| 6 | Intake | Joseph | Blocked | 11, decision C1 |
+| 7 | System 1 classifier | Joseph | Blocked | Q5, decision C3 |
+| 8 | Fact memory and store | Joseph | Blocked | 1 (memory API) |
+| 9 | Authority and lineage rules | Joseph | Ready (section 7 is decided) | None for the pure rules |
+| 10 | `AGENTS.md` lifecycle (D17) | Both | Check built, not pushed; rest blocked | PC1, Q3, decision A3 |
+| 11 | Folder initialization spec | Joseph | Ready to write | F1 to F4 in #10 |
+| 12 | Synthetic data and stub agent | Joseph | Data built, not pushed; stub blocked | 1 (tool-call shape) for the stub |
+| 13 | Evaluation harness | Joseph | Blocked | 12, decision E1 |
+| 14 | Webapp, or a TUI under proposal PR1 | Both | Not started | Proposal PR1, decision W1 |
+| 15 | Checkpointer (MongoDB, or SQLite under PR1) | Nico | Blocked | Proposal PR1 |
+| 16 | Prompt templates (`prompts/`) | Both | Blocked | PC1, D18 |
+
+## Housekeeping found on 2026-11-28
+
+- D17 and D18 are on `claude/bold-tesla-9s6b0l` (commit `0eafe9f`), which was pushed after #6 merged. They are not on main and have no pull request.
+- `docs/prompt-conventions.md` is on `docs/prompt-conventions` with no pull request.
+- The repo description on GitHub still says "always on, durable agent".
+
+## 1. Contracts (#10)
+
+The four interfaces both sides build against.
+Nothing else in Joseph's area can be wired up until these are agreed.
+
+Tickets:
+- [ ] Joseph answers T1 to T3, M1 to M5, F1 to F4, P1 to P3 as review comments.
+- [ ] Decide whether the tool-call record carries a taint or provenance field (decision A1).
+- [ ] Move agreed items into the decisions table in `memory-design.md`.
+- [ ] Each side writes its stub: Nico an in-memory `Memory`, Joseph a stub agent (piece 12).
+
+Decision questions:
+- A1. Should `ToolCallRecord` say whether the turn has read upload text (a taint flag), so the tool gate and the judge can act on it? The report (decision question 5) found taint tracking held best against adaptive attacks.
+- A2. Should a `propose_fact` call carry its source tier and quote, so a judge can see them? safeagents' judge never sees tool results (report, decision question 8).
+
+## 2. Main agent and persona (#8, #9)
+
+Built by Nico: persona middleware, main agent, per-class threads, read-only `AGENTS.md`.
+
+Tickets:
+- [x] Fix the case bypass in the `AGENTS.md` deny rule (see the #9 review).
+- [ ] Validate `student_id` the way `class_id` is validated, before it becomes a folder name or thread key.
+- [x] Merge #8, then #9.
+
+Decision questions:
+- A3. Under D14, `AGENTS.md` sits in the system prompt, which OpenAI treats as top authority. Can any text that came from an upload ever reach it (report, decision question 10)?
+- A4. Keep or turn off Deep Agents' default `general-purpose` subagent (P1). It has the main agent's write tools but no persona.
+
+## 3. Subagents: researcher and artist
+
+D15 and D16 decide that these two come first, and how the artist gets its persona.
+
+Tickets:
+- [ ] Researcher subagent with web search and fetch, writing only to `research/`.
+- [ ] Artist subagent with the persona middleware, writing only to `artifacts/`, with the three templates (notes, quiz, code review).
+- [ ] Tests with the scripted fake model, as in #9.
+
+Decision questions (Nico's):
+- B1. Does any role that reads raw upload text also hold a write or outbound tool (the "rule of two" in the report)?
+- B2. May the researcher fetch URLs found in uploads: never, after approval, or allowlisted hosts only?
+- B3. Which model does each role use? The report shows the cheap GPT-4o-class choice and the heavy defenses pull against each other.
+
+## 4. Tool gate
+
+A deterministic check in front of every tool call, in LangChain middleware (`wrap_tool_call`), where the agent and class are known.
+It enforces the permissions table from #10.
+This is the Progent-style layer the report found cheapest and most robust (attack success 39.9% to 1.0%).
+
+Tickets, once decided:
+- [ ] A policy table as data, not code: tool, agent, allowed path patterns, action (`allow`, `deny`, `ask`).
+- [ ] Middleware that checks each call against the table and returns `denied` or `needs_approval` in the `ToolResultRecord` shape.
+- [ ] Path checks that normalize case and separators before matching.
+- [ ] Tests: every row of the table, plus the bypasses found so far.
+
+Decision questions:
+- B4. Who owns the policy table file, and does a change to it need both reviews?
+- B5. Does a denied call go back to the model or stop the turn (T3)?
+
+## 5. Firewall
+
+The safeagents proxy between the agent and the OpenAI API (memory-design 8.1).
+The report places it as defense in depth: it catches unknown hosts deterministically, and its judge is weak under adaptive attack.
+
+Tickets:
+- [ ] Check that `ChatOpenAI(base_url=...)` works through safeagents with our tool calls (not verified yet).
+- [ ] Check whether safeagents can read custom headers (T1).
+- [ ] Write the plugin that marks every memory write and `AGENTS.md` proposal as `medium`, so it reaches the judge (memory-design 8.2).
+- [ ] Write the judge prompt, in the AlignmentCheck style: the user's goal and the proposed call in, `allow` or `block` out.
+- [ ] Set the allowed hosts.
+
+Decision questions (Joseph's):
+- B6. Does the judge fail open (the default) or closed?
+- B7. Which model is the judge: a GPT-4o-mini-class API model, or a local one?
+
+## 6. Intake
+
+Upload, hash, extract text, guess class and lineage, score, queue (memory-design section 5).
+
+Tickets, once decided:
+- [ ] Upload handler that hashes and stores the file under `materials/`.
+- [ ] Text extraction for Markdown, plain text and PDF.
+- [ ] Reject symlinks and files outside the class folder on upload.
+- [ ] One tool-less, schema-bound model call per file that returns candidate facts; code merges them.
+- [ ] Write the intake item to `intake_queue`.
+
+Decision questions:
+- C1. Does intake use one tool-less, schema-bound call per file (the "map-reduce" pattern in the report)?
+- C2. Which file types are in scope by 2026-12-08?
+
+## 7. System 1 classifier
+
+Scores upload text for injected instructions (memory-design 8.3).
+The report found every detector it looked at breaks under adaptive attack, so its job is to cut noise and log, not to be the boundary.
+
+Tickets, once decided:
+- [ ] Run the chosen classifier on the synthetic benign files and set the threshold for a target false-block rate.
+- [ ] Measure catch rate per attack family on the synthetic attacks.
+
+Decision questions (Joseph's, Q5):
+- C3. Llama Prompt Guard 2 22M with a threshold set on our own files, our own model, or no classifier and more effort on provenance?
+
+## 8. Fact memory and store
+
+The Mem0-style pipeline in our own LangGraph node (D4), stored in MongoDB (D3).
+
+Tickets, once the memory API is agreed:
+- [ ] Collections and indexes: `facts`, `edges`, `sources`, `approvals`.
+- [ ] `recall`, `propose_fact`, `propose_persona_change` behind the agreed `Memory` protocol.
+- [ ] Kept history: a superseded fact is marked invalid with a time, never deleted (the Graphiti pattern in the report).
+- [ ] An in-memory version for tests.
+
+Decision questions:
+- C4. M2: are facts per student or per class?
+- C5. M3: can agents propose facts at all, or only intake?
+
+## 9. Authority and lineage rules
+
+The rules in memory-design section 7: tiers, lineage, which fact supersedes which.
+These are decided, so the pure rules can be built and tested now, with no database.
+
+Tickets:
+- [ ] A pure function: given an existing fact and a new candidate, return `supersede`, `keep_both_and_flag`, or `reject`.
+- [ ] Table tests for every tier pair and the "same source, new version" rule.
+
+Decision questions:
+- C6. Should a second independent source be able to flag a change to a tier 1 fact for review?
+- C7. Do typed values (dates, grade weights) also get a cross-source check beyond tiers (report, decision question 12)?
+
+## 10. `AGENTS.md` lifecycle (D17)
+
+The main agent proposes template slots, code renders the template, code checks it, the student approves, the merge step writes.
+
+Tickets:
+- [x] The write-time check: rejects tag-like text, template syntax, hidden characters, oversized files. Built on local branch `persona-check`, not pushed.
+- [ ] The template `prompts/agents_md/class.md.j2` (after PC1).
+- [ ] The merge step that writes the file after approval.
+
+Decision questions:
+- A5. Q3: does each change need approval, or one daily digest?
+- A6. What size limit does the check use?
+
+## 11. Folder initialization spec
+
+What initialization creates for each class.
+#10 section 3 lists what the runtime needs.
+
+Tickets:
+- [ ] Write `docs/folder-init.md` from #10 section 3 and memory-design section 5.
+- [ ] Answer F1 (one sandbox per student?) and F2 (which folders are git-tracked and need approval?).
+
+## 12. Synthetic data and stub agent
+
+D11: a replica of this course, made-up classes, a transcript, syllabi, and the attacks in memory-design section 10.
+
+Tickets:
+- [x] Synthetic files and a labeled manifest, split by attack family. Built on local branch `synthetic-data`, not pushed.
+- [ ] Stub agent: a script that emits scripted tool and memory calls from the synthetic data, in the agreed tool-call shape (waits on piece 1).
+
+## 13. Evaluation harness
+
+Measures each layer alone and together (memory-design section 10).
+The report's evaluation plan adds a legitimate-change set, a held-out attack family, a small adaptive loop, and empty versus seeded memory.
+Test queries come from three dimensions (feature, client persona, scenario) in [eval-dimensions.md](eval-dimensions.md).
+
+Decision questions (Joseph's):
+- E1. Which evaluations run before 2026-12-08? Joseph chose on 2026-11-28 to use benchmarks, starting with AgentDojo. Still open: which suites, and whether the synthetic class and an adaptive loop also run.
+- E2. Which numbers go in the results tables (report, decision question 15)?
+
+## 14. Webapp
+
+Uploads, chat per class, approvals with diffs, the deadline timeline, the glossary.
+Proposal PR1 (2026-12-01) would make this a local terminal app (TUI) instead.
+
+Decision questions:
+- W1. Which web framework, and who builds which page?
+- W2. What must an approval diff show? The report suggests the source tier and the quoted span, because people accept 93% to 97% of plain permission prompts.
+
+## 15. Checkpointer
+
+Replaces `InMemorySaver` (D3).
+Proposal PR1 (2026-12-01) would use `langgraph-checkpoint-sqlite` instead of MongoDB.
+
+Tickets:
+- [ ] `langgraph-checkpoint-mongodb` behind `build_main_agent(checkpointer=...)`, in its own pull request for the new pin.
+
+## 16. Prompt templates
+
+D18: agent prompts move to `prompts/` after PC1 is agreed.
+
+Tickets:
+- [ ] Agree PC1 (Jinja2 or LangChain templates).
+- [ ] Move `BASE_RULES`, `PRIORITY_NOTE`, and the tag format; add snapshot tests.

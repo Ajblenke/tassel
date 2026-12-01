@@ -66,9 +66,10 @@ Folder initialization will get its own spec; paths in the docs are examples.
 ## How the team works
 
 - Research first (papers, frameworks, similar projects) before building a piece, and record findings in `docs/research.md` or `research_notes/`.
-- Since 2026-12-01 (D21), work goes straight to main with no pull requests, and problems are fixed in later commits. Before each push: pull main, run `.venv/bin/pytest`, and keep the commit small with a message that explains it. The other person reads new commits on main instead of reviewing a pull request. Both must still be able to explain every part, and design decisions stay with the owners: surface them as open questions.
+- Since 2026-12-01 (D21), work goes straight to main with no pull requests, and problems are fixed in later commits or left as GitHub issues. Before each push: pull main, run `.venv/bin/pytest`, and keep the commit small with a message that explains it. The other person reads new commits on main instead of reviewing a pull request. Both must still be able to explain every part, and design decisions stay with the owners: surface them as open questions.
 - When a decision is made, add it to the decisions table in `docs/memory-design.md` (with date) or the relevant doc, and fix any file it makes stale.
 
 ## Writing style for docs
 
 Match the existing docs: plain, short sentences, one sentence per line in Markdown, tables for decisions and comparisons, and dates in YYYY-MM-DD.
+No dates that go stale: never write time relative to now, such as "10 days left" or "due in 3 days". Write the absolute date instead.
