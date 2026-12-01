@@ -4,6 +4,7 @@ Usage:
     .venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents
 
 Needs OPENAI_API_KEY, from the environment or a local .env file.
+AGENT_MODEL sets the main agent's model and RESEARCHER_MODEL the researcher's (D25).
 """
 
 import argparse
@@ -12,6 +13,8 @@ from pathlib import Path
 
 from agent.context import Context
 from agent.main import build_main_agent, thread_id_for
+from agent.researcher import build_researcher
+from agent.search import duckduckgo_search
 
 
 def load_dotenv(path: Path = Path(".env")) -> None:
@@ -35,7 +38,10 @@ def main() -> None:
 
     load_dotenv()
     model = os.environ.get("AGENT_MODEL", "openai:gpt-4o")
-    agent = build_main_agent(model, args.sandbox.resolve(), args.semester)
+    # The researcher only searches and returns snippets, so a cheaper model is enough (D25).
+    researcher_model = os.environ.get("RESEARCHER_MODEL", "openai:gpt-4o-mini")
+    researcher = build_researcher(args.semester, duckduckgo_search, model=researcher_model)
+    agent = build_main_agent(model, args.sandbox.resolve(), args.semester, subagents=[researcher])
     context = Context(student_id=args.student, class_id=args.class_id)
     config = {"configurable": {"thread_id": thread_id_for(context)}}
 
