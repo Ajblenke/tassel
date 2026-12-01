@@ -24,7 +24,8 @@ from langchain.agents.structured_output import ToolStrategy
 from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel, Field
 
-from agent.folders import MATERIALS, SKILLS_READ_ONLY, FolderGuard, class_folder
+from agent.folders import MATERIALS, SKILLS_READ_ONLY
+from agent.gate import ToolGate
 from agent.main import AGENTS_MD_READ_ONLY, build_backend
 from agent.prompts import READER_PROMPT
 
@@ -90,7 +91,7 @@ def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
             FilesystemMiddleware(
                 backend=build_backend(sandbox), tools=["ls", "read_file", "glob", "grep"], permissions=permissions
             ),
-            FolderGuard(READER_NAME, read=[class_folder(semester, "materials")]),
+            ToolGate(READER_NAME, semester),
         ],
         "response_format": ToolStrategy(MaterialExtracts),
     }
