@@ -31,6 +31,7 @@ The folder layout each class gets will have its own spec; paths here are example
 | D17 | Who writes `AGENTS.md` | The student does not write it by hand. The main agent proposes the slots of a template (tone, examples, focus topics) through `propose_persona_change`; code renders the template, code checks the result, and the merge step writes the file. No agent writes the file directly (D14) | Easier setup for the student; the template keeps the section order and safety rules fixed. Proposed by Joseph on #9, accepted by Nico | 2026-11-24 |
 | D18 | When agent prompts move to `prompts/` | In a follow-up pull request after PC1 (template tool) is agreed, not in the persona and main agent pull requests | Keeps those pull requests small; see `docs/prompt-conventions.md` | 2026-11-24 |
 | D20 | Interface | A terminal app (TUI) instead of a webapp. The agent stays built on LangChain Deep Agents (D13) | Proposed by Joseph as part of PR1 on `claude/funny-dijkstra-eci15r`, accepted by Nico. Only the interface part of PR1 is decided here; SQLite storage and the JSON Lines audit log are still open | 2026-12-01 |
+| D21 | How work reaches main | Push straight to main with no pull requests, and fix problems in later commits. Run the tests before each push; each person reads the other's new commits | Joseph's call on 2026-12-01, to ship faster before the 2026-12-08 deadline | 2026-12-01 |
 
 ## 2. Open questions
 

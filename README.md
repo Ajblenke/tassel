@@ -55,11 +55,13 @@ python3 -m venv .venv
 .venv/bin/pytest
 ```
 
-1. Pull main, then make a branch for your change: `git switch -c your-change`.
-2. Commit, push, and open a pull request into main.
-3. The other person reviews and merges it.
-   GitHub does not enforce this on a free private repo, so it is by agreement.
+Since 2026-12-01 we push straight to main, without pull requests, and fix problems in later commits (D21).
 
-Research before building each piece, keep each branch to one small piece, and read every pull request before it merges.
+1. Pull main: `git pull`.
+2. Make one small change and run the tests: `.venv/bin/pytest`.
+3. Commit with a message that says what changed and why, then push to main.
+4. Read the other person's new commits on main, and fix forward if something is wrong.
+
+Research before building each piece, keep each commit to one small piece, and make sure both of us can explain every part.
 
 Keep secrets such as API keys in a local `.env`, which git ignores, and never commit them.
