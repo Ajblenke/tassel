@@ -72,20 +72,24 @@ Tickets:
 Decision questions:
 - A3. Under D14, `AGENTS.md` sits in the system prompt, which OpenAI treats as top authority. Can any text that came from an upload ever reach it (report, decision question 10)?
 - A4. Keep or turn off Deep Agents' default `general-purpose` subagent (P1). It has the main agent's write tools but no persona.
+  Answered 2026-12-01: turned off (D26).
 
 ## 3. Subagents: researcher and artist
 
 D15 and D16 decide that these two come first, and how the artist gets its persona.
 
 Tickets:
-- [ ] Researcher subagent with web search and fetch, writing only to `research/`.
+- [x] Researcher subagent with web search (no fetch, D24), writing only to `research/`.
 - [ ] Artist subagent with the persona middleware, writing only to `artifacts/`, with the three templates (notes, quiz, code review).
 - [ ] Tests with the scripted fake model, as in #9.
 
 Decision questions (Nico's):
 - B1. Does any role that reads raw upload text also hold a write or outbound tool (the "rule of two" in the report)?
+  Answered 2026-12-01: no (D23).
 - B2. May the researcher fetch URLs found in uploads: never, after approval, or allowlisted hosts only?
+  Answered 2026-12-01: never; the researcher has no fetch tool (D24).
 - B3. Which model does each role use? The report shows the cheap GPT-4o-class choice and the heavy defenses pull against each other.
+  Answered 2026-12-01: a cheaper model for the researcher, a stronger one for any subagent that reads long text (D25).
 
 ## 4. Tool gate
 

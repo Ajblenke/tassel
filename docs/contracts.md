@@ -161,20 +161,20 @@ Draft for the agents decided so far (D13 to D15).
 
 | Tool | Main agent | Researcher | Artist | Notes |
 | --- | --- | --- | --- | --- |
-| Read class files (`ls`, `read_file`, `glob`, `grep`) | allow | its class's `research/` only | allow | Inside the sandbox only. The researcher can't read `materials/` (proposed answer to B1, 2026-12-01) |
+| Read class files (`ls`, `read_file`, `glob`, `grep`) | allow | its class's `research/` only | allow | Inside the sandbox only. The researcher can't read `materials/` (D23) |
 | Write files in the class folder | see F2 | its class's `research/` only | `artifacts/` only | Path rules in Deep Agents `permissions`, plus a middleware that checks `class_id` (`agent/researcher.py`) |
 | Write, edit, or delete any `AGENTS.md` | deny | deny | deny | In place today (main agent pull request) |
 | Write `materials/`, `glossary.md`, `deadlines.json` | deny | deny | deny | Only intake and the fact pipeline |
 | `recall` | allow | allow | allow | |
 | `propose_fact` | allow | deny | deny | Goes to approval either way |
 | `propose_persona_change` | allow | deny | deny | Goes to approval |
-| Web search and fetch | deny | search only, no fetch | deny | Keeps web text away from the agent that writes; safeagents checks hosts. No fetch tool yet (B2 open) |
+| Web search and fetch | deny | search only, no fetch | deny | Keeps web text away from the agent that writes; safeagents checks hosts. No fetch tool (D24) |
 | Shell (`execute`) | deny | deny | deny | Not needed yet |
 | Call subagents (`task`) | allow | deny | deny | |
 
 ### Questions
 
-- P1. Deep Agents adds a default `general-purpose` subagent with the main agent's tools. Turn it off, or add it here?
+- P1. ~~Deep Agents adds a default `general-purpose` subagent with the main agent's tools. Turn it off, or add it here?~~ Answered 2026-12-01: turned off (D26).
 - P2. Should the main agent get web fetch for links the student pastes, or always go through the researcher?
 - P3. Anything memory or safety needs that is missing from this table?
 

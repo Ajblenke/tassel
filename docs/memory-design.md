@@ -33,6 +33,11 @@ The folder layout each class gets will have its own spec; paths here are example
 | D19 | Student and class identity | `student_id` and `class_id` are stored as separate fields, never only joined in one key. A class can have many students; each person has exactly one student record, so no one gets two accounts. The `student_id` comes from the transcript and the student's webapp profile at setup | Lets us query, check, and delete one student's data, and stops duplicate accounts. Decided by Joseph on 2026-11-28 | 2026-11-28 |
 | D20 | Interface | A terminal app (TUI) instead of a webapp. The agent stays built on LangChain Deep Agents (D13) | Proposed by Joseph as part of PR1 on `claude/funny-dijkstra-eci15r`, accepted by Nico. Only the interface part of PR1 is decided here; SQLite storage and the JSON Lines audit log are still open | 2026-12-01 |
 | D21 | How work reaches main | Push straight to main with no pull requests, and fix problems in later commits. Run the tests before each push; each person reads the other's new commits | Joseph's call on 2026-12-01, to ship faster before the 2026-12-08 deadline | 2026-12-01 |
+| D22 | Web search for the researcher | DuckDuckGo through the `ddgs` package, behind a swappable search function (`agent/search.py`). Firecrawl's search is the fallback if DuckDuckGo is unreliable | Free and needs no API key. Firecrawl's pages could not be read from our sandbox, so its search and research agent were not compared yet. Nico, 2026-12-01 | 2026-12-01 |
+| D23 | May a role that reads raw upload text also hold a write or outbound tool? (B1) | No. The researcher can read and write only its own class's `research/`, never `materials/`. Q6 asks how the main agent and the artist meet this | The "rule of two" in the prompt injection report. Nico, 2026-12-01 | 2026-12-01 |
+| D24 | May the researcher open URLs found in uploads? (B2) | No. It has no tool that opens a URL; it only gets search results | Upload text can't steer where the agent goes online. Nico, 2026-12-01 | 2026-12-01 |
+| D25 | Model per agent (B3) | The researcher only searches and returns snippets, so a cheaper model is enough (`gpt-4o-mini` by default, `RESEARCHER_MODEL` to change it). A subagent that reads long text, such as full pages or files, gets a stronger model | Searching costs the most tokens; reading and judging long text needs the better model. Nico, 2026-12-01 | 2026-12-01 |
+| D26 | Deep Agents' default `general-purpose` subagent (A4, P1) | Turned off | It had the main agent's file tools but no class persona and no rules of its own. Nico, 2026-12-01 | 2026-12-01 |
 
 ### Proposals not yet decided
 
@@ -52,6 +57,7 @@ The interface part of PR1 is now D20; the rest is still open.
 | Q3 | Do playbook changes to `AGENTS.md` need approval each time, or once a day? | Section 6.6 proposes one daily digest |
 | Q4 | Private Google Docs and Notion pages need OAuth. Do we support them by Dec 8, or only public links? | Section 7.2, which is on hold under D9 |
 | Q5 | Which classifier do we start from: Llama Prompt Guard 2 22M, Laya, or a small model of our own? | Section 8.3 |
+| Q6 | Under D23, how do the main agent and the artist work with uploads? Both read `materials/` and write files today | Options: they read only approved facts, not raw upload text; every write from a role that read upload text goes to student approval; or a read-only reader subagent passes typed extracts to them |
 
 ## 3. The system at a glance
 
