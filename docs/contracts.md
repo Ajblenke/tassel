@@ -159,6 +159,8 @@ What the runtime will need soon (proposal):
 **What it's for:** which agent may use which tool. This is the "who reads and writes what" table memory-design section 4 asked for.
 **Who makes it:** Nico fills in the agents and tools; Joseph checks it against memory and safety rules.
 **Who enforces it:** middleware in the runtime (section 1), with safeagents as the outer layer.
+Update 2026-12-01: the table is code in `agent/policy.py`, one row per rule, and `ToolGate` (`agent/gate.py`) checks every call of every agent against it.
+A call that no row covers is denied. This section stays as the summary; the code is the source.
 
 Draft for the agents decided so far (D13 to D15, D32).
 "ask" means the student must approve first.
@@ -167,13 +169,13 @@ Draft for the agents decided so far (D13 to D15, D32).
 | Tool | Main agent | Reader | Researcher | Artist | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Read class files (`ls`, `read_file`, `glob`, `grep`) | allow, except `materials/` | its class's `materials/` only | its class's `research/` only | its class's `artifacts/` and `/skills/artist/` | Built. Only the reader sees upload text (D23, D32) |
-| Write files in the class folder | allow, except the protected files below (D38) | none; the write tools are not offered | its class's `research/` only | `.html` in its class's `artifacts/` only | Built. Deep Agents `permissions`, plus `FolderGuard` (`agent/folders.py`), which checks `class_id` |
+| Write files in the class folder | allow, except the protected files below (D38) | none; the write tools are not offered | its class's `research/` only | `.html` in its class's `artifacts/` only | Built. The tool gate checks `class_id` on every call; Deep Agents `permissions` are a second layer |
 | Artist pages | | | | no scripts, forms, event handlers, or remote loads; must keep the Content-Security-Policy line | Built (`agent/artist.py`, D33) |
 | Write, edit, or delete any `AGENTS.md` | deny | deny | deny | deny | Built |
 | Write the shipped skills (`/skills/`) | deny | deny | deny | deny | Built |
 | Write `materials/` | deny | deny | deny | deny | Built. Only intake writes it |
-| Write `glossary.md`, `deadlines.json` | deny | deny | deny | deny | Not built yet for the main agent. Only the fact pipeline writes them |
-| `recall` | allow | deny | allow | allow | Not built (memory API) |
+| Write `glossary.md`, `deadlines.json` | deny | deny | deny | deny | Built (tool gate). Only the fact pipeline writes them |
+| `recall` | allow | deny | allow | allow | Not built (memory API). Until it has a row in `agent/policy.py`, the gate denies it |
 | `propose_fact` | allow | deny | deny | deny | Goes to approval either way |
 | `propose_persona_change` | allow | deny | deny | deny | Goes to approval |
 | Web search and fetch | deny | deny | search only, no fetch | deny | Built. No fetch tool (D24) |

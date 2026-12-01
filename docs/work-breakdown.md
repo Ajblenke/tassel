@@ -25,7 +25,7 @@ The order below puts the pieces that block others first.
 | 1 | Contracts | Both | Done (#10) | Open parts are in `decisions.md` |
 | 2 | Main agent and persona | Nico | Done (#8, #9) | None |
 | 3 | Subagents: reader, researcher and artist | Nico | Done (D32, D33) | None |
-| 4 | Tool gate (`wrap_tool_call` policy), D35 A | Both | Ready | None; B1 to B3 answered by D23 to D25 |
+| 4 | Tool gate (`wrap_tool_call` policy), D35 A | Both | Built; Joseph to check the rows (D41) | None |
 | 5 | ~~Firewall (safeagents)~~ | Joseph | Dropped by D37 | None |
 | 6 | Intake | Joseph | Blocked | 11, decision C1 |
 | 7 | ~~System 1 classifier~~ | Joseph | Dropped by D35 | None |
@@ -100,11 +100,14 @@ A deterministic check in front of every tool call, in LangChain middleware (`wra
 It enforces the permissions table from #10.
 This is the Progent-style layer the report found cheapest and most robust (attack success 39.9% to 1.0%).
 
-Tickets, once decided:
-- [ ] A policy table as data, not code: tool, agent, allowed path patterns, action (`allow`, `deny`, `ask`).
-- [ ] Middleware that checks each call against the table and returns `denied` or `needs_approval` in the `ToolResultRecord` shape.
-- [ ] Path checks that normalize case and separators before matching.
-- [ ] Tests: every row of the table, plus the bypasses found so far.
+Tickets:
+- [x] A policy table as data: `POLICY` in `agent/policy.py`, rows of agent, tools, path patterns, action (`allow`, `deny`, `ask`), and why. First matching row wins; no row means deny.
+- [x] Middleware: `ToolGate` in `agent/gate.py`, one per agent. A deny goes back to the model as an error result (D42). An ask pauses the graph with a LangGraph interrupt instead of a `needs_approval` result, in the shape of LangChain's `ToolApprovalRequest`; it works inside subagents too. It replaces `FolderGuard`; `SafeHtmlOnly` stays separate, because it checks page content, not paths.
+- [x] Path checks that resolve `..`, `//`, backslashes and letter case before matching.
+- [x] Tests (`tests/test_gate.py`): a case for every row (a test fails if a row has none), the known bypasses, fail closed, and ask (approve, decline, inside a subagent).
+- [x] `glossary.md` and `deadlines.json` are now write-protected for every agent.
+- [ ] Joseph checks each row (D41).
+- [ ] No shipped row uses "ask" yet. Candidates: memory and `AGENTS.md` proposals, once those tools exist.
 
 Decision questions:
 - B4. Who owns the policy table file, and does a change to it need both reviews?
