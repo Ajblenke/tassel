@@ -38,6 +38,8 @@ The folder layout each class gets will have its own spec; paths here are example
 | D24 | May the researcher open URLs found in uploads? (B2) | No. It has no tool that opens a URL; it only gets search results | Upload text can't steer where the agent goes online. Nico, 2026-12-01 | 2026-12-01 |
 | D25 | Model per agent (B3) | The researcher only searches and returns snippets, so a cheaper model is enough (`gpt-4o-mini` by default, `RESEARCHER_MODEL` to change it). A subagent that reads long text, such as full pages or files, gets a stronger model | Searching costs the most tokens; reading and judging long text needs the better model. Nico, 2026-12-01 | 2026-12-01 |
 | D26 | Deep Agents' default `general-purpose` subagent (A4, P1) | Turned off | It had the main agent's file tools but no class persona and no rules of its own. Nico, 2026-12-01 | 2026-12-01 |
+| D27 | Annotating the audit log | Joseph's labels and notes go in a separate `annotations.jsonl`, keyed by `call_id`. The audit log itself is never edited. A spreadsheet export is for reading and labeling only | The labels can feed prompt fixes, regression tests, and the evaluation; the audit stays a faithful record | 2026-12-01 |
+| D28 | LangSmith | Not used, in development or in the shipped app. No LangSmith key | Traces would leave the student's machine; a key in a public repo could be taken | 2026-12-01 |
 
 ### Proposals not yet decided
 
