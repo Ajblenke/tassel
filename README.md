@@ -5,10 +5,10 @@ Team: Joseph Blenke and Nico Kaplun-Muller.
 
 We are building a course assistant for students: a terminal app with one main agent that switches persona for each class and calls a set of subagents.
 The student uploads a transcript and their syllabi; the agent sets up a folder for each class and keeps a long-term memory of each one.
-It runs in its own sandbox, so files and changes never touch the student's computer, and it is built to resist prompt injection and false facts in course files.
+It runs on the student's computer, its file tools stay inside a sandbox folder, and it is built to resist prompt injection and false facts in course files.
 It helps a student study; it does not complete graded work for them.
 
-The current plan is in [docs/meeting-notes-2026-11-19.md](docs/meeting-notes-2026-11-19.md) and [docs/memory-design.md](docs/memory-design.md).
+The current rules and open questions are in [docs/decisions.md](docs/decisions.md).
 
 ## Who owns what
 
@@ -33,7 +33,8 @@ The rubric and requirements are in [docs/requirements.md](docs/requirements.md).
 
 ## Layout
 
-- `docs/meeting-notes-2026-11-19.md`: the current product, user flow, roles, and open questions.
+- `docs/decisions.md`: the current rules and the open questions.
+- `docs/meeting-notes-2026-11-19.md`: the product, user flow, roles, and open questions.
 - `docs/memory-design.md`: how memory, provenance, and the safety layers work.
 - `docs/research.md`: papers, videos, and docs we are reading, with what we found.
 - `docs/requirements.md`: what the course asks for and how it is graded.

@@ -2,7 +2,7 @@
 
 Draft by Joseph, 2026-11-28, for Nico to review.
 Status: proposal. It splits the system into pieces with tickets; it settles no design decision.
-Every open choice is listed as a question under its piece, for Nico and Joseph to decide.
+Open questions are tracked in [decisions.md](decisions.md#open-questions) since 2026-12-01; the questions below are kept for detail.
 The research behind the safety pieces is in [reports/Prompt injection defenses beyond CaMeL.md](../reports/Prompt%20injection%20defenses%20beyond%20CaMeL.md) ("the report" below).
 
 Final due 2026-12-08, 5:00 PM.
@@ -22,7 +22,7 @@ The order below puts the pieces that block others first.
 
 | # | Piece | Owner | Status | Blocked by |
 | --- | --- | --- | --- | --- |
-| 1 | Contracts | Both | Done (#10) | Joseph is simplifying some choices; see PR1 in `memory-design.md` |
+| 1 | Contracts | Both | Done (#10) | Open parts are in `decisions.md` |
 | 2 | Main agent and persona | Nico | Done (#8, #9) | None |
 | 3 | Subagents: researcher and artist | Nico | Blocked | 1 (permissions table), D15 details |
 | 4 | Tool gate (`wrap_tool_call` policy), D35 A | Both | Ready | None; B1 to B3 answered by D23 to D25 |
@@ -35,8 +35,8 @@ The order below puts the pieces that block others first.
 | 11 | Folder initialization spec | Joseph | Ready to write | F1 to F4 in #10 |
 | 12 | Synthetic data and stub agent | Joseph | Data built, not pushed; stub blocked | 1 (tool-call shape) for the stub |
 | 13 | Evaluation harness | Joseph | Blocked | 12, decision E1 |
-| 14 | Webapp, or a TUI under proposal PR1 | Both | Not started | Proposal PR1, decision W1 |
-| 15 | Checkpointer (MongoDB, or SQLite under PR1) | Nico | Blocked | Proposal PR1 |
+| 14 | Terminal app | Both | Not started | Terminal app question |
+| 15 | Checkpointer (SQLite) | Nico | Ready | None |
 | 16 | Prompt templates (`prompts/`) | Both | Blocked | PC1, D18 |
 
 ## Housekeeping found on 2026-11-28
@@ -107,6 +107,7 @@ Tickets, once decided:
 Decision questions:
 - B4. Who owns the policy table file, and does a change to it need both reviews?
 - B5. Does a denied call go back to the model or stop the turn (T3)?
+  Answered 2026-12-01: it goes back to the model as an error, and the turn continues.
 
 ## 5. Firewall
 
@@ -157,10 +158,10 @@ Decision questions (Joseph's, Q5):
 
 ## 8. Fact memory and store
 
-The Mem0-style pipeline in our own LangGraph node (D4), stored in MongoDB (D3).
+The Mem0-style pipeline in our own LangGraph node (D4), stored in a local SQLite file (2026-12-01).
 
 Tickets, once the memory API is agreed:
-- [ ] Collections and indexes: `facts`, `edges`, `sources`, `approvals`.
+- [ ] Tables and indexes: `facts`, `edges`, `sources`, `approvals`.
 - [ ] `recall`, `propose_fact`, `propose_persona_change` behind the agreed `Memory` protocol.
 - [ ] Kept history: a superseded fact is marked invalid with a time, never deleted (the Graphiti pattern in the report).
 - [ ] An in-memory version for tests.
@@ -222,22 +223,22 @@ Decision questions (Joseph's):
 - E1. Which evaluations run before 2026-12-08? Joseph chose on 2026-11-28 to use benchmarks, starting with AgentDojo. Still open: which suites, and whether the synthetic class and an adaptive loop also run.
 - E2. Which numbers go in the results tables (report, decision question 15)?
 
-## 14. Webapp
+## 14. Terminal app
 
 Uploads, chat per class, approvals with diffs, the deadline timeline, the glossary.
-Proposal PR1 (2026-12-01) would make this a local terminal app (TUI) instead.
+A local terminal app replaces the webapp (D20).
 
 Decision questions:
-- W1. Which web framework, and who builds which page?
+- W1. Which terminal library, and who builds which screen?
 - W2. What must an approval diff show? The report suggests the source tier and the quoted span, because people accept 93% to 97% of plain permission prompts.
 
 ## 15. Checkpointer
 
 Replaces `InMemorySaver` (D3).
-Proposal PR1 (2026-12-01) would use `langgraph-checkpoint-sqlite` instead of MongoDB.
+It is SQLite (2026-12-01), not MongoDB.
 
 Tickets:
-- [ ] `langgraph-checkpoint-mongodb` behind `build_main_agent(checkpointer=...)`, in its own pull request for the new pin.
+- [ ] `langgraph-checkpoint-sqlite` behind `build_main_agent(checkpointer=...)`, in its own commit for the new pin.
 
 ## 16. Prompt templates
 

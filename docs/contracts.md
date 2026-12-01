@@ -59,8 +59,10 @@ class ToolResultRecord(TypedDict):
 
 - T1. Should safeagents also get `agent` and `class_id` (for example as request headers), or is middleware enough for those checks?
   We have not checked whether safeagents can read custom headers; this is a guess to verify.
-- T2. Where are records stored: MongoDB, LangSmith traces, or both?
+- T2. Where are records stored?
+  Partly answered 2026-12-01: not MongoDB or LangSmith. The log format is open in [decisions.md](decisions.md#open-questions).
 - T3. Does a `denied` result go back to the model as an error message (current behavior in the main agent pull request), or stop the turn?
+  Answered 2026-12-01: an error message, and the turn continues.
 
 ## 2. Memory API
 
@@ -188,4 +190,4 @@ Draft for the agents decided so far (D13 to D15, D32).
 
 1. Joseph comments on this pull request, answering or changing the questions above.
 2. We update this file until we both approve.
-3. Agreed items move into the decisions table in `memory-design.md` with the date, and the stubs follow.
+3. Agreed items move into [decisions.md](decisions.md) with the date, and the stubs follow.

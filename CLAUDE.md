@@ -32,14 +32,18 @@ Direct dependencies are pinned to exact versions in `pyproject.toml`; change a p
 
 ## Where the current plan lives
 
-Read these before proposing designs; they win over older files:
+**Changed on 2026-12-01:** decisions live in `docs/decisions.md`, and the D table in `docs/memory-design.md` is frozen.
+Read `docs/decisions.md` before you propose a design or record a choice; it wins over every other file and says how to add or change a decision.
+Name a decision in plain words when you talk to an owner, with any ID in brackets after the words.
+
+Background, in this order:
 
 1. `docs/meeting-notes-2026-11-19.md`: product, user flow, roles, how the two owners work in parallel, open questions.
-2. `docs/memory-design.md`: decisions table (D1...), open questions (Q1...), memory, provenance and authority rules, the safety layers.
+2. `docs/memory-design.md`: frozen decision history, memory, provenance and authority rules, the safety layers.
 3. `docs/requirements.md`: what the course grades.
 
 The earlier "always on, durable" plan (`docs/brainstorm.md`) was deleted on 2026-11-19; older docs in `reports/` and `research_notes/` still describe it.
-Settled since then: intake is upload only (no Downloads scanning, no scheduler, nothing always on), the agent works in its own sandbox, test data is synthetic, Blackboard is not used.
+Settled since then: intake is upload only (no Downloads scanning, no scheduler, nothing always on), the agent's file tools stay inside its sandbox folder, test data is synthetic, Blackboard is not used.
 
 ## Ownership
 
@@ -51,7 +55,7 @@ Settled since then: intake is upload only (no Downloads scanning, no scheduler, 
 
 The agent architecture is Nico's decision.
 Settled on 2026-11-24 (D13 to D15 in `docs/memory-design.md`): Deep Agents as the harness, one thread per class for persona switching, and the deep researcher and artist as the first subagents.
-Still open: the other subagents, which model each agent uses, and the main view's persona.
+Open questions about the agents are in `docs/decisions.md`.
 Do not settle it inside safety or memory work. Memory docs name steps (intake, fact pipeline, merge), not agents, and state requirements any agent design must meet.
 Until both sides exist, each builds against agreed interfaces (tool-call shape, memory functions, folder layout, permissions table) and stubs.
 Folder initialization will get its own spec; paths in the docs are examples.
@@ -59,7 +63,8 @@ Folder initialization will get its own spec; paths in the docs are examples.
 ## Stack choices so far
 
 - Python with LangChain/LangGraph; cheap older OpenAI models (e.g. GPT-4o) during development.
-- MongoDB Atlas for checkpoints, facts, edges, sources, intake queue, approvals.
+- One local SQLite file for checkpoints, facts, links, sources, and approvals.
+- A denied tool call returns an error to the model, and the turn continues.
 - Defense (D35 to D37): a tool gate in LangChain middleware, student approval for memory and `AGENTS.md` writes, and provenance tiers, on top of the runtime's folder permissions and quarantined reader. No safeagents, no classifier. Evaluated on AgentDojo.
 - Per-class `AGENTS.md` files layer: a semester-level file sets conventions, a class-level file takes priority.
 
@@ -67,7 +72,7 @@ Folder initialization will get its own spec; paths in the docs are examples.
 
 - Research first (papers, frameworks, similar projects) before building a piece, and record findings in `docs/research.md` or `research_notes/`.
 - Since 2026-12-01 (D21), work goes straight to main with no pull requests, and problems are fixed in later commits or left as GitHub issues. Before each push: pull main, run `.venv/bin/pytest`, and keep the commit small with a message that explains it. The other person reads new commits on main instead of reviewing a pull request. Both must still be able to explain every part, and design decisions stay with the owners: surface them as open questions.
-- When a decision is made, add it to the decisions table in `docs/memory-design.md` (with date) or the relevant doc, and fix any file it makes stale.
+- When a decision is made, update `docs/decisions.md` by its own steps, and fix any file the decision makes stale.
 
 ## Writing style for docs
 

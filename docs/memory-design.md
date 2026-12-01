@@ -10,11 +10,15 @@ The folder layout each class gets will have its own spec; paths here are example
 
 ## 1. Decisions so far
 
+Frozen on 2026-12-01: this table is history, so add no rows.
+The current rules and open questions are in [decisions.md](decisions.md), which wins over this file.
+Text below that names MongoDB Atlas, the webapp, safeagents, or a classifier as current is out of date.
+
 | # | Decision | Choice | Why | Date |
 | --- | --- | --- | --- | --- |
 | D1 | Blackboard | Not used | The professor said access is not available | 2026-11-18 |
 | D2 | Onboarding | The student uploads an unofficial transcript, then the syllabi for all current courses in one drop during setup | The transcript gives the student profile and the list of courses; each syllabus starts its course | 2026-11-19 |
-| D3 | Memory store | MongoDB Atlas, as already decided | One store for checkpoints, facts, links, and queues, on the VPS or at home | 2026-11-18 |
+| D3 | Memory store | MongoDB Atlas, as already decided. Superseded 2026-12-01 by local SQLite | One store for checkpoints, facts, links, and queues, on the VPS or at home | 2026-11-18 |
 | D4 | Fact memory | Copy the Mem0 pattern into our own LangGraph node, not the Mem0 library | Open-source Mem0 v3 has no graph and only adds; we need typed links, kept history, and the source of every fact | 2026-11-18 |
 | D5 | Interface | A webapp replaces Discord. Superseded by D20 | Uploads, approvals, the deadline timeline, the glossary, and the topic graph need a real page | 2026-11-18 |
 | D6 | Runtime team | Open: Nico researches and decides. Current draft is scout (read only), deep researcher, artist, reviewer, chief of staff | Replaces the 2026-11-18 list (two artists, backend worker, worktree watcher) | 2026-11-19 |
@@ -53,14 +57,16 @@ The folder layout each class gets will have its own spec; paths here are example
 
 ### Proposals not yet decided
 
-A proposal becomes a D row once Joseph and Nico both agree.
-The interface part of PR1 is now D20; the rest is still open.
+Closed on 2026-12-01.
+The interface and SQLite parts of PR1 are decided; the audit log format and the sandbox are open questions in [decisions.md](decisions.md#open-questions).
 
 | # | Proposal | Would change | Why | Proposed |
 | --- | --- | --- | --- | --- |
 | PR1 | Run as a local terminal app (TUI) instead of a webapp. Store checkpoints, facts, edges, sources and approvals in one local SQLite file. Write every tool call to a local JSON Lines audit log, one line per call, that can be opened in a spreadsheet and annotated | D3 (MongoDB Atlas), D10 (nothing touches the student's computer), D19 (webapp profile), the webapp piece, T2 and F1 in `contracts.md` | Each student's data stays on their own machine, with no server to host or secure. One install is one student. Model calls still send text to OpenAI. The sandbox folder now sits on the student's laptop, so the file-tool limits and having no shell tool matter more. Borrowed from Codewhale (formerly DeepSeek-TUI), not used as a dependency: install straight from the GitHub repo, and a log that records approvals and failures as well as successful calls | Joseph, 2026-12-01 |
 
 ## 2. Open questions
+
+Frozen on 2026-12-01: open questions are in [decisions.md](decisions.md#open-questions).
 
 | # | Question | Notes |
 | --- | --- | --- |
