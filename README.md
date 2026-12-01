@@ -3,7 +3,7 @@
 Final project for DATA 305, Designing AI Agents, Fall 2026.
 Team: Joseph Blenke and Nico Kaplun-Muller.
 
-We are building a course assistant for students: a webapp with one main agent that switches persona for each class and calls a set of subagents.
+We are building a course assistant for students: a terminal app with one main agent that switches persona for each class and calls a set of subagents.
 The student uploads a transcript and their syllabi; the agent sets up a folder for each class and keeps a long-term memory of each one.
 It runs in its own sandbox, so files and changes never touch the student's computer, and it is built to resist prompt injection and false facts in course files.
 It helps a student study; it does not complete graded work for them.
@@ -16,7 +16,7 @@ The current plan is in [docs/meeting-notes-2026-11-19.md](docs/meeting-notes-202
 | --- | --- |
 | Runtime: the main agent loop, personas, subagents, their permissions and models | Nico |
 | Safety and memory: the firewall, injection defenses, long-term memory, folder initialization, tests, synthetic data | Joseph |
-| The webapp | Both |
+| The terminal interface (replaced the webapp on 2026-12-01, D20) | Both |
 
 Nico is deciding the agent architecture; the first decisions (D13 to D15, 2026-11-24) are in [docs/memory-design.md](docs/memory-design.md#1-decisions-so-far).
 Until it lands, each side builds against agreed interfaces and stubs (see [Working in parallel](docs/meeting-notes-2026-11-19.md#working-in-parallel)).

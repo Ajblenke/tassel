@@ -16,7 +16,7 @@ The folder layout each class gets will have its own spec; paths here are example
 | D2 | Onboarding | The student uploads an unofficial transcript, then the syllabi for all current courses in one drop during setup | The transcript gives the student profile and the list of courses; each syllabus starts its course | 2026-11-19 |
 | D3 | Memory store | MongoDB Atlas, as already decided | One store for checkpoints, facts, links, and queues, on the VPS or at home | 2026-11-18 |
 | D4 | Fact memory | Copy the Mem0 pattern into our own LangGraph node, not the Mem0 library | Open-source Mem0 v3 has no graph and only adds; we need typed links, kept history, and the source of every fact | 2026-11-18 |
-| D5 | Interface | A webapp replaces Discord | Uploads, approvals, the deadline timeline, the glossary, and the topic graph need a real page | 2026-11-18 |
+| D5 | Interface | A webapp replaces Discord. Superseded by D20 | Uploads, approvals, the deadline timeline, the glossary, and the topic graph need a real page | 2026-11-18 |
 | D6 | Runtime team | Open: Nico researches and decides. Current draft is scout (read only), deep researcher, artist, reviewer, chief of staff | Replaces the 2026-11-18 list (two artists, backend worker, worktree watcher) | 2026-11-19 |
 | D7 | Scope by Dec 8 | Upload intake, facts and glossary, topic graph and relevance, persona switch | Downloads intake dropped on 2026-11-19 (D9) | 2026-11-19 |
 | D8 | Trustworthy AI project | Tests this same memory system | One codebase serves DATA 305 and DATA 405 | 2026-11-16 |
@@ -30,6 +30,7 @@ The folder layout each class gets will have its own spec; paths here are example
 | D16 | How the artist gets the class persona | By code: `class_id` in the runtime context reaches every subagent, and the artist runs the same persona middleware as the main agent | Doesn't depend on the main agent remembering to pass it; easy to test | 2026-11-24 |
 | D17 | Who writes `AGENTS.md` | The student does not write it by hand. The main agent proposes the slots of a template (tone, examples, focus topics) through `propose_persona_change`; code renders the template, code checks the result, and the merge step writes the file. No agent writes the file directly (D14) | Easier setup for the student; the template keeps the section order and safety rules fixed. Proposed by Joseph on #9, accepted by Nico | 2026-11-24 |
 | D18 | When agent prompts move to `prompts/` | In a follow-up pull request after PC1 (template tool) is agreed, not in the persona and main agent pull requests | Keeps those pull requests small; see `docs/prompt-conventions.md` | 2026-11-24 |
+| D20 | Interface | A terminal app (TUI) instead of a webapp. The agent stays built on LangChain Deep Agents (D13) | Proposed by Joseph as part of PR1 on `claude/funny-dijkstra-eci15r`, accepted by Nico. Only the interface part of PR1 is decided here; SQLite storage and the JSON Lines audit log are still open | 2026-12-01 |
 
 ## 2. Open questions
 

@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this repo is
 
 The final project for DATA 305, Designing AI Agents (Fall 2026), by Joseph Blenke and Nico Kaplun-Muller. Final due Tue Dec 8, 5:00 PM.
-It is a course assistant for students: a webapp with one main agent that switches persona for each class and calls a set of subagents, with long-term memory per class and safety layers against injected instructions and false facts.
+It is a course assistant for students: a terminal app with one main agent that switches persona for each class and calls a set of subagents, with long-term memory per class and safety layers against injected instructions and false facts.
 
 The repo holds design docs, research, and the start of the runtime code in `agent/` (Nico's side).
 
@@ -47,7 +47,7 @@ Settled since then: intake is upload only (no Downloads scanning, no scheduler, 
 | --- | --- |
 | Runtime: main agent loop, persona switching, subagents, their permissions and models | Nico |
 | Safety and memory: firewall, classifier, fact memory, folder initialization, tests, synthetic data | Joseph |
-| Webapp | Both |
+| Terminal interface (D20, replaces the webapp) | Both |
 
 The agent architecture is Nico's decision.
 Settled on 2026-11-24 (D13 to D15 in `docs/memory-design.md`): Deep Agents as the harness, one thread per class for persona switching, and the deep researcher and artist as the first subagents.
