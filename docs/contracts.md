@@ -27,6 +27,7 @@ There are two places, and they see different things:
 
 Proposal: the permissions table (section 4) is enforced in middleware, where agent and class are known.
 safeagents stays the outer layer for what it does best: unknown hosts and suspicious calls.
+Update 2026-12-01: D37 drops safeagents, so middleware is the only check, and T1 no longer applies.
 
 ### Proposed shape
 

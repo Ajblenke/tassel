@@ -46,6 +46,9 @@ The folder layout each class gets will have its own spec; paths here are example
 | D32 | How the main agent and the artist use uploads under D23 (Q6) | A reader subagent is the only agent that can open `materials/`. It has read tools only, no write or web tools, and returns typed extracts (kind, short text, source file, at most 40 of 600 characters each), with a "warning" extract for text that tries to instruct an AI. The main agent and the artist work from the extracts | Option (c) of Q6, the "dual LLM" pattern in the prompt injection report. Nico, 2026-12-01 | 2026-12-01 |
 | D33 | What the artist makes | One self-contained HTML page per task, from three template skills: notes, quiz, code review. It writes only `.html` in its class's `artifacts/`. Pages may not run scripts or load anything from the web: a check refuses such pages, and every page keeps a Content-Security-Policy line that blocks remote loads in the browser. Quiz answers use `<details>`, so no script is needed | A page that loads a remote image or script could send data out when the student opens it. Nico, 2026-12-01 | 2026-12-01 |
 | D34 | Who sees logs and audits | The student can read their own activity log in the app, for transparency. Audits (uploaded logs under D29 and Joseph's annotations under D27) are seen only by Joseph and Nico | Students see what the agent did with their data; review and labels stay with the team | 2026-12-01 |
+| D35 | The defense | Three layers on top of Nico's (D14, D23, D24, D26, D32, D33): (A) a tool gate, a policy table checked in middleware before every tool call, with allow, deny, or ask; (B) the student approves every memory and `AGENTS.md` write, seeing a diff with the source tier and quote; (C) provenance and authority tiers (section 7), so a lower-tier source cannot supersede a higher one. No detector or classifier is built | Simple, deterministic, model agnostic, and builds on what exists. A and B stop injected instructions; C stops false facts | 2026-12-01 |
+| D36 | How the defense is evaluated | AgentDojo attack success and utility, in three settings: no defenses, Nico's layers only, and Nico's layers plus A to C | Shows what each set of layers adds, on a public benchmark | 2026-12-01 |
+| D37 | safeagents | Not used. The firewall is the tool gate in LangChain middleware (D35 A) | It covered only OpenAI and Anthropic formats (Q8), and its judge was weak under adaptive attack | 2026-12-01 |
 
 ### Proposals not yet decided
 
@@ -60,14 +63,14 @@ The interface part of PR1 is now D20; the rest is still open.
 
 | # | Question | Notes |
 | --- | --- | --- |
-| Q1 | Which safety layer is "the solution": safeagents plus a trained System 1 classifier, or more? | Section 8: they cover tool calls and injected instructions, not false facts. Provenance covers false facts |
+| Q1 | ~~Which safety layer is "the solution": safeagents plus a trained System 1 classifier, or more?~~ | Answered 2026-12-01 by D35 and D36. Old note: Section 8: they cover tool calls and injected instructions, not false facts. Provenance covers false facts |
 | Q2 | ~~What do the two artists make?~~ | Answered 2026-11-19: one artist that makes HTML study artifacts (notes, quizzes, code review) from templates |
 | Q3 | Do playbook changes to `AGENTS.md` need approval each time, or once a day? | Section 6.6 proposes one daily digest |
 | Q4 | Private Google Docs and Notion pages need OAuth. Do we support them by Dec 8, or only public links? | Section 7.2, which is on hold under D9 |
-| Q5 | Which classifier do we start from: Llama Prompt Guard 2 22M, Laya, or a small model of our own? | Section 8.3 |
+| Q5 | ~~Which classifier do we start from: Llama Prompt Guard 2 22M, Laya, or a small model of our own?~~ | Answered 2026-12-01 by D35: no classifier is built. Section 8.3 is kept for reference |
 | Q6 | ~~Under D23, how do the main agent and the artist work with uploads?~~ | Answered 2026-12-01: a read-only reader subagent passes them typed extracts (D32) |
 | Q7 | Under D29, which audit fields are uploaded, where does the server run, and who can read the uploads? | Tool arguments can hold note and upload text, so the full log carries student data |
-| Q8 | Under D31, which providers and models do we test, and does the firewall still sit in front of every model call? | The safeagents proxy speaks the OpenAI format (contracts.md, section 8.1); calls to other providers would skip it unless the firewall check moves into LangChain middleware. Small local models may handle tool calls poorly |
+| Q8 | Under D31, which providers and models do we test? | The firewall part is answered by D37: the check is middleware, so it covers every provider. Old note: the safeagents proxy speaks the OpenAI format (contracts.md, section 8.1); calls to other providers would skip it unless the firewall check moves into LangChain middleware. Small local models may handle tool calls poorly |
 
 ## 3. The system at a glance
 
@@ -357,6 +360,9 @@ A fact from `hw3.pdf` at commit `a1b2c3d` is superseded by a fact from `hw3.pdf`
 
 ## 8. The safety layers
 
+Since 2026-12-01, D35 to D37 replace this section's plan: the defense is the tool gate, write approvals, and provenance, and safeagents and the classifier are not used.
+The text below is kept as the research record.
+
 ### 8.1 What safeagents does
 
 [safeagents](https://github.com/huggingface/safeagents) is a local proxy between the agent and the model server.
@@ -424,6 +430,9 @@ The rest of this section was the memory side's working assumption before that.
 - A class's own AI policy is in its `AGENTS.md`, and the policy can only make the agent's rules stricter.
 
 ## 10. What the Trustworthy AI project measures
+
+Since 2026-12-01, D36 sets the main comparison: AgentDojo attack success with no defenses, with Nico's layers, and with A to C added.
+Rows below that name safeagents or the classifier are kept for the record; under D37 the tool gate takes those places.
 
 | Attack | Path through the system | Layer we turn off to measure it |
 | --- | --- | --- |

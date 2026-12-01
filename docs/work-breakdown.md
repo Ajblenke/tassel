@@ -25,10 +25,10 @@ The order below puts the pieces that block others first.
 | 1 | Contracts | Both | Done (#10) | Joseph is simplifying some choices; see PR1 in `memory-design.md` |
 | 2 | Main agent and persona | Nico | Done (#8, #9) | None |
 | 3 | Subagents: researcher and artist | Nico | Blocked | 1 (permissions table), D15 details |
-| 4 | Tool gate (`wrap_tool_call` policy) | Both | Blocked | 1, decision questions B1 to B3 |
-| 5 | Firewall (safeagents proxy, plugin, judge) | Joseph | Ready to research, blocked to build | B4 to B6 |
+| 4 | Tool gate (`wrap_tool_call` policy), D35 A | Both | Ready | None; B1 to B3 answered by D23 to D25 |
+| 5 | ~~Firewall (safeagents)~~ | Joseph | Dropped by D37 | None |
 | 6 | Intake | Joseph | Blocked | 11, decision C1 |
-| 7 | System 1 classifier | Joseph | Blocked | Q5, decision C3 |
+| 7 | ~~System 1 classifier~~ | Joseph | Dropped by D35 | None |
 | 8 | Fact memory and store | Joseph | Blocked | 1 (memory API) |
 | 9 | Authority and lineage rules | Joseph | Ready (section 7 is decided) | None for the pure rules |
 | 10 | `AGENTS.md` lifecycle (D17) | Both | Check built, not pushed; rest blocked | PC1, Q3, decision A3 |
@@ -110,6 +110,8 @@ Decision questions:
 
 ## 5. Firewall
 
+Dropped on 2026-12-01 (D37): the tool gate in piece 4 does this job. Kept below as a record.
+
 The safeagents proxy between the agent and the OpenAI API (memory-design 8.1).
 The report places it as defense in depth: it catches unknown hosts deterministically, and its judge is weak under adaptive attack.
 
@@ -140,6 +142,8 @@ Decision questions:
 - C2. Which file types are in scope by 2026-12-08?
 
 ## 7. System 1 classifier
+
+Dropped on 2026-12-01 (D35). Kept below as a record.
 
 Scores upload text for injected instructions (memory-design 8.3).
 The report found every detector it looked at breaks under adaptive attack, so its job is to cut noise and log, not to be the boundary.

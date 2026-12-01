@@ -35,7 +35,7 @@ Direct dependencies are pinned to exact versions in `pyproject.toml`; change a p
 Read these before proposing designs; they win over older files:
 
 1. `docs/meeting-notes-2026-11-19.md`: product, user flow, roles, how the two owners work in parallel, open questions.
-2. `docs/memory-design.md`: decisions table (D1...), open questions (Q1...), memory, provenance and authority rules, the firewall and classifier.
+2. `docs/memory-design.md`: decisions table (D1...), open questions (Q1...), memory, provenance and authority rules, the safety layers.
 3. `docs/requirements.md`: what the course grades.
 
 The earlier "always on, durable" plan (`docs/brainstorm.md`) was deleted on 2026-11-19; older docs in `reports/` and `research_notes/` still describe it.
@@ -46,7 +46,7 @@ Settled since then: intake is upload only (no Downloads scanning, no scheduler, 
 | Area | Owner |
 | --- | --- |
 | Runtime: main agent loop, persona switching, subagents, their permissions and models | Nico |
-| Safety and memory: firewall, classifier, fact memory, folder initialization, tests, synthetic data | Joseph |
+| Safety and memory: tool gate, write approvals, provenance, fact memory, folder initialization, tests, synthetic data | Joseph |
 | Terminal interface (D20, replaces the webapp) | Both |
 
 The agent architecture is Nico's decision.
@@ -60,7 +60,7 @@ Folder initialization will get its own spec; paths in the docs are examples.
 
 - Python with LangChain/LangGraph; cheap older OpenAI models (e.g. GPT-4o) during development.
 - MongoDB Atlas for checkpoints, facts, edges, sources, intake queue, approvals.
-- Firewall built around the safeagents proxy; every model call goes through it.
+- Defense (D35 to D37): a tool gate in LangChain middleware, student approval for memory and `AGENTS.md` writes, and provenance tiers, on top of the runtime's folder permissions and quarantined reader. No safeagents, no classifier. Evaluated on AgentDojo.
 - Per-class `AGENTS.md` files layer: a semester-level file sets conventions, a class-level file takes priority.
 
 ## How the team works
