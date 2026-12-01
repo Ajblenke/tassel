@@ -22,8 +22,8 @@ The order below puts the pieces that block others first.
 
 | # | Piece | Owner | Status | Blocked by |
 | --- | --- | --- | --- | --- |
-| 1 | Contracts | Both | In review (#10) | Joseph's answers to T, M, F, P questions |
-| 2 | Main agent and persona | Nico | In review (#8, #9) | One fix on #9 (see the review) |
+| 1 | Contracts | Both | Done (#10) | Joseph is simplifying some choices; see PR1 in `memory-design.md` |
+| 2 | Main agent and persona | Nico | Done (#8, #9) | None |
 | 3 | Subagents: researcher and artist | Nico | Blocked | 1 (permissions table), D15 details |
 | 4 | Tool gate (`wrap_tool_call` policy) | Both | Blocked | 1, decision questions B1 to B3 |
 | 5 | Firewall (safeagents proxy, plugin, judge) | Joseph | Ready to research, blocked to build | B4 to B6 |
@@ -35,8 +35,8 @@ The order below puts the pieces that block others first.
 | 11 | Folder initialization spec | Joseph | Ready to write | F1 to F4 in #10 |
 | 12 | Synthetic data and stub agent | Joseph | Data built, not pushed; stub blocked | 1 (tool-call shape) for the stub |
 | 13 | Evaluation harness | Joseph | Blocked | 12, decision E1 |
-| 14 | Webapp | Both | Not started | 1, decision W1 |
-| 15 | MongoDB checkpointer | Nico | Ready | None |
+| 14 | Webapp, or a TUI under proposal PR1 | Both | Not started | Proposal PR1, decision W1 |
+| 15 | Checkpointer (MongoDB, or SQLite under PR1) | Nico | Blocked | Proposal PR1 |
 | 16 | Prompt templates (`prompts/`) | Both | Blocked | PC1, D18 |
 
 ## Housekeeping found on 2026-11-28
@@ -65,9 +65,9 @@ Decision questions:
 Built by Nico: persona middleware, main agent, per-class threads, read-only `AGENTS.md`.
 
 Tickets:
-- [ ] Fix the case bypass in the `AGENTS.md` deny rule (see the #9 review).
+- [x] Fix the case bypass in the `AGENTS.md` deny rule (see the #9 review).
 - [ ] Validate `student_id` the way `class_id` is validated, before it becomes a folder name or thread key.
-- [ ] Merge #8, then #9.
+- [x] Merge #8, then #9.
 
 Decision questions:
 - A3. Under D14, `AGENTS.md` sits in the system prompt, which OpenAI treats as top authority. Can any text that came from an upload ever reach it (report, decision question 10)?
@@ -216,14 +216,16 @@ Decision questions (Joseph's):
 ## 14. Webapp
 
 Uploads, chat per class, approvals with diffs, the deadline timeline, the glossary.
+Proposal PR1 (2026-12-01) would make this a local terminal app (TUI) instead.
 
 Decision questions:
 - W1. Which web framework, and who builds which page?
 - W2. What must an approval diff show? The report suggests the source tier and the quoted span, because people accept 93% to 97% of plain permission prompts.
 
-## 15. MongoDB checkpointer
+## 15. Checkpointer
 
 Replaces `InMemorySaver` (D3).
+Proposal PR1 (2026-12-01) would use `langgraph-checkpoint-sqlite` instead of MongoDB.
 
 Tickets:
 - [ ] `langgraph-checkpoint-mongodb` behind `build_main_agent(checkpointer=...)`, in its own pull request for the new pin.

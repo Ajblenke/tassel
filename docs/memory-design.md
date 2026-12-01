@@ -30,6 +30,14 @@ The folder layout each class gets will have its own spec; paths here are example
 | D16 | How the artist gets the class persona | By code: `class_id` in the runtime context reaches every subagent, and the artist runs the same persona middleware as the main agent | Doesn't depend on the main agent remembering to pass it; easy to test | 2026-11-24 |
 | D19 | Student and class identity | `student_id` and `class_id` are stored as separate fields, never only joined in one key. A class can have many students; each person has exactly one student record, so no one gets two accounts. The `student_id` comes from the transcript and the student's webapp profile at setup | Lets us query, check, and delete one student's data, and stops duplicate accounts. Decided by Joseph on 2026-11-28; D17 and D18 are on `claude/bold-tesla-9s6b0l`, not yet merged | 2026-11-28 |
 
+### Proposals not yet decided
+
+A proposal becomes a D row once Joseph and Nico both agree.
+
+| # | Proposal | Would change | Why | Proposed |
+| --- | --- | --- | --- | --- |
+| PR1 | Run as a local terminal app (TUI) instead of a webapp. Store checkpoints, facts, edges, sources and approvals in one local SQLite file. Write every tool call to a local JSON Lines audit log, one line per call, that can be opened in a spreadsheet and annotated | D3 (MongoDB Atlas), D10 (nothing touches the student's computer), D19 (webapp profile), the webapp piece, T2 and F1 in `contracts.md` | Each student's data stays on their own machine, with no server to host or secure. One install is one student. Model calls still send text to OpenAI. The sandbox folder now sits on the student's laptop, so the file-tool limits and having no shell tool matter more | Joseph, 2026-12-01 |
+
 ## 2. Open questions
 
 | # | Question | Notes |
