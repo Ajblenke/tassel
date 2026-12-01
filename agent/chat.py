@@ -4,7 +4,8 @@ Usage:
     .venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents
 
 Needs OPENAI_API_KEY, from the environment or a local .env file.
-AGENT_MODEL sets the main agent's model and RESEARCHER_MODEL the researcher's (D25).
+AGENT_MODEL, ARTIST_MODEL, READER_MODEL and RESEARCHER_MODEL set each agent's model (D25):
+agents that make decisions about the material get a strong model, agents that only collect it a small one.
 """
 
 import argparse
@@ -12,7 +13,9 @@ import os
 from pathlib import Path
 
 from agent.context import Context
+from agent.artist import build_artist
 from agent.main import build_main_agent, thread_id_for
+from agent.reader import build_reader
 from agent.researcher import build_researcher
 from agent.search import duckduckgo_search
 
@@ -37,11 +40,15 @@ def main() -> None:
     args = parser.parse_args()
 
     load_dotenv()
+    sandbox = args.sandbox.resolve()
+    # D25: the main agent and the artist decide, so a strong model; the reader and researcher collect, so a small one.
     model = os.environ.get("AGENT_MODEL", "openai:gpt-4o")
-    # The researcher only searches and returns snippets, so a cheaper model is enough (D25).
-    researcher_model = os.environ.get("RESEARCHER_MODEL", "openai:gpt-4o-mini")
-    researcher = build_researcher(args.semester, duckduckgo_search, model=researcher_model)
-    agent = build_main_agent(model, args.sandbox.resolve(), args.semester, subagents=[researcher])
+    subagents = [
+        build_reader(sandbox, args.semester, model=os.environ.get("READER_MODEL", "openai:gpt-4o-mini")),
+        build_researcher(args.semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-4o-mini")),
+        build_artist(sandbox, args.semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-4o")),
+    ]
+    agent = build_main_agent(model, sandbox, args.semester, subagents=subagents)
     context = Context(student_id=args.student, class_id=args.class_id)
     config = {"configurable": {"thread_id": thread_id_for(context)}}
 

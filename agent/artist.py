@@ -1,0 +1,163 @@
+"""The artist subagent (decisions D15, D16, D33).
+
+The main agent sends it content (for uploads, the reader's extracts) and asks for one study page:
+notes, a quiz, or a code review. The artist follows the matching template skill in
+`agent/skills/artist/`, writes one HTML file in the class's `artifacts/`, and returns its path.
+
+It gets the class persona by code: the same `PersonaMiddleware` as the main agent (D16).
+
+What it may touch (see docs/contracts.md section 4):
+
+| Tool | Allowed |
+| --- | --- |
+| Read files | Its class's `artifacts/`, and the templates in `/skills/artist/` |
+| Write, edit, delete files | Only `.html` files in its class's `artifacts/` |
+| `materials/` (uploads) | Never (D23); it works from the reader's extracts |
+| Web search or fetch | No |
+
+A page opens in the student's browser, so a page that loads a script or a remote image could send
+data out when it is opened. `SafeHtmlOnly` refuses such pages, and every template carries a
+Content-Security-Policy that blocks all remote loading as a second layer.
+"""
+
+import re
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+from typing import Any, Literal
+
+from deepagents import FilesystemPermission, SubAgent
+from langchain.agents.middleware import AgentMiddleware
+from langchain.agents.structured_output import ToolStrategy
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import ToolMessage
+from langgraph.prebuilt.tool_node import ToolCallRequest
+from langgraph.types import Command
+from pydantic import BaseModel, Field
+
+from agent.folders import NO_MATERIALS, SKILLS_MOUNT, SKILLS_READ_ONLY, FolderGuard, class_folder, deny
+from agent.main import AGENTS_MD_READ_ONLY
+from agent.persona import PersonaFiles, PersonaMiddleware
+from agent.prompts import ARTIST_PROMPT
+
+ARTIST_NAME = "artist"
+ARTIST_SKILLS = f"{SKILLS_MOUNT}artist/"
+
+ARTIST_DESCRIPTION = (
+    "Makes one HTML study page for this class: notes, a quiz, or a code review. "
+    "Give it all the content in the task (for uploaded files, the reader's extracts), "
+    "and say which kind of page. It saves the page in the class's artifacts/ folder and returns its path. "
+    "It can't read uploads or go online."
+)
+
+# Every page must carry this exact line, which blocks scripts and all remote loading in the browser.
+CSP_META = (
+    '<meta http-equiv="Content-Security-Policy" '
+    "content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'\">"
+)
+
+# Things a page may not contain: anything that runs code, loads from elsewhere, or sends data when opened.
+# Plain <a href="https://..."> links are allowed: the student has to click them.
+# Attribute checks only look inside tags, so text such as "onward = 2" or escaped code (&lt;img src=...&gt;) is fine.
+_IN_TAG = r"<[a-z][^>]*?\s"
+_LOADING_ATTR = r"(src|srcset|poster|data|action|formaction|background)\s*=\s*[\"']?\s*"
+_FORBIDDEN_HTML = [
+    (re.compile(r"<\s*(script|iframe|frame|object|embed|link|base|form|applet|portal)\b", re.I), "a <{0}> tag"),
+    (re.compile(_IN_TAG + r"(on[a-z]+)\s*=", re.I), "an event handler attribute ({0}=)"),
+    (re.compile(_IN_TAG + _LOADING_ATTR + r"(?!data:)[a-z][a-z0-9+.-]*:", re.I), "a {0}= that loads from a URL"),
+    (re.compile(_IN_TAG + _LOADING_ATTR + r"//", re.I), "a {0}= that loads from a URL"),
+    (re.compile(r"url\s*\(\s*[\"']?\s*(?!data:)([a-z][a-z0-9+.-]*:|//)", re.I), "a CSS url() that loads from a URL"),
+    (re.compile(r"@import", re.I), "a CSS @import"),
+    (re.compile(r"javascript\s*:", re.I), "a javascript: link"),
+    (re.compile(r"http-equiv\s*=\s*[\"']?\s*refresh", re.I), "a meta refresh"),
+]
+
+
+def html_problem(text: str) -> str | None:
+    """Return why this HTML is refused, or None if it is allowed."""
+    for pattern, reason in _FORBIDDEN_HTML:
+        if match := pattern.search(text):
+            return "the page contains " + reason.format(match.group(1).lower() if match.groups() else "")
+    return None
+
+
+class SafeHtmlOnly(AgentMiddleware):
+    """Refuses artist writes that aren't safe, self-contained HTML pages."""
+
+    def _denial(self, request: ToolCallRequest) -> ToolMessage | None:
+        tool, args = request.tool_call["name"], request.tool_call["args"]
+        if tool not in ("write_file", "edit_file"):
+            return None
+        if not str(args.get("file_path", "")).lower().endswith(".html"):
+            return deny(request, "the artist may only write .html files")
+        if tool == "write_file":
+            content = str(args.get("content", ""))
+            if CSP_META not in content:
+                return deny(request, "the page must keep the Content-Security-Policy line from the template")
+            problem = html_problem(content)
+        else:
+            if CSP_META in str(args.get("old_string", "")) and CSP_META not in str(args.get("new_string", "")):
+                return deny(request, "the edit would remove the Content-Security-Policy line")
+            problem = html_problem(str(args.get("new_string", "")))
+        return deny(request, problem) if problem else None
+
+    def wrap_tool_call(
+        self,
+        request: ToolCallRequest,
+        handler: Callable[[ToolCallRequest], ToolMessage | Command],
+    ) -> ToolMessage | Command:
+        return self._denial(request) or handler(request)
+
+    async def awrap_tool_call(
+        self,
+        request: ToolCallRequest,
+        handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]],
+    ) -> ToolMessage | Command:
+        return self._denial(request) or await handler(request)
+
+
+class ArtifactReport(BaseModel):
+    """What the artist returns to the main agent."""
+
+    path: str = Field(description="Path of the page it wrote, in artifacts/.")
+    title: str = Field(description="The page title.")
+    kind: Literal["notes", "quiz", "code-review"] = Field(description="Which template it used.")
+
+
+def artist_permissions(semester: str) -> list[FilesystemPermission]:
+    """Static path rules for the built-in file tools. First match wins."""
+    return [
+        AGENTS_MD_READ_ONLY,
+        SKILLS_READ_ONLY,
+        NO_MATERIALS,
+        FilesystemPermission(operations=["read"], paths=[f"{ARTIST_SKILLS}**"]),
+        FilesystemPermission(operations=["read", "write"], paths=[f"/{semester}/*/artifacts", f"/{semester}/*/artifacts/**"]),
+        FilesystemPermission(operations=["read", "write"], paths=["/**"], mode="deny"),
+    ]
+
+
+def build_artist(sandbox: Path, semester: str, *, model: str | BaseChatModel | None = None) -> SubAgent:
+    """Create the artist's subagent spec, to pass to `build_main_agent(subagents=[...])`.
+
+    Args:
+        sandbox: The folder the agents work in (the same one given to `build_main_agent`).
+        semester: The semester folder, such as "fall-2026".
+        model: The artist's own model. It decides what goes on the page, so a strong model (D25).
+    """
+    artifacts = class_folder(semester, "artifacts")
+    spec: dict[str, Any] = {
+        "name": ARTIST_NAME,
+        "description": ARTIST_DESCRIPTION,
+        "system_prompt": ARTIST_PROMPT,
+        "tools": [],
+        "skills": [ARTIST_SKILLS],
+        "permissions": artist_permissions(semester),
+        "middleware": [
+            PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)),
+            FolderGuard(ARTIST_NAME, read=[ARTIST_SKILLS], write=[artifacts]),
+            SafeHtmlOnly(),
+        ],
+        "response_format": ToolStrategy(ArtifactReport),
+    }
+    if model is not None:
+        spec["model"] = model
+    return SubAgent(**spec)

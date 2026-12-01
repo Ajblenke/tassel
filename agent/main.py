@@ -18,12 +18,13 @@ from deepagents import (
     register_harness_profile,
 )
 from deepagents._models import get_model_provider, resolve_model
-from deepagents.backends import FilesystemBackend
+from deepagents.backends import CompositeBackend, FilesystemBackend
 from langchain_core.language_models import BaseChatModel
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Checkpointer
 
 from agent.context import Context
+from agent.folders import NO_MATERIALS, SKILLS_MOUNT, SKILLS_READ_ONLY
 from agent.persona import PersonaFiles, PersonaMiddleware
 from agent.prompts import BASE_RULES
 
@@ -35,6 +36,10 @@ from agent.prompts import BASE_RULES
 AGENTS_MD_READ_ONLY = FilesystemPermission(
     operations=["write"], paths=["/**/[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]"], mode="deny"
 )
+
+
+# Template skills that ship with the app, such as the artist's page templates.
+SKILLS_DIR = Path(__file__).parent / "skills"
 
 
 def _without_general_purpose_subagent(model: str | BaseChatModel) -> BaseChatModel:
@@ -51,6 +56,14 @@ def _without_general_purpose_subagent(model: str | BaseChatModel) -> BaseChatMod
         raise ValueError(f"Can't tell the provider of {resolved!r}, so the general-purpose subagent can't be turned off.")
     register_harness_profile(provider, HarnessProfile(general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)))
     return resolved
+
+
+def build_backend(sandbox: Path) -> CompositeBackend:
+    """The sandbox at "/", plus the app's skills at "/skills/". Subagents share this backend."""
+    return CompositeBackend(
+        default=FilesystemBackend(root_dir=sandbox, virtual_mode=True),
+        routes={SKILLS_MOUNT: FilesystemBackend(root_dir=SKILLS_DIR, virtual_mode=True)},
+    )
 
 
 def thread_id_for(context: Context) -> str:
@@ -80,8 +93,9 @@ def build_main_agent(
         system_prompt=BASE_RULES,
         middleware=[PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester))],
         subagents=list(subagents) or None,
-        backend=FilesystemBackend(root_dir=sandbox, virtual_mode=True),
-        permissions=[AGENTS_MD_READ_ONLY],
+        backend=build_backend(sandbox),
+        # The main agent can't read uploads; it asks the reader for extracts (D23, D32).
+        permissions=[AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS],
         context_schema=Context,
         checkpointer=checkpointer if checkpointer is not None else InMemorySaver(),
     )

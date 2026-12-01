@@ -1,0 +1,40 @@
+---
+name: quiz
+description: A self-check practice quiz with hidden answers and explanations. Use when asked for a quiz, practice questions, or flashcards.
+---
+
+# Quiz page
+
+1. Write 5 to 10 questions from the content in your task only, from easy to hard.
+2. Mix kinds: multiple choice, short answer, and "explain why".
+3. Hide each answer in a `<details>` block with a one or two sentence explanation and its source. No scripts are needed or allowed.
+4. This is practice for learning. Don't copy questions from a graded assignment or exam, and don't answer graded work.
+5. Fill in the template below. Keep the `<meta http-equiv>` line exactly as it is.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOPIC: practice quiz</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1d2433; background: #fdfdfb; }
+  .q { border: 1px solid #d8dbe2; border-radius: 8px; padding: .8rem 1rem; margin: 1rem 0; }
+  .q ol { list-style: upper-alpha; }
+  details { margin-top: .5rem; } summary { cursor: pointer; color: #2456b3; font-weight: 600; }
+  .src { color: #5b6272; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>TOPIC: practice quiz</h1>
+<p>Try each question, then open the answer.</p>
+<div class="q">
+  <p><strong>1.</strong> QUESTION</p>
+  <ol><li>CHOICE</li><li>CHOICE</li><li>CHOICE</li><li>CHOICE</li></ol>
+  <details><summary>Answer</summary><p>ANSWER. EXPLANATION</p><p class="src">Source: SOURCE</p></details>
+</div>
+</body>
+</html>
+```
