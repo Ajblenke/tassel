@@ -65,6 +65,7 @@ POLICY: tuple[Rule, ...] = (
     Rule(ANY_AGENT, WRITE, "deny", ("/**/materials", "/**/materials/**"), "only intake writes uploads"),
     # Uploads: only the reader opens them, and only for its class (D23, D32).
     Rule("reader", READ, "allow", (f"{CLASS}/materials/**",), "the reader reads its class's uploads"),
+    Rule("reader", READ, "deny", ("/**/materials", "/**/materials/**"), "the reader reads only its own class's uploads"),
     Rule(ANY_AGENT, READ, "deny", ("/**/materials", "/**/materials/**"),
          "only the reader opens uploads; ask the reader for extracts (D23, D32)"),
     # The main agent: the rest of the sandbox, and its subagents (D38).
@@ -92,6 +93,22 @@ def _compile(pattern: str) -> re.Pattern[str]:
 
 def path_matches(path: str, pattern: str) -> bool:
     return _compile(pattern).fullmatch(normalize(path)) is not None
+
+
+def allowed_folders(agent: str, *, semester: str, class_id: str, policy: tuple[Rule, ...] = POLICY) -> list[str]:
+    """The folders the allow rows give an agent's file tools, such as "/fall-2026/<class>/materials/".
+
+    "/" means the whole sandbox. A real model can't guess these paths, so the gate tells the agent.
+    """
+    folders: list[str] = []
+    for rule in policy:
+        if rule.action != "allow" or rule.agent not in (agent, ANY_AGENT) or not set(rule.tools) & set(PATH_ARGS):
+            continue
+        for pattern in rule.paths:
+            folder = pattern.format(semester=semester, class_id=class_id).removesuffix("**").rstrip("/") + "/"
+            if folder not in folders:
+                folders.append(folder)
+    return folders
 
 
 def check(

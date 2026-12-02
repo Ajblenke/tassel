@@ -88,7 +88,7 @@ def neutralize_tags(text: str) -> str:
     return _OUR_TAG.sub(lambda m: "&lt;" + m.group(1) + ("&gt;" if m.group(2) else ""), text)
 
 
-def _append(system_message: SystemMessage | None, text: str) -> SystemMessage:
+def append_to_system_message(system_message: SystemMessage | None, text: str) -> SystemMessage:
     """Add text to the end of the system message, keeping what is already there."""
     blocks = list(system_message.content_blocks) if system_message else []
     if blocks:
@@ -114,7 +114,7 @@ class PersonaMiddleware(AgentMiddleware):
         if not class_id:
             raise ValueError("PersonaMiddleware needs a runtime context with a class_id; pass context=Context(...).")
         persona = build_persona_prompt(self.files, class_id)
-        return request.override(system_message=_append(request.system_message, persona))
+        return request.override(system_message=append_to_system_message(request.system_message, persona))
 
     def wrap_model_call(
         self,
