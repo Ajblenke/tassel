@@ -71,7 +71,9 @@ New decisions get no ID.
 | Tool gate | Code checks every tool call against a policy table, then allows it, denies it, or asks the student. Each agent has its own gate. A call that no row covers is denied. The table is `agent/policy.py` | (D35, layer A); built 2026-12-01 |
 | Write approval | The student approves every memory write and every `AGENTS.md` write, and sees a diff with the source tier and quote | (D35, layer B) |
 | Provenance | Each fact keeps its source. A weak source cannot replace a fact from a stronger source | (D35, layer C) |
-| Replacing an upload | The student is asked and decides. A file from a weaker source cannot replace one from a stronger source, and the student's notes replace only notes. The student may correct the source. Joseph | 2026-12-01 |
+| What a source level does | It only ranks facts, such as dates. No upload, at any level, changes what the agent may do, such as help with graded work. Joseph | 2026-12-01 |
+| Who sets a source level | Code, from how the file entered: a syllabus added by `course setup` is professor level (setup runs once per class; replacing that syllabus is a separate command that shows every changed date first and is recorded), any other upload is unknown. The student may mark a file as notes (`course add --notes`), because that only takes power away: notes never replace other files and rank below every other file. There is no course material level. The student no longer picks a level. Joseph. Not built yet; until then the student picks | 2026-12-01 |
+| Replacing an upload | The student is asked and decides. A file from a weaker source cannot replace one from a stronger source, and the student's notes and other files never replace each other. The student may correct the source. Joseph | 2026-12-01 |
 | New version of an upload | It keeps the path of the file it replaces. Joseph. Not built yet | 2026-12-01 |
 | Policy table | Nico fills in the agents and tools, and Joseph checks each row | (D41) |
 | Denied tool call | The model gets an error result, and the turn continues | (D42) |

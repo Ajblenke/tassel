@@ -164,8 +164,8 @@ def test_class_guess_needs_exactly_one_hit():
 def test_which_source_may_replace_which():
     allowed = {(new, old) for new in SOURCES for old in SOURCES if can_replace(new, old)}
     assert allowed == {
-        ("professor", "professor"), ("professor", "course"), ("professor", "student"), ("professor", "unknown"),
-        ("course", "course"), ("course", "student"), ("course", "unknown"),
+        ("professor", "professor"), ("professor", "course"), ("professor", "unknown"),
+        ("course", "course"), ("course", "unknown"),
         ("student", "student"),
         ("unknown", "unknown"),
     }
@@ -209,7 +209,9 @@ def test_replace_must_stay_in_the_class(library, outside):
         library.save(extract(make(outside, "b.md", "Other text entirely.")), CLASS, "course", replaces=1)
 
 
-@pytest.mark.parametrize("old, new", [("professor", "unknown"), ("course", "student"), ("unknown", "student")])
+@pytest.mark.parametrize("old, new", [
+    ("professor", "unknown"), ("course", "student"), ("unknown", "student"), ("student", "course"), ("student", "professor"),
+])
 def test_save_refuses_a_replacement_the_source_does_not_allow(library, outside, old, new):
     library.save(extract(make(outside, "hw3.md", HW3)), CLASS, old)
     with pytest.raises(IntakeError, match="can't replace"):

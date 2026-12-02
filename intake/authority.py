@@ -6,6 +6,6 @@ SOURCES = {"professor": 1, "course": 2, "student": 3, "unknown": 4}
 
 def can_replace(new: str, old: str) -> bool:
     """May a file from source `new` replace one from source `old`? Equal sources may, so a file can be corrected."""
-    if new == "student":
-        return old == "student"  # notes never replace the file they are about, even one of unknown source
+    if "student" in (new, old):
+        return new == old  # notes and course files never replace each other, whatever their levels
     return SOURCES[new] <= SOURCES[old]
