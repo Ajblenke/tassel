@@ -66,7 +66,7 @@ Folder initialization will get its own spec; paths in the docs are examples.
 
 ## Stack choices so far
 
-- Python with LangChain/LangGraph; cheap older OpenAI models (e.g. GPT-4o) during development.
+- Python with LangChain/LangGraph; OpenAI `gpt-5.6-luna` by default for every agent, for now (`agent/chat.py`).
 - One local SQLite file for checkpoints, facts, edges, sources, intake queue, approvals (D43, replaces MongoDB Atlas).
 - A denied tool call returns an error to the model, and the turn continues.
 - Defense (D35 to D37): a tool gate in LangChain middleware, student approval for memory and `AGENTS.md` writes, and provenance tiers, on top of the runtime's folder permissions and quarantined reader. No safeagents, no classifier. Evaluated on AgentDojo.

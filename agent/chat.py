@@ -53,11 +53,11 @@ def main() -> None:
 
     load_dotenv()
     # D25: the main agent and the artist decide, so a strong model; the reader and researcher collect, so a small one.
-    model = os.environ.get("AGENT_MODEL", "openai:gpt-4o")
+    model = os.environ.get("AGENT_MODEL", "openai:gpt-5.6-luna")
     subagents = [
-        build_reader(sandbox, args.semester, model=os.environ.get("READER_MODEL", "openai:gpt-4o-mini")),
-        build_researcher(args.semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-4o-mini")),
-        build_artist(sandbox, args.semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-4o")),
+        build_reader(sandbox, args.semester, model=os.environ.get("READER_MODEL", "openai:gpt-5.6-luna")),
+        build_researcher(args.semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-5.6-luna")),
+        build_artist(sandbox, args.semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-5.6-luna")),
     ]
     config = {"configurable": {"thread_id": thread_id_for(context, args.semester)}}
 
