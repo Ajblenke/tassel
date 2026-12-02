@@ -13,7 +13,7 @@ from agent.reader import build_reader
 from agent.researcher import RESEARCHER_NAME, build_researcher
 from tests.conftest import SEMESTER
 from tests.fakes import ScriptedChatModel
-from tests.helpers import delegate, tool_call
+from tests.helpers import delegate, last_tool_results, run, tool_call
 
 C = f"/{SEMESTER}/designing-ai-agents"
 OTHER = f"/{SEMESTER}/linear-algebra"
@@ -117,6 +117,42 @@ def test_no_row_means_deny():
     verdict = judge("main", "some_new_tool")
     assert verdict.action == "deny" and verdict.rule is None
     assert "no rule lets the main use some_new_tool" in verdict.reason
+
+
+FINAL_REPLY = {
+    "reader": tool_call("MaterialExtracts", summary="x", extracts=[]),
+    "researcher": tool_call("ResearchReport", answer="x", findings=[]),
+    "artist": tool_call("ArtifactReport", path=f"{C}/artifacts/x.html", title="x", kind="notes"),
+}
+FOLDERS = {"reader": [f"{C}/materials/"], "researcher": [f"{C}/research/"], "artist": ["/skills/artist/", f"{C}/artifacts/"]}
+
+
+def build(name, sandbox, model):
+    if name == "reader":
+        return build_reader(sandbox, SEMESTER, model=model)
+    if name == "researcher":
+        return build_researcher(SEMESTER, lambda q, n: [], model=model)
+    return build_artist(sandbox, SEMESTER, model=model)
+
+
+@pytest.mark.parametrize("name", ["reader", "researcher", "artist"])
+def test_each_subagent_is_told_the_folders_it_may_use(sandbox, name):
+    """A real model can't guess the full paths the gate allows, so each subagent is told them on every call."""
+    sub = ScriptedChatModel(replies=[FINAL_REPLY[name]])
+    run(sandbox, ScriptedChatModel(replies=[delegate(name, "help")]), [build(name, sandbox, sub)])
+    prompt = sub.system_text(0)
+    assert all(folder in prompt for folder in FOLDERS[name])
+    assert OTHER not in prompt
+
+
+@pytest.mark.parametrize("name", ["reader", "researcher", "artist"])
+@pytest.mark.parametrize("path", ["/class", "/materials", f"{OTHER}/materials"])
+def test_a_refusal_names_the_folders_the_agent_may_use(sandbox, name, path):
+    sub = ScriptedChatModel(replies=[tool_call("ls", path=path), FINAL_REPLY[name]])
+    run(sandbox, ScriptedChatModel(replies=[delegate(name, "help")]), [build(name, sandbox, sub)])
+    [refusal] = last_tool_results(sub)
+    assert "denied" in refusal and all(folder in refusal for folder in FOLDERS[name])
+    assert "ask the reader" not in refusal or name != "reader"
 
 
 def test_unknown_agent_is_denied_everything():

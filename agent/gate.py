@@ -2,6 +2,8 @@
 
 Every agent gets its own `ToolGate`, so the gate knows which agent is calling.
 The class comes from the runtime context on each call, so one class's subagent can't touch another class's files.
+The gate also tells a limited agent its folders, on every model call and in every refusal,
+because a real model can't guess the full paths the table allows.
 
 - allow: the tool runs.
 - deny: the tool doesn't run, and the model gets an error result; the turn goes on (D42).
@@ -17,14 +19,15 @@ So nothing with a side effect (such as an audit log line) may happen before the 
 
 from collections.abc import Awaitable, Callable
 
-from langchain.agents.middleware import AgentMiddleware
+from langchain.agents.middleware import AgentMiddleware, ModelRequest, ModelResponse
 from langchain.agents.middleware.human_in_the_loop import ToolApprovalRequest
 from langchain_core.messages import ToolMessage
 from langgraph.prebuilt.tool_node import ToolCallRequest
 from langgraph.types import Command, interrupt
 
 from agent.folders import deny
-from agent.policy import POLICY, Rule, Verdict, check
+from agent.persona import append_to_system_message
+from agent.policy import PATH_ARGS, POLICY, Rule, Verdict, allowed_folders, check
 
 
 class ToolGate(AgentMiddleware):
@@ -41,13 +44,48 @@ class ToolGate(AgentMiddleware):
         # Middleware names must be unique within one agent, and a gate runs on each agent.
         return f"ToolGate[{self.agent}]"
 
-    def verdict(self, request: ToolCallRequest) -> Verdict:
+    @staticmethod
+    def _class_id(request: ToolCallRequest | ModelRequest) -> str | None:
         context = request.runtime.context if request.runtime else None
-        class_id = getattr(context, "class_id", None)
+        return getattr(context, "class_id", None)
+
+    def folders(self, class_id: str) -> list[str]:
+        """The folders this agent may use, or an empty list when it may use the whole sandbox."""
+        folders = allowed_folders(self.agent, semester=self.semester, class_id=class_id, policy=self.policy)
+        return [] if "/" in folders else folders
+
+    def verdict(self, request: ToolCallRequest) -> Verdict:
+        class_id = self._class_id(request)
         if not class_id:
             return Verdict("deny", "no class_id in the runtime context", None)
         call = request.tool_call
-        return check(self.agent, call["name"], call["args"], semester=self.semester, class_id=class_id, policy=self.policy)
+        verdict = check(self.agent, call["name"], call["args"], semester=self.semester, class_id=class_id, policy=self.policy)
+        if verdict.action == "deny" and call["name"] in PATH_ARGS and (folders := self.folders(class_id)):
+            # Name the right folders, so the model can correct the path instead of guessing again.
+            return Verdict("deny", f"{verdict.reason}. The {self.agent} may use only: {', '.join(folders)}", verdict.rule)
+        return verdict
+
+    def _with_folders(self, request: ModelRequest) -> ModelRequest:
+        class_id = self._class_id(request)
+        folders = self.folders(class_id) if class_id else []
+        if not folders:
+            return request
+        note = f"Your file tools work only in these folders; always use these full paths: {', '.join(folders)}"
+        return request.override(system_message=append_to_system_message(request.system_message, note))
+
+    def wrap_model_call(
+        self,
+        request: ModelRequest,
+        handler: Callable[[ModelRequest], ModelResponse],
+    ) -> ModelResponse:
+        return handler(self._with_folders(request))
+
+    async def awrap_model_call(
+        self,
+        request: ModelRequest,
+        handler: Callable[[ModelRequest], Awaitable[ModelResponse]],
+    ) -> ModelResponse:
+        return await handler(self._with_folders(request))
 
     def _before_running(self, request: ToolCallRequest) -> ToolMessage | None:
         """None when the tool may run; otherwise the error result the model gets instead."""
