@@ -59,7 +59,7 @@ def main() -> None:
         build_researcher(args.semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-4o-mini")),
         build_artist(sandbox, args.semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-4o")),
     ]
-    config = {"configurable": {"thread_id": thread_id_for(context)}}
+    config = {"configurable": {"thread_id": thread_id_for(context, args.semester)}}
 
     with open_checkpointer(args.db, sandbox) as checkpointer:
         agent = build_main_agent(model, sandbox, args.semester, subagents=subagents, checkpointer=checkpointer)

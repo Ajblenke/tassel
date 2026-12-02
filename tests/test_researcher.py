@@ -54,7 +54,7 @@ def run(sandbox: Path, researcher_replies: list[AIMessage], class_id: str = CLAS
     result = agent.invoke(
         {"messages": [{"role": "user", "content": "Find out what ReAct is."}]},
         context=context,
-        config={"configurable": {"thread_id": thread_id_for(context)}},
+        config={"configurable": {"thread_id": thread_id_for(context, SEMESTER)}},
     )
     return result, main, researcher, search
 

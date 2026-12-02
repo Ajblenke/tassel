@@ -11,7 +11,10 @@ from dataclasses import dataclass
 # This also stops paths like "../other-student".
 CLASS_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 
-# Student IDs go into thread keys ("<student_id>:<class_id>") and may become folder names (F1).
+# Semesters are folder names and part of thread keys, so the same simple slugs: "fall-2026".
+SEMESTER = CLASS_ID
+
+# Student IDs go into thread keys ("<student_id>:<semester>:<class_id>") and may become folder names (F1).
 # Letters in either case, digits, "-" and "_", up to 64 characters: no ":", "/", "." or spaces,
 # so one student's key can't be read as another's and an ID can't climb out of a folder.
 STUDENT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
@@ -31,3 +34,10 @@ class Context:
             )
         if not isinstance(self.class_id, str) or not CLASS_ID.fullmatch(self.class_id):
             raise ValueError(f"Invalid class_id {self.class_id!r}: use lowercase letters, digits, and hyphens.")
+
+
+def check_semester(semester: str) -> str:
+    """Return the semester, or raise ValueError if it isn't a simple slug such as "fall-2026"."""
+    if not isinstance(semester, str) or not SEMESTER.fullmatch(semester):
+        raise ValueError(f"Invalid semester {semester!r}: use lowercase letters, digits, and hyphens.")
+    return semester

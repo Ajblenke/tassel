@@ -16,7 +16,7 @@ def ask(agent, text: str, class_id: str = "designing-ai-agents"):
     return agent.invoke(
         {"messages": [{"role": "user", "content": text}]},
         context=context,
-        config={"configurable": {"thread_id": thread_id_for(context)}},
+        config={"configurable": {"thread_id": thread_id_for(context, SEMESTER)}},
     )
 
 
@@ -29,8 +29,14 @@ def tool_results(result) -> list[str]:
     return [m.text for m in result["messages"] if isinstance(m, ToolMessage)]
 
 
-def test_thread_id_is_per_student_and_class():
-    assert thread_id_for(Context("s1", "linear-algebra")) == "s1:linear-algebra"
+def test_thread_id_is_per_student_semester_and_class():
+    assert thread_id_for(Context("s1", "linear-algebra"), "fall-2026") == "s1:fall-2026:linear-algebra"
+
+
+def test_same_class_in_two_semesters_gets_two_threads():
+    # A student who retakes a class, or a class ID reused in a later semester, must not share one chat.
+    context = Context("s1", "linear-algebra")
+    assert thread_id_for(context, "fall-2026") != thread_id_for(context, "spring-2027")
 
 
 def test_model_sees_base_rules_and_class_persona(sandbox):

@@ -174,7 +174,7 @@ def test_every_subagent_has_a_gate_for_its_own_name(sandbox):
 
 def ask(agent, message, class_id="designing-ai-agents"):
     context = Context(student_id="s1", class_id=class_id)
-    return agent.invoke(message, context=context, config={"configurable": {"thread_id": thread_id_for(context)}})
+    return agent.invoke(message, context=context, config={"configurable": {"thread_id": thread_id_for(context, SEMESTER)}})
 
 
 def user(text):

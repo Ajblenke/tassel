@@ -45,7 +45,7 @@ class ToolCallRecord(TypedDict):
     agent: str               # "main", "researcher", "artist", ...
     student_id: str
     class_id: str
-    thread_id: str           # "<student_id>:<class_id>" (agent/main.py)
+    thread_id: str           # "<student_id>:<semester>:<class_id>" (agent/main.py)
 
 
 class ToolResultRecord(TypedDict):
