@@ -87,7 +87,7 @@ def build_main_agent(
     """Create the main agent.
 
     Args:
-        model: A LangChain model or a "provider:model" string such as "openai:gpt-4o".
+        model: A LangChain model or a "provider:model" string such as "openai:gpt-5.6-luna".
         sandbox: The folder the agent works in. Its file tools can't reach outside it.
         semester: The semester folder inside the sandbox, such as "fall-2026".
         subagents: Subagent specs (the researcher and artist come in later branches).
