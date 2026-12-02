@@ -55,6 +55,7 @@ New decisions get no ID.
 | --- | --- | --- |
 | Harness | Deep Agents, with no default general-purpose subagent | (D13, D26) |
 | Persona | One thread per class. The class `AGENTS.md` wins over the semester `AGENTS.md`. The artist gets the class persona by code | (D14, D16) |
+| Chat key | Each chat is keyed by student, semester, and class (`<student_id>:<semester>:<class_id>`), so a class ID used in two semesters gets two chats. Chats saved under the old key no longer load. Joseph; Nico to confirm | 2026-12-01 |
 | Subagents | Reader, researcher, artist. Another one waits for a test that shows the need | (D15, D32) |
 | Reader | The only agent that opens uploads. It has read tools only and returns short extracts | (D32) |
 | Researcher | Web search through DuckDuckGo only. It opens no URL and writes only in `research/` | (D22, D23, D24) |

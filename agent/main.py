@@ -23,7 +23,7 @@ from langchain_core.language_models import BaseChatModel
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Checkpointer
 
-from agent.context import Context
+from agent.context import Context, check_semester
 from agent.folders import NO_MATERIALS, SKILLS_MOUNT, SKILLS_READ_ONLY
 from agent.gate import ToolGate
 from agent.persona import PersonaFiles, PersonaMiddleware
@@ -67,9 +67,13 @@ def build_backend(sandbox: Path) -> CompositeBackend:
     )
 
 
-def thread_id_for(context: Context) -> str:
-    """One thread per student and class, so each class keeps its own history."""
-    return f"{context.student_id}:{context.class_id}"
+def thread_id_for(context: Context, semester: str) -> str:
+    """One thread per student, semester, and class, so each class keeps its own history.
+
+    The semester is in the key so a class ID used in two semesters gets two chats.
+    Pass the same semester the agent was built with.
+    """
+    return f"{context.student_id}:{check_semester(semester)}:{context.class_id}"
 
 
 def build_main_agent(

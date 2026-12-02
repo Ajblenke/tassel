@@ -8,7 +8,7 @@ from agent.main import thread_id_for
 
 @pytest.mark.parametrize("student_id", ["s1", "student-1", "A01234567", "jane_doe", "x" * 64])
 def test_valid_student_ids(student_id):
-    assert thread_id_for(Context(student_id, "linear-algebra")) == f"{student_id}:linear-algebra"
+    assert thread_id_for(Context(student_id, "linear-algebra"), "fall-2026") == f"{student_id}:fall-2026:linear-algebra"
 
 
 @pytest.mark.parametrize(
@@ -27,3 +27,10 @@ def test_invalid_student_ids_are_refused(student_id):
 def test_invalid_class_ids_are_refused(class_id):
     with pytest.raises(ValueError, match="class_id"):
         Context("s1", class_id)
+
+
+@pytest.mark.parametrize("semester", ["", "Fall-2026", "fall:2026", "../x", "a/b", "fall 2026", "-x", None])
+def test_invalid_semesters_are_refused(semester):
+    # The semester is part of the thread key, so a colon could make two keys collide.
+    with pytest.raises(ValueError, match="semester"):
+        thread_id_for(Context("s1", "linear-algebra"), semester)

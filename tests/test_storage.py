@@ -18,7 +18,7 @@ def ask(agent, text: str, class_id: str = "designing-ai-agents"):
     return agent.invoke(
         {"messages": [{"role": "user", "content": text}]},
         context=context,
-        config={"configurable": {"thread_id": thread_id_for(context)}},
+        config={"configurable": {"thread_id": thread_id_for(context, SEMESTER)}},
     )
 
 

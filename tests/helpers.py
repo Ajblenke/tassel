@@ -28,7 +28,7 @@ def run(sandbox: Path, main: ScriptedChatModel, subagents: list, class_id: str =
     return agent.invoke(
         {"messages": [{"role": "user", "content": "help me study"}]},
         context=context,
-        config={"configurable": {"thread_id": thread_id_for(context)}},
+        config={"configurable": {"thread_id": thread_id_for(context, SEMESTER)}},
     )
 
 
