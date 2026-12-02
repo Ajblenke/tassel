@@ -62,6 +62,7 @@ New decisions get no ID.
 | Agent output | Written directly, with no approval. Memory and `AGENTS.md` are the exception | (D38) |
 | Models | A strong model for the main agent and the artist, a small one for the reader and the researcher | (D25) |
 | Prompts | They move to `prompts/` after the template tool is agreed | (D18) |
+| What every call carries | The base rules and the `AGENTS.md` files only: persona and how to teach. Course facts, deadlines included, are looked up when needed and come back with their source, page, and level. `AGENTS.md` gets no generated deadline block (replaces memory-design 6.5, part 3). Joseph; Nico to confirm | 2026-12-01 |
 | Subagent defaults | Every subagent gets an explicit tool list and its own tool gate. Deep Agents still adds its file tools, and the gate limits them. Nico | 2026-12-01, issue #11 |
 
 ### Safety
