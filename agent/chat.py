@@ -4,6 +4,7 @@ Usage:
     .venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents
 
 Chats are saved in a SQLite file (--db, D43), so running it again for the same class goes on where it stopped.
+--trace prints every tool call and gate refusal to stderr as it happens (no extra tokens); save it with 2> trace.txt.
 
 Needs OPENAI_API_KEY, from the environment or a local .env file.
 AGENT_MODEL, ARTIST_MODEL, READER_MODEL and RESEARCHER_MODEL set each agent's model (D25):
@@ -12,6 +13,7 @@ agents that make decisions about the material get a strong model, agents that on
 
 import argparse
 import os
+import sys
 from pathlib import Path
 
 from agent.context import Context
@@ -21,6 +23,7 @@ from agent.reader import build_reader
 from agent.researcher import build_researcher
 from agent.search import duckduckgo_search
 from agent.storage import check_db_path, open_checkpointer
+from agent.trace import run_turn
 
 
 def load_dotenv(path: Path = Path(".env")) -> None:
@@ -56,6 +59,7 @@ def main() -> None:
     parser.add_argument("--student", default="student-1")
     # Placeholder location until the folder-initialization spec (piece 11) sets one. Must be outside the sandbox.
     parser.add_argument("--db", type=Path, default=Path("course-assistant.sqlite"), help="SQLite file for saved chats")
+    parser.add_argument("--trace", action="store_true", help="print every tool call and gate refusal to stderr")
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()
@@ -75,13 +79,14 @@ def main() -> None:
     ]
     config = {"configurable": {"thread_id": thread_id_for(context, args.semester)}}
 
+    trace = (lambda line: print(line, file=sys.stderr, flush=True)) if args.trace else None
     with open_checkpointer(args.db, sandbox) as checkpointer:
         agent = build_main_agent(model, sandbox, args.semester, subagents=subagents, checkpointer=checkpointer)
         earlier = len(agent.get_state(config).values.get("messages", []))
         print(f"Chatting about {args.class_id} with {model}; {earlier} earlier messages in {args.db}. Empty line to quit.")
         while (text := input("> ").strip()):
             before = snapshot(sandbox)
-            result = agent.invoke({"messages": [{"role": "user", "content": text}]}, context=context, config=config)
+            result = run_turn(agent, text, context=context, config=config, trace=trace)
             print(result["messages"][-1].text)
             for path in saved_files(before, snapshot(sandbox)):
                 print(f"Saved: {path}")
