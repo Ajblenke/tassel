@@ -59,6 +59,7 @@ New decisions get no ID.
 | Reader | The only agent that opens uploads. It has read tools only and returns short extracts. Code checks each reply against the uploads: at most 200 characters copied in a row and 1,200 in total, except code from a code file. Nico; Joseph to confirm | (D32); copy limit 2026-12-03, after the real-model run (issue #13) |
 | Researcher | Web search through DuckDuckGo only. It opens no URL and writes only in `research/` | (D22, D23, D24) |
 | Artist | One HTML page per task, with no scripts and no remote loads | (D33) |
+| Web links | No agent opens a URL, not even one the student pastes. A pasted page could carry injected instructions, and the main agent can write files. If intake accepts the file type, the student can save the page and upload it, so only the reader sees it. Nico | 2026-12-03, issue #17 (was P2) |
 | Agent output | Written directly, with no approval. Memory and `AGENTS.md` are the exception | (D38) |
 | Models | A strong model for the main agent and the artist, a small one for the reader and the researcher | (D25) |
 | Prompts | They move to `prompts/` after the template tool is agreed | (D18) |
@@ -108,7 +109,6 @@ New decisions get no ID.
 | **Intake:** which file types, and one model call per file? Are private Google Docs and Notion pages supported? | Joseph | Intake | C1, C2, Q4 |
 | **Evaluation:** which AgentDojo suites and which numbers? Does the synthetic class also run? Which providers? | Joseph; both for providers | Evaluation | E1, E2, Q8 |
 | **Persona size:** what size limit applies to `AGENTS.md`? | Both | `AGENTS.md` merge | A6 |
-| **Web links:** may the main agent open a link that the student pastes? | Nico | None | P2 |
 | **Fact checks:** may a second source flag a change to a strong fact? Do dates and weights get an extra check? | Joseph | None | C6, C7 |
 | **Template tool:** Jinja2 or LangChain templates? | Both | Prompt move | PC1 |
 | **Log upload:** which fields, and which server? | Both | None | Q7 |
