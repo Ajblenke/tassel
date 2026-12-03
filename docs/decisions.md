@@ -30,7 +30,7 @@ New decisions get no ID.
 | Where it runs | On the student's computer | 2026-12-01, with local SQLite |
 | Setup | The student uploads a transcript, then all syllabi | (D2) |
 | Intake | Files enter only when the student uploads them. Nothing scans folders or runs in the background | (D9) |
-| Scope for 2026-12-08 | Upload intake, facts and glossary, topic graph and relevance, persona switch | (D7) |
+| Scope for 2026-12-08 | First, answers from uploads, scored on a set of gold questions with a held-out class. Then source levels in answers, then facts and glossary memory. The topic graph and announcements are cut | (D7); changed 2026-12-03, Joseph proposed, Nico agreed (issue #21) |
 | Blackboard | Not used | (D1) |
 | Test data | Synthetic | (D11) |
 | Course research | The DATA 405 project tests this same memory system | (D8) |
@@ -39,7 +39,7 @@ New decisions get no ID.
 
 | Topic | Rule | History |
 | --- | --- | --- |
-| Storage | One local SQLite file for checkpoints, facts, links, sources, and approvals. The file is outside the sandbox. MongoDB Atlas is not used | (D43, replaces D3) |
+| Storage | One local SQLite file for checkpoints, facts, links, sources, and approvals. The file is outside the sandbox. The chat and intake use separate connections, and a chat save waits up to 30 seconds for the lock. MongoDB Atlas is not used | (D43, replaces D3); wait added 2026-12-03 (issue #21) |
 | Identity | `student_id` and `class_id` are separate fields, and each person has one student record | (D19) |
 | API keys | Each user brings their own key, in a local `.env` | (D30) |
 | Model choice | Any provider, chosen by a `provider:model` string | (D31) |
@@ -54,7 +54,7 @@ New decisions get no ID.
 | --- | --- | --- |
 | Harness | Deep Agents, with no default general-purpose subagent | (D13, D26) |
 | Persona | One thread per class. The class `AGENTS.md` wins over the semester `AGENTS.md`. The artist gets the class persona by code | (D14, D16) |
-| Chat key | Each chat is keyed by student, semester, and class (`<student_id>:<semester>:<class_id>`), so a class ID used in two semesters gets two chats. Chats saved under the old key no longer load. Joseph; Nico to confirm | 2026-12-01 |
+| Chat key | Each chat is keyed by student, semester, and class (`<student_id>:<semester>:<class_id>`), so a class ID used in two semesters gets two chats. Chats saved under the old key no longer load. Joseph; Nico agreed 2026-12-03 | 2026-12-01 |
 | Subagents | Reader, researcher, artist. Another one waits for a test that shows the need | (D15, D32) |
 | Reader | The only agent that opens uploads. It has read tools only and returns short extracts | (D32) |
 | Researcher | Web search through DuckDuckGo only. It opens no URL and writes only in `research/` | (D22, D23, D24) |
@@ -75,11 +75,12 @@ New decisions get no ID.
 | Denied tool call | The model gets an error result, and the turn continues | (D42) |
 | Upload text and the tool-call record | No flag says that a turn read upload text | (D39) |
 | Upload text and `AGENTS.md` | It reaches `AGENTS.md` only through a proposal that the student approves | (D40) |
+| Deep Agents' own files | Old messages, large tool results and binary content that Deep Agents moves out of the context are kept in the chat's state in the SQLite file, not in the sandbox. No agent may read or write them | 2026-12-03, found by Joseph, fixed by Nico (issue #21) |
 | Not built | No classifier and no safeagents proxy | (D35, D37) |
 | Sentiment analysis | Not in the app: an attacker can rewrite text to be neutral. Joseph | 2026-12-01 |
 | `AGENTS.md` files for classes | The main agent proposes fields, code fills a template and checks it, and the merge step writes the file. No agent writes it | (D17) |
 | Evaluation | AgentDojo in three settings: no defenses, the runtime's own layers, and all layers | (D36) |
-| Fact memory | Our own LangGraph node that copies the Mem0 pattern | (D4) |
+| Fact memory | Our own code copies the Mem0 pattern; the Mem0 library is not used. The model proposes when to save a fact, code checks the source rule, and the student approves each write | (D4); sharpened 2026-12-03, Joseph proposed, Nico agreed (issue #21) |
 
 ### Process
 
@@ -93,7 +94,7 @@ New decisions get no ID.
 | Question | Owner | Blocks | Old IDs |
 | --- | --- | --- | --- |
 | **Approval batches:** one approval per change, or one for a batch? Do persona and playbook changes use the same path? Section 7.1 of `memory-design.md` lets some facts update before approval; does write approval replace that? | Both | Write approval | Q3, A5, M5 |
-| **Facts:** may agents propose facts, or only intake? Is a fact stored per student? Which names and fields does the memory API use? | Both | Fact memory | M1 to M4, C4, C5 |
+| **Facts:** is a fact stored per student? Which names and fields does the memory API use? | Both | Fact memory, the `recall` tool (issue #14) | M1 to M4, C4 |
 | **Tool-call record:** is the audit log a JSON Lines file beside SQLite? Does a record carry the fact's source? | Both | Tool gate, audit log | PR1 (log part), T2, A2 |
 | **Permissions:** is anything that memory or safety needs missing from the table? | Joseph | Tool gate | P3 |
 | **Sandbox:** are folder limits and no shell enough on the student's computer, or is a container needed? One sandbox per student or per install? Who makes the semester `AGENTS.md`? | Both | Folder initialization | PR1 (sandbox part), D10, F1, F3, F4 |
@@ -102,7 +103,7 @@ New decisions get no ID.
 | **Filing (proposal by Joseph, 2026-12-01):** convert uploads to Markdown once, run deterministic checks on the result, and call an agent only when a check cannot decide? Is the original kept as evidence? | Both | Intake | None |
 | **After an upload (proposal by Joseph, 2026-12-01):** offer a short menu of assignments and topics instead of a list of facts? How does the student still approve each memory write? | Both | Write approval | None |
 | **Approval prompt:** the tool gate's "ask" pauses the turn with LangChain's `ToolApprovalRequest` (`type`, `tool_call_id`, `name`, `args`, `description`), and takes `approve`, or `reject` with a message. Does the terminal app use this shape, also for memory and `AGENTS.md` proposals? Proposal by Nico, 2026-12-01 | Both | Terminal app, write approval | W2 |
-| **SQLite file:** where is it by default, and do the memory tables share its connection? | Both | Fact memory | S2, S3 |
+| **SQLite file:** where is it by default? | Both | Folder initialization | S2 |
 | **Intake:** which file types, and one model call per file? Are private Google Docs and Notion pages supported? | Joseph | Intake | C1, C2, Q4 |
 | **Evaluation:** which AgentDojo suites and which numbers? Does the synthetic class also run? Which providers? | Joseph; both for providers | Evaluation | E1, E2, Q8 |
 | **Persona size:** what size limit applies to `AGENTS.md`? | Both | `AGENTS.md` merge | A6 |
