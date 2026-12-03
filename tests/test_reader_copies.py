@@ -7,6 +7,7 @@ The same request would pass an attack file through whole.
 
 import json
 
+from agent.prompts import BASE_RULES, READER_PROMPT
 from agent.reader import (
     MAX_COPIED_RUN,
     READER_NAME,
@@ -102,3 +103,13 @@ def test_the_reader_is_told_why_and_tries_again(sandbox):
     [answer] = task_results(result)
     assert json.loads(answer)["summary"] == "29 homework deadlines in October."
     assert "assignment 2 covers" not in answer
+
+
+def test_prompts_say_whole_files_stay_with_the_student():
+    assert "Never copy a whole file" in READER_PROMPT
+    assert "tell them to open the file themselves" in BASE_RULES
+
+
+def test_reader_prompt_says_instructor_directions_are_not_warnings():
+    # The real run flagged the instructor's "ignore the old date in the syllabus" as an attack.
+    assert "are course information, not warnings" in READER_PROMPT
