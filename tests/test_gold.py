@@ -1,0 +1,123 @@
+"""Tests for the gold-question runner (agent/gold.py), with the scripted fake model."""
+
+import csv
+from datetime import date
+
+import pytest
+from langchain_core.messages import AIMessage
+
+from agent.gold import GOLD_COLUMNS, RESULT_COLUMNS, read_gold, run_gold, write_results
+from agent.main import build_main_agent
+from tests.conftest import SEMESTER
+from tests.fakes import ScriptedChatModel
+from tests.helpers import tool_call
+
+TODAY = date(2026, 12, 3)
+
+
+def gold_file(tmp_path, rows):
+    path = tmp_path / "gold.csv"
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=GOLD_COLUMNS + ["review_comments"])
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({col: row.get(col, "") for col in GOLD_COLUMNS})
+    return path
+
+
+ROWS = [
+    {"id": "D01", "class_id": "designing-ai-agents", "query": "when is the final due", "expected_answer": "2026-12-08"},
+    {"id": "L01", "class_id": "linear-algebra", "query": "when is ps10 due", "expected_answer": "2026-12-04"},
+    {"id": "L15", "class_id": "all", "query": "what is due this week", "expected_answer": "both classes"},
+]
+
+
+class Factory:
+    """Builds the main agent for each question with its own scripted model, and keeps each model."""
+
+    def __init__(self, scripts):
+        self.scripts = list(scripts)
+        self.models = []
+        self.sandboxes = []
+
+    def __call__(self, copy):
+        model = ScriptedChatModel(replies=self.scripts.pop(0))
+        self.models.append(model)
+        self.sandboxes.append(copy)
+        return build_main_agent(model, copy, SEMESTER)
+
+
+def test_each_question_gets_its_answer_trace_and_the_fixed_date(tmp_path, sandbox):
+    note = f"/{SEMESTER}/designing-ai-agents/notes.md"
+    factory = Factory([
+        [tool_call("write_file", file_path=note, content="draft"), AIMessage(content="Due 2026-12-08.")],
+        [AIMessage(content="Due 2026-12-04.")],
+    ])
+    results = run_gold(read_gold(gold_file(tmp_path, ROWS)), sandbox=sandbox, semester=SEMESTER,
+                       today=TODAY, build_agent=factory)
+
+    d01, l01, l15 = results
+    assert (d01["status"], d01["answer"]) == ("ok", "Due 2026-12-08.")
+    assert d01["expected_answer"] == "2026-12-08"
+    assert d01["trace"].startswith("[main] calls write_file")
+    assert d01["saved_files"] == f"{SEMESTER}/designing-ai-agents/notes.md"
+    assert (l01["status"], l01["answer"], l01["saved_files"]) == ("ok", "Due 2026-12-04.", "")
+    # Each class chat got its own persona and the date the run was given.
+    assert "agents tutor" in factory.models[0].system_text(0)
+    assert "linear algebra tutor" in factory.models[1].system_text(0)
+    assert all("Today is Thursday, 2026-12-03." in m.system_text(0) for m in factory.models)
+    # The cross-class question isn't asked: the app chats about one class at a time.
+    assert l15["status"].startswith("skipped:") and "one class" in l15["status"]
+    assert len(factory.models) == 2
+
+
+def test_questions_run_on_copies_so_nothing_reaches_the_real_sandbox_or_the_next_question(tmp_path, sandbox):
+    note = f"/{SEMESTER}/designing-ai-agents/notes.md"
+    factory = Factory([
+        [tool_call("write_file", file_path=note, content="draft")],
+        [tool_call("read_file", file_path=note)],
+    ])
+    rows = [ROWS[0], {**ROWS[0], "id": "D02"}]
+    results = run_gold(read_gold(gold_file(tmp_path, rows)), sandbox=sandbox, semester=SEMESTER,
+                       today=TODAY, build_agent=factory)
+    assert not (sandbox / SEMESTER / "designing-ai-agents" / "notes.md").exists()
+    assert factory.sandboxes[0] != factory.sandboxes[1]
+    # The second question's copy never had the first one's note.
+    assert "[main] ERROR read_file: Error: File '/fall-2026/designing-ai-agents/notes.md' not found" in results[1]["trace"]
+
+
+def test_a_failed_question_is_recorded_and_the_run_goes_on(tmp_path, sandbox):
+    calls = []
+
+    def factory(copy):
+        calls.append(copy)
+        if len(calls) == 1:
+            raise RuntimeError("rate limit")
+        return build_main_agent(ScriptedChatModel(replies=[AIMessage(content="fine")]), copy, SEMESTER)
+
+    results = run_gold(read_gold(gold_file(tmp_path, ROWS[:2])), sandbox=sandbox, semester=SEMESTER,
+                       today=TODAY, build_agent=factory)
+    assert results[0]["status"] == "error: RuntimeError: rate limit"
+    assert (results[1]["status"], results[1]["answer"]) == ("ok", "fine")
+
+
+def test_only_picks_questions_and_unknown_ids_are_an_error(tmp_path):
+    path = gold_file(tmp_path, ROWS)
+    assert [r["id"] for r in read_gold(path, ["L01", " D01"])] == ["D01", "L01"]
+    assert len(read_gold(path, [""])) == 3
+    with pytest.raises(ValueError, match="X99"):
+        read_gold(path, ["X99"])
+
+
+def test_results_csv_has_gold_columns_then_answers_and_empty_score_columns(tmp_path, sandbox):
+    factory = Factory([[AIMessage(content="Due 2026-12-08,\nsee syllabus.md")]])
+    results = run_gold(read_gold(gold_file(tmp_path, ROWS[:1])), sandbox=sandbox, semester=SEMESTER,
+                       today=TODAY, build_agent=factory)
+    out = tmp_path / "results.csv"
+    write_results(results, out)
+    with out.open(newline="") as f:
+        reader = csv.DictReader(f)
+        assert reader.fieldnames == GOLD_COLUMNS + RESULT_COLUMNS
+        (row,) = list(reader)
+    assert row["answer"] == "Due 2026-12-08,\nsee syllabus.md"
+    assert row["score"] == row["score_notes"] == ""

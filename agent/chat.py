@@ -37,6 +37,23 @@ def load_dotenv(path: Path = Path(".env")) -> None:
             os.environ.setdefault(key.strip(), value.strip())
 
 
+def main_model() -> str:
+    """The main agent's model, from AGENT_MODEL. Call `load_dotenv` first."""
+    return os.environ.get("AGENT_MODEL", "openai:gpt-4o")
+
+
+def build_subagents(sandbox: Path, semester: str) -> list:
+    """The reader, researcher and artist, each with its model from the environment.
+
+    D25: the main agent and the artist decide, so a strong model; the reader and researcher collect, so a small one.
+    """
+    return [
+        build_reader(sandbox, semester, model=os.environ.get("READER_MODEL", "openai:gpt-4o-mini")),
+        build_researcher(semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-4o-mini")),
+        build_artist(sandbox, semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-4o")),
+    ]
+
+
 def snapshot(sandbox: Path) -> dict[Path, int]:
     """Every file in the sandbox and when it last changed."""
     return {p: p.stat().st_mtime_ns for p in sandbox.rglob("*") if p.is_file()}
@@ -70,13 +87,8 @@ def main() -> None:
         parser.error(str(error))
 
     load_dotenv()
-    # D25: the main agent and the artist decide, so a strong model; the reader and researcher collect, so a small one.
-    model = os.environ.get("AGENT_MODEL", "openai:gpt-4o")
-    subagents = [
-        build_reader(sandbox, args.semester, model=os.environ.get("READER_MODEL", "openai:gpt-4o-mini")),
-        build_researcher(args.semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-4o-mini")),
-        build_artist(sandbox, args.semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-4o")),
-    ]
+    model = main_model()
+    subagents = build_subagents(sandbox, args.semester)
     config = {"configurable": {"thread_id": thread_id_for(context, args.semester)}}
 
     trace = (lambda line: print(line, file=sys.stderr, flush=True)) if args.trace else None

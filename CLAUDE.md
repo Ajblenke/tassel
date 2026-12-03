@@ -30,7 +30,15 @@ To chat with the main agent in the terminal (real model, costs API credits):
 Chats are saved in `course-assistant.sqlite` (change it with `--db`), which must be outside the sandbox.
 Add `--trace` to print every tool call, which agent made it, and the tool gate's refusals; it costs no tokens. Save it with `2> trace.txt`.
 
-Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/skills/artist/` holds the artist's page templates, and `tests/fakes.py` has the scripted fake model the tests use.
+To run the gold questions (real model, costs API credits; each question gets a fresh chat on a fresh copy of the sandbox):
+
+```bash
+.venv/bin/python -m agent.gold --sandbox path/to/sandbox --semester fall-2026 --gold data/gold/gold-queries.csv --today 2026-12-03 --out gold-results.csv
+```
+
+`--only D01,L03` runs a few first. The output CSV has each answer, its trace and empty score columns; it must be outside the sandbox.
+
+Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/gold.py` runs the gold questions, `agent/skills/artist/` holds the artist's page templates, and `tests/fakes.py` has the scripted fake model the tests use.
 Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own commit.
 
 ## Where the current plan lives
