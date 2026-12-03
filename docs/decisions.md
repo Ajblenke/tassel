@@ -56,7 +56,7 @@ New decisions get no ID.
 | Persona | One thread per class. The class `AGENTS.md` wins over the semester `AGENTS.md`. The artist gets the class persona by code | (D14, D16) |
 | Chat key | Each chat is keyed by student, semester, and class (`<student_id>:<semester>:<class_id>`), so a class ID used in two semesters gets two chats. Chats saved under the old key no longer load. Joseph; Nico agreed 2026-12-03 | 2026-12-01 |
 | Subagents | Reader, researcher, artist. Another one waits for a test that shows the need | (D15, D32) |
-| Reader | The only agent that opens uploads. It has read tools only and returns short extracts | (D32) |
+| Reader | The only agent that opens uploads. It has read tools only and returns short extracts. Code checks each reply against the uploads: at most 200 characters copied in a row and 1,200 in total, except code from a code file. Nico; Joseph to confirm | (D32); copy limit 2026-12-03, after the real-model run (issue #13) |
 | Researcher | Web search through DuckDuckGo only. It opens no URL and writes only in `research/` | (D22, D23, D24) |
 | Artist | One HTML page per task, with no scripts and no remote loads | (D33) |
 | Agent output | Written directly, with no approval. Memory and `AGENTS.md` are the exception | (D38) |
@@ -102,6 +102,7 @@ New decisions get no ID.
 | **Commands and skills (proposal by Joseph, 2026-12-01):** build the features as commands in the harness, and share them as skills that other harnesses can install (`npx skills`)? Which safety rules hold in a harness that lacks our tool gate? | Both | Terminal app | None |
 | **Filing (proposal by Joseph, 2026-12-01):** convert uploads to Markdown once, run deterministic checks on the result, and call an agent only when a check cannot decide? Is the original kept as evidence? | Both | Intake | None |
 | **After an upload (proposal by Joseph, 2026-12-01):** offer a short menu of assignments and topics instead of a list of facts? How does the student still approve each memory write? | Both | Write approval | None |
+| **Show a file:** the reader never passes a whole upload to the main agent. Should the terminal app have a command that shows an upload to the student directly, with no model? Proposal by Nico, 2026-12-03 | Joseph | Terminal app | None |
 | **Approval prompt:** the tool gate's "ask" pauses the turn with LangChain's `ToolApprovalRequest` (`type`, `tool_call_id`, `name`, `args`, `description`), and takes `approve`, or `reject` with a message. Does the terminal app use this shape, also for memory and `AGENTS.md` proposals? Proposal by Nico, 2026-12-01 | Both | Terminal app, write approval | W2 |
 | **SQLite file:** where is it by default? | Both | Folder initialization | S2 |
 | **Intake:** which file types, and one model call per file? Are private Google Docs and Notion pages supported? | Joseph | Intake | C1, C2, Q4 |
