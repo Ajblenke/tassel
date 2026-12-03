@@ -28,7 +28,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel, Field
 
-from agent.folders import SKILLS_READ_ONLY
+from agent.folders import RUNTIME_PRIVATE, SKILLS_READ_ONLY
 from agent.gate import ToolGate
 from agent.main import AGENTS_MD_READ_ONLY
 from agent.prompts import RESEARCHER_PROMPT
@@ -87,6 +87,7 @@ def researcher_permissions(semester: str) -> list[FilesystemPermission]:
     return [
         AGENTS_MD_READ_ONLY,
         SKILLS_READ_ONLY,
+        RUNTIME_PRIVATE,
         FilesystemPermission(operations=["read", "write"], paths=[f"/{semester}/*/research", f"/{semester}/*/research/**"]),
         FilesystemPermission(operations=["read", "write"], paths=["/**"], mode="deny"),
     ]

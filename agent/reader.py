@@ -24,7 +24,7 @@ from langchain.agents.structured_output import ToolStrategy
 from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel, Field
 
-from agent.folders import MATERIALS, SKILLS_READ_ONLY
+from agent.folders import MATERIALS, RUNTIME_PRIVATE, SKILLS_READ_ONLY
 from agent.gate import ToolGate
 from agent.main import AGENTS_MD_READ_ONLY, build_backend
 from agent.prompts import READER_PROMPT
@@ -65,6 +65,7 @@ def reader_permissions(semester: str) -> list[FilesystemPermission]:
     return [
         AGENTS_MD_READ_ONLY,
         SKILLS_READ_ONLY,
+        RUNTIME_PRIVATE,
         FilesystemPermission(operations=["read"], paths=[f"/{semester}/*/{MATERIALS}", f"/{semester}/*/{MATERIALS}/**"]),
         FilesystemPermission(operations=["read", "write"], paths=["/**"], mode="deny"),
     ]
