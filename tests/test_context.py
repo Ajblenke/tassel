@@ -34,3 +34,8 @@ def test_invalid_semesters_are_refused(semester):
     # The semester is part of the thread key, so a colon could make two keys collide.
     with pytest.raises(ValueError, match="semester"):
         thread_id_for(Context("s1", "linear-algebra"), semester)
+
+
+def test_today_must_be_a_date():
+    with pytest.raises(ValueError, match="today"):
+        Context("s1", "linear-algebra", today="2026-12-03")

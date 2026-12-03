@@ -2,6 +2,7 @@
 
 Decision D14: one thread per class, and each model call carries the semester
 `AGENTS.md` and then the class `AGENTS.md`, with the class file taking priority.
+It also says today's date, which a model can't know, so it can tell which deadline is next.
 
 The files are read again on every call, not once per thread.
 A class thread lasts the whole semester, so a file read only once would miss
@@ -11,6 +12,7 @@ later edits by the student or by the merge step (memory-design.md section 6.5).
 import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from langchain.agents.middleware import AgentMiddleware, ModelRequest, ModelResponse
@@ -71,6 +73,11 @@ def build_persona_prompt(files: PersonaFiles, class_id: str) -> str:
     return "\n\n".join(parts)
 
 
+def date_line(today: date) -> str:
+    """The sentence that tells the model the date, with the weekday so "this week" has a meaning."""
+    return f"Today is {today:%A}, {today.isoformat()}."
+
+
 def _tagged(tag: str, path: Path, root: Path) -> str:
     text = neutralize_tags(path.read_text(encoding="utf-8").strip())
     return f'<{tag} file="{path.relative_to(root).as_posix()}">\n{text}\n</{tag}>'
@@ -114,6 +121,8 @@ class PersonaMiddleware(AgentMiddleware):
         if not class_id:
             raise ValueError("PersonaMiddleware needs a runtime context with a class_id; pass context=Context(...).")
         persona = build_persona_prompt(self.files, class_id)
+        today = context.current_date() if hasattr(context, "current_date") else date.today()
+        persona += "\n\n" + date_line(today)
         return request.override(system_message=append_to_system_message(request.system_message, persona))
 
     def wrap_model_call(
