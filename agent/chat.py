@@ -34,6 +34,20 @@ def load_dotenv(path: Path = Path(".env")) -> None:
             os.environ.setdefault(key.strip(), value.strip())
 
 
+def snapshot(sandbox: Path) -> dict[Path, int]:
+    """Every file in the sandbox and when it last changed."""
+    return {p: p.stat().st_mtime_ns for p in sandbox.rglob("*") if p.is_file()}
+
+
+def saved_files(before: dict[Path, int], after: dict[Path, int]) -> list[Path]:
+    """Files that are new or changed between two snapshots.
+
+    The agent sees paths inside the sandbox, such as /fall-2026/<class>/artifacts/quiz.html, and a model
+    may print them as links that open nothing. These are the real paths on disk, found without the model.
+    """
+    return sorted(p for p, changed in after.items() if before.get(p) != changed)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Chat with the course assistant about one class.")
     parser.add_argument("--sandbox", type=Path, required=True, help="folder the agent works in")
@@ -66,8 +80,11 @@ def main() -> None:
         earlier = len(agent.get_state(config).values.get("messages", []))
         print(f"Chatting about {args.class_id} with {model}; {earlier} earlier messages in {args.db}. Empty line to quit.")
         while (text := input("> ").strip()):
+            before = snapshot(sandbox)
             result = agent.invoke({"messages": [{"role": "user", "content": text}]}, context=context, config=config)
             print(result["messages"][-1].text)
+            for path in saved_files(before, snapshot(sandbox)):
+                print(f"Saved: {path}")
 
 
 if __name__ == "__main__":
