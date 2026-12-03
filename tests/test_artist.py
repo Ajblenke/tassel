@@ -97,6 +97,28 @@ def test_artist_cannot_edit_out_the_security_policy(sandbox):
     assert (sandbox / SEMESTER / CLASS / "artifacts" / "p.html").read_text() == page()
 
 
+def test_artist_cannot_edit_an_attribute_into_an_existing_tag(sandbox):
+    # The new text has no "<" of its own, so only the page after the edit shows the handler.
+    path = sandbox / SEMESTER / CLASS / "artifacts" / "p.html"
+    path.parent.mkdir()
+    path.write_text(page('<img src="data:,">'))
+    edit = tool_call("edit_file", file_path=f"{ARTIFACTS}/p.html", old_string='src="data:,"',
+                     new_string='src="data:," onerror="alert(1)"')
+    _, _, artist = run_artist(sandbox, [edit, report()])
+    assert path.read_text() == page('<img src="data:,">')
+    assert any("onerror" in text for text in last_tool_results(artist))
+
+
+def test_artist_can_still_make_a_safe_edit(sandbox):
+    path = sandbox / SEMESTER / CLASS / "artifacts" / "p.html"
+    path.parent.mkdir()
+    path.write_text(page())
+    edit = tool_call("edit_file", file_path=f"{ARTIFACTS}/p.html", old_string="Reasoning and acting.",
+                     new_string="Reasoning, then acting.")
+    run_artist(sandbox, [edit, report()])
+    assert "Reasoning, then acting." in path.read_text()
+
+
 def test_artist_cannot_read_uploads(sandbox):
     (sandbox / SEMESTER / CLASS / "materials").mkdir()
     (sandbox / SEMESTER / CLASS / "materials" / "hw3.md").write_text("SECRET upload")

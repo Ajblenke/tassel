@@ -121,7 +121,28 @@ def html_problem(text: str) -> str | None:
 
 
 class SafeHtmlOnly(AgentMiddleware):
-    """Refuses artist writes that aren't safe, self-contained HTML pages."""
+    """Refuses artist writes that aren't safe, self-contained HTML pages.
+
+    For an edit it checks the whole page as it would be after the edit, when it can read the page:
+    an edit inside a tag, such as adding ` onerror="..."` after `src="data:,"`, has no "<" of its own.
+    """
+
+    def __init__(self, sandbox: Path | None = None) -> None:
+        super().__init__()
+        self.sandbox = sandbox.resolve() if sandbox is not None else None
+
+    def _after_edit(self, args: dict) -> str | None:
+        """The page as the edit would leave it, or None if the page can't be read here."""
+        if self.sandbox is None:
+            return None
+        page = (self.sandbox / str(args.get("file_path", "")).lstrip("/")).resolve()
+        if self.sandbox not in page.parents or not page.is_file():
+            return None
+        text = page.read_text(encoding="utf-8", errors="replace")
+        old, new = str(args.get("old_string", "")), str(args.get("new_string", ""))
+        if not old or old not in text:
+            return None  # the edit tool will refuse it anyway
+        return text.replace(old, new) if args.get("replace_all") else text.replace(old, new, 1)
 
     def _denial(self, request: ToolCallRequest) -> ToolMessage | None:
         tool, args = request.tool_call["name"], request.tool_call["args"]
@@ -135,9 +156,12 @@ class SafeHtmlOnly(AgentMiddleware):
                 return deny(request, "the page must keep the Content-Security-Policy line from the template")
             problem = html_problem(content)
         else:
-            if CSP_META in str(args.get("old_string", "")) and CSP_META not in str(args.get("new_string", "")):
+            after = self._after_edit(args)
+            removes_csp = (CSP_META not in after) if after is not None else (
+                CSP_META in str(args.get("old_string", "")) and CSP_META not in str(args.get("new_string", "")))
+            if removes_csp:
                 return deny(request, "the edit would remove the Content-Security-Policy line")
-            problem = html_problem(str(args.get("new_string", "")))
+            problem = html_problem(after if after is not None else str(args.get("new_string", "")))
         return deny(request, problem) if problem else None
 
     def wrap_tool_call(
@@ -194,7 +218,7 @@ def build_artist(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
         "middleware": [
             PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)),
             ToolGate(ARTIST_NAME, semester),
-            SafeHtmlOnly(),
+            SafeHtmlOnly(sandbox),
         ],
         "response_format": ToolStrategy(ArtifactReport),
     }
