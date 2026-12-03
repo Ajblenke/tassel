@@ -5,11 +5,16 @@ messages and state, so a chat goes on after the app is closed and opened again.
 Joseph's memory tables (facts, edges, sources, approvals) are meant to share the same file (D43).
 """
 
+import sqlite3
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 from langgraph.checkpoint.sqlite import SqliteSaver
+
+# How long a save waits while another connection (such as intake) holds the write lock.
+# Python's default is 5 seconds; after that the save fails with "database is locked" and is lost.
+BUSY_TIMEOUT_SECONDS = 30
 
 
 def check_db_path(db_path: Path, sandbox: Path) -> Path:
@@ -32,8 +37,10 @@ def open_checkpointer(db_path: Path, sandbox: Path) -> Iterator[SqliteSaver]:
 
     The file must be outside the sandbox (`check_db_path`).
     The tables are created on first use; SQLite also keeps "-wal" and "-shm" files next to it.
+    The connection is opened here, not with `SqliteSaver.from_conn_string`, which can't set the wait.
+    `check_same_thread=False` is safe: `SqliteSaver` locks around every use.
     """
     db = check_db_path(db_path, sandbox)
     db.parent.mkdir(parents=True, exist_ok=True)
-    with SqliteSaver.from_conn_string(str(db)) as saver:
-        yield saver
+    with closing(sqlite3.connect(str(db), check_same_thread=False, timeout=BUSY_TIMEOUT_SECONDS)) as conn:
+        yield SqliteSaver(conn)

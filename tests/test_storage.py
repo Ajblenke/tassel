@@ -7,7 +7,7 @@ import pytest
 from agent.context import Context
 from agent.main import build_main_agent, thread_id_for
 from agent.reader import READER_NAME, build_reader
-from agent.storage import open_checkpointer
+from agent.storage import BUSY_TIMEOUT_SECONDS, open_checkpointer
 from tests.conftest import SEMESTER
 from tests.fakes import ScriptedChatModel
 from tests.helpers import delegate, tool_call
@@ -97,3 +97,9 @@ def test_subagent_results_survive_reopening(sandbox, db):
 
     model = session(sandbox, db, ("designing-ai-agents", "thanks"))
     assert any("ReAct mixes reasoning and tool calls." in m.text for m in model.calls[0])
+
+
+def test_a_save_waits_for_another_writer(sandbox, db):
+    # Intake shares the file (D43); a chat save must wait for its lock, not fail after 5 seconds.
+    with open_checkpointer(db, sandbox) as checkpointer:
+        assert checkpointer.conn.execute("PRAGMA busy_timeout").fetchone()[0] == BUSY_TIMEOUT_SECONDS * 1000
