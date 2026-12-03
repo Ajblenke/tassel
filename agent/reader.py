@@ -15,6 +15,8 @@ What it may touch (see docs/contracts.md section 4):
 | `task` (call other subagents) | No; Deep Agents doesn't give subagents this tool |
 """
 
+import re
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any, Literal
 
@@ -22,7 +24,7 @@ from deepagents import FilesystemPermission, SubAgent
 from deepagents.middleware.filesystem import FilesystemMiddleware
 from langchain.agents.structured_output import ToolStrategy
 from langchain_core.language_models import BaseChatModel
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from agent.folders import MATERIALS, RUNTIME_PRIVATE, SKILLS_READ_ONLY
 from agent.gate import ToolGate
@@ -60,6 +62,79 @@ class MaterialExtracts(BaseModel):
     extracts: list[Extract] = Field(max_length=MAX_EXTRACTS, description="The pieces the task asked for.")
 
 
+# Limits on text copied word for word from uploads, so the reader can't pass a whole file
+# (or an attack file) to the main agent piece by piece (D23). Runs shorter than MIN_COPIED_RUN
+# are ordinary phrases and don't count. Code copied from a code file is exempt: a code review needs it.
+MIN_COPIED_RUN = 40
+MAX_COPIED_RUN = 200
+MAX_COPIED_TOTAL = 1200
+CODE_SUFFIXES = {".py", ".ipynb", ".js", ".ts", ".java", ".c", ".cpp", ".h", ".r", ".sql", ".sh", ".go", ".rs", ".rb"}
+MAX_UPLOAD_BYTES = 2_000_000
+
+
+def _flat(text: str) -> str:
+    """Whitespace and letter case don't hide a copy: splitting lines or changing case still counts."""
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def load_uploads(sandbox: Path, semester: str) -> dict[str, str]:
+    """The text of every upload in the semester, by file name. The reader may label a source wrongly,
+    so a copy is looked for in every class's uploads, not only the file it names."""
+    uploads = {}
+    for path in (sandbox / semester).glob("*/[Mm][Aa][Tt][Ee][Rr][Ii][Aa][Ll][Ss]/**/*"):
+        if path.is_file() and path.stat().st_size <= MAX_UPLOAD_BYTES:
+            uploads[path.name] = _flat(path.read_text(errors="ignore"))
+    return uploads
+
+
+def _copied(text: str, upload: str) -> list[int]:
+    """Lengths of the runs of `text` that also appear in `upload`, MIN_COPIED_RUN or longer."""
+    blocks = SequenceMatcher(None, text, upload, autojunk=False).get_matching_blocks()
+    return [b.size for b in blocks if b.size >= MIN_COPIED_RUN]
+
+
+def copied_text_problem(summary: str, extracts: list[Extract], uploads: dict[str, str]) -> str | None:
+    """Why this reply copies too much from the uploads, or None if it doesn't."""
+    total = 0
+    pieces = [("summary", summary, False)] + [
+        (f"extract {i + 1}", e.text, e.kind == "code") for i, e in enumerate(extracts)
+    ]
+    for name, text, is_code in pieces:
+        flat = _flat(text)
+        runs, source = max(((_copied(flat, up), file) for file, up in uploads.items()), key=lambda r: sum(r[0]), default=([], ""))
+        if not runs or (is_code and Path(source).suffix.lower() in CODE_SUFFIXES):
+            continue
+        if max(runs) > MAX_COPIED_RUN:
+            return (f"{name} copies {max(runs)} characters in a row from {source}; the limit is {MAX_COPIED_RUN}. "
+                    "Say it in your own short words. Only code from a code file may be copied whole. "
+                    "If the task asks for a whole file, explain that the student can open the file in the app")
+        total += sum(runs)
+    if total > MAX_COPIED_TOTAL:
+        return (f"the extracts copy {total} characters word for word from the uploads; the limit is {MAX_COPIED_TOTAL}. "
+                "Use your own short words")
+    return None
+
+
+def extracts_schema(sandbox: Path, semester: str) -> type[MaterialExtracts]:
+    """MaterialExtracts, plus the copy check against this sandbox's uploads.
+
+    A reply that fails goes back to the reader as an error, and it tries again (ToolStrategy).
+    """
+
+    class CheckedExtracts(MaterialExtracts):
+        __doc__ = MaterialExtracts.__doc__
+        model_config = ConfigDict(title="MaterialExtracts")
+
+        @model_validator(mode="after")
+        def _not_copied(self) -> "CheckedExtracts":
+            if problem := copied_text_problem(self.summary, self.extracts, load_uploads(sandbox, semester)):
+                raise ValueError(problem)
+            return self
+
+    CheckedExtracts.__name__ = CheckedExtracts.__qualname__ = "MaterialExtracts"
+    return CheckedExtracts
+
+
 def reader_permissions(semester: str) -> list[FilesystemPermission]:
     """Static path rules: read only the class materials folders. First match wins."""
     return [
@@ -94,7 +169,7 @@ def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
             ),
             ToolGate(READER_NAME, semester),
         ],
-        "response_format": ToolStrategy(MaterialExtracts),
+        "response_format": ToolStrategy(extracts_schema(sandbox, semester)),
     }
     if model is not None:
         spec["model"] = model
