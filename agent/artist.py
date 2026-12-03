@@ -21,6 +21,7 @@ Content-Security-Policy that blocks all remote loading as a second layer.
 """
 
 import re
+from html.parser import HTMLParser
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any, Literal
@@ -73,12 +74,50 @@ _FORBIDDEN_HTML = [
 ]
 
 
+_LOADING_ATTRS = {"src", "srcset", "poster", "data", "action", "formaction", "background"}
+_URL_START = re.compile(r"\s*((?!data:)[a-z][a-z0-9+.-]*:|//)", re.I)
+
+
+class _AttributeCheck(HTMLParser):
+    """Reads every tag the way a browser does, so a ">" inside a quoted value doesn't end the tag early.
+
+    It also decodes character references, so "java&#115;cript:" is seen as "javascript:".
+    """
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.problem: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        for name, value in attrs:
+            value = value or ""
+            if self.problem:
+                return
+            if name.startswith("on"):
+                self.problem = f"an event handler attribute ({name}=)"
+            elif name in _LOADING_ATTRS and _URL_START.match(value):
+                self.problem = f"a {name}= that loads from a URL"
+            elif re.match(r"\s*javascript\s*:", value, re.I):
+                self.problem = "a javascript: link"
+            elif name == "http-equiv" and value.strip().lower() == "refresh":
+                self.problem = "a meta refresh"
+
+    handle_startendtag = handle_starttag
+
+
 def html_problem(text: str) -> str | None:
-    """Return why this HTML is refused, or None if it is allowed."""
+    """Return why this HTML is refused, or None if it is allowed.
+
+    Two checks, and either one refuses: patterns over the raw text, which also catch a tag cut off
+    before its ">" (as in an edit), and an HTML parser, which reads quoted values the way a browser does.
+    """
     for pattern, reason in _FORBIDDEN_HTML:
         if match := pattern.search(text):
             return "the page contains " + reason.format(match.group(1).lower() if match.groups() else "")
-    return None
+    check = _AttributeCheck()
+    check.feed(text)
+    check.close()
+    return "the page contains " + check.problem if check.problem else None
 
 
 class SafeHtmlOnly(AgentMiddleware):

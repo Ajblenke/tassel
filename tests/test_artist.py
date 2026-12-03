@@ -114,6 +114,24 @@ def test_safe_pages_pass_the_html_check(html):
     assert html_problem(html) is None
 
 
+@pytest.mark.parametrize(
+    ("html", "reason"),
+    [
+        ('<a title="x>y" onclick="alert(1)">hi</a>', "event handler attribute (onclick=)"),
+        ('<img alt="a>b" src="https://evil.example/x.png">', "src= that loads from a URL"),
+        ("<img alt='a>b' src='//evil.example/x.png'>", "src= that loads from a URL"),
+        ('<img src="java&#115;cript:alert(1)">', "src= that loads from a URL"),
+        ('<a title="x>y" href="java&#115;cript:alert(1)">x</a>', "javascript: link"),
+        ('<meta content="0;x>y" http-equiv="refresh">', "meta refresh"),
+    ],
+    ids=["gt-in-title-then-onclick", "gt-in-alt-then-src", "single-quotes", "encoded-scheme", "encoded-javascript-href",
+         "gt-then-refresh"],
+)
+def test_a_gt_or_an_entity_inside_a_quoted_value_hides_nothing(html, reason):
+    # Issue #18: the patterns stopped at the first ">" in a tag, so the attributes after it weren't checked.
+    assert reason in (html_problem(page(html)) or "")
+
+
 def test_main_agent_goes_from_upload_to_page_through_reader_and_artist(sandbox):
     # The flow D32 sets up: reader turns the upload into extracts, artist makes the page from them.
     (sandbox / SEMESTER / CLASS / "materials").mkdir()
