@@ -24,7 +24,7 @@ Real model runs need `OPENAI_API_KEY` in a local `.env` (copy `.env.example`).
 To chat with the main agent in the terminal (real model, costs API credits):
 
 ```bash
-.venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents
+.venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents   # leave out --class to choose from a list; /class switches in the chat
 ```
 
 To file a course document (no model call): `.venv/bin/course add --sandbox path/to/sandbox --semester fall-2026`; `course check <file>` runs the checks only.

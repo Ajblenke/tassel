@@ -1,7 +1,10 @@
 """Chat with the main agent in the terminal, one class at a time.
 
 Usage:
-    .venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents
+    .venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 [--class designing-ai-agents]
+
+Without --class, the app lists the semester's classes and asks which one.
+In the chat, `/class <id>` switches to that class's chat, and `/class` alone lists the classes to choose from.
 
 Chats are saved in a SQLite file (--db, D43), so running it again for the same class goes on where it stopped.
 --trace prints every tool call and gate refusal to stderr as it happens (no extra tokens); save it with 2> trace.txt.
@@ -16,7 +19,7 @@ import os
 import sys
 from pathlib import Path
 
-from agent.context import Context
+from agent.context import CLASS_ID, Context
 from agent.artist import build_artist
 from agent.main import build_main_agent, thread_id_for
 from agent.reader import build_reader
@@ -69,11 +72,46 @@ def saved_files(before: dict[Path, int], after: dict[Path, int]) -> list[Path]:
     return sorted(p for p, changed in after.items() if before.get(p) != changed)
 
 
+def list_classes(sandbox: Path, semester: str) -> list[str]:
+    """The semester's classes: folders that have an AGENTS.md, in name order."""
+    folder = sandbox / semester
+    if not folder.is_dir():
+        return []
+    return sorted(p.name for p in folder.iterdir() if (p / "AGENTS.md").is_file() and CLASS_ID.fullmatch(p.name))
+
+
+def class_command(text: str) -> str | None:
+    """For a `/class` line, the class asked for ("" to choose from the list); None for an ordinary message."""
+    parts = text.split()
+    if not parts or parts[0] != "/class":
+        return None
+    return parts[1] if len(parts) > 1 else ""
+
+
+def resolve_class(answer: str, classes: list[str]) -> str | None:
+    """A class from a typed ID or its number in the list, or None if it matches none."""
+    answer = answer.strip()
+    if answer.isdigit() and 1 <= int(answer) <= len(classes):
+        return classes[int(answer) - 1]
+    return answer if answer in classes else None
+
+
+def choose_class(classes: list[str], ask=input) -> str | None:
+    """Show the classes as a numbered list and ask which one; None if the student types nothing."""
+    for n, class_id in enumerate(classes, 1):
+        print(f"  {n}. {class_id}")
+    while (answer := ask("Which class? ").strip()):
+        if chosen := resolve_class(answer, classes):
+            return chosen
+        print(f"No class {answer!r}. Type a number from the list or a class ID.")
+    return None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Chat with the course assistant about one class.")
     parser.add_argument("--sandbox", type=Path, required=True, help="folder the agent works in")
     parser.add_argument("--semester", required=True, help="semester folder inside the sandbox, e.g. fall-2026")
-    parser.add_argument("--class", dest="class_id", required=True, help="class folder, e.g. designing-ai-agents")
+    parser.add_argument("--class", dest="class_id", help="class folder, e.g. designing-ai-agents; leave out to choose")
     parser.add_argument("--student", default="student-1")
     # Placeholder location until the folder-initialization spec (piece 11) sets one. Must be outside the sandbox.
     parser.add_argument("--db", type=Path, default=Path("course-assistant.sqlite"), help="SQLite file for saved chats")
@@ -81,8 +119,16 @@ def main() -> None:
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()
+    classes = list_classes(sandbox, args.semester)
+    if not classes:
+        parser.error(f"No classes in {sandbox / args.semester}: each class folder needs an AGENTS.md.")
+    class_id = args.class_id or choose_class(classes)
+    if class_id is None:
+        return
+    if class_id not in classes:
+        parser.error(f"No class {class_id!r} in {args.semester}. Classes: {', '.join(classes)}")
     try:
-        context = Context(student_id=args.student, class_id=args.class_id)
+        context = Context(student_id=args.student, class_id=class_id)
         check_db_path(args.db, sandbox)
     except ValueError as error:
         parser.error(str(error))
@@ -90,14 +136,29 @@ def main() -> None:
     load_dotenv()
     model = main_model()
     subagents = build_subagents(sandbox, args.semester)
-    config = {"configurable": {"thread_id": thread_id_for(context, args.semester)}}
+
+    def open_class(class_id: str) -> tuple[Context, dict]:
+        """The context and saved chat for one class; each class keeps its own history."""
+        context = Context(student_id=args.student, class_id=class_id)
+        config = {"configurable": {"thread_id": thread_id_for(context, args.semester)}}
+        earlier = len(agent.get_state(config).values.get("messages", []))
+        print(f"Chatting about {class_id} with {model}; {earlier} earlier messages in {args.db}. "
+              "/class to switch, empty line to quit.")
+        return context, config
 
     trace = (lambda line: print(line, file=sys.stderr, flush=True)) if args.trace else None
     with open_checkpointer(args.db, sandbox) as checkpointer:
         agent = build_main_agent(model, sandbox, args.semester, subagents=subagents, checkpointer=checkpointer)
-        earlier = len(agent.get_state(config).values.get("messages", []))
-        print(f"Chatting about {args.class_id} with {model}; {earlier} earlier messages in {args.db}. Empty line to quit.")
+        context, config = open_class(context.class_id)
         while (text := input("> ").strip()):
+            asked = class_command(text)
+            if asked is not None:
+                chosen = resolve_class(asked, classes) if asked else choose_class(classes)
+                if chosen:
+                    context, config = open_class(chosen)
+                elif asked:
+                    print(f"No class {asked!r}. Classes: {', '.join(classes)}")
+                continue
             before = snapshot(sandbox)
             result = run_turn(agent, text, context=context, config=config, trace=trace)
             print(result["messages"][-1].text)
