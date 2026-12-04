@@ -82,10 +82,8 @@ Dean's List.
 | --- | --- | --- | --- | --- |
 | DATA 305 | Designing AI Agents | 3 | IP | Dana Whitlock |
 | DATA 310 | Applied Machine Learning | 3 | IP | Mina Okafor |
-| DATA 415 | Trustworthy AI | 3 | IP | Ines Varga |
 | MATH 221 | Linear Algebra | 3 | IP | Lena Sorensen |
 | PHIL 240 | Philosophy of Mind | 3 | IP | Theo Marchetti |
-| ENVS 330 | Ecology and Society | 3 | IP | Rosa Ibarra |
 | INTR 199 | Preparation for Halvern in Lisbon | 1 | IP | Joao Ferreira |
 
 IP means in progress.
@@ -103,7 +101,7 @@ IP means in progress.
 
 Credits earned at Halvern: 51.
 Transfer credits: 10.
-Credits in progress: 19.
+Credits in progress: 13.
 Cumulative GPA: 3.67 (48 GPA credits).
 
 End of unofficial transcript.
