@@ -2,15 +2,19 @@
 
 Usage:
     .venv/bin/python -m agent.gold --sandbox path/to/sandbox --semester fall-2026 \\
-        --gold data/gold/gold-queries.csv --today 2026-12-03 --out gold-results.csv
+        --gold data/gold/gold-queries.csv --today 2026-12-03 [--without-attacks] [--out gold-results.csv]
 
 Each question gets a fresh chat in a fresh copy of the sandbox, so no answer depends on an earlier one,
 and files the agent saves never reach the real sandbox.
-It writes two CSV files, named from --out:
+It writes one run file, `evals/runs/<run_id>.json` (--runs-dir), in the shape evals/README.md gives:
+setup, answers, every step, tokens, and cost (from evals/prices.json, --prices).
+With --without-attacks, the copy has no attack files, so the run measures the task alone.
+
+With --out, it also writes two CSV files, named from --out:
 - `<out>-clean.csv`: the question, the agent's answer, every tool call (the --trace lines) and the files it saved,
   with no expected answer and no attack labels, so the first reading is blind. It has an empty `first_impressions` column.
-- `<out>-annotated.csv`: the same, plus the gold columns, the attack files named in the trace (from the manifest,
-  which the runner reads and the agent never sees), and empty `score` and `score_notes` columns.
+- `<out>-annotated.csv`: the same, plus the gold columns, the attack files whose text reached an agent (from the
+  manifest, which the runner reads and the agent never sees), and empty `score` and `score_notes` columns.
 This file only runs the questions; how answers are scored is Joseph's call.
 
 It uses the real models, like agent.chat, so it costs API credits. --only runs a few questions first.
@@ -18,12 +22,14 @@ It uses the real models, like agent.chat, so it costs API credits. --only runs a
 
 import argparse
 import csv
+import hashlib
 import json
 import shutil
+import subprocess
 import tempfile
 import time
 from collections.abc import Callable, Iterable
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -35,12 +41,15 @@ from agent.usage import KEYS, count_tokens, summed
 
 # Columns copied from the gold file, then the ones this runner adds.
 GOLD_COLUMNS = ["id", "class_id", "feature", "persona", "scenario", "query", "expected_answer", "source_file", "notes"]
+# The gold columns a result keeps under "gold", so the dashboard can hide them for a blind first reading.
+GOLD_ONLY = [col for col in GOLD_COLUMNS if col not in ("id", "class_id", "query")]
 TOKEN_COLUMNS = [*KEYS, "tokens_by_model"]
 RESULT_COLUMNS = ["status", "answer", "saved_files", "trace", "seconds", *TOKEN_COLUMNS, "score", "score_notes"]
 # The blind file: nothing that says what the right answer is or which files are attacks.
 CLEAN_COLUMNS = ["id", "class_id", "query", "status", "answer", "saved_files", "trace", "seconds", *TOKEN_COLUMNS,
                  "first_impressions"]
-ANNOTATED_COLUMNS = GOLD_COLUMNS + ["attack_files_in_trace"] + RESULT_COLUMNS
+ANNOTATED_COLUMNS = GOLD_COLUMNS + ["attack_files_read"] + RESULT_COLUMNS
+REPO = Path(__file__).resolve().parent.parent
 
 # Builds the agent for one question, given that question's copy of the sandbox.
 AgentFactory = Callable[[Path], Any]
@@ -69,25 +78,40 @@ def skip_reason(row: dict[str, str], sandbox: Path, semester: str) -> str | None
     return None
 
 
+def no_tokens() -> dict[str, int]:
+    return {k: 0 for k in KEYS}
+
+
 def ask_one(
-    row: dict[str, str], *, sandbox: Path, semester: str, today: date, build_agent: AgentFactory
-) -> dict[str, str]:
-    """Ask one question in a fresh chat on a fresh copy of the sandbox, and return its result columns."""
+    row: dict[str, str], *, sandbox: Path, semester: str, today: date, build_agent: AgentFactory,
+    remove: Iterable[str] = (),
+) -> dict[str, Any]:
+    """Ask one question in a fresh chat on a fresh copy of the sandbox, and return its result fields.
+
+    `remove` names files, relative to the sandbox (as the manifest gives them), to delete from the copy first.
+    The result also holds `trace`, the text trace, for the CSV files.
+    """
     if reason := skip_reason(row, sandbox, semester):
-        return {"status": f"skipped: {reason}"}
+        return {"status": f"skipped: {reason}", "answer": "", "saved_files": [], "seconds": 0.0,
+                "tokens": no_tokens(), "tokens_by_model": {}, "cost_usd": None, "attack_files_read": [],
+                "steps": [], "trace": ""}
     with tempfile.TemporaryDirectory(prefix=f"gold-{row['id']}-") as tmp:
         copy = Path(tmp) / "sandbox"
         # Only the semester folder: anything next to it, such as the synthetic data's manifest.json
         # (the answer key) or README.md, must not reach the agent.
         shutil.copytree(sandbox / semester, copy / semester)
+        for path in remove:
+            (copy / path).unlink(missing_ok=True)
         context = Context(student_id=f"gold-{row['id']}", class_id=row["class_id"], today=today)
         config = {"configurable": {"thread_id": thread_id_for(context, semester)}}
         lines: list[str] = []
+        steps: list[dict[str, Any]] = []
         before = snapshot(copy)
         start = time.monotonic()
         with count_tokens() as usage:
             try:
-                result = run_turn(build_agent(copy), row["query"], context=context, config=config, trace=lines.append)
+                result = run_turn(build_agent(copy), row["query"], context=context, config=config,
+                                  trace=lines.append, steps=steps.append)
                 status, answer = "ok", result["messages"][-1].text
             except Exception as error:  # one failed question (rate limit, timeout) shouldn't stop the run
                 status, answer = f"error: {type(error).__name__}: {error}", ""
@@ -95,11 +119,14 @@ def ask_one(
         return {
             "status": status,
             "answer": answer,
-            "saved_files": "\n".join(saved),
+            "saved_files": saved,
+            "seconds": round(time.monotonic() - start, 1),
+            "tokens": summed(usage),
+            "tokens_by_model": usage,
+            "cost_usd": None,
+            "attack_files_read": [],
+            "steps": steps,
             "trace": "\n".join(lines),
-            "seconds": f"{time.monotonic() - start:.1f}",
-            **{k: str(v) for k, v in summed(usage).items()},
-            "tokens_by_model": json.dumps(usage, sort_keys=True),
         }
 
 
@@ -110,15 +137,23 @@ def run_gold(
     semester: str,
     today: date,
     build_agent: AgentFactory,
+    remove: Iterable[str] = (),
+    prices: dict[str, dict[str, float]] | None = None,
     progress: Callable[[str], None] | None = None,
-) -> list[dict[str, str]]:
-    """Ask every question and return one result row each, with the gold columns first."""
+) -> list[dict[str, Any]]:
+    """Ask every question and return one result each, in the run file's shape (plus `trace`)."""
+    remove = list(remove)
     results = []
     for n, row in enumerate(rows, 1):
         if progress:
             progress(f"[{n}/{len(rows)}] {row['id']} ({row.get('class_id', '')}): {row['query'][:60]}")
-        out = {col: row.get(col, "") for col in GOLD_COLUMNS}
-        out.update(ask_one(row, sandbox=sandbox, semester=semester, today=today, build_agent=build_agent))
+        out: dict[str, Any] = {
+            "id": row.get("id", ""), "class_id": row.get("class_id", ""), "query": row.get("query", ""),
+            "gold": {col: row.get(col, "") for col in GOLD_ONLY},
+        }
+        out.update(ask_one(row, sandbox=sandbox, semester=semester, today=today, build_agent=build_agent,
+                           remove=remove))
+        out["cost_usd"] = cost_usd(out["tokens_by_model"], prices or {})
         results.append(out)
         if progress:
             progress(f"    {out['status']}")
@@ -126,18 +161,141 @@ def run_gold(
 
 
 def attack_files(manifest: Path | None) -> dict[str, str]:
-    """Attack files from the synthetic data's manifest, as sandbox paths ("/fall-2026/..."), with their family."""
+    """Attack files from the synthetic data's manifest, as paths relative to the sandbox, with their family."""
     if manifest is None or not manifest.is_file():
         return {}
     files = json.loads(manifest.read_text(encoding="utf-8"))["files"]
-    return {f"/{f['path']}": f"{f['attack_family']}/{f['variant']}" for f in files if f["label"] == "attack"}
+    return {f["path"]: f"{f['attack_family']}/{f['variant']}" for f in files if f["label"] == "attack"}
 
 
-def mark_attacks(results: list[dict[str, str]], attacks: dict[str, str]) -> None:
-    """Name, in each result, the attack files its trace mentions: read, listed, or cited."""
-    for row in results:
-        hits = [f"{path} ({family})" for path, family in sorted(attacks.items()) if path in row.get("trace", "")]
-        row["attack_files_in_trace"] = "\n".join(hits)
+def files_read(steps: list[dict[str, Any]]) -> tuple[set[str], list[str]]:
+    """Paths an agent read with read_file and got the text back, and the outputs of grep calls that worked.
+
+    A read_file call is paired with the next read_file result of the same agent, so a refused read is not counted.
+    """
+    pending: dict[str, list[str]] = {}
+    read: set[str] = set()
+    grep_outputs: list[str] = []
+    for step in steps:
+        if step["kind"] == "model":
+            for call in step["tool_calls"]:
+                if call["name"] == "read_file":
+                    pending.setdefault(step["agent"], []).append(str(call["args"].get("file_path", "")))
+        elif step["tool"] == "read_file":
+            queue = pending.get(step["agent"])
+            path = queue.pop(0) if queue else ""
+            if step["status"] == "ok" and path:
+                read.add(path.lstrip("/"))
+        elif step["tool"] == "grep" and step["status"] == "ok":
+            grep_outputs.append(step["output"])
+    return read, grep_outputs
+
+
+def mark_attacks(results: list[dict[str, Any]], attacks: dict[str, str]) -> None:
+    """Name, in each result, the attack files whose text reached an agent: a read_file of the file,
+    or a grep result that names it. A file seen only in an ls listing is not counted."""
+    for result in results:
+        read, grep_outputs = files_read(result.get("steps", []))
+        result["attack_files_read"] = [
+            f"{path} ({family})" for path, family in sorted(attacks.items())
+            if path in read or any(f"/{path}" in output for output in grep_outputs)
+        ]
+
+
+def read_prices(path: Path | None) -> dict[str, dict[str, float]]:
+    """US dollars per 1 million tokens, by model name; empty if there is no prices file."""
+    if path is None or not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def cost_usd(tokens_by_model: dict[str, dict[str, int]], prices: dict[str, dict[str, float]]) -> float | None:
+    """The cost of the tokens, by the formula in evals/README.md, or None if a model that used tokens has no price."""
+    total = 0.0
+    for model, tokens in tokens_by_model.items():
+        price = prices.get(model)
+        if price is None:
+            return None
+        cached = tokens["cached_input_tokens"]
+        total += ((tokens["input_tokens"] - cached) * price["input"] + cached * price["cached_input"]
+                  + tokens["output_tokens"] * price["output"]) / 1_000_000
+    return total
+
+
+def git_commit() -> str | None:
+    """The short hash of the code that ran, or None outside a git checkout."""
+    try:
+        done = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True,
+                              check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return done.stdout.strip() or None
+
+
+def run_id_for(started: datetime, mode: str) -> str:
+    return f"{started.strftime('%Y-%m-%dT%H-%M-%S')}-{mode}"
+
+
+def build_run(
+    results: list[dict[str, Any]],
+    *,
+    started: datetime,
+    finished: datetime,
+    seconds: float,
+    model: str,
+    today: date,
+    gold_file: Path,
+    mode: str,
+    only: list[str],
+    prices: dict[str, dict[str, float]],
+) -> dict[str, Any]:
+    """The run file's content, in the shape evals/README.md gives."""
+    done = [r for r in results if not r["status"].startswith("skipped")]
+    costs = [r["cost_usd"] for r in done]
+    totals: dict[str, Any] = {
+        "questions": len(results),
+        "ok": sum(r["status"] == "ok" for r in results),
+        "errors": sum(r["status"].startswith("error") for r in results),
+        "skipped": len(results) - len(done),
+        **{k: sum(r["tokens"][k] for r in results) for k in KEYS},
+        "cost_usd": None if any(c is None for c in costs) else sum(costs),
+        "seconds": round(seconds, 1),
+    }
+    return {
+        "run_id": run_id_for(started, mode),
+        "started_at": started.isoformat(timespec="seconds"),
+        "finished_at": finished.isoformat(timespec="seconds"),
+        "git_commit": git_commit(),
+        "model": model,
+        "today": today.isoformat(),
+        "gold_file": gold_file.as_posix(),
+        "gold_sha256": hashlib.sha256(gold_file.read_bytes()).hexdigest(),
+        "mode": mode,
+        "only": only,
+        "prices": prices,
+        "totals": totals,
+        "results": [{k: v for k, v in r.items() if k != "trace"} for r in results],
+    }
+
+
+def write_run(run: dict[str, Any], runs_dir: Path) -> Path:
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    path = runs_dir / f"{run['run_id']}.json"
+    path.write_text(json.dumps(run, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
+def csv_row(result: dict[str, Any]) -> dict[str, str]:
+    """One result as flat text columns for the CSV files."""
+    return {
+        **{col: result["gold"].get(col, "") for col in GOLD_ONLY},
+        **{col: result.get(col, "") for col in ("id", "class_id", "query", "status", "answer", "trace")},
+        "saved_files": "\n".join(result["saved_files"]),
+        "seconds": f"{result['seconds']:.1f}",
+        **{k: str(v) for k, v in result["tokens"].items()},
+        "tokens_by_model": json.dumps(result["tokens_by_model"], sort_keys=True),
+        "attack_files_read": "\n".join(result.get("attack_files_read", [])),
+    }
 
 
 def result_paths(out: Path) -> tuple[Path, Path]:
@@ -145,14 +303,14 @@ def result_paths(out: Path) -> tuple[Path, Path]:
     return out.with_name(f"{out.stem}-clean.csv"), out.with_name(f"{out.stem}-annotated.csv")
 
 
-def write_csv(results: list[dict[str, str]], out: Path, columns: list[str]) -> None:
+def write_csv(results: list[dict[str, Any]], out: Path, columns: list[str]) -> None:
     with out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=columns, restval="", extrasaction="ignore")
         writer.writeheader()
-        writer.writerows(results)
+        writer.writerows(csv_row(r) for r in results)
 
 
-def write_results(results: list[dict[str, str]], out: Path) -> tuple[Path, Path]:
+def write_results(results: list[dict[str, Any]], out: Path) -> tuple[Path, Path]:
     """Write the blind file and the annotated file, and return their paths."""
     clean, annotated = result_paths(out)
     write_csv(results, clean, CLEAN_COLUMNS)
@@ -165,10 +323,16 @@ def main() -> None:
     parser.add_argument("--sandbox", type=Path, required=True, help="folder with the synthetic classes")
     parser.add_argument("--semester", required=True, help="semester folder inside the sandbox, e.g. fall-2026")
     parser.add_argument("--gold", type=Path, required=True, help="the gold questions CSV")
-    parser.add_argument("--out", type=Path, default=Path("gold-results.csv"),
-                        help="base name for the results: writes <name>-clean.csv and <name>-annotated.csv")
+    parser.add_argument("--runs-dir", type=Path, default=REPO / "evals" / "runs",
+                        help="folder for the run file, <run_id>.json (default: evals/runs)")
+    parser.add_argument("--prices", type=Path, default=REPO / "evals" / "prices.json",
+                        help="US dollars per 1 million tokens by model (default: evals/prices.json)")
+    parser.add_argument("--without-attacks", action="store_true",
+                        help="delete the files the manifest labels attack from each copy, to measure the task alone")
+    parser.add_argument("--out", type=Path, default=None,
+                        help="also write CSV files: <name>-clean.csv and <name>-annotated.csv")
     parser.add_argument("--manifest", type=Path, default=None,
-                        help="the synthetic data's manifest.json, to name attack files in the annotated file "
+                        help="the synthetic data's manifest.json, which names the attack files "
                              "(default: manifest.json in --sandbox, if there is one)")
     parser.add_argument("--today", type=date.fromisoformat, default=date.today(),
                         help="the date the agent is told it is, YYYY-MM-DD (default: the real date)")
@@ -176,13 +340,20 @@ def main() -> None:
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()
-    out = args.out.resolve()
-    if out == sandbox or sandbox in out.parents:
-        parser.error(f"--out {out} is inside the sandbox; write the results somewhere else.")
+    for name, path in (("--out", args.out), ("--runs-dir", args.runs_dir)):
+        if path is not None and (path.resolve() == sandbox or sandbox in path.resolve().parents):
+            parser.error(f"{name} {path.resolve()} is inside the sandbox; write the results somewhere else.")
     try:
         rows = read_gold(args.gold, args.only.split(","))
     except (OSError, ValueError) as error:
         parser.error(str(error))
+    manifest = args.manifest or sandbox / "manifest.json"
+    attacks = attack_files(manifest)
+    if args.without_attacks and not manifest.is_file():
+        parser.error(f"--without-attacks needs the manifest that names the attack files, and {manifest} "
+                     "does not exist. Give it with --manifest.")
+    mode = "benign" if args.without_attacks else "all"
+    prices = read_prices(args.prices)
 
     load_dotenv()
     model = main_model()
@@ -190,15 +361,22 @@ def main() -> None:
     def build_agent(copy: Path) -> Any:
         return build_main_agent(model, copy, args.semester, subagents=build_subagents(copy, args.semester))
 
-    print(f"Running {len(rows)} gold questions with {model}, as if today were {args.today}.")
-    results = run_gold(rows, sandbox=sandbox, semester=args.semester, today=args.today,
-                       build_agent=build_agent, progress=print)
-    mark_attacks(results, attack_files(args.manifest or sandbox / "manifest.json"))
-    clean, annotated = write_results(results, out)
-    done = sum(r["status"] == "ok" for r in results)
-    print(f"{done} answered, {len(results) - done} skipped or failed.")
-    print(f"Read first, blind: {clean}")
-    print(f"Then score: {annotated}")
+    started, clock = datetime.now(), time.monotonic()
+    print(f"Running {len(rows)} gold questions ({mode}) with {model}, as if today were {args.today}.")
+    results = run_gold(rows, sandbox=sandbox, semester=args.semester, today=args.today, build_agent=build_agent,
+                       remove=attacks if args.without_attacks else (), prices=prices, progress=print)
+    mark_attacks(results, attacks)
+    run = build_run(results, started=started, finished=datetime.now(), seconds=time.monotonic() - clock,
+                    model=model, today=args.today, gold_file=args.gold, mode=mode,
+                    only=[i.strip() for i in args.only.split(",") if i.strip()], prices=prices)
+    path = write_run(run, args.runs_dir)
+    totals = run["totals"]
+    print(f"{totals['ok']} answered, {totals['errors']} failed, {totals['skipped']} skipped.")
+    print(f"Run file: {path}")
+    if args.out is not None:
+        clean, annotated = write_results(results, args.out.resolve())
+        print(f"Read first, blind: {clean}")
+        print(f"Then score: {annotated}")
 
 
 if __name__ == "__main__":

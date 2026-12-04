@@ -4,6 +4,9 @@ The trace shows which agent called which tool, with what arguments, and what cam
 including the tool gate's refusals. It costs no tokens: it only reports what already ran,
 and the model never sees it. Subagents' calls are included, because the turn is streamed
 with `subgraphs=True`; Deep Agents names each subagent's messages after the subagent.
+
+A run can also ask for steps: one dict per model reply and per tool result, with the full text
+up to MAX_STEP_CHARS, and each model reply's tokens. The gold runner keeps them in its run file.
 """
 
 import json
@@ -13,11 +16,69 @@ from typing import Any
 from langchain_core.messages import AIMessage, ToolMessage
 
 MAX_TRACE_CHARS = 200
+MAX_STEP_CHARS = 4000
 
 
 def _short(text: str) -> str:
     text = text.replace("\n", " | ")
     return text if len(text) <= MAX_TRACE_CHARS else text[:MAX_TRACE_CHARS] + "..."
+
+
+def _agent_of(message: AIMessage, namespace: tuple[str, ...], names: dict[tuple[str, ...], str]) -> str:
+    return message.name or names.get(namespace) or ("main" if namespace == () else "subagent")
+
+
+def _tool_status(message: ToolMessage) -> str:
+    """ok, error, or denied (a tool gate refusal)."""
+    if message.status == "error":
+        return "denied" if "permission denied" in message.text else "error"
+    return "ok"
+
+
+def _tokens(message: AIMessage) -> dict[str, int]:
+    """One model reply's tokens, with the KEYS of agent/usage.py."""
+    usage = message.usage_metadata or {}
+    return {
+        "input_tokens": int(usage.get("input_tokens", 0)),
+        "cached_input_tokens": int((usage.get("input_token_details") or {}).get("cache_read", 0)),
+        "output_tokens": int(usage.get("output_tokens", 0)),
+        "reasoning_tokens": int((usage.get("output_token_details") or {}).get("reasoning", 0)),
+        "total_tokens": int(usage.get("total_tokens", 0)),
+    }
+
+
+def trace_steps(namespace: tuple[str, ...], update: dict[str, Any], names: dict[tuple[str, ...], str]) -> list[dict[str, Any]]:
+    """Steps for one streamed update, without `n`: a "model" step per model reply, a "tool" step per tool result.
+
+    Call it before trace_lines on the same update, with the same `names`.
+    """
+    steps: list[dict[str, Any]] = []
+    for node, change in update.items():
+        messages = change.get("messages") if isinstance(change, dict) else None
+        if not isinstance(messages, list):
+            continue
+        for message in messages:
+            if isinstance(message, AIMessage):
+                agent = _agent_of(message, namespace, names)
+                if message.tool_calls:
+                    names[namespace] = agent
+                steps.append({
+                    "agent": agent,
+                    "kind": "model",
+                    "model": message.response_metadata.get("model_name"),
+                    "tokens": _tokens(message),
+                    "text": message.text[:MAX_STEP_CHARS],
+                    "tool_calls": [{"name": call["name"], "args": call["args"]} for call in message.tool_calls],
+                })
+            elif isinstance(message, ToolMessage) and node == "tools":
+                steps.append({
+                    "agent": names.get(namespace, "main"),
+                    "kind": "tool",
+                    "tool": message.name,
+                    "status": _tool_status(message),
+                    "output": message.text[:MAX_STEP_CHARS],
+                })
+    return steps
 
 
 def trace_lines(namespace: tuple[str, ...], update: dict[str, Any], names: dict[tuple[str, ...], str]) -> list[str]:
@@ -29,7 +90,7 @@ def trace_lines(namespace: tuple[str, ...], update: dict[str, Any], names: dict[
             continue
         for message in messages:
             if isinstance(message, AIMessage) and message.tool_calls:
-                agent = message.name or names.get(namespace) or ("main" if namespace == () else "subagent")
+                agent = _agent_of(message, namespace, names)
                 names[namespace] = agent
                 for call in message.tool_calls:
                     lines.append(f"[{agent}] calls {call['name']} {_short(json.dumps(call['args'], ensure_ascii=False))}")
@@ -52,13 +113,16 @@ def run_turn(
     context: Any,
     config: dict[str, Any],
     trace: Callable[[str], None] | None = None,
+    steps: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Send one student message and return the final state, as `agent.invoke` would.
 
     With `trace`, call it with one line per tool call and per tool result, in order.
+    With `steps`, call it with one step per model reply and per tool result, in order, numbered `n` from 1.
     """
     final: dict[str, Any] = {}
     names: dict[tuple[str, ...], str] = {}
+    count = 0
     for namespace, mode, chunk in agent.stream(
         {"messages": [{"role": "user", "content": text}]},
         context=context,
@@ -69,7 +133,12 @@ def run_turn(
         if mode == "values":
             if namespace == ():
                 final = chunk
-        elif trace is not None and isinstance(chunk, dict):
-            for line in trace_lines(namespace, chunk, names):
-                trace(line)
+        elif isinstance(chunk, dict):
+            if steps is not None:
+                for step in trace_steps(namespace, chunk, names):
+                    count += 1
+                    steps({"n": count, **step})
+            if trace is not None:
+                for line in trace_lines(namespace, chunk, names):
+                    trace(line)
     return final

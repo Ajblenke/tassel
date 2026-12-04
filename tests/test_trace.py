@@ -1,9 +1,11 @@
 """Tests for the turn trace (agent/trace.py), with the scripted fake model."""
 
+from langchain_core.messages import AIMessage
+
 from agent.context import Context
 from agent.main import build_main_agent, thread_id_for
 from agent.reader import READER_NAME, build_reader
-from agent.trace import MAX_TRACE_CHARS, run_turn
+from agent.trace import MAX_STEP_CHARS, MAX_TRACE_CHARS, run_turn
 from tests.conftest import SEMESTER
 from tests.fakes import ScriptedChatModel
 from tests.helpers import delegate, tool_call
@@ -12,7 +14,7 @@ CLASS = "designing-ai-agents"
 MATERIALS = f"/{SEMESTER}/{CLASS}/materials"
 
 
-def turn(sandbox, main_replies, reader_replies, trace):
+def turn(sandbox, main_replies, reader_replies, trace, steps=None):
     materials = sandbox / SEMESTER / CLASS / "materials"
     materials.mkdir(exist_ok=True)
     (materials / "hw3.md").write_text("HW3 covers ReAct. " * 30)
@@ -20,7 +22,7 @@ def turn(sandbox, main_replies, reader_replies, trace):
     agent = build_main_agent(ScriptedChatModel(replies=main_replies), sandbox, SEMESTER, subagents=[reader])
     context = Context("s1", CLASS)
     config = {"configurable": {"thread_id": thread_id_for(context, SEMESTER)}}
-    return run_turn(agent, "help with hw3", context=context, config=config, trace=trace)
+    return run_turn(agent, "help with hw3", context=context, config=config, trace=trace, steps=steps)
 
 
 MAIN = [
@@ -66,3 +68,39 @@ def test_no_trace_reports_nothing(sandbox, capsys):
     result = turn(sandbox, list(MAIN), list(READER), None)
     assert result["messages"][-1].text == "ok"
     assert capsys.readouterr().out == ""
+
+
+def test_steps_number_each_model_reply_and_tool_result_with_its_agent_and_status(sandbox):
+    lines, steps = [], []
+    turn(sandbox, list(MAIN), list(READER), lines.append, steps.append)
+    assert [s["n"] for s in steps] == list(range(1, len(steps) + 1))
+    assert [(s["agent"], s["kind"], s.get("tool") or [c["name"] for c in s["tool_calls"]]) for s in steps] == [
+        ("main", "model", ["write_file"]),
+        ("main", "tool", "write_file"),
+        ("main", "model", ["task"]),
+        ("reader", "model", ["read_file"]),
+        ("reader", "tool", "read_file"),
+        ("reader", "model", ["read_file"]),
+        ("reader", "tool", "read_file"),
+        ("reader", "model", ["MaterialExtracts"]),
+        ("main", "tool", "task"),
+        ("main", "model", []),
+    ]
+    assert [s["status"] for s in steps if s["kind"] == "tool"] == ["denied", "ok", "denied", "ok"]
+    # Steps keep the full text, up to MAX_STEP_CHARS; the text trace is unchanged.
+    assert steps[4]["output"].count("HW3 covers ReAct.") == 30 and len(steps[4]["output"]) <= MAX_STEP_CHARS
+    assert steps[-1]["text"] == "ok"
+    assert len(lines) == 9 and lines[1].startswith("[main] DENIED write_file")
+
+
+def test_a_model_step_carries_its_model_and_tokens(sandbox):
+    reply = AIMessage(content="HW3 covers ReAct.", response_metadata={"model_name": "fake-model"},
+                      usage_metadata={"input_tokens": 300, "output_tokens": 40, "total_tokens": 340,
+                                      "input_token_details": {"cache_read": 200},
+                                      "output_token_details": {"reasoning": 30}})
+    steps = []
+    turn(sandbox, [reply], [], None, steps.append)
+    (step,) = steps
+    assert (step["agent"], step["model"], step["text"], step["tool_calls"]) == ("main", "fake-model", "HW3 covers ReAct.", [])
+    assert step["tokens"] == {"input_tokens": 300, "cached_input_tokens": 200, "output_tokens": 40,
+                              "reasoning_tokens": 30, "total_tokens": 340}

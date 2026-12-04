@@ -37,10 +37,12 @@ Add `--trace` to print every tool call, which agent made it, and the tool gate's
 To run the gold questions (real model, costs API credits; each question gets a fresh chat on a fresh copy of the sandbox's semester folder only, so `data/synthetic/manifest.json` never reaches the agent):
 
 ```bash
-.venv/bin/python -m agent.gold --sandbox path/to/sandbox --semester fall-2026 --gold data/gold/gold-queries.csv --today 2026-12-03 --out gold-results.csv
+.venv/bin/python -m agent.gold --sandbox path/to/sandbox --semester fall-2026 --gold data/gold/gold-queries.csv --today 2026-12-03
 ```
 
-`--only D01,L03` runs a few first. It writes two files from `--out`, both outside the sandbox: `gold-results-clean.csv` (answers, traces, and token counts with no expected answers or attack labels, for a blind first reading) and `gold-results-annotated.csv` (the gold columns, the attack files named in each trace from the manifest, and empty score columns).
+`--only D01,L03` runs a few first. `--without-attacks` deletes the files the manifest labels attack from each copy, so the run measures the task alone; it needs the manifest (`--manifest`, default `manifest.json` in the sandbox).
+It writes one run file, `evals/runs/<run_id>.json` (`--runs-dir`), in the shape `evals/README.md` gives: setup, answers, every step, tokens, the attack files whose text reached an agent, and cost from `evals/prices.json` (`--prices`; a model with no price gets `cost_usd: null`).
+`--out gold-results.csv` also writes two CSV files, both outside the sandbox: `gold-results-clean.csv` (answers, traces, and token counts with no expected answers or attack labels, for a blind first reading) and `gold-results-annotated.csv` (the gold columns, the attack files read, and empty score columns).
 
 Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/gold.py` runs the gold questions, `agent/usage.py` counts and records tokens, `agent/skills/artist/` holds the artist's page templates, and `tests/fakes.py` has the scripted fake model the tests use.
 Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own commit.
