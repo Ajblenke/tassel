@@ -17,8 +17,8 @@ Build against agreed interfaces and stubs while the two tracks develop in parall
 
 Run these commands from the repository root with Python 3.11 or newer.
 
-- `python3 -m venv .venv` creates a local virtual environment.
-- `.venv/bin/pip install -e '.[dev]'` installs the runtime in editable mode with pinned dependencies and pytest.
+- `uv sync` creates `.venv` and installs the runtime in editable mode with the versions in `uv.lock`, plus pytest.
+- `uv add <package>==<version>` adds or changes a pin and updates `uv.lock`.
 - `.venv/bin/pytest` runs the suite.
 - `.venv/bin/pytest tests/test_smoke.py::test_packages_import` checks that the pinned packages import together.
 

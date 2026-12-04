@@ -14,8 +14,7 @@ The repo holds design docs, research, and the start of the runtime code in `agen
 Python 3.11 or newer.
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -e '.[dev]'   # install pinned dependencies plus pytest
+uv sync                             # create .venv and install the versions in uv.lock, plus pytest
 .venv/bin/pytest                    # run all tests (they use a fake model, so no API key or cost)
 .venv/bin/pytest tests/test_smoke.py::test_packages_import   # run one test
 ```
@@ -56,7 +55,7 @@ It writes one run file, `evals/runs/<run_id>.json` (`--runs-dir`), in the shape 
 To judge each answer against the gold answer (real model, costs API credits): `.venv/bin/python -m agent.judge evals/runs/<run_id>.json` (`--force` judges again, `--model` or `JUDGE_MODEL` changes the model, `openai:gpt-5.6-luna` by default; `--verdicts <file> --model <name>` writes in the verdicts of an agent judge, such as Claude Code or Codex, with no API call), or add `--judge` to the gold run; it writes a `judge` verdict (match, mismatch, unsure) into each result and the judge's tokens and cost into the totals, as `evals/README.md` gives.
 
 Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/gold.py` runs the gold questions, `agent/usage.py` counts and records tokens, `agent/skills/artist/` holds the artist's page templates, `webapp/server.py` serves the web page and `webapp/courses.py` reads classes and assignments from a transcript or syllabus (no model) into the `classes` and `assignments` tables and each class's `progress.json`, and `tests/fakes.py` has the scripted fake model the tests use.
-Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own commit.
+Direct dependencies are pinned to exact versions in `pyproject.toml`, and `uv.lock` pins the rest; change a pin with `uv add <package>==<version>` in its own commit, with `uv.lock`.
 
 ## Where the current plan lives
 
