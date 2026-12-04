@@ -38,7 +38,7 @@ To run the gold questions (real model, costs API credits; each question gets a f
 .venv/bin/python -m agent.gold --sandbox path/to/sandbox --semester fall-2026 --gold data/gold/gold-queries.csv --today 2026-12-03 --out gold-results.csv
 ```
 
-`--only D01,L03` runs a few first. The output CSV has each answer, its trace and empty score columns; it must be outside the sandbox.
+`--only D01,L03` runs a few first. It writes two files from `--out`, both outside the sandbox: `gold-results-clean.csv` (answers and traces with no expected answers or attack labels, for a blind first reading) and `gold-results-annotated.csv` (the gold columns, the attack files named in each trace from the manifest, and empty score columns).
 
 Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/gold.py` runs the gold questions, `agent/skills/artist/` holds the artist's page templates, and `tests/fakes.py` has the scripted fake model the tests use.
 Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own commit.
