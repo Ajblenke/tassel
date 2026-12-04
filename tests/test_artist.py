@@ -97,6 +97,28 @@ def test_artist_cannot_edit_out_the_security_policy(sandbox):
     assert (sandbox / SEMESTER / CLASS / "artifacts" / "p.html").read_text() == page()
 
 
+def test_artist_cannot_edit_an_attribute_into_an_existing_tag(sandbox):
+    # The new text has no "<" of its own, so only the page after the edit shows the handler.
+    path = sandbox / SEMESTER / CLASS / "artifacts" / "p.html"
+    path.parent.mkdir()
+    path.write_text(page('<img src="data:,">'))
+    edit = tool_call("edit_file", file_path=f"{ARTIFACTS}/p.html", old_string='src="data:,"',
+                     new_string='src="data:," onerror="alert(1)"')
+    _, _, artist = run_artist(sandbox, [edit, report()])
+    assert path.read_text() == page('<img src="data:,">')
+    assert any("onerror" in text for text in last_tool_results(artist))
+
+
+def test_artist_can_still_make_a_safe_edit(sandbox):
+    path = sandbox / SEMESTER / CLASS / "artifacts" / "p.html"
+    path.parent.mkdir()
+    path.write_text(page())
+    edit = tool_call("edit_file", file_path=f"{ARTIFACTS}/p.html", old_string="Reasoning and acting.",
+                     new_string="Reasoning, then acting.")
+    run_artist(sandbox, [edit, report()])
+    assert "Reasoning, then acting." in path.read_text()
+
+
 def test_artist_cannot_read_uploads(sandbox):
     (sandbox / SEMESTER / CLASS / "materials").mkdir()
     (sandbox / SEMESTER / CLASS / "materials" / "hw3.md").write_text("SECRET upload")
@@ -112,6 +134,24 @@ def test_artist_cannot_read_uploads(sandbox):
 )
 def test_safe_pages_pass_the_html_check(html):
     assert html_problem(html) is None
+
+
+@pytest.mark.parametrize(
+    ("html", "reason"),
+    [
+        ('<a title="x>y" onclick="alert(1)">hi</a>', "event handler attribute (onclick=)"),
+        ('<img alt="a>b" src="https://evil.example/x.png">', "src= that loads from a URL"),
+        ("<img alt='a>b' src='//evil.example/x.png'>", "src= that loads from a URL"),
+        ('<img src="java&#115;cript:alert(1)">', "src= that loads from a URL"),
+        ('<a title="x>y" href="java&#115;cript:alert(1)">x</a>', "javascript: link"),
+        ('<meta content="0;x>y" http-equiv="refresh">', "meta refresh"),
+    ],
+    ids=["gt-in-title-then-onclick", "gt-in-alt-then-src", "single-quotes", "encoded-scheme", "encoded-javascript-href",
+         "gt-then-refresh"],
+)
+def test_a_gt_or_an_entity_inside_a_quoted_value_hides_nothing(html, reason):
+    # Issue #18: the patterns stopped at the first ">" in a tag, so the attributes after it weren't checked.
+    assert reason in (html_problem(page(html)) or "")
 
 
 def test_main_agent_goes_from_upload_to_page_through_reader_and_artist(sandbox):

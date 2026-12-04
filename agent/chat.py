@@ -4,6 +4,7 @@ Usage:
     .venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents
 
 Chats are saved in a SQLite file (--db, D43), so running it again for the same class goes on where it stopped.
+--trace prints every tool call and gate refusal to stderr as it happens (no extra tokens); save it with 2> trace.txt.
 
 Needs OPENAI_API_KEY, from the environment or a local .env file.
 AGENT_MODEL, ARTIST_MODEL, READER_MODEL and RESEARCHER_MODEL set each agent's model (D25):
@@ -12,6 +13,7 @@ agents that make decisions about the material get a strong model, agents that on
 
 import argparse
 import os
+import sys
 from pathlib import Path
 
 from agent.context import Context
@@ -21,6 +23,7 @@ from agent.reader import build_reader
 from agent.researcher import build_researcher
 from agent.search import duckduckgo_search
 from agent.storage import check_db_path, open_checkpointer
+from agent.trace import run_turn
 
 
 def load_dotenv(path: Path = Path(".env")) -> None:
@@ -34,6 +37,38 @@ def load_dotenv(path: Path = Path(".env")) -> None:
             os.environ.setdefault(key.strip(), value.strip())
 
 
+def main_model() -> str:
+    """The main agent's model, from AGENT_MODEL. Call `load_dotenv` first."""
+    return os.environ.get("AGENT_MODEL", "openai:gpt-5.6-luna")
+
+
+def build_subagents(sandbox: Path, semester: str) -> list:
+    """The reader, researcher and artist, each with its model from the environment.
+
+    D25: the main agent and the artist decide, so a strong model; the reader and researcher collect, so a small one.
+    For now every agent defaults to gpt-5.6-luna; the *_MODEL variables change any one.
+    """
+    return [
+        build_reader(sandbox, semester, model=os.environ.get("READER_MODEL", "openai:gpt-5.6-luna")),
+        build_researcher(semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-5.6-luna")),
+        build_artist(sandbox, semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-5.6-luna")),
+    ]
+
+
+def snapshot(sandbox: Path) -> dict[Path, int]:
+    """Every file in the sandbox and when it last changed."""
+    return {p: p.stat().st_mtime_ns for p in sandbox.rglob("*") if p.is_file()}
+
+
+def saved_files(before: dict[Path, int], after: dict[Path, int]) -> list[Path]:
+    """Files that are new or changed between two snapshots.
+
+    The agent sees paths inside the sandbox, such as /fall-2026/<class>/artifacts/quiz.html, and a model
+    may print them as links that open nothing. These are the real paths on disk, found without the model.
+    """
+    return sorted(p for p, changed in after.items() if before.get(p) != changed)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Chat with the course assistant about one class.")
     parser.add_argument("--sandbox", type=Path, required=True, help="folder the agent works in")
@@ -42,6 +77,7 @@ def main() -> None:
     parser.add_argument("--student", default="student-1")
     # Placeholder location until the folder-initialization spec (piece 11) sets one. Must be outside the sandbox.
     parser.add_argument("--db", type=Path, default=Path("course-assistant.sqlite"), help="SQLite file for saved chats")
+    parser.add_argument("--trace", action="store_true", help="print every tool call and gate refusal to stderr")
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()
@@ -52,22 +88,21 @@ def main() -> None:
         parser.error(str(error))
 
     load_dotenv()
-    # D25: the main agent and the artist decide, so a strong model; the reader and researcher collect, so a small one.
-    model = os.environ.get("AGENT_MODEL", "openai:gpt-5.6-luna")
-    subagents = [
-        build_reader(sandbox, args.semester, model=os.environ.get("READER_MODEL", "openai:gpt-5.6-luna")),
-        build_researcher(args.semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-5.6-luna")),
-        build_artist(sandbox, args.semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-5.6-luna")),
-    ]
+    model = main_model()
+    subagents = build_subagents(sandbox, args.semester)
     config = {"configurable": {"thread_id": thread_id_for(context, args.semester)}}
 
+    trace = (lambda line: print(line, file=sys.stderr, flush=True)) if args.trace else None
     with open_checkpointer(args.db, sandbox) as checkpointer:
         agent = build_main_agent(model, sandbox, args.semester, subagents=subagents, checkpointer=checkpointer)
         earlier = len(agent.get_state(config).values.get("messages", []))
         print(f"Chatting about {args.class_id} with {model}; {earlier} earlier messages in {args.db}. Empty line to quit.")
         while (text := input("> ").strip()):
-            result = agent.invoke({"messages": [{"role": "user", "content": text}]}, context=context, config=config)
+            before = snapshot(sandbox)
+            result = run_turn(agent, text, context=context, config=config, trace=trace)
             print(result["messages"][-1].text)
+            for path in saved_files(before, snapshot(sandbox)):
+                print(f"Saved: {path}")
 
 
 if __name__ == "__main__":

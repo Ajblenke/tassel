@@ -275,6 +275,7 @@ Decision questions:
 - S1. Sync `SqliteSaver` (built) or `AsyncSqliteSaver`? Sync fits `agent.chat`. If the terminal app is async, it can call the agent from a worker thread, or switch to the async class. Joseph's call with Nico, once the app's framework is picked.
 - S2. Where does the file live by default? `course-assistant.sqlite` in the current folder is a placeholder until the folder-initialization spec (piece 11) sets it.
 - S3. Do the memory tables (piece 8) share this file and connection, or the file only? D43 says one file; two connections to one file work in SQLite's WAL mode, which `SqliteSaver` turns on.
+  Answered 2026-12-03: separate connections to the one file, and a chat save waits up to 30 seconds for the lock (issue #21).
 
 ## 16. Prompt templates
 

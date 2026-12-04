@@ -21,6 +21,7 @@ Content-Security-Policy that blocks all remote loading as a second layer.
 """
 
 import re
+from html.parser import HTMLParser
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any, Literal
@@ -34,7 +35,7 @@ from langgraph.prebuilt.tool_node import ToolCallRequest
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
-from agent.folders import NO_MATERIALS, SKILLS_MOUNT, SKILLS_READ_ONLY, deny
+from agent.folders import NO_MATERIALS, RUNTIME_PRIVATE, SKILLS_MOUNT, SKILLS_READ_ONLY, deny
 from agent.gate import ToolGate
 from agent.main import AGENTS_MD_READ_ONLY
 from agent.persona import PersonaFiles, PersonaMiddleware
@@ -73,16 +74,75 @@ _FORBIDDEN_HTML = [
 ]
 
 
+_LOADING_ATTRS = {"src", "srcset", "poster", "data", "action", "formaction", "background"}
+_URL_START = re.compile(r"\s*((?!data:)[a-z][a-z0-9+.-]*:|//)", re.I)
+
+
+class _AttributeCheck(HTMLParser):
+    """Reads every tag the way a browser does, so a ">" inside a quoted value doesn't end the tag early.
+
+    It also decodes character references, so "java&#115;cript:" is seen as "javascript:".
+    """
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.problem: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        for name, value in attrs:
+            value = value or ""
+            if self.problem:
+                return
+            if name.startswith("on"):
+                self.problem = f"an event handler attribute ({name}=)"
+            elif name in _LOADING_ATTRS and _URL_START.match(value):
+                self.problem = f"a {name}= that loads from a URL"
+            elif re.match(r"\s*javascript\s*:", value, re.I):
+                self.problem = "a javascript: link"
+            elif name == "http-equiv" and value.strip().lower() == "refresh":
+                self.problem = "a meta refresh"
+
+    handle_startendtag = handle_starttag
+
+
 def html_problem(text: str) -> str | None:
-    """Return why this HTML is refused, or None if it is allowed."""
+    """Return why this HTML is refused, or None if it is allowed.
+
+    Two checks, and either one refuses: patterns over the raw text, which also catch a tag cut off
+    before its ">" (as in an edit), and an HTML parser, which reads quoted values the way a browser does.
+    """
     for pattern, reason in _FORBIDDEN_HTML:
         if match := pattern.search(text):
             return "the page contains " + reason.format(match.group(1).lower() if match.groups() else "")
-    return None
+    check = _AttributeCheck()
+    check.feed(text)
+    check.close()
+    return "the page contains " + check.problem if check.problem else None
 
 
 class SafeHtmlOnly(AgentMiddleware):
-    """Refuses artist writes that aren't safe, self-contained HTML pages."""
+    """Refuses artist writes that aren't safe, self-contained HTML pages.
+
+    For an edit it checks the whole page as it would be after the edit, when it can read the page:
+    an edit inside a tag, such as adding ` onerror="..."` after `src="data:,"`, has no "<" of its own.
+    """
+
+    def __init__(self, sandbox: Path | None = None) -> None:
+        super().__init__()
+        self.sandbox = sandbox.resolve() if sandbox is not None else None
+
+    def _after_edit(self, args: dict) -> str | None:
+        """The page as the edit would leave it, or None if the page can't be read here."""
+        if self.sandbox is None:
+            return None
+        page = (self.sandbox / str(args.get("file_path", "")).lstrip("/")).resolve()
+        if self.sandbox not in page.parents or not page.is_file():
+            return None
+        text = page.read_text(encoding="utf-8", errors="replace")
+        old, new = str(args.get("old_string", "")), str(args.get("new_string", ""))
+        if not old or old not in text:
+            return None  # the edit tool will refuse it anyway
+        return text.replace(old, new) if args.get("replace_all") else text.replace(old, new, 1)
 
     def _denial(self, request: ToolCallRequest) -> ToolMessage | None:
         tool, args = request.tool_call["name"], request.tool_call["args"]
@@ -96,9 +156,12 @@ class SafeHtmlOnly(AgentMiddleware):
                 return deny(request, "the page must keep the Content-Security-Policy line from the template")
             problem = html_problem(content)
         else:
-            if CSP_META in str(args.get("old_string", "")) and CSP_META not in str(args.get("new_string", "")):
+            after = self._after_edit(args)
+            removes_csp = (CSP_META not in after) if after is not None else (
+                CSP_META in str(args.get("old_string", "")) and CSP_META not in str(args.get("new_string", "")))
+            if removes_csp:
                 return deny(request, "the edit would remove the Content-Security-Policy line")
-            problem = html_problem(str(args.get("new_string", "")))
+            problem = html_problem(after if after is not None else str(args.get("new_string", "")))
         return deny(request, problem) if problem else None
 
     def wrap_tool_call(
@@ -129,6 +192,7 @@ def artist_permissions(semester: str) -> list[FilesystemPermission]:
     return [
         AGENTS_MD_READ_ONLY,
         SKILLS_READ_ONLY,
+        RUNTIME_PRIVATE,
         NO_MATERIALS,
         FilesystemPermission(operations=["read"], paths=[f"{ARTIST_SKILLS}**"]),
         FilesystemPermission(operations=["read", "write"], paths=[f"/{semester}/*/artifacts", f"/{semester}/*/artifacts/**"]),
@@ -154,7 +218,7 @@ def build_artist(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
         "middleware": [
             PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)),
             ToolGate(ARTIST_NAME, semester),
-            SafeHtmlOnly(),
+            SafeHtmlOnly(sandbox),
         ],
         "response_format": ToolStrategy(ArtifactReport),
     }

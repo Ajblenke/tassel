@@ -25,6 +25,11 @@ def judge(agent: str, tool: str, **args):
 
 # (agent, tool, args, expected action). Every row of POLICY must decide at least one case.
 CASES = [
+    # Deep Agents' own files (old messages, large tool results).
+    ("main", "read_file", {"file_path": "/.runtime/conversation_history/x.md"}, "deny"),
+    ("main", "ls", {"path": "/.runtime"}, "deny"),
+    ("reader", "read_file", {"file_path": "/.RUNTIME/large_tool_results/x"}, "deny"),
+    ("main", "write_file", {"file_path": "/fall-2026/../.runtime/x"}, "deny"),
     # Files no agent may change.
     ("main", "write_file", {"file_path": f"{C}/AGENTS.md"}, "deny"),
     ("artist", "edit_file", {"file_path": f"{C}/artifacts/AGENTS.md"}, "deny"),

@@ -1,5 +1,7 @@
 """Tests for the persona middleware (decision D14). They use a fake model, so they cost nothing."""
 
+from datetime import date
+
 import pytest
 from langchain.agents import create_agent
 from langgraph.checkpoint.memory import InMemorySaver
@@ -11,10 +13,10 @@ from tests.fakes import ScriptedChatModel
 AGENTS_CLASS = "designing-ai-agents"
 
 
-def ask(agent, text: str, class_id: str = AGENTS_CLASS, thread: str = "t1"):
+def ask(agent, text: str, class_id: str = AGENTS_CLASS, thread: str = "t1", today=None):
     return agent.invoke(
         {"messages": [{"role": "user", "content": text}]},
-        context=Context(student_id="s1", class_id=class_id),
+        context=Context(student_id="s1", class_id=class_id, today=today),
         config={"configurable": {"thread_id": thread}},
     )
 
@@ -85,6 +87,20 @@ def test_edits_to_the_class_file_show_up_on_the_next_call(persona_files):
     assert "edited by the student" in model.system_text(1)
     # The thread still remembers the first message.
     assert any(m.text == "first" for m in model.calls[1])
+
+
+def test_model_is_told_the_date_from_the_context(persona_files):
+    model = ScriptedChatModel()
+    ask(make_agent(persona_files, model), "what is due this week?", today=date(2026, 12, 3))
+    system = model.system_text(0)
+    assert "Today is Thursday, 2026-12-03." in system
+    assert system.index("CLASS PERSONA") < system.index("Today is")
+
+
+def test_without_a_date_the_model_is_told_the_real_date(persona_files):
+    model = ScriptedChatModel()
+    ask(make_agent(persona_files, model), "hi")
+    assert f"Today is {date.today():%A}, {date.today().isoformat()}." in model.system_text(0)
 
 
 def test_missing_context_is_a_clear_error(persona_files):

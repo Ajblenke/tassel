@@ -18,6 +18,13 @@ WRITE_TOOLS = {"write_file": "file_path", "edit_file": "file_path", "delete": "f
 # Skills ship with the app (agent/skills/) and are mounted at /skills/ in every agent's backend.
 SKILLS_MOUNT = "/skills/"
 
+# Where Deep Agents puts files it writes on its own: old messages, large tool results, binary content.
+# It is backed by the chat's state (saved in the SQLite file), not the sandbox, and no agent may use it.
+RUNTIME_MOUNT = "/.runtime/"
+RUNTIME_PRIVATE = FilesystemPermission(
+    operations=["read", "write"], paths=[RUNTIME_MOUNT.rstrip("/"), f"{RUNTIME_MOUNT}**"], mode="deny"
+)
+
 
 def _any_case(name: str) -> str:
     """A glob that matches `name` in any letter case, e.g. "md" -> "[Mm][Dd]"."""

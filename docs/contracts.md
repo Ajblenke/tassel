@@ -185,7 +185,7 @@ Draft for the agents decided so far (D13 to D15, D32).
 ### Questions
 
 - P1. ~~Deep Agents adds a default `general-purpose` subagent with the main agent's tools. Turn it off, or add it here?~~ Answered 2026-12-01: turned off (D26).
-- P2. Should the main agent get web fetch for links the student pastes, or always go through the researcher?
+- P2. ~~Should the main agent get web fetch for links the student pastes, or always go through the researcher?~~ Answered 2026-12-03: no agent opens a URL (issue #17).
 - P3. Anything memory or safety needs that is missing from this table?
 
 ## How we agree

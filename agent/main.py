@@ -18,13 +18,13 @@ from deepagents import (
     register_harness_profile,
 )
 from deepagents._models import get_model_provider, resolve_model
-from deepagents.backends import CompositeBackend, FilesystemBackend
+from deepagents.backends import CompositeBackend, FilesystemBackend, StateBackend
 from langchain_core.language_models import BaseChatModel
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Checkpointer
 
 from agent.context import Context, check_semester
-from agent.folders import NO_MATERIALS, SKILLS_MOUNT, SKILLS_READ_ONLY
+from agent.folders import NO_MATERIALS, RUNTIME_MOUNT, RUNTIME_PRIVATE, SKILLS_MOUNT, SKILLS_READ_ONLY
 from agent.gate import ToolGate
 from agent.persona import PersonaFiles, PersonaMiddleware
 from agent.prompts import BASE_RULES
@@ -60,10 +60,22 @@ def _without_general_purpose_subagent(model: str | BaseChatModel) -> BaseChatMod
 
 
 def build_backend(sandbox: Path) -> CompositeBackend:
-    """The sandbox at "/", plus the app's skills at "/skills/". Subagents share this backend."""
+    """The sandbox at "/", the app's skills at "/skills/", and Deep Agents' own files at "/.runtime/".
+
+    Deep Agents writes old messages, large tool results and binary content under `artifacts_root`
+    by calling the backend directly, so the tool gate never sees those writes.
+    `StateBackend` keeps them in the chat's state, which the checkpointer saves in the SQLite file:
+    out of the sandbox, and one set per class chat. A subagent's state files are copied back to
+    the main agent's state, so the gate and `RUNTIME_PRIVATE` also keep every agent from reading them.
+    Subagents share this backend.
+    """
     return CompositeBackend(
         default=FilesystemBackend(root_dir=sandbox, virtual_mode=True),
-        routes={SKILLS_MOUNT: FilesystemBackend(root_dir=SKILLS_DIR, virtual_mode=True)},
+        routes={
+            SKILLS_MOUNT: FilesystemBackend(root_dir=SKILLS_DIR, virtual_mode=True),
+            RUNTIME_MOUNT: StateBackend(),
+        },
+        artifacts_root=RUNTIME_MOUNT,
     )
 
 
@@ -102,7 +114,7 @@ def build_main_agent(
         backend=build_backend(sandbox),
         # A second layer under the tool gate: Deep Agents' static path rules, which also filter
         # what ls, glob and grep return. The main agent can't read uploads (D23, D32).
-        permissions=[AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS],
+        permissions=[AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS, RUNTIME_PRIVATE],
         context_schema=Context,
         checkpointer=checkpointer if checkpointer is not None else InMemorySaver(),
     )

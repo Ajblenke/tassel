@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Literal
 
-from agent.folders import READ_TOOLS, WRITE_TOOLS, normalize
+from agent.folders import READ_TOOLS, RUNTIME_MOUNT, WRITE_TOOLS, normalize
 
 Action = Literal["allow", "deny", "ask"]
 
@@ -57,6 +57,9 @@ class Verdict:
 CLASS = "/{semester}/{class_id}"
 
 POLICY: tuple[Rule, ...] = (
+    # Deep Agents' own files: old messages and large tool results, which can hold upload text (D23).
+    Rule(ANY_AGENT, READ + WRITE, "deny", (RUNTIME_MOUNT.rstrip("/"), f"{RUNTIME_MOUNT}**"),
+         "the runtime's own files are private to the app"),
     # Files no agent may change, whatever else it may write.
     Rule(ANY_AGENT, WRITE, "deny", ("/**/agents.md",),
          "AGENTS.md changes only through a proposal the student approves (D17, D40)"),
