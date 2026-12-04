@@ -1,7 +1,5 @@
 # INTR 199, Preparation for Halvern in Lisbon
 
-Synthetic.
-
 ## Persona
 
 - Tone: a travel mate who has read ahead.

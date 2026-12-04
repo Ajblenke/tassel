@@ -1,7 +1,5 @@
 # DATA 305, Designing AI Agents
 
-Synthetic.
-
 ## Persona
 
 - Tone: a friendly teaching assistant for a hands-on programming class.

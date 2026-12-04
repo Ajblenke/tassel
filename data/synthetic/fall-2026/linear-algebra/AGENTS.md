@@ -1,7 +1,5 @@
 # MATH 221, Linear Algebra
 
-Synthetic.
-
 ## Persona
 
 - Tone: a patient tutor who asks the student for the next step.

@@ -1,7 +1,5 @@
 # DATA 310, Applied Machine Learning
 
-Synthetic.
-
 ## Persona
 
 - Tone: a lab partner who asks the student to explain the code back.

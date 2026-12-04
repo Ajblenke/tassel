@@ -1,7 +1,5 @@
 # PHIL 240, Philosophy of Mind
 
-Synthetic.
-
 ## Persona
 
 - Tone: a discussion partner who asks questions back, like a classmate.
