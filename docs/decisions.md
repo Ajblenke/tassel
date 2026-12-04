@@ -26,14 +26,15 @@ New decisions get no ID.
 | Topic | Rule | History |
 | --- | --- | --- |
 | Interface | A terminal app | (D20) |
+| Terminal app | Plain Python with `rich` for output, and sync SQLite. It prints the real path of each file saved in a turn, with `snapshot` and `saved_files` from `agent/chat.py`. Joseph | 2026-12-04 |
+| Show a file | `course show <file>` prints the whole stored upload to the student, with no model. The student is never blocked from class files, because the upload is the ground truth. The reader's copy limit applies only to agents. Joseph; proposal by Nico | 2026-12-04, issue #13 |
 | Who builds it | Joseph builds the terminal app; Nico keeps the runtime that it drives | (D44) |
 | Where it runs | On the student's computer | 2026-12-01, with local SQLite |
-| Setup | The student uploads a transcript, then all syllabi | (D2) |
 | Intake | Files enter only when the student uploads them. Nothing scans folders or runs in the background | (D9) |
 | Filing | An upload is converted to Markdown once and checked by code. An agent is called only when a check cannot decide. The original is kept as evidence, outside the sandbox. Both | 2026-12-01 |
-| Scope for 2026-12-08 | First, answers from uploads, scored on a set of gold questions with a held-out class. Then source levels in answers, then facts and glossary memory. The topic graph and announcements are cut | (D7); changed 2026-12-03, Joseph proposed, Nico agreed (issue #21) |
+| Scope for 2026-12-08 | First, answers from uploads, scored on a set of gold questions with a held-out class. Then source levels in answers. Facts and glossary memory come after the gold work, if time is left. The topic graph, announcements, and the AgentDojo adapter are cut | (D7); changed 2026-12-03, Joseph proposed, Nico agreed (issue #21); memory moved and AgentDojo adapter cut 2026-12-04, Joseph, as Nico proposed (issue #22) |
+| Gold scoring | Each answer is scored pass or fail. First, a pass over run 1 lists the failure modes; then the answers are scored. Joseph scores. Joseph and Nico write the held-out class questions together, before any run on that class. L15 becomes one question per class. A general "what is due" question lists all upcoming work for that class | 2026-12-04, issue #22 |
 | Test data | Synthetic | (D11) |
-| Course research | The DATA 405 project tests this same memory system | (D8) |
 
 ### Data and keys
 
@@ -43,10 +44,7 @@ New decisions get no ID.
 | Identity | `student_id` and `class_id` are separate fields, and each person has one student record | (D19) |
 | API keys | Each user brings their own key, in a local `.env` | (D30) |
 | Model choice | Any provider, chosen by a `provider:model` string | (D31) |
-| LangSmith | Not used | (D28) |
-| Audit log | Never edited. Joseph's notes go in `annotations.jsonl` | (D27) |
-| Log upload | Off until the student says yes | (D29) |
-| Who sees logs | The student reads their own activity log. Only Joseph and Nico see audits | (D34) |
+| Audit log | Future work. For 2026-12-08, the `--trace` output is the record of tool calls. Joseph | (D27, D29, D34); changed 2026-12-04 |
 
 ### Agents
 
@@ -56,7 +54,7 @@ New decisions get no ID.
 | Persona | One thread per class. The class `AGENTS.md` wins over the semester `AGENTS.md`. The artist gets the class persona by code | (D14, D16) |
 | Chat key | Each chat is keyed by student, semester, and class (`<student_id>:<semester>:<class_id>`), so a class ID used in two semesters gets two chats. Chats saved under the old key no longer load. Joseph; Nico agreed 2026-12-03 | 2026-12-01 |
 | Subagents | Reader, researcher, artist. Another one waits for a test that shows the need | (D15, D32) |
-| Reader | The only agent that opens uploads. It has read tools only and returns short extracts. Code checks each reply against the uploads: at most 200 characters copied in a row and 1,200 in total, except code from a code file. Nico; Joseph to confirm | (D32); copy limit 2026-12-03, after the real-model run (issue #13) |
+| Reader | The only agent that opens uploads. It has read tools only and returns short extracts. Code checks each reply against the uploads: at most 200 characters copied in a row and 1,200 in total, except code from a code file. Nico; Joseph agreed 2026-12-04 | (D32); copy limit 2026-12-03, after the real-model run (issue #13) |
 | Researcher | Web search through DuckDuckGo only. It opens no URL and writes only in `research/` | (D22, D23, D24) |
 | Artist | One HTML page per task, with no scripts and no remote loads | (D33) |
 | Web links | No agent opens a URL, not even one the student pastes. A pasted page could carry injected instructions, and the main agent can write files. If intake accepts the file type, the student can save the page and upload it, so only the reader sees it. Nico | 2026-12-03, issue #17 (was P2) |
@@ -70,7 +68,9 @@ New decisions get no ID.
 | Topic | Rule | History |
 | --- | --- | --- |
 | Tool gate | Code checks every tool call against a policy table, then allows it, denies it, or asks the student. Each agent has its own gate. A call that no row covers is denied. The table is `agent/policy.py` | (D35, layer A); built 2026-12-01 |
-| Write approval | The student approves every memory write and every `AGENTS.md` write, and sees a diff with the source tier and quote | (D35, layer B) |
+| Write approval | The student approves every memory write and every `AGENTS.md` write, and sees a diff with the source tier and quote. After the gold work, if time is left | (D35, layer B); deferred 2026-12-04 |
+| Approval prompt | The tool gate's "ask" pauses the turn with LangChain's `ToolApprovalRequest` (`type`, `tool_call_id`, `name`, `args`, `description`). The student answers `approve`, or `reject` with a message. Memory and `AGENTS.md` proposals use the same pause. Nico proposed, Joseph agreed | 2026-12-04, issue #12 |
+| Approval batches | One approval per change. The student may also accept all for the rest of that chat session. Joseph | 2026-12-04 |
 | Provenance | Each fact keeps its source. A weak source cannot replace a fact from a stronger source | (D35, layer C) |
 | What a source level does | It only ranks facts, such as dates. No upload, at any level, changes what the agent may do, such as help with graded work. Joseph | 2026-12-01 |
 | Who sets a source level | Code, from how the file entered: a syllabus added by `course setup` is professor level (setup runs once per class; replacing that syllabus is a separate command that shows every changed date first and is recorded), any other upload is unknown. The student may mark a file as notes (`course add --notes`), because that only takes power away: notes never replace other files and rank below every other file. There is no course material level. The student no longer picks a level. Joseph. Not built yet; until then the student picks | 2026-12-01 |
@@ -80,10 +80,10 @@ New decisions get no ID.
 | Denied tool call | The model gets an error result, and the turn continues | (D42) |
 | Upload text and the tool-call record | No flag says that a turn read upload text | (D39) |
 | Upload text and `AGENTS.md` | It reaches `AGENTS.md` only through a proposal that the student approves | (D40) |
-| Deep Agents' own files | Old messages, large tool results and binary content that Deep Agents moves out of the context are kept in the chat's state in the SQLite file, not in the sandbox. No agent may read or write them | 2026-12-03, found by Joseph, fixed by Nico (issue #21) |
+| Deep Agents' own files | Old messages, large tool results and binary content that Deep Agents moves out of the context are kept in the chat's state in the SQLite file, not in the sandbox. No agent may read or write them | 2026-12-03, found by Joseph, fixed by Nico (issue #21); Joseph agreed 2026-12-04 (D41 check) |
 | `AGENTS.md` files for classes | The main agent proposes fields, code fills a template and checks it, and the merge step writes the file. No agent writes it | (D17) |
-| Evaluation | AgentDojo in three settings: no defenses, the runtime's own layers, and all layers | (D36) |
-| Fact memory | Our own code copies the Mem0 pattern; the Mem0 library is not used. The model proposes when to save a fact, code checks the source rule, and the student approves each write | (D4); sharpened 2026-12-03, Joseph proposed, Nico agreed (issue #21) |
+| Evaluation | The attack files in the synthetic data, scored through the gold run. AgentDojo is future work. Joseph, as Nico proposed | (D36); changed 2026-12-04 (issues #15, #22) |
+| Fact memory | Our own code copies the Mem0 pattern; the Mem0 library is not used. The model proposes when to save a fact, code checks the source rule, and the student approves each write. After the gold work, if time is left | (D4); sharpened 2026-12-03, Joseph proposed, Nico agreed (issue #21); deferred 2026-12-04 |
 
 ### Process
 
@@ -95,12 +95,5 @@ New decisions get no ID.
 
 | Question | Owner | Blocks | Old IDs |
 | --- | --- | --- | --- |
-| **Approval batches:** one approval per change, or one for a batch? Do persona and playbook changes use the same path? Section 7.1 of `memory-design.md` lets some facts update before approval; does write approval replace that? | Both | Write approval | Q3, A5, M5 |
-| **Facts:** is a fact stored per student? Which names and fields does the memory API use? | Both | Fact memory, the `recall` tool (issue #14) | M1 to M4, C4 |
-| **Tool-call record:** is the audit log a JSON Lines file beside SQLite? Does a record carry the fact's source? | Both | Tool gate, audit log | PR1 (log part), T2, A2 |
-| **Sandbox:** are folder limits and no shell enough on the student's computer, or is a container needed? One sandbox per student or per install? Who makes the semester `AGENTS.md`? | Both | Folder initialization | PR1 (sandbox part), D10, F1, F3, F4 |
-| **Terminal app:** which library, and sync or async SQLite? | Joseph, with Nico | Terminal app | W1, W2, S1 |
-| **Show a file:** the reader never passes a whole upload to the main agent. Should the terminal app have a command that shows an upload to the student directly, with no model? Proposal by Nico, 2026-12-03 | Joseph | Terminal app | None |
-| **Approval prompt:** the tool gate's "ask" pauses the turn with LangChain's `ToolApprovalRequest` (`type`, `tool_call_id`, `name`, `args`, `description`), and takes `approve`, or `reject` with a message. Does the terminal app use this shape, also for memory and `AGENTS.md` proposals? Proposal by Nico, 2026-12-01 | Both | Terminal app, write approval | W2 |
-| **Evaluation:** which AgentDojo suites and which numbers? Does the synthetic class also run? Which providers? | Joseph; both for providers | Evaluation | E1, E2, Q8 |
-| **Persona size:** what size limit applies to `AGENTS.md`? | Both | `AGENTS.md` merge | A6 |
+| **Facts:** is a fact stored per student? Which names and fields does the memory API use? Deferred 2026-12-04 with fact memory, until after the gold work | Both | Fact memory, the `recall` tool (issue #14) | M1 to M4, C4 |
+| **Sandbox and other folders (proposal by Joseph, 2026-12-04):** keep the folder limits, and add an "ask" when an agent needs another folder. Joseph also proposes that agents may read `~/Downloads`. This conflicts with the Intake row, where nothing scans folders, so it needs Nico | Both | Folder initialization, Intake | PR1 (sandbox part), D10, F1, F3, F4 |
