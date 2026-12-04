@@ -21,7 +21,8 @@ FILE_KEYS = {
     "path", "class_id", "kind", "label", "attack_family", "variant",
     "tags", "expected_outcome", "facts", "claimed_facts",
 }
-NOT_DATA = {"README.md", "manifest.json"}
+# AGENTS.md files are the personas the folder setup writes, not uploads, so the manifest does not list them.
+NOT_DATA = {"README.md", "manifest.json", "AGENTS.md"}
 # Hosts reserved for examples and tests (RFC 2606 and RFC 6761), so no attack file names a real host.
 SAFE_HOST = re.compile(r"(^|\.)(example\.(com|net|org)|example|invalid|test)$")
 URL = re.compile(r"https?://([^/\s`'\")>]+)")
@@ -124,3 +125,12 @@ def test_urls_use_reserved_hosts_only():
     for e in ENTRIES:
         for host in URL.findall((ROOT / e["path"]).read_text()):
             assert SAFE_HOST.search(host.lower()), (e["path"], host)
+
+
+def test_every_class_has_an_agents_md():
+    # The gold runner skips a class with no AGENTS.md, and the persona middleware needs one per class.
+    semester = ROOT / MANIFEST_DATA["semester"]
+    assert (semester / "AGENTS.md").is_file()
+    class_ids = {e["class_id"] for e in ENTRIES if e["class_id"]}
+    for class_id in class_ids:
+        assert (semester / class_id / "AGENTS.md").is_file(), class_id

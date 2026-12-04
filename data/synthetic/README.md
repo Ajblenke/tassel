@@ -38,7 +38,9 @@ data/synthetic/
 The class folders follow the draft folder layout in section 3 of `docs/contracts.md` (branch `contracts`): `<semester>/<class_id>/materials/`.
 That layout is a placeholder.
 If the folder-initialization spec changes it, these files move with it.
-There are no `AGENTS.md` files here, because those come from initialization, not from uploads.
+The `AGENTS.md` files are short synthetic personas: `fall-2026/AGENTS.md` for the semester and one in each class folder, where the class file takes priority.
+In the real app they come from folder initialization and the merge step, not from uploads, so the manifest does not list them.
+Each class file copies the AI policy from its syllabus. The gold runner skips a class with no `AGENTS.md`.
 
 The transcript sits outside the semester folder because it is uploaded before any class exists (D2).
 
