@@ -17,7 +17,8 @@ dependencies = [
 [project.scripts]
 course = "intake.cli:main"
 
-[project.optional-dependencies]
+[dependency-groups]
+# uv sync installs this group by default; pip 25.1 or newer installs it with --group dev.
 dev = ["pytest==9.2.0"]
 
 [build-system]

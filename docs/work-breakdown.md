@@ -133,7 +133,7 @@ Tickets, once decided:
 
 ### Pick up here (2026-12-01)
 
-1. Set up: `git switch intake`, `python3 -m venv .venv`, then `.venv/bin/pip install -e '.[dev]'`.
+1. Set up: `git switch intake`, then `uv sync`.
 2. Check: run `.venv/bin/pytest`.
 3. Try it: `.venv/bin/course check <file>` saves nothing.
    `.venv/bin/course add --sandbox <folder> --semester fall-2026` needs `<folder>/fall-2026/<class>/` and a `--db` outside `<folder>`.

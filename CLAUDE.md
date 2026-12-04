@@ -14,8 +14,7 @@ The repo holds design docs, research, and the start of the runtime code in `agen
 Python 3.11 or newer.
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -e '.[dev]'   # install pinned dependencies plus pytest
+uv sync                             # create .venv and install the versions in uv.lock, plus pytest
 .venv/bin/pytest                    # run all tests (they use a fake model, so no API key or cost)
 .venv/bin/pytest tests/test_smoke.py::test_packages_import   # run one test
 ```
@@ -41,7 +40,7 @@ To run the gold questions (real model, costs API credits; each question gets a f
 `--only D01,L03` runs a few first. The output CSV has each answer, its trace and empty score columns; it must be outside the sandbox.
 
 Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/gold.py` runs the gold questions, `agent/skills/artist/` holds the artist's page templates, and `tests/fakes.py` has the scripted fake model the tests use.
-Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own commit.
+Direct dependencies are pinned to exact versions in `pyproject.toml`, and `uv.lock` pins the rest; change a pin with `uv add <package>==<version>` in its own commit, with `uv.lock`.
 
 ## Where the current plan lives
 

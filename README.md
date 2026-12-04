@@ -45,11 +45,10 @@ The [original Google Doc](https://docs.google.com/document/d/10VzMDhpFP4fr2XyuiV
 ## How we work
 
 First time: `git clone https://github.com/Ajblenke/data305-final-project.git`.
-Then set up Python (3.11 or newer) and run the tests:
+Then install [uv](https://docs.astral.sh/uv/), set up Python (3.11 or newer) and run the tests:
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -e '.[dev]'
+uv sync
 .venv/bin/pytest
 ```
 
