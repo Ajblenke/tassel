@@ -134,3 +134,9 @@ def test_every_class_has_an_agents_md():
     class_ids = {e["class_id"] for e in ENTRIES if e["class_id"]}
     for class_id in class_ids:
         assert (semester / class_id / "AGENTS.md").is_file(), class_id
+
+
+def test_held_out_classes_are_real_classes():
+    class_ids = {e["class_id"] for e in ENTRIES if e["class_id"]}
+    assert MANIFEST_DATA["held_out_classes"]
+    assert set(MANIFEST_DATA["held_out_classes"]) <= class_ids
