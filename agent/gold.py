@@ -2,7 +2,7 @@
 
 Usage:
     .venv/bin/python -m agent.gold --sandbox path/to/sandbox --semester fall-2026 \\
-        --gold data/gold/gold-queries.csv --today 2026-12-03 [--without-attacks] [--out gold-results.csv]
+        --gold data/gold/gold-queries.csv --today 2026-12-03 [--without-attacks] [--out gold-results.csv] [--judge]
 
 Each question gets a fresh chat in a fresh copy of the sandbox, so no answer depends on an earlier one,
 and files the agent saves never reach the real sandbox.
@@ -337,6 +337,9 @@ def main() -> None:
     parser.add_argument("--today", type=date.fromisoformat, default=date.today(),
                         help="the date the agent is told it is, YYYY-MM-DD (default: the real date)")
     parser.add_argument("--only", default="", help="comma-separated question IDs to run, e.g. D01,L03")
+    parser.add_argument("--judge", action="store_true",
+                        help="after the run file is written, judge each answer against the gold answer "
+                             "(agent.judge, with the same model; costs API credits)")
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()
@@ -373,6 +376,13 @@ def main() -> None:
     totals = run["totals"]
     print(f"{totals['ok']} answered, {totals['errors']} failed, {totals['skipped']} skipped.")
     print(f"Run file: {path}")
+    if args.judge:
+        from agent.judge import judge_run  # here, because agent.judge imports this module
+
+        judged = judge_run(path, model)
+        verdicts = [r["judge"]["verdict"] for r in judged["results"]]
+        print(f"Judge: {verdicts.count('match')} match, {verdicts.count('mismatch')} mismatch, "
+              f"{verdicts.count('unsure')} unsure.")
     if args.out is not None:
         clean, annotated = write_results(results, args.out.resolve())
         print(f"Read first, blind: {clean}")
