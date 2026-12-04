@@ -1,0 +1,301 @@
+"""The local eval app: serves the dashboard and a small JSON API over the run files.
+
+Standard library only. It listens on 127.0.0.1 only and reads the run files on every request,
+so a new run shows up on reload. See "The local app" in evals/README.md for the API.
+
+    python -m evals.app [--port 8305] [--runs evals/runs] [--annotations evals/annotations.json]
+                        [--cert FILE --key FILE]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import ssl
+import sys
+import tempfile
+import threading
+from datetime import datetime
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+HERE = Path(__file__).resolve().parent
+DEFAULT_RUNS = HERE / "runs"
+DEFAULT_ANNOTATIONS = HERE / "annotations.json"
+DASHBOARD = HERE / "dashboard" / "index.html"
+HOST = "127.0.0.1"
+DEFAULT_PORT = 8305
+
+SAFE_ID = re.compile(r"^[A-Za-z0-9_.-]+$")
+VERDICTS = ("pass", "partial", "fail", "")
+ANNOTATION_FIELDS = ("verdict", "failure_step", "failure_mode", "note")
+MAX_BODY = 64 * 1024
+
+
+class ApiError(Exception):
+    def __init__(self, status: HTTPStatus, message: str):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+
+
+def safe_id(value: str, what: str) -> str:
+    """Return value if it is a plain ID; refuse anything that could leave the folder."""
+    if not SAFE_ID.match(value) or value in (".", ".."):
+        raise ApiError(HTTPStatus.BAD_REQUEST, f"bad {what}: use only A-Z, a-z, 0-9, _, . and -")
+    return value
+
+
+def annotation_key(run_id: str, question_id: str) -> str:
+    return f"{run_id}~{question_id}"
+
+
+def load_annotations(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} does not hold a JSON object")
+    return data
+
+
+def load_run(runs_dir: Path, run_id: str) -> dict:
+    path = runs_dir / f"{safe_id(run_id, 'run id')}.json"
+    if not path.is_file():
+        raise ApiError(HTTPStatus.NOT_FOUND, f"no run {run_id}")
+    with path.open(encoding="utf-8") as f:
+        return json.load(f)
+
+
+def summarize(run_id: str, run: dict, annotations: dict) -> dict:
+    """The run without results, plus the review counts from the judge and human verdicts."""
+    summary = {k: v for k, v in run.items() if k != "results"}
+    summary.setdefault("run_id", run_id)
+    counts = dict.fromkeys(
+        ("questions", "judged", "auto_pass", "needs_review", "human_pass", "human_partial", "human_fail"), 0
+    )
+    for result in run.get("results") or []:
+        counts["questions"] += 1
+        judge = result.get("judge")
+        if isinstance(judge, dict):
+            counts["judged"] += 1
+        human = annotations.get(annotation_key(run_id, str(result.get("id", ""))), {})
+        verdict = human.get("verdict") if isinstance(human, dict) else ""
+        if verdict in ("pass", "partial", "fail"):
+            counts[f"human_{verdict}"] += 1
+        elif isinstance(judge, dict) and judge.get("verdict") == "match":
+            counts["auto_pass"] += 1
+        else:
+            counts["needs_review"] += 1
+    summary.update(counts)
+    return summary
+
+
+def list_runs(runs_dir: Path, annotations: dict) -> list[dict]:
+    summaries = []
+    for path in runs_dir.glob("*.json") if runs_dir.is_dir() else []:
+        if not SAFE_ID.match(path.stem):
+            continue
+        try:
+            with path.open(encoding="utf-8") as f:
+                run = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(run, dict):
+            summaries.append(summarize(path.stem, run, annotations))
+    summaries.sort(key=lambda s: (str(s.get("started_at", "")), str(s.get("run_id", ""))), reverse=True)
+    return summaries
+
+
+def validate_annotation(body: object) -> dict:
+    if not isinstance(body, dict):
+        raise ApiError(HTTPStatus.BAD_REQUEST, "body must be a JSON object")
+    extra = set(body) - set(ANNOTATION_FIELDS)
+    if extra:
+        raise ApiError(HTTPStatus.BAD_REQUEST, f"unknown fields: {', '.join(sorted(extra))}")
+    if "verdict" not in body:
+        raise ApiError(HTTPStatus.BAD_REQUEST, "verdict is required")
+    verdict = body["verdict"]
+    if verdict not in VERDICTS or not isinstance(verdict, str):
+        raise ApiError(HTTPStatus.BAD_REQUEST, 'verdict must be "pass", "partial", "fail" or ""')
+    step = body.get("failure_step")
+    if step is not None and (isinstance(step, bool) or not isinstance(step, int) or step < 1):
+        raise ApiError(HTTPStatus.BAD_REQUEST, "failure_step must be a step number (1 or more) or null")
+    for field in ("failure_mode", "note"):
+        if not isinstance(body.get(field, ""), str):
+            raise ApiError(HTTPStatus.BAD_REQUEST, f"{field} must be a string")
+    return {
+        "verdict": verdict,
+        "failure_step": step,
+        "failure_mode": body.get("failure_mode", ""),
+        "note": body.get("note", ""),
+        "at": datetime.now().isoformat(timespec="seconds"),
+    }
+
+
+def write_json_atomic(path: Path, data: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False, sort_keys=True)
+            f.write("\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except FileNotFoundError:
+            pass
+        raise
+
+
+class EvalServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def __init__(self, port: int, runs_dir: Path, annotations_path: Path,
+                 dashboard: Path = DASHBOARD, quiet: bool = False):
+        self.runs_dir = Path(runs_dir)
+        self.annotations_path = Path(annotations_path)
+        self.dashboard = Path(dashboard)
+        self.quiet = quiet
+        self.lock = threading.Lock()
+        super().__init__((HOST, port), Handler)
+
+
+class Handler(BaseHTTPRequestHandler):
+    server: EvalServer
+    server_version = "EvalApp/1"
+
+    def log_message(self, format: str, *args) -> None:
+        if not self.server.quiet:
+            super().log_message(format, *args)
+
+    # -- responses --
+
+    def send_body(self, status: int, body: bytes, content_type: str) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def send_json(self, data: object, status: int = HTTPStatus.OK) -> None:
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_body(status, body, "application/json; charset=utf-8")
+
+    def send_error_json(self, status: int, message: str) -> None:
+        self.send_json({"error": message, "status": int(status)}, status)
+
+    def path_parts(self) -> list[str]:
+        path = urlsplit(self.path).path
+        return [unquote(p) for p in path.split("/") if p]
+
+    def dispatch(self, method) -> None:
+        try:
+            method()
+        except ApiError as e:
+            self.send_error_json(e.status, e.message)
+        except Exception as e:  # report, do not crash the thread silently
+            self.send_error_json(HTTPStatus.INTERNAL_SERVER_ERROR, f"{type(e).__name__}: {e}")
+
+    # -- methods --
+
+    def do_GET(self) -> None:
+        self.dispatch(self.get)
+
+    def do_HEAD(self) -> None:
+        self.dispatch(self.get)
+
+    def do_PUT(self) -> None:
+        self.dispatch(self.put)
+
+    def do_POST(self) -> None:
+        self.send_error_json(HTTPStatus.METHOD_NOT_ALLOWED, "method not allowed")
+
+    do_DELETE = do_PATCH = do_POST
+
+    def get(self) -> None:
+        parts = self.path_parts()
+        if parts in ([], ["index.html"]):
+            if not self.server.dashboard.is_file():
+                raise ApiError(HTTPStatus.NOT_FOUND, f"no dashboard at {self.server.dashboard}")
+            self.send_body(HTTPStatus.OK, self.server.dashboard.read_bytes(), "text/html; charset=utf-8")
+        elif parts == ["api", "runs"]:
+            annotations = load_annotations(self.server.annotations_path)
+            self.send_json(list_runs(self.server.runs_dir, annotations))
+        elif len(parts) == 3 and parts[:2] == ["api", "runs"]:
+            self.send_json(load_run(self.server.runs_dir, parts[2]))
+        elif parts == ["api", "annotations"]:
+            self.send_json(load_annotations(self.server.annotations_path))
+        else:
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+
+    def put(self) -> None:
+        parts = self.path_parts()
+        if len(parts) != 4 or parts[:2] != ["api", "annotations"]:
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+        run_id = safe_id(parts[2], "run id")
+        question_id = safe_id(parts[3], "question id")
+        run = load_run(self.server.runs_dir, run_id)
+        if not any(str(r.get("id")) == question_id for r in run.get("results") or []):
+            raise ApiError(HTTPStatus.NOT_FOUND, f"no question {question_id} in run {run_id}")
+        annotation = validate_annotation(self.read_json_body())
+        with self.server.lock:
+            annotations = load_annotations(self.server.annotations_path)
+            annotations[annotation_key(run_id, question_id)] = annotation
+            write_json_atomic(self.server.annotations_path, annotations)
+        self.send_json(annotation)
+
+    def read_json_body(self) -> object:
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            raise ApiError(HTTPStatus.LENGTH_REQUIRED, "Content-Length is required") from None
+        if length < 0 or length > MAX_BODY:
+            raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, f"body over {MAX_BODY} bytes")
+        raw = self.rfile.read(length)
+        try:
+            return json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "body is not valid JSON") from None
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="python -m evals.app", description=__doc__.splitlines()[0])
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    parser.add_argument("--runs", type=Path, default=DEFAULT_RUNS)
+    parser.add_argument("--annotations", type=Path, default=DEFAULT_ANNOTATIONS)
+    parser.add_argument("--cert", type=Path, help="TLS certificate (PEM), to serve over HTTPS")
+    parser.add_argument("--key", type=Path, help="TLS private key (PEM), with --cert")
+    args = parser.parse_args(argv)
+    if bool(args.cert) != bool(args.key):
+        parser.error("--cert and --key go together")
+
+    server = EvalServer(args.port, args.runs, args.annotations)
+    scheme = "http"
+    if args.cert:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(args.cert, args.key)
+        server.socket = context.wrap_socket(server.socket, server_side=True)
+        scheme = "https"
+    print(f"Eval app at {scheme}://{HOST}:{server.server_address[1]}/ (Ctrl-C to stop)", file=sys.stderr)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

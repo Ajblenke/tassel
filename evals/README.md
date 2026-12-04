@@ -67,3 +67,38 @@ This repo keeps the same parts as plain files, so no account or service is neede
 
 Prices in `evals/prices.json` come from the OpenAI model page for GPT-5.6 Luna (https://developers.openai.com/api/docs/models/gpt-5.6-luna), checked 2026-12-04, after the 2026-07-30 price cut.
 Prompts over 272,000 input tokens cost more; no gold question comes near that.
+
+## The judge
+
+`python -m agent.judge evals/runs/<run_id>.json` (or `agent.gold --judge`) asks a model whether each answer matches the gold answer, and writes the verdict into the run file:
+
+```json
+"judge": {"verdict": "match", "reason": "one or two sentences", "model": "gpt-5.6-luna",
+          "tokens": {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0, "reasoning_tokens": 0, "total_tokens": 0},
+          "cost_usd": 0.0, "at": "2026-12-04T18:00:00"}
+```
+
+- `verdict` is `match`, `mismatch`, or `unsure`.
+- A `match` passes on its own. A `mismatch` or `unsure` goes to human review.
+- A question with status other than `ok` gets no judge call: it goes to human review.
+- The judge sees the query, the answer, and every gold column. It does not see the steps.
+- A human annotation always wins over the judge.
+
+The review status of a question is, in order: the human verdict if there is one; `auto-pass` for a judge `match`; `needs review` for anything else.
+
+## The local app
+
+`python -m evals.app` serves the dashboard at http://127.0.0.1:8305, reading `evals/runs/` on every request, so a new run shows up on reload.
+`--cert` and `--key` serve it over HTTPS instead.
+Any agent can use the same API with curl:
+
+| Method and path | Returns |
+| --- | --- |
+| `GET /` | The dashboard, `evals/dashboard/index.html` |
+| `GET /api/runs` | A list, newest first, of each run without `results`, plus `questions`, `judged`, `auto_pass`, `needs_review`, `human_pass`, `human_partial`, `human_fail` |
+| `GET /api/runs/<run_id>` | The whole run file |
+| `GET /api/annotations` | Every human annotation, as `{"<run_id>~<question id>": {...}}` |
+| `PUT /api/annotations/<run_id>/<question id>` | Saves `{"verdict": "pass" or "partial" or "fail" or "", "failure_step": 3 or null, "failure_mode": "...", "note": "..."}`, adds `"at"`, and returns it |
+
+Annotations are kept in `evals/annotations.json`, which is committed with the runs.
+The app listens on 127.0.0.1 only.

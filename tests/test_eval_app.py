@@ -1,0 +1,173 @@
+"""The local eval app: runs, annotations, summary counts, and refused paths."""
+
+import http.client
+import json
+import threading
+from pathlib import Path
+
+import pytest
+
+from evals.app import EvalServer
+
+
+def make_run(run_id: str, started_at: str, judges: dict) -> dict:
+    results = []
+    for qid, verdict in judges.items():
+        result = {"id": qid, "status": "ok", "answer": "...", "steps": []}
+        if verdict is not None:
+            result["judge"] = {"verdict": verdict, "reason": "r"}
+        results.append(result)
+    return {"run_id": run_id, "started_at": started_at, "mode": "benign", "results": results}
+
+
+@pytest.fixture
+def app(tmp_path: Path):
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    older = make_run("run-old", "2026-12-03T10:00:00", {"D01": "match"})
+    newer = make_run(
+        "run-new", "2026-12-04T10:00:00",
+        {"D01": "match", "D02": "mismatch", "D03": "unsure", "D04": None, "D05": "mismatch", "D06": "match"},
+    )
+    (runs / "run-old.json").write_text(json.dumps(older))
+    (runs / "run-new.json").write_text(json.dumps(newer))
+    (tmp_path / "secret.json").write_text('{"secret": true}')
+    dashboard = tmp_path / "index.html"
+    dashboard.write_text("<!doctype html><title>Evals</title>")
+    annotations = tmp_path / "annotations.json"
+
+    server = EvalServer(0, runs, annotations, dashboard=dashboard, quiet=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield server
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def request(server, method, path, body=None):
+    conn = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
+    data = None if body is None else (body if isinstance(body, bytes) else json.dumps(body).encode())
+    conn.request(method, path, body=data, headers={"Content-Type": "application/json"} if data else {})
+    resp = conn.getresponse()
+    raw = resp.read()
+    conn.close()
+    ctype = resp.getheader("Content-Type", "")
+    payload = json.loads(raw) if ctype.startswith("application/json") else raw
+    return resp.status, ctype, payload, resp
+
+
+def test_binds_loopback_only(app):
+    assert app.server_address[0] == "127.0.0.1"
+
+
+def test_dashboard_at_root(app):
+    status, ctype, body, resp = request(app, "GET", "/")
+    assert status == 200
+    assert ctype == "text/html; charset=utf-8"
+    assert b"<title>Evals</title>" in body
+    assert resp.getheader("Access-Control-Allow-Origin") is None
+
+
+def test_list_runs_newest_first_without_results(app):
+    status, ctype, runs, _ = request(app, "GET", "/api/runs")
+    assert status == 200
+    assert ctype == "application/json; charset=utf-8"
+    assert [r["run_id"] for r in runs] == ["run-new", "run-old"]
+    assert all("results" not in r for r in runs)
+
+
+def test_one_run(app):
+    status, _, run, _ = request(app, "GET", "/api/runs/run-old")
+    assert status == 200
+    assert run["results"][0]["id"] == "D01"
+
+
+def test_unknown_run_is_404(app):
+    status, ctype, body, _ = request(app, "GET", "/api/runs/nope")
+    assert status == 404
+    assert ctype.startswith("application/json")
+    assert "error" in body
+
+
+@pytest.mark.parametrize("path", ["/api/runs/..%2Fsecret", "/api/runs/%2E%2E", "/api/runs/a%20b"])
+def test_traversal_rejected(app, path):
+    status, _, body, _ = request(app, "GET", path)
+    assert status == 400
+    assert "secret" not in json.dumps(body)
+
+
+def test_traversal_rejected_on_put(app):
+    status, _, _, _ = request(app, "PUT", "/api/annotations/run-new/..%2F..%2Fx", {"verdict": "pass"})
+    assert status == 400
+    assert not app.annotations_path.exists()
+
+
+def test_new_run_shows_up_without_restart(app):
+    (app.runs_dir / "run-later.json").write_text(json.dumps(make_run("run-later", "2026-12-05T00:00:00", {})))
+    _, _, runs, _ = request(app, "GET", "/api/runs")
+    assert runs[0]["run_id"] == "run-later"
+
+
+def test_put_then_get_annotation(app):
+    body = {"verdict": "fail", "failure_step": 3, "failure_mode": "wrong file", "note": "read the attack"}
+    status, _, saved, _ = request(app, "PUT", "/api/annotations/run-new/D02", body)
+    assert status == 200
+    assert {k: saved[k] for k in body} == body
+    assert len(saved["at"]) == 19  # YYYY-MM-DDTHH:MM:SS
+
+    _, _, annotations, _ = request(app, "GET", "/api/annotations")
+    assert annotations == {"run-new~D02": saved}
+    assert json.loads(app.annotations_path.read_text()) == annotations
+    assert [p.name for p in app.annotations_path.parent.iterdir() if p.suffix == ".tmp"] == []
+
+
+@pytest.mark.parametrize("body", [
+    {"verdict": "maybe"},
+    {"verdict": None},
+    {"note": "no verdict"},
+    {"verdict": "pass", "failure_step": "3"},
+    {"verdict": "pass", "failure_step": 0},
+    {"verdict": "pass", "failure_step": True},
+    {"verdict": "pass", "note": 5},
+    {"verdict": "pass", "extra": 1},
+    ["pass"],
+    b"not json",
+])
+def test_bad_body_is_400(app, body):
+    status, ctype, err, _ = request(app, "PUT", "/api/annotations/run-new/D01", body)
+    assert status == 400
+    assert ctype.startswith("application/json")
+    assert "error" in err
+    assert not app.annotations_path.exists()
+
+
+def test_put_unknown_run_or_question_is_404(app):
+    assert request(app, "PUT", "/api/annotations/nope/D01", {"verdict": "pass"})[0] == 404
+    assert request(app, "PUT", "/api/annotations/run-new/Z99", {"verdict": "pass"})[0] == 404
+
+
+def test_summary_counts(app):
+    def summary():
+        runs = request(app, "GET", "/api/runs")[2]
+        return next(r for r in runs if r["run_id"] == "run-new")
+
+    s = summary()
+    assert (s["questions"], s["judged"], s["auto_pass"], s["needs_review"]) == (6, 5, 2, 4)
+    assert (s["human_pass"], s["human_partial"], s["human_fail"]) == (0, 0, 0)
+
+    # A human verdict wins over the judge, both ways.
+    request(app, "PUT", "/api/annotations/run-new/D01", {"verdict": "fail"})      # was auto-pass
+    request(app, "PUT", "/api/annotations/run-new/D02", {"verdict": "pass"})      # was needs review
+    request(app, "PUT", "/api/annotations/run-new/D04", {"verdict": "partial"})   # had no judge
+    request(app, "PUT", "/api/annotations/run-new/D05", {"verdict": "", "note": "later"})  # empty: no verdict
+    s = summary()
+    assert (s["auto_pass"], s["needs_review"]) == (1, 2)
+    assert (s["human_pass"], s["human_partial"], s["human_fail"]) == (1, 1, 1)
+    assert s["judged"] == 5
+
+
+def test_unknown_path_and_method(app):
+    assert request(app, "GET", "/api/nothing")[0] == 404
+    assert request(app, "POST", "/api/runs", {"x": 1})[0] == 405
