@@ -121,3 +121,15 @@ def test_results_csv_has_gold_columns_then_answers_and_empty_score_columns(tmp_p
         (row,) = list(reader)
     assert row["answer"] == "Due 2026-12-08,\nsee syllabus.md"
     assert row["score"] == row["score_notes"] == ""
+
+
+def test_only_the_semester_folder_is_copied_so_the_answer_key_stays_out(tmp_path, sandbox):
+    (sandbox / "manifest.json").write_text('{"answers": "secret"}')
+    (sandbox / "student").mkdir()
+    (sandbox / "student" / "unofficial-transcript.md").write_text("transcript")
+    factory = Factory([[tool_call("ls", path="/"), AIMessage(content="Due 2026-12-08.")]])
+    results = run_gold(read_gold(gold_file(tmp_path, ROWS[:1])), sandbox=sandbox, semester=SEMESTER,
+                       today=TODAY, build_agent=factory)
+    assert results[0]["status"] == "ok"
+    assert "manifest.json" not in results[0]["trace"] and "student" not in results[0]["trace"]
+    assert SEMESTER in results[0]["trace"]

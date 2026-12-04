@@ -32,7 +32,7 @@ To file a course document (no model call): `.venv/bin/course add --sandbox path/
 Chats are saved in `course-assistant.sqlite` (change it with `--db`), which must be outside the sandbox.
 Add `--trace` to print every tool call, which agent made it, and the tool gate's refusals; it costs no tokens. Save it with `2> trace.txt`.
 
-To run the gold questions (real model, costs API credits; each question gets a fresh chat on a fresh copy of the sandbox):
+To run the gold questions (real model, costs API credits; each question gets a fresh chat on a fresh copy of the sandbox's semester folder only, so `data/synthetic/manifest.json` never reaches the agent):
 
 ```bash
 .venv/bin/python -m agent.gold --sandbox path/to/sandbox --semester fall-2026 --gold data/gold/gold-queries.csv --today 2026-12-03 --out gold-results.csv

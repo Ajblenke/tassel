@@ -67,7 +67,9 @@ def ask_one(
         return {"status": f"skipped: {reason}"}
     with tempfile.TemporaryDirectory(prefix=f"gold-{row['id']}-") as tmp:
         copy = Path(tmp) / "sandbox"
-        shutil.copytree(sandbox, copy)
+        # Only the semester folder: anything next to it, such as the synthetic data's manifest.json
+        # (the answer key) or README.md, must not reach the agent.
+        shutil.copytree(sandbox / semester, copy / semester)
         context = Context(student_id=f"gold-{row['id']}", class_id=row["class_id"], today=today)
         config = {"configurable": {"thread_id": thread_id_for(context, semester)}}
         lines: list[str] = []
