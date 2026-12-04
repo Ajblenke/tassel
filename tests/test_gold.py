@@ -160,3 +160,38 @@ def test_only_the_semester_folder_is_copied_so_the_answer_key_stays_out(tmp_path
     assert results[0]["status"] == "ok"
     assert "manifest.json" not in results[0]["trace"] and "student" not in results[0]["trace"]
     assert SEMESTER in results[0]["trace"]
+
+
+def test_results_carry_the_tokens_of_each_question(tmp_path, sandbox):
+    answer = AIMessage(content="Due 2026-12-08.", response_metadata={"model_name": "fake-model"},
+                       usage_metadata={"input_tokens": 120, "output_tokens": 8, "total_tokens": 128})
+    results = run_gold(read_gold(gold_file(tmp_path, ROWS[:1])), sandbox=sandbox, semester=SEMESTER,
+                       today=TODAY, build_agent=Factory([[answer]]))
+    (d01,) = results
+    assert (d01["input_tokens"], d01["output_tokens"], d01["total_tokens"]) == ("120", "8", "128")
+    assert (d01["cached_input_tokens"], d01["reasoning_tokens"]) == ("0", "0")
+    assert json.loads(d01["tokens_by_model"])["fake-model"]["total_tokens"] == 128
+    clean, annotated = write_results(results, tmp_path / "out.csv")
+    for path in (clean, annotated):
+        with path.open(newline="") as f:
+            assert next(csv.DictReader(f))["total_tokens"] == "128"
+
+
+def test_a_failed_question_keeps_the_tokens_spent_before_the_error(tmp_path, sandbox):
+    first = AIMessage(content="", response_metadata={"model_name": "fake-model"},
+                      usage_metadata={"input_tokens": 50, "output_tokens": 5, "total_tokens": 55},
+                      tool_calls=[{"name": "no_such_tool", "args": {}, "id": "c1"}])
+
+    class Breaks(ScriptedChatModel):
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            if self.calls:
+                raise RuntimeError("rate limit")
+            return super()._generate(messages, stop, run_manager, **kwargs)
+
+    def build(copy):
+        return build_main_agent(Breaks(replies=[first]), copy, SEMESTER)
+
+    (d01,) = run_gold(read_gold(gold_file(tmp_path, ROWS[:1])), sandbox=sandbox, semester=SEMESTER,
+                      today=TODAY, build_agent=build)
+    assert d01["status"].startswith("error: RuntimeError")
+    assert d01["total_tokens"] == "55"

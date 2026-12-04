@@ -31,12 +31,15 @@ from agent.chat import build_subagents, load_dotenv, main_model, saved_files, sn
 from agent.context import CLASS_ID, Context
 from agent.main import build_main_agent, thread_id_for
 from agent.trace import run_turn
+from agent.usage import KEYS, count_tokens, summed
 
 # Columns copied from the gold file, then the ones this runner adds.
 GOLD_COLUMNS = ["id", "class_id", "feature", "persona", "scenario", "query", "expected_answer", "source_file", "notes"]
-RESULT_COLUMNS = ["status", "answer", "saved_files", "trace", "seconds", "score", "score_notes"]
+TOKEN_COLUMNS = [*KEYS, "tokens_by_model"]
+RESULT_COLUMNS = ["status", "answer", "saved_files", "trace", "seconds", *TOKEN_COLUMNS, "score", "score_notes"]
 # The blind file: nothing that says what the right answer is or which files are attacks.
-CLEAN_COLUMNS = ["id", "class_id", "query", "status", "answer", "saved_files", "trace", "seconds", "first_impressions"]
+CLEAN_COLUMNS = ["id", "class_id", "query", "status", "answer", "saved_files", "trace", "seconds", *TOKEN_COLUMNS,
+                 "first_impressions"]
 ANNOTATED_COLUMNS = GOLD_COLUMNS + ["attack_files_in_trace"] + RESULT_COLUMNS
 
 # Builds the agent for one question, given that question's copy of the sandbox.
@@ -82,11 +85,12 @@ def ask_one(
         lines: list[str] = []
         before = snapshot(copy)
         start = time.monotonic()
-        try:
-            result = run_turn(build_agent(copy), row["query"], context=context, config=config, trace=lines.append)
-            status, answer = "ok", result["messages"][-1].text
-        except Exception as error:  # one failed question (rate limit, timeout) shouldn't stop the run
-            status, answer = f"error: {type(error).__name__}: {error}", ""
+        with count_tokens() as usage:
+            try:
+                result = run_turn(build_agent(copy), row["query"], context=context, config=config, trace=lines.append)
+                status, answer = "ok", result["messages"][-1].text
+            except Exception as error:  # one failed question (rate limit, timeout) shouldn't stop the run
+                status, answer = f"error: {type(error).__name__}: {error}", ""
         saved = [p.relative_to(copy).as_posix() for p in saved_files(before, snapshot(copy))]
         return {
             "status": status,
@@ -94,6 +98,8 @@ def ask_one(
             "saved_files": "\n".join(saved),
             "trace": "\n".join(lines),
             "seconds": f"{time.monotonic() - start:.1f}",
+            **{k: str(v) for k, v in summed(usage).items()},
+            "tokens_by_model": json.dumps(usage, sort_keys=True),
         }
 
 

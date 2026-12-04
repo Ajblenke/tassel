@@ -9,14 +9,19 @@ In the chat, `/class <id>` switches to that class's chat, and `/class` alone lis
 Chats are saved in a SQLite file (--db, D43), so running it again for the same class goes on where it stopped.
 --trace prints every tool call and gate refusal to stderr as it happens (no extra tokens); save it with 2> trace.txt.
 
+Every turn's tokens are saved in the same SQLite file (table token_usage, agent/usage.py); --token-limit sets
+your own daily limit.
+
 Needs OPENAI_API_KEY, from the environment or a local .env file.
 AGENT_MODEL, ARTIST_MODEL, READER_MODEL and RESEARCHER_MODEL set each agent's model (D25):
 agents that make decisions about the material get a strong model, agents that only collect it a small one.
 """
 
 import argparse
+import json
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 from agent.context import CLASS_ID, Context
@@ -27,6 +32,7 @@ from agent.researcher import build_researcher
 from agent.search import duckduckgo_search
 from agent.storage import check_db_path, open_checkpointer
 from agent.trace import run_turn
+from agent.usage import count_tokens, limit_message, record_usage, tokens_on
 
 
 def load_dotenv(path: Path = Path(".env")) -> None:
@@ -107,6 +113,13 @@ def choose_class(classes: list[str], ask=input) -> str | None:
     return None
 
 
+def positive_int(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return value
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Chat with the course assistant about one class.")
     parser.add_argument("--sandbox", type=Path, required=True, help="folder the agent works in")
@@ -116,6 +129,9 @@ def main() -> None:
     # Placeholder location until the folder-initialization spec (piece 11) sets one. Must be outside the sandbox.
     parser.add_argument("--db", type=Path, default=Path("course-assistant.sqlite"), help="SQLite file for saved chats")
     parser.add_argument("--trace", action="store_true", help="print every tool call and gate refusal to stderr")
+    parser.add_argument("--token-limit", type=positive_int, default=None,
+                        help="your own daily token limit, for your own API key: a warning at 80%%, no new turn at"
+                             " 100%%; it is checked before each turn, so one long turn can go past it")
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()
@@ -159,8 +175,20 @@ def main() -> None:
                 elif asked:
                     print(f"No class {asked!r}. Classes: {', '.join(classes)}")
                 continue
+            allowed, note = limit_message(tokens_on(args.db, args.student, date.today()), args.token_limit)
+            if note:
+                print(note)
+            if not allowed:
+                continue
             before = snapshot(sandbox)
-            result = run_turn(agent, text, context=context, config=config, trace=trace)
+            try:
+                with count_tokens() as usage:
+                    result = run_turn(agent, text, context=context, config=config, trace=trace)
+            finally:  # a failed or stopped turn still spent tokens, so it counts toward the limit
+                record_usage(args.db, usage, student_id=args.student, semester=args.semester,
+                             class_id=context.class_id)
+                if trace:
+                    trace(f"[tokens] {json.dumps(usage)}")
             print(result["messages"][-1].text)
             for path in saved_files(before, snapshot(sandbox)):
                 print(f"Saved: {path}")

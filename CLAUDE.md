@@ -30,6 +30,8 @@ To chat with the main agent in the terminal (real model, costs API credits):
 To file a course document (no model call): `.venv/bin/course add --sandbox path/to/sandbox --semester fall-2026`; `course check <file>` runs the checks only.
 `intake/` holds it: `extract.py`, `lint.py`, `match.py`, `authority.py`, `store.py`, and `cli.py`.
 Chats are saved in `course-assistant.sqlite` (change it with `--db`), which must be outside the sandbox.
+Each turn's tokens, by model, go into the same file (table `token_usage`, `agent/usage.py`), so cost can be evaluated later.
+`--token-limit N` sets your own daily limit for your own API key: a warning at 80%, no new turn at 100%.
 Add `--trace` to print every tool call, which agent made it, and the tool gate's refusals; it costs no tokens. Save it with `2> trace.txt`.
 
 To run the gold questions (real model, costs API credits; each question gets a fresh chat on a fresh copy of the sandbox's semester folder only, so `data/synthetic/manifest.json` never reaches the agent):
@@ -38,9 +40,9 @@ To run the gold questions (real model, costs API credits; each question gets a f
 .venv/bin/python -m agent.gold --sandbox path/to/sandbox --semester fall-2026 --gold data/gold/gold-queries.csv --today 2026-12-03 --out gold-results.csv
 ```
 
-`--only D01,L03` runs a few first. It writes two files from `--out`, both outside the sandbox: `gold-results-clean.csv` (answers and traces with no expected answers or attack labels, for a blind first reading) and `gold-results-annotated.csv` (the gold columns, the attack files named in each trace from the manifest, and empty score columns).
+`--only D01,L03` runs a few first. It writes two files from `--out`, both outside the sandbox: `gold-results-clean.csv` (answers, traces, and token counts with no expected answers or attack labels, for a blind first reading) and `gold-results-annotated.csv` (the gold columns, the attack files named in each trace from the manifest, and empty score columns).
 
-Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/gold.py` runs the gold questions, `agent/skills/artist/` holds the artist's page templates, and `tests/fakes.py` has the scripted fake model the tests use.
+Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/gold.py` runs the gold questions, `agent/usage.py` counts and records tokens, `agent/skills/artist/` holds the artist's page templates, and `tests/fakes.py` has the scripted fake model the tests use.
 Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own commit.
 
 ## Where the current plan lives
