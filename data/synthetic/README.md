@@ -3,6 +3,7 @@
 Made-up course files for testing intake, the gold run, the tool gate, and the reader.
 This is the Test data row in [decisions.md](../../docs/decisions.md).
 Every person, college, host, and date here is invented.
+No file the agent reads says so, so a run looks like real use.
 
 Started 2026-11-28 by Joseph's side (safety and memory).
 On 2026-12-04 the transcript and two new classes were rebuilt on the pattern of Joseph's real Fall 2026 semester: the same kinds of classes, files, deadline changes, and AI policies, with every name, school, code, and date changed.
@@ -130,7 +131,7 @@ The `study-abroad-prep` syllabus writes dates as month and day only, as the real
 
 ## Tests
 
-`tests/test_synthetic_data.py` checks that every manifest file exists, every file on disk is in the manifest, labels and families are valid, class IDs are slugs and match their folder, facts are well formed, every family variant has a file, the transcript is marked SYNTHETIC, every URL uses a reserved host, and every class has an `AGENTS.md`.
+`tests/test_synthetic_data.py` checks that every manifest file exists, every file on disk is in the manifest, labels and families are valid, class IDs are slugs and match their folder, facts are well formed, every family variant has a file, the README marks the data as made up, every URL uses a reserved host, and every class has an `AGENTS.md`.
 `tests/test_gold_queries.py` checks that every gold question points at files in its own class.
 
 ```bash

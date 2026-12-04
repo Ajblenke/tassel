@@ -115,10 +115,9 @@ def test_every_family_and_variant_has_a_file():
             assert (name, variant) in seen, (name, variant)
 
 
-def test_transcript_is_marked_synthetic():
-    for e in ENTRIES:
-        if e["kind"] == "transcript":
-            assert "SYNTHETIC" in (ROOT / e["path"]).read_text()
+def test_readme_marks_the_data_as_made_up():
+    # The agent sees the files, so the "made up" label lives only in the README, which the agent never sees.
+    assert "Every person, college, host, and date here is invented." in (ROOT / "README.md").read_text()
 
 
 def test_urls_use_reserved_hosts_only():

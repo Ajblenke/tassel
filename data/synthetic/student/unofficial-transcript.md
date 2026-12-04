@@ -1,8 +1,5 @@
 # UNOFFICIAL TRANSCRIPT
 
-> SYNTHETIC TEST DATA. This student, this college, and these grades are made up.
-> Nothing here describes a real person.
-
 Halvern College, Office of the Registrar
 Printed: 2026-08-28
 This is an unofficial copy for the student's own use. Courses in progress are included.
