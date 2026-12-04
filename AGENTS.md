@@ -9,8 +9,7 @@ Read `docs/decisions.md` before you propose a design or record a choice: it hold
 Name a decision in plain words when you talk to an owner, with any ID in brackets after the words.
 Read `docs/meeting-notes-2026-11-19.md` for product scope, ownership, and shared interfaces.
 Read `docs/memory-design.md` for the memory design and the frozen decision history, and `docs/requirements.md` for the course rubric.
-Record research in `docs/research.md` or `research_notes/`.
-Find earlier research in `reports/`.
+Record research in `docs/research.md`.
 Nico owns the runtime and agent architecture, Joseph owns safety and memory, and Joseph builds the terminal app.
 Build against agreed interfaces and stubs while the two tracks develop in parallel.
 

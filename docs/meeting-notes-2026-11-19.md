@@ -1,3 +1,5 @@
+History: parts of this file describe plans that were later dropped. docs/decisions.md holds the current rules.
+
 # Meeting notes: runtime team, personas, and the user flow
 
 Date: 2026-11-19 (in person).

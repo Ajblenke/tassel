@@ -12,22 +12,15 @@ Code shapes are Python so both sides can copy them into stubs.
 
 ## 1. Tool call
 
-**What it's for:** a record of one tool call and its result, so the firewall can check it and the tests can replay it.
+**What it's for:** a record of one tool call and its result, so the tool gate can check it and the tests can replay it.
 **Who makes it:** the runtime (the agent asks for the tool).
-**Who uses it:** the firewall, the permissions check, logs, and Joseph's tool-call tests.
+**Who uses it:** the tool gate, logs, and Joseph's tool-call tests.
 
-### Where a tool call can be checked
+### Where a tool call is checked
 
-There are two places, and they see different things:
-
-| Place | What it sees | What it can't see |
-| --- | --- | --- |
-| The safeagents proxy, between the agent and the OpenAI API (memory-design 8.1) | The model request and the model's tool calls, in OpenAI Chat Completions format | Which of our agents made the call, which student and class, unless we send them (for example in a header) |
-| LangChain middleware inside the agent (`wrap_tool_call`) | The tool call, the runtime context (student and class), and the agent name (`lc_agent_name`) | Nothing it needs is missing, but it runs inside our own process |
-
-Proposal: the permissions table (section 4) is enforced in middleware, where agent and class are known.
-safeagents stays the outer layer for what it does best: unknown hosts and suspicious calls.
-Update 2026-12-01: D37 drops safeagents, so middleware is the only check, and T1 no longer applies.
+LangChain middleware inside the agent (`wrap_tool_call`) checks every call.
+It sees the tool call, the runtime context (student and class), and the agent name (`lc_agent_name`).
+The permissions table (section 4) is enforced there (D37).
 
 ### Proposed shape
 
@@ -52,15 +45,13 @@ class ToolResultRecord(TypedDict):
     id: str                  # same id as the call
     status: Literal["ok", "error", "denied", "needs_approval"]
     content: str             # what goes back to the model
-    reason: str | None       # why it was denied or needs approval, for logs and the webapp
+    reason: str | None       # why it was denied or needs approval, for logs and the terminal app
 ```
 
 ### Questions
 
-- T1. Should safeagents also get `agent` and `class_id` (for example as request headers), or is middleware enough for those checks?
-  We have not checked whether safeagents can read custom headers; this is a guess to verify.
-- T2. Where are records stored: MongoDB, LangSmith traces, or both?
-  Update 2026-12-01: LangSmith is out (D28) and the store is local SQLite (D43). The audit log format is open in [decisions.md](decisions.md#open-questions).
+- T2. Where are records stored?
+  Answered 2026-12-01: in the local SQLite file (D43). The audit log format is open in [decisions.md](decisions.md#open-questions).
 - T3. ~~Does a `denied` result go back to the model as an error message (current behavior in the main agent pull request), or stop the turn?~~ Answered 2026-12-01: it goes back to the model as an error, and the turn goes on (D42).
 
 ## 2. Memory API
@@ -109,7 +100,7 @@ class Memory(Protocol):
 
 - M1. Do these names work for you, or keep `remember` and `update_persona`?
 - M2. Facts in memory-design 6.1 have `course` but no student.
-  The webapp serves many students, so this draft adds `student_id`. Is that right?
+  The app may serve more than one student, so this draft adds `student_id`. Is that right?
 - M3. Should agents propose facts at all, or do facts only come from uploaded files through intake?
   A student saying "she moved HW3 to Friday" is tier 3 (memory-design 7.1), so it may need this path.
 - M4. Which `Fact` fields does the agent need? This draft leaves out embeddings, strength, and history.
@@ -158,7 +149,7 @@ What the runtime will need soon (proposal):
 
 **What it's for:** which agent may use which tool. This is the "who reads and writes what" table memory-design section 4 asked for.
 **Who makes it:** Nico fills in the agents and tools; Joseph checks it against memory and safety rules.
-**Who enforces it:** middleware in the runtime (section 1), with safeagents as the outer layer.
+**Who enforces it:** middleware in the runtime (section 1).
 Update 2026-12-01: the table is code in `agent/policy.py`, one row per rule, and `ToolGate` (`agent/gate.py`) checks every call of every agent against it.
 A call that no row covers is denied. This section stays as the summary; the code is the source.
 

@@ -3,7 +3,8 @@
 Draft by Joseph, 2026-11-28, for Nico to review.
 Status: proposal. It splits the system into pieces with tickets; it settles no design decision.
 Open questions are tracked in [decisions.md](decisions.md#open-questions) since 2026-12-01; the questions below are kept for detail.
-The research behind the safety pieces is in [reports/Prompt injection defenses beyond CaMeL.md](../reports/Prompt%20injection%20defenses%20beyond%20CaMeL.md) ("the report" below).
+The research behind the safety pieces was in `reports/Prompt injection defenses beyond CaMeL.md` ("the report" below).
+It was removed on 2026-12-04; get it back with `git show 9db8e9e:"reports/Prompt injection defenses beyond CaMeL.md"`.
 
 Final due 2026-12-08, 5:00 PM.
 The order below puts the pieces that block others first.
@@ -26,18 +27,15 @@ The order below puts the pieces that block others first.
 | 2 | Main agent and persona | Nico | Done (#8, #9) | None |
 | 3 | Subagents: reader, researcher and artist | Nico | Done (D32, D33) | None |
 | 4 | Tool gate (`wrap_tool_call` policy), D35 A | Both | Built; Joseph to check the rows (D41) | None |
-| 5 | ~~Firewall (safeagents)~~ | Joseph | Dropped by D37 | None |
 | 6 | Intake | Joseph | Blocked | 11, decision C1 |
-| 7 | ~~System 1 classifier~~ | Joseph | Dropped by D35 | None |
 | 8 | Fact memory and store | Joseph | Blocked | 1 (memory API) |
 | 9 | Authority and lineage rules | Joseph | Ready (section 7 is decided) | None for the pure rules |
-| 10 | `AGENTS.md` lifecycle (D17) | Both | Check built, not pushed; rest blocked | PC1, Q3, decision A3 |
+| 10 | `AGENTS.md` lifecycle (D17) | Both | Check built, not pushed; rest blocked | Q3, decision A3 |
 | 11 | Folder initialization spec | Joseph | Ready to write | F1 to F4 in #10 |
 | 12 | Synthetic data and stub agent | Joseph | Data built, not pushed; stub blocked | 1 (tool-call shape) for the stub |
 | 13 | Evaluation harness | Joseph | Blocked | 12, decision E1 |
 | 14 | Terminal app (D20) | Joseph (D44) | Not started | None |
 | 15 | Checkpointer (SQLite, D43) | Nico | Done | None |
-| 16 | Prompt templates (`prompts/`) | Both | Blocked | PC1, D18 |
 
 ## Housekeeping found on 2026-11-28
 
@@ -59,7 +57,7 @@ Tickets:
 Decision questions:
 - A1. Should `ToolCallRecord` say whether the turn has read upload text (a taint flag), so the tool gate and the judge can act on it? The report (decision question 5) found taint tracking held best against adaptive attacks.
   Answered 2026-12-01: no flag (D39).
-- A2. Should a `propose_fact` call carry its source tier and quote, so a judge can see them? safeagents' judge never sees tool results (report, decision question 8).
+- A2. Should a `propose_fact` call carry its source tier and quote, so a reviewer can see them?
 
 ## 2. Main agent and persona (#8, #9)
 
@@ -91,7 +89,7 @@ Decision questions (Nico's):
   Answered 2026-12-01: no (D23).
 - B2. May the researcher fetch URLs found in uploads: never, after approval, or allowlisted hosts only?
   Answered 2026-12-01: never; the researcher has no fetch tool (D24).
-- B3. Which model does each role use? The report shows the cheap GPT-4o-class choice and the heavy defenses pull against each other.
+- B3. Which model does each role use? The report shows that a cheap model and heavy defenses pull against each other.
   Answered 2026-12-01: a cheaper model for the researcher, a stronger one for any subagent that reads long text (D25).
 
 ## 4. Tool gate
@@ -114,24 +112,6 @@ Decision questions:
   Answered 2026-12-01: Nico fills the table, Joseph checks it (D41).
 - B5. Does a denied call go back to the model or stop the turn (T3)?
   Answered 2026-12-01: back to the model as an error (D42).
-
-## 5. Firewall
-
-Dropped on 2026-12-01 (D37): the tool gate in piece 4 does this job. Kept below as a record.
-
-The safeagents proxy between the agent and the OpenAI API (memory-design 8.1).
-The report places it as defense in depth: it catches unknown hosts deterministically, and its judge is weak under adaptive attack.
-
-Tickets:
-- [ ] Check that `ChatOpenAI(base_url=...)` works through safeagents with our tool calls (not verified yet).
-- [ ] Check whether safeagents can read custom headers (T1).
-- [ ] Write the plugin that marks every memory write and `AGENTS.md` proposal as `medium`, so it reaches the judge (memory-design 8.2).
-- [ ] Write the judge prompt, in the AlignmentCheck style: the user's goal and the proposed call in, `allow` or `block` out.
-- [ ] Set the allowed hosts.
-
-Decision questions (Joseph's):
-- B6. Does the judge fail open (the default) or closed?
-- B7. Which model is the judge: a GPT-4o-mini-class API model, or a local one?
 
 ## 6. Intake
 
@@ -170,20 +150,6 @@ Decision questions:
 - C1. Does intake use one tool-less, schema-bound call per file (the "map-reduce" pattern in the report)?
 - C2. Which file types are in scope by 2026-12-08?
 
-## 7. System 1 classifier
-
-Dropped on 2026-12-01 (D35). Kept below as a record.
-
-Scores upload text for injected instructions (memory-design 8.3).
-The report found every detector it looked at breaks under adaptive attack, so its job is to cut noise and log, not to be the boundary.
-
-Tickets, once decided:
-- [ ] Run the chosen classifier on the synthetic benign files and set the threshold for a target false-block rate.
-- [ ] Measure catch rate per attack family on the synthetic attacks.
-
-Decision questions (Joseph's, Q5):
-- C3. Llama Prompt Guard 2 22M with a threshold set on our own files, our own model, or no classifier and more effort on provenance?
-
 ## 8. Fact memory and store
 
 The Mem0-style pipeline in our own LangGraph node (D4), stored in SQLite (D43).
@@ -217,7 +183,7 @@ The main agent proposes template slots, code renders the template, code checks i
 
 Tickets:
 - [x] The write-time check: rejects tag-like text, template syntax, hidden characters, oversized files. Built on local branch `persona-check`, not pushed.
-- [ ] The template `prompts/agents_md/class.md.j2` (after PC1).
+- [ ] The template for a class `AGENTS.md`.
 - [ ] The merge step that writes the file after approval.
 
 Decision questions:
@@ -276,11 +242,3 @@ Decision questions:
 - S2. Where does the file live by default? `course-assistant.sqlite` in the current folder is a placeholder until the folder-initialization spec (piece 11) sets it.
 - S3. Do the memory tables (piece 8) share this file and connection, or the file only? D43 says one file; two connections to one file work in SQLite's WAL mode, which `SqliteSaver` turns on.
   Answered 2026-12-03: separate connections to the one file, and a chat save waits up to 30 seconds for the lock (issue #21).
-
-## 16. Prompt templates
-
-D18: agent prompts move to `prompts/` after PC1 is agreed.
-
-Tickets:
-- [ ] Agree PC1 (Jinja2 or LangChain templates).
-- [ ] Move `BASE_RULES`, `PRIORITY_NOTE`, and the tag format; add snapshot tests.

@@ -1,17 +1,8 @@
+History: parts of this file describe plans that were later dropped. docs/decisions.md holds the current rules.
+
 # Research
 
 Started from the Google Doc on 2026-10-26, and updated with what we found on 2026-11-01.
-
-## Always on and durable agents
-
-- [Stanford CS146S: How always on agents work](https://youtu.be/L1OBRtfPS34)
-- [Always On Agents: A Survey of Persistent Memory, State, and Governance in LLM Agents](https://arxiv.org/abs/2606.30306)
-
-> "Its competence and its liabilities both compound, and the substrate that lets it carry knowledge forward is the same substrate that lets a stale preference, a poisoned trace, or a lapsed permission govern an action taken months later." (p. 104)
-
-Why it matters: this is why gathering telemetry will be useful.
-The survey also proposes an evaluation protocol, AOEP-v0, that scores how an agent changes and recovers its state.
-It could be useful for our tests, but so far we have only read the abstract.
 
 ## Runtime
 
@@ -42,7 +33,7 @@ The LangGraph durable execution docs page serves the Persistence page instead, s
 ## Agent patterns
 
 - [Orchestration patterns](https://web.archive.org/web/20260810154704/https://patterns.smithers.sh/): not read yet.
-- Persona switching and multi-agent patterns (LangChain, Deep Agents, Anthropic, OpenAI Agents SDK): see [research_notes/persona_switching_and_multi_agent.md](../research_notes/persona_switching_and_multi_agent.md), added 2026-11-24.
+- Persona switching and multi-agent patterns (LangChain, Deep Agents, Anthropic, OpenAI Agents SDK): notes added 2026-11-24 in `research_notes/persona_switching_and_multi_agent.md`, removed 2026-12-04; get them back with `git show 0eafe9f:research_notes/persona_switching_and_multi_agent.md`.
 
 ## LangChain and telemetry
 
@@ -159,22 +150,6 @@ Read from the `main` branches of `mem0ai/mem0` and `getzep/graphiti` on 2026-11-
 - **What this means for us.**
   Both current systems moved away from letting the model delete.
   The model only labels (duplicate, contradiction, link), and code applies the change and keeps the history.
-
-### Tool call guards and System 1 classifiers
-
-- [safeagents](https://github.com/huggingface/safeagents) (Hugging Face, Apache 2.0): a local proxy between the agent and the model server that checks each tool call before the harness runs it.
-  Read from its README and `src/safeagents/judge.py` on 2026-11-18.
-  - Stage 1 blocks undeclared tools and URL hosts that appear nowhere in the conversation.
-  - Stage 2 runs [atif-scan](https://github.com/huggingface/atif-scan) detectors; findings at `high` or above block.
-  - Stage 3 sends suspicious calls to an optional judge on any OpenAI-compatible endpoint, which returns `allow` or `block` as JSON.
-  - The judge sees the user's task, the call, and the findings, never the agent's reasoning or tool results, and it can only add blocks.
-  - Clean calls never reach the judge, so a call type we care about needs a plugin detector to make it suspicious.
-- [safeagents judge bench](https://huggingface.co/datasets/harness-hub/safeagents-judge-bench): 661 real tool calls from coding-agent runs, 536 labeled block and 125 allow, tagged `system-one`.
-  It is a test set from another domain, not training data for ours.
-- [Llama Prompt Guard 2 22M](https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-22M): a DeBERTa-xsmall classifier for prompt injection and jailbreaks.
-  Meta reports 88.7% attack prevention at 19 ms for the 22M model and 97.5% for the 86M model, and says fine-tuning on your own data gives the best results.
-- [LlamaFirewall](https://arxiv.org/html/2505.03574v1) pairs Prompt Guard with a separate auditor, so Meta treats the classifier as one layer, not the whole defense.
-- [Tokenization Confusion](https://specterops.io/blog/2025/06/03/tokenization-confusion/): crafted tokenization can make Prompt Guard misclassify malicious prompts.
 
 ### Detecting changes in live documents
 

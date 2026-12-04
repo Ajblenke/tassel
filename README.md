@@ -16,7 +16,7 @@ The current rules and open questions are in [docs/decisions.md](docs/decisions.m
 | --- | --- |
 | Runtime: the main agent loop, personas, subagents, their permissions and models | Nico |
 | Safety and memory: the firewall, injection defenses, long-term memory, folder initialization, tests, synthetic data | Joseph |
-| The terminal interface (replaced the webapp on 2026-12-01, D20) | Joseph (D44) |
+| The terminal interface (D20) | Joseph (D44) |
 
 Nico is deciding the agent architecture; the first decisions (D13 to D15, 2026-11-24) are in [docs/memory-design.md](docs/memory-design.md#1-decisions-so-far).
 Until it lands, each side builds against agreed interfaces and stubs (see [Working in parallel](docs/meeting-notes-2026-11-19.md#working-in-parallel)).
@@ -38,9 +38,6 @@ The rubric and requirements are in [docs/requirements.md](docs/requirements.md).
 - `docs/memory-design.md`: how memory, provenance, and the safety layers work.
 - `docs/research.md`: papers, videos, and docs we are reading, with what we found.
 - `docs/requirements.md`: what the course asks for and how it is graded.
-- `docs/milestone-1.md`, `docs/milestone-2.md`: what we submitted for each milestone.
-- `docs/system-map.html`: a visual map of the system.
-- `research_notes/`, `reports/`: research write-ups.
 
 This repo is the source of truth for project docs.
 The [original Google Doc](https://docs.google.com/document/d/10VzMDhpFP4fr2XyuiVqsCt7fWjXp7EHbrjqmuyxxtAY/edit) is kept as an archive and is no longer edited.

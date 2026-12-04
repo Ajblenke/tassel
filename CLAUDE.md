@@ -55,8 +55,7 @@ Background, in this order:
 2. `docs/memory-design.md`: frozen decision history, memory, provenance and authority rules, the safety layers.
 3. `docs/requirements.md`: what the course grades.
 
-The earlier "always on, durable" plan (`docs/brainstorm.md`) was deleted on 2026-11-19; older docs in `reports/` and `research_notes/` still describe it.
-Settled since then: intake is upload only (no Downloads scanning, no scheduler, nothing always on), the agent's file tools stay inside its sandbox folder, test data is synthetic, Blackboard is not used.
+Settled since the "always on, durable" plan was dropped on 2026-11-19: intake is upload only (no Downloads scanning, no scheduler, nothing always on), the agent's file tools stay inside its sandbox folder, test data is synthetic, Blackboard is not used.
 
 ## Ownership
 
@@ -64,7 +63,7 @@ Settled since then: intake is upload only (no Downloads scanning, no scheduler, 
 | --- | --- |
 | Runtime: main agent loop, persona switching, subagents, their permissions and models | Nico |
 | Safety and memory: tool gate, write approvals, provenance, fact memory, folder initialization, tests, synthetic data | Joseph |
-| Terminal interface (D20, replaces the webapp) | Joseph (D44) |
+| Terminal interface (D20) | Joseph (D44) |
 
 The agent architecture is Nico's decision.
 Settled on 2026-11-24 (D13 to D15 in `docs/memory-design.md`): Deep Agents as the harness, one thread per class for persona switching, and the deep researcher and artist as the first subagents.
@@ -76,14 +75,14 @@ Folder initialization will get its own spec; paths in the docs are examples.
 ## Stack choices so far
 
 - Python with LangChain/LangGraph; OpenAI `gpt-5.6-luna` by default for every agent, for now (`agent/chat.py`).
-- One local SQLite file for checkpoints, facts, edges, sources, intake queue, approvals (D43, replaces MongoDB Atlas).
+- One local SQLite file for checkpoints, facts, edges, sources, intake queue, approvals (D43).
 - A denied tool call returns an error to the model, and the turn continues.
-- Defense (D35 to D37): a tool gate in LangChain middleware, student approval for memory and `AGENTS.md` writes, and provenance tiers, on top of the runtime's folder permissions and quarantined reader. No safeagents, no classifier. Evaluated on AgentDojo.
+- Defense (D35 to D37): a tool gate in LangChain middleware, student approval for memory and `AGENTS.md` writes, and provenance tiers, on top of the runtime's folder permissions and quarantined reader. Evaluated by scoring the synthetic attack files through the gold run; AgentDojo is future work.
 - Per-class `AGENTS.md` files layer: a semester-level file sets conventions, a class-level file takes priority.
 
 ## How the team works
 
-- Research first (papers, frameworks, similar projects) before building a piece, and record findings in `docs/research.md` or `research_notes/`.
+- Research first (papers, frameworks, similar projects) before building a piece, and record findings in `docs/research.md`.
 - Since 2026-12-01 (D21), work goes straight to main with no pull requests, and problems are fixed in later commits or left as GitHub issues. Before each push: pull main, run `.venv/bin/pytest`, and keep the commit small with a message that explains it. The other person reads new commits on main instead of reviewing a pull request. Both must still be able to explain every part, and design decisions stay with the owners: surface them as open questions.
 - When a decision is made, update `docs/decisions.md` by its own steps, and fix any file the decision makes stale.
 
