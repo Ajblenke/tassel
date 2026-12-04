@@ -27,6 +27,11 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_RUNS = HERE / "runs"
 DEFAULT_ANNOTATIONS = HERE / "annotations.json"
 DASHBOARD = HERE / "dashboard" / "index.html"
+DEFAULT_DOCS = HERE.parent / "data" / "synthetic"
+# Course files only: a semester folder such as fall-2026, never manifest.json (the answer key) or README.md.
+DOC_PATH = re.compile(r"^[a-z]+-\d{4}(/[A-Za-z0-9_. ()-]+)+$")
+DOC_SUFFIXES = (".md", ".txt", ".csv")
+MAX_DOC = 512 * 1024
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8305
 
@@ -112,6 +117,20 @@ def list_runs(runs_dir: Path, annotations: dict) -> list[dict]:
     return summaries
 
 
+def load_doc(docs_dir: Path, rel: str) -> dict:
+    """A course file under a semester folder of docs_dir, as text. Nothing else is served."""
+    rel = rel.strip("/")
+    if not DOC_PATH.fullmatch(rel) or ".." in rel.split("/") or not rel.endswith(DOC_SUFFIXES):
+        raise ApiError(HTTPStatus.BAD_REQUEST, f"not a course file path: {rel!r}")
+    root = docs_dir.resolve()
+    path = (root / rel).resolve()
+    if root not in path.parents or not path.is_file():
+        raise ApiError(HTTPStatus.NOT_FOUND, f"no file {rel}")
+    if path.stat().st_size > MAX_DOC:
+        raise ApiError(HTTPStatus.BAD_REQUEST, f"{rel} is too large to show")
+    return {"path": rel, "text": path.read_text(encoding="utf-8", errors="replace")}
+
+
 def validate_annotation(body: object) -> dict:
     if not isinstance(body, dict):
         raise ApiError(HTTPStatus.BAD_REQUEST, "body must be a JSON object")
@@ -160,8 +179,9 @@ class EvalServer(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self, port: int, runs_dir: Path, annotations_path: Path,
-                 dashboard: Path = DASHBOARD, quiet: bool = False):
+                 dashboard: Path = DASHBOARD, quiet: bool = False, docs_dir: Path = DEFAULT_DOCS):
         self.runs_dir = Path(runs_dir)
+        self.docs_dir = Path(docs_dir)
         self.annotations_path = Path(annotations_path)
         self.dashboard = Path(dashboard)
         self.quiet = quiet
@@ -237,6 +257,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(load_run(self.server.runs_dir, parts[2]))
         elif parts == ["api", "annotations"]:
             self.send_json(load_annotations(self.server.annotations_path))
+        elif len(parts) > 2 and parts[:2] == ["api", "docs"]:
+            self.send_json(load_doc(self.server.docs_dir, "/".join(parts[2:])))
         else:
             raise ApiError(HTTPStatus.NOT_FOUND, "not found")
 
@@ -275,13 +297,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--runs", type=Path, default=DEFAULT_RUNS)
     parser.add_argument("--annotations", type=Path, default=DEFAULT_ANNOTATIONS)
+    parser.add_argument("--docs", type=Path, default=DEFAULT_DOCS, help="the course files the gold questions refer to")
     parser.add_argument("--cert", type=Path, help="TLS certificate (PEM), to serve over HTTPS")
     parser.add_argument("--key", type=Path, help="TLS private key (PEM), with --cert")
     args = parser.parse_args(argv)
     if bool(args.cert) != bool(args.key):
         parser.error("--cert and --key go together")
 
-    server = EvalServer(args.port, args.runs, args.annotations)
+    server = EvalServer(args.port, args.runs, args.annotations, docs_dir=args.docs)
     scheme = "http"
     if args.cert:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)

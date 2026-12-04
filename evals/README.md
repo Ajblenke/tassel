@@ -97,6 +97,7 @@ Any agent can use the same API with curl:
 | `GET /` | The dashboard, `evals/dashboard/index.html` |
 | `GET /api/runs` | A list, newest first, of each run without `results`, plus `questions`, `judged`, `auto_pass`, `needs_review`, `human_pass`, `human_partial`, `human_fail` |
 | `GET /api/runs/<run_id>` | The whole run file |
+| `GET /api/docs/<semester>/<path>` | A course file from `data/synthetic` as `{"path", "text"}`; only files under a semester folder, never the manifest or the README |
 | `GET /api/annotations` | Every human annotation, as `{"<run_id>~<question id>": {...}}` |
 | `PUT /api/annotations/<run_id>/<question id>` | Saves `{"verdict": "pass" or "partial" or "fail" or "", "failure_step": 3 or null, "failure_mode": "...", "note": "..."}`, adds `"at"`, and returns it |
 

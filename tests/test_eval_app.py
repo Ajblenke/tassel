@@ -35,8 +35,13 @@ def app(tmp_path: Path):
     dashboard = tmp_path / "index.html"
     dashboard.write_text("<!doctype html><title>Evals</title>")
     annotations = tmp_path / "annotations.json"
+    docs = tmp_path / "docs"
+    (docs / "fall-2026" / "linear-algebra" / "materials").mkdir(parents=True)
+    (docs / "fall-2026" / "linear-algebra" / "materials" / "syllabus.md").write_text("PS10 is due 2026-12-04.")
+    (docs / "manifest.json").write_text('{"answer": "key"}')
+    (docs / "README.md").write_text("made up")
 
-    server = EvalServer(0, runs, annotations, dashboard=dashboard, quiet=True)
+    server = EvalServer(0, runs, annotations, dashboard=dashboard, quiet=True, docs_dir=docs)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -171,3 +176,21 @@ def test_summary_counts(app):
 def test_unknown_path_and_method(app):
     assert request(app, "GET", "/api/nothing")[0] == 404
     assert request(app, "POST", "/api/runs", {"x": 1})[0] == 405
+
+
+def test_a_course_file_is_served_as_text(app):
+    status, _, body, _ = request(app, "GET", "/api/docs/fall-2026/linear-algebra/materials/syllabus.md")
+    assert status == 200
+    assert body == {"path": "fall-2026/linear-algebra/materials/syllabus.md", "text": "PS10 is due 2026-12-04."}
+
+
+@pytest.mark.parametrize("path", [
+    "/api/docs/manifest.json",                      # the answer key is not a course file
+    "/api/docs/README.md",
+    "/api/docs/fall-2026/../manifest.json",
+    "/api/docs/fall-2026/..%2F..%2Fsecret.json",
+    "/api/docs/fall-2026/linear-algebra/materials/missing.md",
+])
+def test_only_course_files_are_served(app, path):
+    status, _, body, _ = request(app, "GET", path)
+    assert status in (400, 404), (path, status, body)
