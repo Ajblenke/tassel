@@ -90,10 +90,15 @@ No project we found keeps one always-on agent per course whose prompt changes ov
 
 ### Facts and storage
 
+History: the MongoDB Atlas notes below date from when Atlas was the planned store (D3).
+On 2026-12-01 storage changed to one local SQLite file (D43), and Atlas is not used.
+On 2026-12-03 the Fact memory row settled that our own code copies the Mem0 pattern, and the Mem0 library is not used.
+For the current rules, see the Storage and Fact memory rows in [decisions.md](decisions.md).
+
 - [Mem0](https://www.emergentmind.com/papers/2504.19413): extract facts, then an LLM chooses ADD, UPDATE, DELETE, or NOOP against similar memories.
 - [Mem0 scoping](https://docs.mem0.ai/platform/features/entity-scoped-memory): memories are scoped by `user_id`, `agent_id`, and `run_id`.
   A filter on only `user_id` returns records with no `agent_id`, and an AND on both returns nothing, because one record never has both set.
-- [Mem0 on MongoDB Atlas](https://www.mongodb.com/docs/atlas/ai-integrations/mem0/): a supported vector store, and its indexes build in the background, so early searches can be empty.
+- (History, replaced by D43 on 2026-12-01.) [Mem0 on MongoDB Atlas](https://www.mongodb.com/docs/atlas/ai-integrations/mem0/): a supported vector store, and its indexes build in the background, so early searches can be empty.
   It is separate from LangGraph's [MongoDB store](https://docs.langchain.com/oss/python/integrations/memory/mongodb-long-term-memory), so we call Mem0 from a node or tool ourselves.
 - [Mem0 v3 migration](https://docs.mem0.ai/migration/oss-v2-to-v3): the open-source version removed every graph store (Neo4j and others).
   Graph memory is now only in the paid Platform, so we build the links between topics ourselves.
