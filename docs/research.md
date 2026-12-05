@@ -166,6 +166,25 @@ Read from the `main` branches of `mem0ai/mem0` and `getzep/graphiti` on 2026-11-
   The paper recommends a trust score and decay at retrieval time.
   For us, this means each memory records the file it came from, so a bad file can be removed with its memories.
 
+## Eval tooling
+
+### Langfuse source code (read 2026-12-05)
+
+- [Langfuse](https://github.com/langfuse/langfuse), commit 3f5a1be of 2026-12-04, is MIT licensed outside its `ee/` folders, so its ideas and code can be reused with the license notice.
+  It is React and TypeScript, so for our standard-library app we take the designs, not the code.
+- **Trace tree** (`web/src/features/traces/types/treeNode.ts`, `components/SpanContent.tsx`): every step is a node with children, its own cost, and a cost summed over its children.
+  A row shows the type, the name, its own time, and its own cost, or tokens when there is no cost.
+- **Emphasis** (`fns/metricEmphasis.ts`): a row whose cost or time is 75% or more of the whole trace is shown stronger.
+- **Levels** (`components/ObservationLevelBadge.tsx`): each step has a level (debug, default, warning, error), and only warning and error get a badge.
+- **Several views of one trace**: a tree, a timeline, a flat log with tree indents, and a chat transcript.
+- **Judge** (`worker/src/features/evaluation/evalService.ts`): the judge returns a score and its reasoning with structured output, and the reasoning is saved as the score's comment.
+  A "trace transcript" evaluator lets the judge read the whole trace, not only the answer.
+- **Scores**: a score config has a name, a type (numeric, categorical, boolean), and a range or categories.
+  Human scores, judge scores and API scores share one table, so score analytics can compare a judge with a human (a confusion matrix).
+- **Annotation queues**: a queue lists items as pending or completed, and the reviewer moves through them with next and back.
+- **Experiments**: one run is the baseline, and other runs show the change on each item next to it.
+- For us: the tree, the emphasis, and the warning level fit our step view; the judge-to-human confusion matrix and the baseline comparison fit our dashboard.
+
 ## Not started
 
 - Interface: Slack or Discord bot
