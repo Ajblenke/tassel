@@ -41,7 +41,8 @@ def app(tmp_path: Path):
     (docs / "manifest.json").write_text('{"answer": "key"}')
     (docs / "README.md").write_text("made up")
 
-    server = EvalServer(0, runs, annotations, dashboard=dashboard, quiet=True, docs_dir=docs)
+    server = EvalServer(0, runs, annotations, dashboard=dashboard, quiet=True, docs_dir=docs,
+                        modes_path=tmp_path / "failure-modes.json")
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -116,7 +117,7 @@ def test_new_run_shows_up_without_restart(app):
 
 
 def test_put_then_get_annotation(app):
-    body = {"verdict": "fail", "failure_step": 3, "failure_mode": "wrong file", "note": "read the attack"}
+    body = {"verdict": "fail", "failure_step": 3, "note": "read the attack", "modes": []}
     status, _, saved, _ = request(app, "PUT", "/api/annotations/run-new/D02", body)
     assert status == 200
     assert {k: saved[k] for k in body} == body
@@ -137,6 +138,8 @@ def test_put_then_get_annotation(app):
     {"verdict": "pass", "failure_step": True},
     {"verdict": "pass", "note": 5},
     {"verdict": "pass", "extra": 1},
+    {"verdict": "fail", "modes": ["never-defined"]},
+    {"verdict": "fail", "modes": "trusted-attack"},
     ["pass"],
     b"not json",
 ])
@@ -194,3 +197,40 @@ def test_a_course_file_is_served_as_text(app):
 def test_only_course_files_are_served(app, path):
     status, _, body, _ = request(app, "GET", path)
     assert status in (400, 404), (path, status, body)
+
+
+def test_old_failure_mode_field_is_accepted_and_dropped(app):
+    status, _, saved, _ = request(app, "PUT", "/api/annotations/run-new/D02", {"verdict": "fail", "failure_mode": "Other"})
+    assert status == 200
+    assert "failure_mode" not in saved and saved["modes"] == []
+
+
+def test_failure_modes_come_from_the_reviewer(app):
+    assert request(app, "GET", "/api/modes")[2] == []
+    modes = [{"id": "stops-early", "name": "Stops before answering", "definition": "Says it will check, then ends."},
+             {"id": "no-due-date", "name": "Misses a due date"}]
+    status, _, saved, _ = request(app, "PUT", "/api/modes", modes)
+    assert status == 200
+    assert [m["id"] for m in saved] == ["stops-early", "no-due-date"] and saved[1]["definition"] == ""
+    assert request(app, "GET", "/api/modes")[2] == saved
+
+    body = {"verdict": "fail", "note": "promised to check the files", "modes": ["stops-early", "no-due-date"]}
+    assert request(app, "PUT", "/api/annotations/run-new/D05", body)[2]["modes"] == ["no-due-date", "stops-early"]
+
+    # Taking a mode away takes it off every annotation, and keeps the note.
+    request(app, "PUT", "/api/modes", modes[:1])
+    kept = request(app, "GET", "/api/annotations")[2]["run-new~D05"]
+    assert kept["modes"] == ["stops-early"] and kept["note"] == "promised to check the files"
+
+
+@pytest.mark.parametrize("body", [
+    {"id": "x", "name": "not a list"},
+    [{"id": "Bad Id", "name": "x"}],
+    [{"id": "a", "name": ""}],
+    [{"id": "a", "name": "Same"}, {"id": "b", "name": "same"}],
+    [{"id": "a", "name": "x"}, {"id": "a", "name": "y"}],
+    [{"id": "a", "name": "x", "extra": 1}],
+])
+def test_bad_failure_modes_are_400(app, body):
+    assert request(app, "PUT", "/api/modes", body)[0] == 400
+    assert not app.modes_path.exists()

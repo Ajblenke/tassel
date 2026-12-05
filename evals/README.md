@@ -1,7 +1,7 @@
 # Eval runs
 
 Each gold run writes one file, `evals/runs/<run_id>.json`, that holds everything about the run: setup, answers, every step, tokens, and cost.
-The eval dashboard artifact loads these files, and annotations are kept in the artifact, keyed by run ID and question ID.
+The local app (below) shows these files, and human annotations are kept in `evals/annotations.json`, keyed by run ID and question ID.
 The run files are synthetic data only, so they are committed: a run is evidence for the report, and Nico can read it.
 
 ## Run modes
@@ -86,6 +86,19 @@ Prompts over 272,000 input tokens cost more; no gold question comes near that.
 
 The review status of a question is, in order: the human verdict if there is one; `auto-pass` for a judge `match`; `needs review` for anything else.
 
+## Error analysis: notes first, failure modes from the notes
+
+Failure modes are not chosen before the review.
+They come out of the notes, so they fit what the agent does and not what we expected it to do.
+This is open coding and then axial coding, as in grounded theory and in Husain and Shankar's error analysis for LLM evals.
+
+1. Pass 1, in "Review answers": read each answer and its steps, score it, mark the step where it went wrong, and write a first impression in your own words. Do not sort it yet.
+2. Pass 2, in "Group failure modes": read the notes together, name what repeats as a failure mode with a short definition, and tag each note with every mode that fits.
+3. Count the notes in each mode. The largest modes are what to fix first.
+4. On a later run, tag new notes with the same modes, and add a mode only when a note fits none.
+
+A failure mode belongs to the notes: renaming one keeps its tags, and deleting one takes its tags off every note but keeps the notes.
+
 ## The local app
 
 `python -m evals.app` serves the dashboard at http://127.0.0.1:8305, reading `evals/runs/` on every request, so a new run shows up on reload.
@@ -99,7 +112,10 @@ Any agent can use the same API with curl:
 | `GET /api/runs/<run_id>` | The whole run file |
 | `GET /api/docs/<semester>/<path>` | A course file from `data/synthetic` as `{"path", "text"}`; only files under a semester folder, never the manifest or the README |
 | `GET /api/annotations` | Every human annotation, as `{"<run_id>~<question id>": {...}}` |
-| `PUT /api/annotations/<run_id>/<question id>` | Saves `{"verdict": "pass" or "partial" or "fail" or "", "failure_step": 3 or null, "failure_mode": "...", "note": "..."}`, adds `"at"`, and returns it |
+| `PUT /api/annotations/<run_id>/<question id>` | Saves `{"verdict": "pass" or "partial" or "fail" or "", "failure_step": 3 or null, "note": "...", "modes": ["<mode id>", ...]}`, adds `"at"`, and returns it |
+| `GET /api/modes` | The failure modes, as `[{"id", "name", "definition"}]` |
+| `PUT /api/modes` | Replaces the whole list; a mode left out is taken off every annotation |
 
-Annotations are kept in `evals/annotations.json`, which is committed with the runs.
+Annotations are kept in `evals/annotations.json` and failure modes in `evals/failure-modes.json`, both committed with the runs.
+The old `failure_mode` field, a choice from a fixed list, was dropped on 2026-12-05; the app still accepts it from an old page and throws it away.
 The app listens on 127.0.0.1 only.

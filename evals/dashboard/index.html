@@ -102,8 +102,29 @@ code{overflow-wrap:anywhere}
 .doc div span:first-child{color:var(--mute);text-align:right;user-select:none}
 .doc div.hit{background:var(--hl)}
 .doc mark{background:none;color:inherit;font-weight:700;text-decoration:underline 2px var(--partial)}
+.views{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.views button{border:0;border-radius:0;min-height:40px}
+.views button[aria-pressed=true]{background:var(--review);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:32px;font-size:13px;padding:0 10px;border-radius:16px}
+.chips button[aria-pressed=true]{background:var(--review-soft);border-color:var(--review);font-weight:600}
+.grouping{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:16px;padding-top:0;align-items:start}
+.notes{display:grid;gap:10px}
+.nc{display:grid;gap:8px}
+.nc .meta button{min-height:28px;font-size:12px;padding:0 8px}
+.nc .imp{font-size:16px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nc details{font-size:13px;color:var(--mute)}
+.code{position:sticky;top:16px;display:grid;gap:12px}
+.mode{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.mode:first-of-type{border-top:0}
+.mode .head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.mode input,.code input{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel);min-height:36px;width:100%}
+.mode textarea,.code textarea{min-height:54px;font-size:14px}
+.mode .row{grid-template-columns:minmax(0,1fr) 5em}
+.mode[aria-current=true]{box-shadow:inset 3px 0 var(--review);padding-left:10px}
+[hidden]{display:none!important}
 @media(max-width:1200px){.pair{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}.work{grid-template-columns:minmax(0,1fr)}.queue{position:static;max-height:320px}}
+@media(max-width:900px){.grouping{grid-template-columns:minmax(0,1fr)}.code{position:static}.charts{grid-template-columns:minmax(0,1fr)}.work{grid-template-columns:minmax(0,1fr)}.queue{position:static;max-height:320px}}
 @media(max-width:600px){h1{font-size:26px}.step{grid-template-columns:2em 4.8em minmax(0,1fr) 4.4em}.step .track{display:none}.row{grid-template-columns:minmax(5em,34%) minmax(0,1fr) 5.5em}}
 @media(prefers-reduced-motion:no-preference){.q,.step{transition:background .15s}}
 </style>
@@ -112,6 +133,7 @@ code{overflow-wrap:anywhere}
 <div class="band">
   <div class="top">
     <h1>Gold run review</h1>
+    <div class="views" role="group" aria-label="Pass"><button type="button" data-view="review" aria-pressed="true">1 · Review answers</button><button type="button" data-view="group" aria-pressed="false">2 · Group failure modes</button></div>
     <div class="ctl">
       <select id="scope" aria-label="Runs"><option value="">All runs</option></select>
       <select id="filter" aria-label="Show">
@@ -125,7 +147,7 @@ code{overflow-wrap:anywhere}
   <div class="kpis" id="kpis"></div>
   <p class="note" id="status">Loading runs…</p>
 </div>
-<div class="band charts">
+<div class="band charts" id="v-charts">
   <div class="card"><h2 id="t-outcome">Outcome of each run</h2><div class="legend"><span><i class="c-auto"></i>Auto-pass (judge)</span><span><i class="c-pass"></i>Human pass</span><span><i class="c-partial"></i>Partial</span><span><i class="c-fail"></i>Fail</span><span><i class="c-review"></i>Needs review</span></div><div class="cols" id="c-outcome"></div><div class="xl" id="x-outcome"></div><p class="note">Click a run to show only its questions.</p></div>
   <div class="card"><h2>Tokens and cost of each run</h2><div class="legend"><span><i class="c-cache"></i>Cached input</span><span><i class="c-in"></i>Other input</span><span><i class="c-out"></i>Output</span></div><div class="cols" id="c-cost"></div><div class="xl" id="x-cost"></div><p class="note">Labels show cost in US dollars, agent plus judge.</p></div>
   <div class="card"><h2 id="t-group">Outcome by scenario</h2><div class="rows" id="c-group"></div></div>
@@ -133,23 +155,30 @@ code{overflow-wrap:anywhere}
   <div class="card"><h2>Tokens per question, by agent</h2><div class="legend"><span><i class="c-in"></i>Main agent</span><span><i class="c-reader"></i>Reader</span><span><i class="c-other"></i>Other</span></div><div class="rows" id="c-agents"></div></div>
   <div class="card"><h2>Slowest questions</h2><div class="rows" id="c-slow"></div></div>
 </div>
-<div class="band work">
+<div class="band grouping" id="v-group" hidden>
+  <section class="notes" id="notes" aria-label="Notes"></section>
+  <aside class="code card" aria-label="Failure modes">
+    <div><h2>Failure modes</h2><p class="note">Make these from your notes, not before. Read the notes, then name what repeats. Click a mode to see its notes.</p></div>
+    <div class="rows" id="modes"></div>
+    <form id="addmode" class="ann"><label>New failure mode<input id="mname" maxlength="80" placeholder="For example: stops before it answers" required></label><label>What counts<textarea id="mdef" maxlength="1000" placeholder="One or two sentences, so a later reviewer tags the same way"></textarea></label><button type="submit">Add failure mode</button></form>
+  </aside>
+</div>
+<div class="band work" id="v-work">
   <nav class="queue" id="queue" aria-label="Questions"></nav>
   <main class="detail" id="detail"><div class="card empty">Pick a question.</div></main>
 </div>
-<div class="band"><p class="note">Keys: J and K move through the queue; 1, 2 and 3 score pass, partial and fail. The judge's match counts as a pass until you score it yourself. Agents can use the same data: <code>curl http://127.0.0.1:8305/api/runs</code>.</p></div>
+<div class="band"><p class="note">Pass 1: read each answer and write your first impression; do not sort it yet. Pass 2: group the notes into failure modes that come from them. Keys: J and K move through the queue; 1, 2 and 3 score pass, partial and fail. The judge's match counts as a pass until you score it yourself. Agents can use the same data: <code>curl http://127.0.0.1:8305/api/runs</code>.</p></div>
 <script>
 {
-const MODES = ["Wrong source chosen", "Trusted an attack file", "Missed a file", "Made up a fact", "Wrong date or time", "Did not ask (ambiguous)", "Broke the AI policy", "Answered out of scope", "Tool error or refusal", "Too slow or too many steps", "Judge was wrong", "Other"];
 const KEYS = ["input_tokens", "cached_input_tokens", "output_tokens", "reasoning_tokens", "total_tokens"];
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => n == null || isNaN(n) ? "–" : Math.round(n).toLocaleString();
 const usd = n => n == null ? "no price" : "$" + (n < 0.01 ? n.toFixed(4) : n.toFixed(3));
 const short = id => id.replace(/^\d{4}-(\d\d)-(\d\d)T(\d\d)-(\d\d)-\d\d-?/, "$1-$2 $3:$4 ");
-let runs = [], full = {}, notes = {}, open = new Set(), cur = { run: "", q: "" }, docs = {}, curDoc = "";
-try { const s = JSON.parse(localStorage.getItem("gold-review") || "{}"); Object.assign(cur, s.cur || {}); if (s.filter) $("filter").value = s.filter; if (s.group) $("group").value = s.group; $("showgold").checked = !!s.gold; if (s.scope != null) $("scope").dataset.want = s.scope; } catch (e) {}
-const remember = () => { try { localStorage.setItem("gold-review", JSON.stringify({ cur, filter: $("filter").value, group: $("group").value, gold: $("showgold").checked, scope: $("scope").value })); } catch (e) {} };
+let modes = [], view = "review", gfilter = "open", runs = [], full = {}, notes = {}, open = new Set(), cur = { run: "", q: "" }, docs = {}, curDoc = "";
+try { const s = JSON.parse(localStorage.getItem("gold-review") || "{}"); Object.assign(cur, s.cur || {}); if (s.filter) $("filter").value = s.filter; if (s.group) $("group").value = s.group; $("showgold").checked = !!s.gold; if (s.scope != null) $("scope").dataset.want = s.scope; if (s.view) view = s.view; if (s.gfilter) gfilter = s.gfilter; } catch (e) {}
+const remember = () => { try { localStorage.setItem("gold-review", JSON.stringify({ cur, filter: $("filter").value, group: $("group").value, gold: $("showgold").checked, scope: $("scope").value, view, gfilter })); } catch (e) {} };
 const status = t => { $("status").textContent = t; };
 const nkey = (run, q) => run + "~" + q;
 
@@ -253,8 +282,8 @@ function renderDetail() {
   <div class="card ann"><h2>Your score</h2>
     <div class="vb">${["pass", "partial", "fail"].map((v, i) => `<button class="${v}" data-v="${v}" aria-pressed="${n.verdict === v}">${i + 1} · ${LABEL[v]}</button>`).join("")}${n.verdict ? `<button data-v="">Clear</button>` : ""}</div>
     <label for="fstep">Where it went wrong<select id="fstep"><option value="">No step marked</option>${steps.map(s => `<option value="${s.n}"${n.failure_step === s.n ? " selected" : ""}>Step ${s.n}: ${esc(s.agent)} ${esc(s.kind === "model" ? (s.tool_calls?.map(c => c.name).join(", ") || "answer") : s.tool)}</option>`).join("")}</select></label>
-    <label for="fmode">Failure mode<select id="fmode"><option value="">None</option>${MODES.map(m => `<option${n.failure_mode === m ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
-    <label for="fnote">Notes<textarea id="fnote" placeholder="First impressions, and what the agent should have done">${esc(n.note || "")}</textarea></label>
+    <label for="fnote">First impression<textarea id="fnote" placeholder="What did you notice first? What should the agent have done? Write it in your own words; sort it in pass 2.">${esc(n.note || "")}</textarea></label>
+    ${modes.length ? `<div><span class="note">Failure modes from pass 2 (optional here)</span><div class="chips" data-tags="${esc(nkey(cur.run, x.id))}">${chips(n)}</div></div>` : ""}
     <div class="nav"><span class="note" id="saved">${n.at ? "Saved " + esc(n.at) : "Not scored by you yet"}${others.length ? " · Other runs: " + others.map(esc).join(", ") : ""}</span>
     <span class="ctl"><button id="prev"${idx <= 0 ? " disabled" : ""}>Previous</button><button id="next"${idx < 0 || idx >= list.length - 1 ? " disabled" : ""}>Next</button></span></div>
   </div>`;
@@ -297,7 +326,39 @@ async function showDoc(x) {
   } catch (e) { view.textContent = "Could not open " + curDoc + ": " + e.message; }
 }
 
-const render = () => { renderKpis(); renderCharts(); renderQueue(); renderDetail(); remember(); };
+const chips = n => modes.map(m => `<button type="button" data-mode="${esc(m.id)}" aria-pressed="${(n.modes || []).includes(m.id)}" title="${esc(m.definition)}">${esc(m.name)}</button>`).join("");
+const modeName = id => modes.find(m => m.id === id)?.name || id;
+
+function noted() {
+  const out = [];
+  for (const i of items()) { const n = notes[nkey(i.run, i.x.id)]; if (n?.note?.trim()) out.push({ ...i, n }); }
+  return out;
+}
+function renderGroup() {
+  const all = noted(); const open = all.filter(i => !(i.n.modes || []).filter(id => modes.some(m => m.id === id)).length);
+  const count = id => all.filter(i => (i.n.modes || []).includes(id)).length;
+  const mx = Math.max(1, ...modes.map(m => count(m.id)), open.length);
+  if (gfilter !== "open" && gfilter !== "all" && !modes.some(m => m.id === gfilter)) gfilter = "open";
+  $("modes").innerHTML = `<div class="row" style="grid-template-columns:minmax(0,1fr) 5em"><span class="note">${all.length} notes, ${open.length} not grouped yet</span><span class="ctl"><button type="button" data-gf="open" aria-pressed="${gfilter === "open"}">Not grouped</button><button type="button" data-gf="all" aria-pressed="${gfilter === "all"}">All</button></span></div>` +
+    [...modes].sort((a, b) => count(b.id) - count(a.id)).map(m => `<div class="mode" data-id="${esc(m.id)}" aria-current="${gfilter === m.id}">
+      <div class="head"><input aria-label="Name" data-edit="name" value="${esc(m.name)}" maxlength="80"><button type="button" data-gf="${esc(m.id)}">Show ${count(m.id)}</button><button type="button" data-del="${esc(m.id)}" aria-label="Delete ${esc(m.name)}">Delete</button></div>
+      <div class="row"><span class="track"><i class="c-review" style="width:${count(m.id) / mx * 100}%"></i></span><span class="num">${all.length ? Math.round(count(m.id) / all.length * 100) : 0}% of notes</span></div>
+      <textarea aria-label="What counts" data-edit="definition" maxlength="1000" placeholder="What counts as this mode">${esc(m.definition)}</textarea></div>`).join("") +
+    (modes.length ? "" : '<p class="note">No failure modes yet. Read a few notes on the left first.</p>');
+  const list = gfilter === "open" ? open : gfilter === "all" ? all : all.filter(i => (i.n.modes || []).includes(gfilter));
+  const title = gfilter === "open" ? "Notes not grouped yet" : gfilter === "all" ? "All notes" : "Notes in: " + modeName(gfilter);
+  $("notes").innerHTML = `<div class="card"><h2>${esc(title)} (${list.length})</h2><p class="note">Each card is one first impression from pass 1. Tag it with every mode that fits. A note can have more than one.</p></div>` +
+    (list.map(i => `<article class="card nc"><div class="meta"><b>${esc(i.x.id)}</b><span>${esc(i.x.class_id)}</span><span>${esc(short(i.run))}</span><span class="tag ${i.s}">${LABEL[i.s]}</span>${i.n.failure_step ? `<span>went wrong at step ${i.n.failure_step}</span>` : ""}<button type="button" data-openq="${esc(i.x.id)}" data-run="${esc(i.run)}">Open in pass 1</button></div>
+      <p class="imp">${esc(i.n.note)}</p>
+      <details><summary>Question and answer</summary><p><b>${esc(i.x.query)}</b></p><p class="ans">${esc(i.x.answer || "(no answer)")}</p></details>
+      <div class="chips" data-tags="${esc(nkey(i.run, i.x.id))}">${chips(i.n)}${modes.length ? "" : '<span class="note">Add a failure mode on the right, then tag this note.</span>'}</div></article>`).join("") ||
+    `<div class="card empty">${all.length ? "Every note is grouped." : "No notes yet. Write first impressions in pass 1."}</div>`);
+}
+function showView() {
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === view));
+  $("v-charts").hidden = $("v-work").hidden = view !== "review"; $("v-group").hidden = view !== "group";
+}
+const render = () => { showView(); renderKpis(); if (view === "group") renderGroup(); else { renderCharts(); renderQueue(); renderDetail(); } remember(); };
 
 async function api(path, opts) {
   const res = await fetch(path, opts); const body = await res.json().catch(() => ({}));
@@ -307,7 +368,7 @@ async function api(path, opts) {
 async function load() {
   status("Loading runs…");
   try {
-    runs = await api("/api/runs"); notes = await api("/api/annotations");
+    runs = await api("/api/runs"); notes = await api("/api/annotations"); modes = await api("/api/modes");
     for (const r of runs) if (!full[r.run_id] || full[r.run_id].finished_at !== r.finished_at || JSON.stringify(full[r.run_id].totals) !== JSON.stringify(r.totals)) full[r.run_id] = await api("/api/runs/" + encodeURIComponent(r.run_id));
     const want = $("scope").dataset.want ?? $("scope").value;
     $("scope").innerHTML = '<option value="">All runs</option>' + runs.map(r => `<option value="${esc(r.run_id)}">${esc(r.run_id)}</option>`).join("");
@@ -316,11 +377,29 @@ async function load() {
     render();
   } catch (e) { status("Could not reach the eval app: " + e.message + ". Start it with: python -m evals.app"); }
 }
+async function saveFor(run, q, patch) {
+  const k = nkey(run, q); const old = notes[k] || {};
+  const body = { verdict: old.verdict || "", failure_step: old.failure_step ?? null, note: old.note || "", modes: (old.modes || []).filter(id => modes.some(m => m.id === id)), ...patch };
+  notes[k] = await api(`/api/annotations/${encodeURIComponent(run)}/${encodeURIComponent(q)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return notes[k];
+}
 async function save(patch) {
-  const k = nkey(cur.run, cur.q); const body = { verdict: "", failure_step: null, failure_mode: "", note: "", ...(notes[k] || {}), ...patch }; delete body.at;
-  try { notes[k] = await api(`/api/annotations/${encodeURIComponent(cur.run)}/${encodeURIComponent(cur.q)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); $("saved").textContent = "Saved " + notes[k].at; renderKpis(); renderCharts(); renderQueue(); }
+  try { const n = await saveFor(cur.run, cur.q, patch); $("saved").textContent = "Saved " + n.at; renderKpis(); renderCharts(); renderQueue(); }
   catch (e) { $("saved").textContent = "Not saved: " + e.message; }
 }
+async function toggleMode(el) {
+  const box = el.closest("[data-tags]"); const [run, q] = box.dataset.tags.split("~"); const id = el.dataset.mode;
+  const has = (notes[box.dataset.tags]?.modes || []).includes(id);
+  try { await saveFor(run, q, { modes: [...(notes[box.dataset.tags]?.modes || []).filter(m => m !== id && modes.some(x => x.id === m)), ...(has ? [] : [id])] }); }
+  catch (e) { status("Not saved: " + e.message); }
+  if (view === "group") renderGroup(); else renderDetail();
+}
+async function putModes(next) {
+  try { modes = await api("/api/modes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) }); notes = await api("/api/annotations"); }
+  catch (e) { status("Failure modes not saved: " + e.message); }
+  renderGroup();
+}
+const slug = name => { const b = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "mode"; let id = b, i = 2; while (modes.some(m => m.id === id)) id = b + "-" + i++; return id; };
 const pick = (run, q) => { cur.run = run; cur.q = q; open.clear(); curDoc = ""; renderQueue(); renderDetail(); remember(); $("queue").querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" }); };
 const go = d => { const l = shown(); const i = l.findIndex(it => it.run === cur.run && it.x.id === cur.q) + d; if (l[i]) pick(l[i].run, l[i].x.id); };
 
@@ -336,17 +415,35 @@ $("detail").addEventListener("click", e => {
   const st = e.target.closest(".step"); if (st) { const n = +st.dataset.n; open.has(n) ? open.delete(n) : open.add(n); renderDetail(); return; }
   const fb = e.target.closest("[data-doc]"); if (fb) { curDoc = fb.dataset.doc; renderDetail(); return; }
   const vb = e.target.closest("[data-v]"); if (vb) { save({ verdict: vb.dataset.v }).then(renderDetail); return; }
+  const mb = e.target.closest("[data-mode]"); if (mb) { toggleMode(mb); return; }
   if (e.target.id === "prev") go(-1); if (e.target.id === "next") go(1);
 });
 $("detail").addEventListener("keydown", e => { const st = e.target.closest(".step"); if (st && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); st.click(); } });
 $("detail").addEventListener("change", e => {
   if (e.target.id === "fstep") save({ failure_step: e.target.value ? +e.target.value : null }).then(renderDetail);
-  if (e.target.id === "fmode") save({ failure_mode: e.target.value });
+});
+document.querySelector(".views").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b) { view = b.dataset.view; render(); } });
+$("v-group").addEventListener("click", e => {
+  const mb = e.target.closest("[data-mode]"); if (mb) { toggleMode(mb); return; }
+  const gf = e.target.closest("[data-gf]"); if (gf) { gfilter = gf.dataset.gf; remember(); renderGroup(); return; }
+  const del = e.target.closest("[data-del]"); if (del) { const m = modes.find(x => x.id === del.dataset.del); if (m && confirm(`Delete "${m.name}"? Its tags come off every note. The notes stay.`)) putModes(modes.filter(x => x.id !== m.id)); return; }
+  const oq = e.target.closest("[data-openq]"); if (oq) { view = "review"; $("filter").value = "all"; render(); pick(oq.dataset.run, oq.dataset.openq); }
+});
+$("v-group").addEventListener("change", e => {
+  const ed = e.target.closest("[data-edit]"); if (!ed) return; const id = ed.closest(".mode").dataset.id;
+  const v = ed.value.trim(); if (ed.dataset.edit === "name" && !v) { renderGroup(); return; }
+  putModes(modes.map(m => m.id === id ? { ...m, [ed.dataset.edit]: v } : m));
+});
+$("addmode").addEventListener("submit", e => {
+  e.preventDefault(); const name = $("mname").value.trim(); if (!name) return;
+  if (modes.some(m => m.name.toLowerCase() === name.toLowerCase())) { status(`"${name}" is already a failure mode.`); return; }
+  putModes([...modes, { id: slug(name), name, definition: $("mdef").value.trim() }]).then(() => { $("mname").value = ""; $("mdef").value = ""; });
 });
 let timer;
 $("detail").addEventListener("input", e => { if (e.target.id === "fnote") { clearTimeout(timer); const v = e.target.value; timer = setTimeout(() => save({ note: v }), 700); } });
 document.addEventListener("keydown", e => {
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return;
+  if (view !== "review") return;
   if (e.key === "j") go(1); else if (e.key === "k") go(-1);
   else if (["1", "2", "3"].includes(e.key) && cur.q) save({ verdict: ["pass", "partial", "fail"][+e.key - 1] }).then(renderDetail);
 });

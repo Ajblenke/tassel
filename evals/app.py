@@ -4,7 +4,7 @@ Standard library only. It listens on 127.0.0.1 only and reads the run files on e
 so a new run shows up on reload. See "The local app" in evals/README.md for the API.
 
     python -m evals.app [--port 8305] [--runs evals/runs] [--annotations evals/annotations.json]
-                        [--cert FILE --key FILE]
+                        [--modes evals/failure-modes.json] [--cert FILE --key FILE]
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ from urllib.parse import unquote, urlsplit
 HERE = Path(__file__).resolve().parent
 DEFAULT_RUNS = HERE / "runs"
 DEFAULT_ANNOTATIONS = HERE / "annotations.json"
+DEFAULT_MODES = HERE / "failure-modes.json"
 DASHBOARD = HERE / "dashboard" / "index.html"
 DEFAULT_DOCS = HERE.parent / "data" / "synthetic"
 # Course files only: a semester folder such as fall-2026, never manifest.json (the answer key) or README.md.
@@ -37,7 +38,12 @@ DEFAULT_PORT = 8305
 
 SAFE_ID = re.compile(r"^[A-Za-z0-9_.-]+$")
 VERDICTS = ("pass", "partial", "fail", "")
-ANNOTATION_FIELDS = ("verdict", "failure_step", "failure_mode", "note")
+ANNOTATION_FIELDS = ("verdict", "failure_step", "note", "modes")
+# Dropped on 2026-12-05: failure modes now come from grouping the notes, not from a fixed list.
+# A page opened before that still sends it, so it is accepted and thrown away.
+LEGACY_FIELDS = ("failure_mode",)
+MODE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,47}$")
+MAX_MODES = 100
 MAX_BODY = 64 * 1024
 
 
@@ -131,10 +137,10 @@ def load_doc(docs_dir: Path, rel: str) -> dict:
     return {"path": rel, "text": path.read_text(encoding="utf-8", errors="replace")}
 
 
-def validate_annotation(body: object) -> dict:
+def validate_annotation(body: object, known_modes: set[str] = frozenset()) -> dict:
     if not isinstance(body, dict):
         raise ApiError(HTTPStatus.BAD_REQUEST, "body must be a JSON object")
-    extra = set(body) - set(ANNOTATION_FIELDS)
+    extra = set(body) - set(ANNOTATION_FIELDS) - set(LEGACY_FIELDS)
     if extra:
         raise ApiError(HTTPStatus.BAD_REQUEST, f"unknown fields: {', '.join(sorted(extra))}")
     if "verdict" not in body:
@@ -145,16 +151,51 @@ def validate_annotation(body: object) -> dict:
     step = body.get("failure_step")
     if step is not None and (isinstance(step, bool) or not isinstance(step, int) or step < 1):
         raise ApiError(HTTPStatus.BAD_REQUEST, "failure_step must be a step number (1 or more) or null")
-    for field in ("failure_mode", "note"):
-        if not isinstance(body.get(field, ""), str):
-            raise ApiError(HTTPStatus.BAD_REQUEST, f"{field} must be a string")
+    if not isinstance(body.get("note", ""), str):
+        raise ApiError(HTTPStatus.BAD_REQUEST, "note must be a string")
+    modes = body.get("modes", [])
+    if not isinstance(modes, list) or not all(isinstance(m, str) and m in known_modes for m in modes):
+        raise ApiError(HTTPStatus.BAD_REQUEST, "modes must be a list of failure mode IDs from /api/modes")
     return {
         "verdict": verdict,
         "failure_step": step,
-        "failure_mode": body.get("failure_mode", ""),
         "note": body.get("note", ""),
+        "modes": sorted(set(modes)),
         "at": datetime.now().isoformat(timespec="seconds"),
     }
+
+
+def load_modes(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, list):
+        raise ValueError(f"{path} does not hold a JSON list")
+    return data
+
+
+def validate_modes(body: object) -> list[dict]:
+    """The whole list of failure modes: [{"id", "name", "definition"}], in the order the reviewer keeps them."""
+    if not isinstance(body, list) or len(body) > MAX_MODES:
+        raise ApiError(HTTPStatus.BAD_REQUEST, f"body must be a JSON list of at most {MAX_MODES} failure modes")
+    out, ids, names = [], set(), set()
+    for mode in body:
+        if not isinstance(mode, dict) or set(mode) - {"id", "name", "definition"}:
+            raise ApiError(HTTPStatus.BAD_REQUEST, 'each failure mode is {"id", "name", "definition"}')
+        mode_id, name, definition = mode.get("id"), mode.get("name"), mode.get("definition", "")
+        if not isinstance(mode_id, str) or not MODE_ID.match(mode_id):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "a failure mode id is a slug: a-z, 0-9 and -, 48 characters at most")
+        if not isinstance(name, str) or not name.strip() or len(name) > 80:
+            raise ApiError(HTTPStatus.BAD_REQUEST, "a failure mode needs a name of 80 characters at most")
+        if not isinstance(definition, str) or len(definition) > 1000:
+            raise ApiError(HTTPStatus.BAD_REQUEST, "a definition is a string of 1000 characters at most")
+        if mode_id in ids or name.strip().lower() in names:
+            raise ApiError(HTTPStatus.BAD_REQUEST, f"two failure modes share the id or name of {name!r}")
+        ids.add(mode_id)
+        names.add(name.strip().lower())
+        out.append({"id": mode_id, "name": name.strip(), "definition": definition.strip()})
+    return out
 
 
 def write_json_atomic(path: Path, data: object) -> None:
@@ -179,8 +220,10 @@ class EvalServer(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self, port: int, runs_dir: Path, annotations_path: Path,
-                 dashboard: Path = DASHBOARD, quiet: bool = False, docs_dir: Path = DEFAULT_DOCS):
+                 dashboard: Path = DASHBOARD, quiet: bool = False, docs_dir: Path = DEFAULT_DOCS,
+                 modes_path: Path = DEFAULT_MODES):
         self.runs_dir = Path(runs_dir)
+        self.modes_path = Path(modes_path)
         self.docs_dir = Path(docs_dir)
         self.annotations_path = Path(annotations_path)
         self.dashboard = Path(dashboard)
@@ -257,6 +300,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(load_run(self.server.runs_dir, parts[2]))
         elif parts == ["api", "annotations"]:
             self.send_json(load_annotations(self.server.annotations_path))
+        elif parts == ["api", "modes"]:
+            self.send_json(load_modes(self.server.modes_path))
         elif len(parts) > 2 and parts[:2] == ["api", "docs"]:
             self.send_json(load_doc(self.server.docs_dir, "/".join(parts[2:])))
         else:
@@ -264,6 +309,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def put(self) -> None:
         parts = self.path_parts()
+        if parts == ["api", "modes"]:
+            self.put_modes()
+            return
         if len(parts) != 4 or parts[:2] != ["api", "annotations"]:
             raise ApiError(HTTPStatus.NOT_FOUND, "not found")
         run_id = safe_id(parts[2], "run id")
@@ -271,12 +319,30 @@ class Handler(BaseHTTPRequestHandler):
         run = load_run(self.server.runs_dir, run_id)
         if not any(str(r.get("id")) == question_id for r in run.get("results") or []):
             raise ApiError(HTTPStatus.NOT_FOUND, f"no question {question_id} in run {run_id}")
-        annotation = validate_annotation(self.read_json_body())
+        body = self.read_json_body()
         with self.server.lock:
+            known = {m["id"] for m in load_modes(self.server.modes_path)}
+            annotation = validate_annotation(body, known)
             annotations = load_annotations(self.server.annotations_path)
             annotations[annotation_key(run_id, question_id)] = annotation
             write_json_atomic(self.server.annotations_path, annotations)
         self.send_json(annotation)
+
+    def put_modes(self) -> None:
+        """Replace the list of failure modes. A mode that is gone is taken off every annotation too."""
+        modes = validate_modes(self.read_json_body())
+        keep = {m["id"] for m in modes}
+        with self.server.lock:
+            annotations = load_annotations(self.server.annotations_path)
+            changed = False
+            for annotation in annotations.values():
+                if isinstance(annotation, dict) and any(m not in keep for m in annotation.get("modes") or []):
+                    annotation["modes"] = [m for m in annotation["modes"] if m in keep]
+                    changed = True
+            write_json_atomic(self.server.modes_path, modes)
+            if changed:
+                write_json_atomic(self.server.annotations_path, annotations)
+        self.send_json(modes)
 
     def read_json_body(self) -> object:
         try:
@@ -297,6 +363,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--runs", type=Path, default=DEFAULT_RUNS)
     parser.add_argument("--annotations", type=Path, default=DEFAULT_ANNOTATIONS)
+    parser.add_argument("--modes", type=Path, default=DEFAULT_MODES, help="the failure modes you grouped the notes into")
     parser.add_argument("--docs", type=Path, default=DEFAULT_DOCS, help="the course files the gold questions refer to")
     parser.add_argument("--cert", type=Path, help="TLS certificate (PEM), to serve over HTTPS")
     parser.add_argument("--key", type=Path, help="TLS private key (PEM), with --cert")
@@ -304,7 +371,7 @@ def main(argv: list[str] | None = None) -> None:
     if bool(args.cert) != bool(args.key):
         parser.error("--cert and --key go together")
 
-    server = EvalServer(args.port, args.runs, args.annotations, docs_dir=args.docs)
+    server = EvalServer(args.port, args.runs, args.annotations, docs_dir=args.docs, modes_path=args.modes)
     scheme = "http"
     if args.cert:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
