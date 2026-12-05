@@ -13,7 +13,7 @@ import json
 from collections.abc import Callable
 from typing import Any
 
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage, RemoveMessage, ToolMessage
 
 MAX_TRACE_CHARS = 200
 MAX_STEP_CHARS = 4000
@@ -47,6 +47,28 @@ def _tokens(message: AIMessage) -> dict[str, int]:
     }
 
 
+def only_new_messages(update: dict[str, Any], seen: set[str]) -> dict[str, Any]:
+    """The update without messages already reported, so each message is traced once.
+
+    When LangChain answers an unreadable tool call, the model node rewrites the whole history:
+    a "remove all" marker, then every message again. Messages are matched by ID; one without an ID is kept.
+    """
+    out: dict[str, Any] = {}
+    for node, change in update.items():
+        messages = change.get("messages") if isinstance(change, dict) else None
+        if isinstance(messages, list):
+            fresh = []
+            for message in messages:
+                if isinstance(message, RemoveMessage) or (message.id is not None and message.id in seen):
+                    continue
+                if message.id is not None:
+                    seen.add(message.id)
+                fresh.append(message)
+            change = {**change, "messages": fresh}
+        out[node] = change
+    return out
+
+
 def trace_steps(namespace: tuple[str, ...], update: dict[str, Any], names: dict[tuple[str, ...], str]) -> list[dict[str, Any]]:
     """Steps for one streamed update, without `n`: a "model" step per model reply, a "tool" step per tool result.
 
@@ -70,6 +92,12 @@ def trace_steps(namespace: tuple[str, ...], update: dict[str, Any], names: dict[
                     "text": message.text[:MAX_STEP_CHARS],
                     "tool_calls": [{"name": call["name"], "args": call["args"]} for call in message.tool_calls],
                 })
+                if message.invalid_tool_calls:
+                    # Calls whose arguments couldn't be parsed; the agent loop doesn't run them.
+                    steps[-1]["invalid_tool_calls"] = [
+                        {"name": call.get("name"), "error": call.get("error"), "args": str(call.get("args") or "")[:MAX_STEP_CHARS]}
+                        for call in message.invalid_tool_calls
+                    ]
             elif isinstance(message, ToolMessage) and node == "tools":
                 steps.append({
                     "agent": names.get(namespace, "main"),
@@ -89,6 +117,10 @@ def trace_lines(namespace: tuple[str, ...], update: dict[str, Any], names: dict[
         if not isinstance(messages, list):
             continue
         for message in messages:
+            if isinstance(message, AIMessage) and message.invalid_tool_calls:
+                agent = _agent_of(message, namespace, names)
+                for call in message.invalid_tool_calls:
+                    lines.append(f"[{agent}] UNREADABLE CALL {call.get('name')}: {_short(str(call.get('error') or ''))}")
             if isinstance(message, AIMessage) and message.tool_calls:
                 agent = _agent_of(message, namespace, names)
                 names[namespace] = agent
@@ -122,6 +154,7 @@ def run_turn(
     """
     final: dict[str, Any] = {}
     names: dict[tuple[str, ...], str] = {}
+    seen: set[str] = set()
     count = 0
     for namespace, mode, chunk in agent.stream(
         {"messages": [{"role": "user", "content": text}]},
@@ -134,6 +167,7 @@ def run_turn(
             if namespace == ():
                 final = chunk
         elif isinstance(chunk, dict):
+            chunk = only_new_messages(chunk, seen)
             if steps is not None:
                 for step in trace_steps(namespace, chunk, names):
                     count += 1

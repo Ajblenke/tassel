@@ -104,3 +104,24 @@ def test_a_model_step_carries_its_model_and_tokens(sandbox):
     assert (step["agent"], step["model"], step["text"], step["tool_calls"]) == ("main", "fake-model", "HW3 covers ReAct.", [])
     assert step["tokens"] == {"input_tokens": 300, "cached_input_tokens": 200, "output_tokens": 40,
                               "reasoning_tokens": 30, "total_tokens": 340}
+
+
+def test_an_unreadable_call_shows_in_the_trace_and_the_steps(sandbox):
+    from langchain_core.messages import AIMessage
+
+    bad = AIMessage(content="", invalid_tool_calls=[{"type": "invalid_tool_call", "name": "MaterialExtracts",
+                                                     "args": "{", "id": "bad-1", "error": "Unterminated string"}])
+    lines, steps = [], []
+    materials = sandbox / SEMESTER / CLASS / "materials"
+    materials.mkdir(exist_ok=True)
+    reader = build_reader(sandbox, SEMESTER, model=ScriptedChatModel(
+        replies=[bad, tool_call("MaterialExtracts", summary="HW3 covers ReAct.", extracts=[])]))
+    agent = build_main_agent(ScriptedChatModel(replies=[delegate(READER_NAME, "hw3?")]), sandbox, SEMESTER, subagents=[reader])
+    context = Context("s1", CLASS)
+    run_turn(agent, "hw3?", context=context, config={"configurable": {"thread_id": thread_id_for(context, SEMESTER)}},
+             trace=lines.append, steps=steps.append)
+    assert "[reader] UNREADABLE CALL MaterialExtracts: Unterminated string" in lines
+    assert lines.index("[reader] UNREADABLE CALL MaterialExtracts: Unterminated string") < next(
+        i for i, line in enumerate(lines) if line.startswith("[reader] calls MaterialExtracts"))
+    (step,) = [s for s in steps if s.get("invalid_tool_calls")]
+    assert step["agent"] == "reader" and step["invalid_tool_calls"][0]["error"] == "Unterminated string"
