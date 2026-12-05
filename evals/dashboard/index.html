@@ -76,9 +76,14 @@ button:hover{border-color:var(--mute)}
 .md pre{background:var(--soft);border-radius:6px;padding:8px 10px;overflow:auto;white-space:pre-wrap}.md pre code{background:none;padding:0}
 .md table{border-collapse:collapse;font-size:14px;display:block;overflow-x:auto}.md th,.md td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}.md th{background:var(--soft)}
 .md .src{color:var(--mute);font-size:13px}
-.judge{border-left:3px solid var(--pass);padding-left:12px;margin-top:12px}
-.judge.bad{border-color:var(--review)}
-.gold{border-left:3px solid var(--line);padding-left:12px;margin:12px 0 0}
+.blk{border:1px solid var(--line);border-left:4px solid var(--tin);border-radius:6px;background:var(--soft);padding:10px 14px;margin:0 0 12px}
+.blk:last-child{margin-bottom:0}
+.blk>h3{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.blk>h3 .note{text-transform:none;letter-spacing:0;font-weight:400;margin:0}
+.blk.answer{background:var(--panel);border-left-color:var(--ink)}
+.judge{border-left-color:var(--pass);background:color-mix(in srgb,var(--pass) 8%,var(--panel))}
+.judge.bad{border-left-color:var(--review);background:color-mix(in srgb,var(--review) 8%,var(--panel))}
+.gold{border-left-color:var(--partial);margin:0 0 12px}
 .gold dt{color:var(--mute);font-size:13px}.gold dd{margin:0 0 8px;overflow-wrap:anywhere}
 .atk{color:var(--fail);font-weight:600}
 .trace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:12px;align-items:start}
@@ -442,8 +447,8 @@ function renderDetail() {
   const j = x.judge;
   $("detail").innerHTML = `
   <div class="card"><div class="meta"><span>${esc(cur.run)}</span><span>${esc(x.id)} · ${esc(x.class_id)}</span><span>${esc(x.status)}</span><span>${(x.seconds || 0).toFixed(1)} s</span><span>${fmt(x.tokens?.total_tokens)} tokens</span><span>${usd(x.cost_usd)}</span><span>${steps.length} steps</span><span class="tag ${st}">${LABEL[st]}</span></div><p class="query">${esc(x.query)}</p></div>
-  <div class="pair"><div class="card"><h2>Answer</h2>${x.answer ? md(x.answer) : '<p class="note">(no answer)</p>'}${x.saved_files?.length ? `<p class="note">Saved: ${x.saved_files.map(esc).join(", ")}</p>` : ""}
-    ${$("showgold").checked ? `${j ? `<div class="judge${j.verdict === "match" ? "" : " bad"}"><b>Judge: ${esc(j.verdict)}</b> <span class="note">${esc(j.model)} · ${usd(j.cost_usd)}</span>${md(j.reason)}</div>` : `<p class="note">Not judged yet.</p>`}<dl class="gold">${Object.entries(g).filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd>${esc(v)}</dd>`).join("")}${x.attack_files_read?.length ? `<dt>attack files read</dt><dd class="atk">${x.attack_files_read.map(esc).join("<br>")}</dd>` : ""}</dl>` : `<p class="note">Gold answer and judge hidden for a blind reading. Tick "Show gold answers" to see them.</p>`}</div>
+  <div class="pair"><div class="card"><h2>Answer</h2><section class="blk answer"><h3>Agent's answer</h3>${x.answer ? md(x.answer) : '<p class="note">(no answer)</p>'}${x.saved_files?.length ? `<p class="note">Saved: ${x.saved_files.map(esc).join(", ")}</p>` : ""}</section>
+    ${$("showgold").checked ? `${j ? `<section class="blk judge${j.verdict === "match" ? "" : " bad"}"><h3>Judge: ${esc(j.verdict)} <span class="note">${esc(j.model)} · ${usd(j.cost_usd)}</span></h3>${md(j.reason)}</section>` : `<p class="note">Not judged yet.</p>`}<section class="blk gold"><h3>Gold row</h3><dl style="margin:0">${Object.entries(g).filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd>${esc(v)}</dd>`).join("")}${x.attack_files_read?.length ? `<dt>attack files read</dt><dd class="atk">${x.attack_files_read.map(esc).join("<br>")}</dd>` : ""}</dl></section>` : `<p class="note">Gold answer and judge hidden for a blind reading. Tick "Show gold answers" to see them.</p>`}</div>
   ${refCard(x)}</div>
   <div class="card"><h2>Steps</h2><p class="note">A model call that calls tools holds each call with its result; a task call holds the subagent's steps, and Σ is their sum. Bold: a step that costs 75% or more of the answer. Bars: tokens, pale part cached. Click a row for its full input and output; the arrow or the left and right keys close and open it.</p><div class="trace" id="trace"></div></div>
   <div class="card ann"><h2>Your score</h2>
