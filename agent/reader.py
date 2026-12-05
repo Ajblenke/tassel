@@ -22,8 +22,10 @@ from typing import Any, Literal
 
 from deepagents import FilesystemPermission, SubAgent
 from deepagents.middleware.filesystem import FilesystemMiddleware
+from langchain.agents.middleware import AgentMiddleware, hook_config
 from langchain.agents.structured_output import ToolStrategy
 from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from agent.folders import MATERIALS, RUNTIME_PRIVATE, SKILLS_READ_ONLY
@@ -135,6 +137,53 @@ def extracts_schema(sandbox: Path, semester: str) -> type[MaterialExtracts]:
     return CheckedExtracts
 
 
+# How many times the reader is sent back when it stops without its extracts.
+MAX_REPLY_RETRIES = 2
+RETRY_NOTE = "Your last reply did not return your extracts."
+NO_EXTRACTS = (
+    "The reader could not return its extracts this time: its replies were empty or could not be read. "
+    "Tell the student you couldn't check the course files just now, and suggest asking again. "
+    "Don't say the information isn't in the files."
+)
+
+
+class ReplyWithExtracts(AgentMiddleware):
+    """Sends the reader back when it stops without calling MaterialExtracts.
+
+    LangChain ends an agent's turn when a reply has no readable tool call. That happens when the model
+    sends nothing, or a MaterialExtracts call whose arguments can't be parsed (`invalid_tool_calls`).
+    The main agent then got an empty result and told the student the files had no answer, though
+    the reader had read them (gold run of 2026-12-04: D02, D05, L02).
+    So the reader is sent back up to MAX_REPLY_RETRIES times. LangChain shows it the parse error,
+    and this adds a note saying what to do. If it still returns nothing, the main agent gets
+    NO_EXTRACTS, so it says it couldn't check, not that the answer isn't there.
+    """
+
+    @hook_config(can_jump_to=["model"])
+    def after_model(self, state: Any, runtime: Any) -> dict[str, Any] | None:
+        messages = state["messages"]
+        last = messages[-1] if messages else None
+        if state.get("structured_response") is not None or not isinstance(last, AIMessage) or last.tool_calls:
+            return None
+        tries = sum(isinstance(m, HumanMessage) and m.text.startswith(RETRY_NOTE) for m in messages)
+        if tries >= MAX_REPLY_RETRIES:
+            return {"messages": [AIMessage(content=NO_EXTRACTS, name=READER_NAME)]}
+        if last.invalid_tool_calls:
+            bad = last.invalid_tool_calls[0]
+            why = f" Your {bad.get('name') or 'tool'} call could not be read: {bad.get('error') or 'its arguments are not valid JSON'}."
+        else:
+            why = " It had no tool call."
+        note = (
+            f"{RETRY_NOTE}{why} Reply now by calling {MaterialExtracts.__name__} with your summary and extracts. "
+            "If the files don't answer the task, say so in the summary."
+        )
+        return {"messages": [HumanMessage(content=note)], "jump_to": "model"}
+
+    @hook_config(can_jump_to=["model"])
+    async def aafter_model(self, state: Any, runtime: Any) -> dict[str, Any] | None:
+        return self.after_model(state, runtime)
+
+
 def reader_permissions(semester: str) -> list[FilesystemPermission]:
     """Static path rules: read only the class materials folders. First match wins."""
     return [
@@ -168,6 +217,7 @@ def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
                 backend=build_backend(sandbox), tools=["ls", "read_file", "glob", "grep"], permissions=permissions
             ),
             ToolGate(READER_NAME, semester),
+            ReplyWithExtracts(),
         ],
         "response_format": ToolStrategy(extracts_schema(sandbox, semester)),
     }

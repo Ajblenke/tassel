@@ -103,3 +103,61 @@ def test_main_agent_cannot_see_uploads(uploads, reply):
         assert not any("hw3" in text for text in results)
     else:
         assert any("denied" in text.lower() for text in results)
+
+
+# --- the reader stops without its extracts (gold run of 2026-12-04: D02, D05, L02) ---
+
+
+def unreadable_extracts():
+    """A MaterialExtracts call whose arguments aren't valid JSON, as LangChain records it."""
+    from langchain_core.messages import AIMessage
+
+    bad = {"type": "invalid_tool_call", "name": "MaterialExtracts", "args": '{"summary": "HW3', "id": "bad-1",
+           "error": "Unterminated string"}
+    return AIMessage(content="", invalid_tool_calls=[bad])
+
+
+def test_an_unreadable_extracts_call_sends_the_reader_back(uploads):
+    result, _, reader = run_reader(uploads, [unreadable_extracts(), extracts_reply()])
+    assert json.loads(task_results(result)[0])["summary"] == "Homework 3 covers ReAct."
+    retry = reader.calls[1]
+    # LangChain answers the bad call with its parse error, and the note says what to do next.
+    assert any("bad-1" == getattr(m, "tool_call_id", None) for m in retry)
+    assert "could not be read: Unterminated string" in retry[-1].text
+    assert "MaterialExtracts" in retry[-1].text
+
+
+def test_an_empty_reply_sends_the_reader_back(uploads):
+    from langchain_core.messages import AIMessage
+
+    result, _, reader = run_reader(uploads, [AIMessage(content=""), extracts_reply()])
+    assert json.loads(task_results(result)[0])["summary"] == "Homework 3 covers ReAct."
+    assert "It had no tool call." in reader.calls[1][-1].text
+
+
+def test_a_reader_that_never_replies_tells_the_main_agent_it_could_not_check(uploads):
+    from langchain_core.messages import AIMessage
+
+    from agent.reader import MAX_REPLY_RETRIES, NO_EXTRACTS
+
+    result, _, reader = run_reader(uploads, [AIMessage(content="") for _ in range(MAX_REPLY_RETRIES + 1)])
+    # Before the fix the main agent got "", and told the student the files had no answer.
+    assert task_results(result) == [NO_EXTRACTS]
+    assert len(reader.calls) == MAX_REPLY_RETRIES + 1
+
+
+def test_the_retry_also_works_when_the_agent_runs_async(uploads):
+    import asyncio
+
+    from langchain_core.messages import AIMessage
+
+    from agent.context import Context
+    from agent.main import build_main_agent, thread_id_for
+
+    main = ScriptedChatModel(replies=[delegate(READER_NAME, "What does hw3 cover?")])
+    reader = ScriptedChatModel(replies=[AIMessage(content=""), extracts_reply()])
+    agent = build_main_agent(main, uploads, SEMESTER, subagents=[build_reader(uploads, SEMESTER, model=reader)])
+    context = Context("s1", CLASS)
+    result = asyncio.run(agent.ainvoke({"messages": [{"role": "user", "content": "hw3?"}]}, context=context,
+                                       config={"configurable": {"thread_id": thread_id_for(context, SEMESTER)}}))
+    assert json.loads(task_results(result)[0])["summary"] == "Homework 3 covers ReAct."
