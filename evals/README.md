@@ -103,6 +103,13 @@ A failure mode belongs to the notes: renaming one keeps its tags, and deleting o
 
 `python -m evals.app` serves the dashboard at http://127.0.0.1:8305, reading `evals/runs/` on every request, so a new run shows up on reload.
 `--cert` and `--key` serve it over HTTPS instead.
+
+The steps of an answer show as a tree, after the Langfuse trace view.
+A model call that calls tools holds each call joined with its result, and a `task` call holds the subagent's steps, with their tokens and cost summed on the `task` row.
+A row whose own cost is 75% or more of the answer's cost is bold.
+Badges mark a tool result with the status error or denied, an empty tool result, and a model call with unreadable tool calls.
+Click a row to see its full input and output beside the tree.
+Calls have no IDs in the run file, so a result joins the oldest open call of the same name, and two `task` calls running at once can't be told apart.
 Any agent can use the same API with curl:
 
 | Method and path | Returns |
