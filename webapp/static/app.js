@@ -67,7 +67,7 @@ const classOf = id => (state.classes.find(c => c.class_id === id) || {});
 
 async function route() {
   state = await api("/api/state");
-  $("top-note").textContent = `${state.semester_label}${state.student_name ? " · " + state.student_name : ""}${state.has_key ? "" : " · no API key yet: the chat needs OPENAI_API_KEY in .env"}`;
+  $("top-note").textContent = `${state.semester_label}${state.student_name ? " · " + state.student_name : ""}${state.has_key ? "" : " · no API key yet: add it under Add classes"}`;
   const hash = location.hash.replace(/^#\/?/, "");
   const [view, id] = hash.split("/");
   for (const v of ["setup", "courses", "class"]) $("v-" + v).hidden = true;
@@ -86,8 +86,21 @@ function showSetup() {
   $("v-setup").hidden = false;
   $("sample-box").hidden = !(state.sample && !state.classes.length && !found.length);
   $("setup-back").hidden = !state.classes.length;
+  $("key-box").hidden = state.has_key;
   renderFound();
 }
+
+$("key-box").addEventListener("submit", async e => {
+  e.preventDefault();
+  const input = $("key-input"); const key = input.value.trim();
+  if (!key) return;
+  $("key-save").disabled = true;
+  try {
+    await api("/api/key", {method: "POST", json: {key}});
+    input.value = ""; toast("Key saved. The chat is ready.");
+    await route();
+  } catch (err) { toast(err.message); } finally { $("key-save").disabled = false; }
+});
 
 function log(text, kind = "") {
   const p = document.createElement("p"); p.className = kind; p.textContent = text; $("setup-log").append(p);
@@ -257,10 +270,34 @@ async function loadHistory() {
   box.scrollTop = box.scrollHeight;
 }
 
+// The answer layout in agent/prompts.py ends with a "Next steps" list and a "Sources:" line.
+// The list becomes buttons that send the option as the student's next message; the Sources line is set apart.
+function answerHtml(text) {
+  const box = document.createElement("div"); box.innerHTML = md(text);
+  for (const p of box.querySelectorAll(".md > p")) {
+    if (/^Sources?:/i.test(p.textContent.trim())) { p.classList.add("sources"); continue; }
+    if (!/^Next steps:?$/i.test(p.textContent.trim())) continue;
+    const list = p.nextElementSibling;
+    if (!list || !/^(OL|UL)$/.test(list.tagName)) continue;
+    const row = document.createElement("div"); row.className = "next-steps";
+    for (const li of list.children) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "next-step"; b.textContent = li.textContent; row.append(b);
+    }
+    list.replaceWith(row);
+  }
+  return box.innerHTML;
+}
+
+$("messages").addEventListener("click", e => {
+  const b = e.target.closest(".next-step");
+  if (!b || busy) return;
+  send(b.textContent);
+});
+
 function addMessage(role, text) {
   const box = $("messages"); box.querySelector(".empty-chat")?.remove();
   const div = document.createElement("div"); div.className = "msg " + role;
-  if (role === "assistant") div.innerHTML = md(text); else div.textContent = text;
+  if (role === "assistant") div.innerHTML = answerHtml(text); else div.textContent = text;
   box.append(div); box.scrollTop = box.scrollHeight;
   return div;
 }
@@ -300,7 +337,7 @@ async function send(text) {
           steps.append(li); count++; summary.textContent = `Working: ${count} step${count === 1 ? "" : "s"}`;
           $("messages").scrollTop = $("messages").scrollHeight;
         } else if (ev.type === "answer") {
-          bubble.querySelector(".answer").innerHTML = md(ev.text) + savedHtml(ev.saved);
+          bubble.querySelector(".answer").innerHTML = answerHtml(ev.text) + savedHtml(ev.saved);
           summary.classList.remove("working"); summary.textContent = `${count} step${count === 1 ? "" : "s"} · ${ev.tokens.toLocaleString()} tokens`;
           bubble.querySelector("details").open = false;
         } else if (ev.type === "note") {

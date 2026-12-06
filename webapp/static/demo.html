@@ -20,6 +20,14 @@
     <h1>Please upload your syllabus</h1>
     <p class="lead">Add one syllabus for each class, or your transcript, which lists all your classes at once. You can add both.
       Nothing is saved until you check what was found and press <b>Create classes</b>.</p>
+    <form class="key-box" id="key-box" hidden>
+      <h2>1. Add your OpenAI API key</h2>
+      <p class="note">The chat runs on your own key, and you pay for it. The key stays on this computer, in a file only you can read, and is never shown again.</p>
+      <div class="key-row">
+        <input type="password" id="key-input" placeholder="sk-..." autocomplete="off" spellcheck="false" aria-label="OpenAI API key">
+        <button type="submit" class="primary" id="key-save">Save key</button>
+      </div>
+    </form>
     <div class="sample-box" id="sample-box" hidden>
       <button type="button" class="primary big" id="setup-sample">Try it with synthetic data</button>
       <p class="note">Fills the app with five made-up classes and their files, so you can try the chat, the checkboxes and uploads. A few files are planted attacks, to show the defenses.</p>

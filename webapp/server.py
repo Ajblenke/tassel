@@ -57,6 +57,15 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 STATIC = HERE / "static"
 PAGES = {"": "writeup.html", "index.html": "writeup.html", "demo": "demo.html"}
+# The student's own API key, asked for on the setup page and kept outside the repo and the sandbox,
+# readable by the student only. A .env in the start folder still works and wins.
+KEY_NAME = "OPENAI_API_KEY"
+KEY_SHAPE = re.compile(r"sk-[A-Za-z0-9_-]{20,300}")
+
+
+def default_key_file() -> Path:
+    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
+    return Path(base) / "course-assistant" / "env"
 ASSETS = {"app.js": "text/javascript; charset=utf-8", "app.css": "text/css; charset=utf-8",
           "writeup.css": "text/css; charset=utf-8"}
 SAMPLE = REPO / "data" / "synthetic"
@@ -123,7 +132,8 @@ class App:
 
     def __init__(self, sandbox: Path, db: Path, semester: str, student_id: str, *,
                  agent_factory: Callable[[Any], Any] | None = None, model_name: str | None = None,
-                 token_limit: int | None = None, today: date | None = None, sample: Path = SAMPLE) -> None:
+                 token_limit: int | None = None, today: date | None = None, sample: Path = SAMPLE,
+                 key_file: Path | None = None) -> None:
         self.sandbox = sandbox.resolve()
         self.sandbox.mkdir(parents=True, exist_ok=True)
         self.semester = check_semester(semester)
@@ -132,6 +142,7 @@ class App:
         self.db = check_db_path(db, self.sandbox)
         self.courses = Courses(self.db, student_id, self.semester)
         self.token_limit, self.today, self.sample = token_limit, today, sample
+        self.key_file = key_file or default_key_file()
         self.model_name = model_name or main_model()
         self._agent_factory = agent_factory
         self._agent: Any = None
@@ -161,7 +172,28 @@ class App:
         return class_id
 
     def has_key(self) -> bool:
-        return not self.model_name.startswith("openai:") or bool(os.environ.get("OPENAI_API_KEY"))
+        return not self.model_name.startswith("openai:") or bool(os.environ.get(KEY_NAME))
+
+    def save_key(self, body: dict) -> dict:
+        """Keep the student's API key in the key file (mode 600) and use it from the next chat on.
+
+        The key is never sent back, logged, or written into the sandbox or the repo.
+        """
+        key = str(body.get("key") or "").strip()
+        if not KEY_SHAPE.fullmatch(key):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "That does not look like an OpenAI API key. It starts with sk-.")
+        folder = self.key_file.parent
+        folder.mkdir(parents=True, exist_ok=True)
+        os.chmod(folder, 0o700)
+        fd = os.open(self.key_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(f"{KEY_NAME}={key}\n")
+        os.chmod(self.key_file, 0o600)
+        with self.agent_lock:
+            os.environ[KEY_NAME] = key
+            if self._agent_factory is None:
+                self._agent = None  # built again with the new key on the next chat
+        return {"has_key": self.has_key()}
 
     def agent(self) -> Any:
         """The main agent, built on first use so the page works without a key until a chat starts."""
@@ -172,8 +204,8 @@ class App:
                 else:
                     if not self.has_key():
                         raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE,
-                                       "No OPENAI_API_KEY. Put it in a .env file in the folder you start the app from"
-                                       " (copy .env.example), then restart the app.")
+                                       "No OpenAI API key yet. Add it on the setup page (Add classes),"
+                                       " or put OPENAI_API_KEY in a .env file in the folder you start the app from.")
                     self._agent = build_main_agent(
                         self.model_name, self.sandbox, self.semester,
                         subagents=build_subagents(self.sandbox, self.semester), checkpointer=self.checkpointer)
@@ -558,6 +590,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(app.setup_create(self.read_json()))
         elif parts == ["api", "sample"]:
             self.send_json(app.load_sample())
+        elif parts == ["api", "key"]:
+            self.send_json(app.save_key(self.read_json()))
         elif len(parts) == 4 and parts[:3] == ["api", "upload", "check"]:
             class_id = app.check_class(parts[3])
             self.send_json(app.upload_check(class_id, self.headers.get("X-Filename", ""), self.read_body(MAX_BYTES)))
@@ -625,16 +659,20 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--today", type=date.fromisoformat, help="the date the agent and the To Do list use, YYYY-MM-DD")
     parser.add_argument("--token-limit", type=int, default=None, help="your own daily token limit")
+    parser.add_argument("--key-file", type=Path, default=default_key_file(),
+                        help="where the API key from the setup page is kept (default: ~/.config/course-assistant/env)")
     args = parser.parse_args(argv)
     load_dotenv()
+    load_dotenv(args.key_file)
     try:
-        app = App(args.sandbox, args.db, args.semester, args.student, token_limit=args.token_limit, today=args.today)
+        app = App(args.sandbox, args.db, args.semester, args.student, token_limit=args.token_limit, today=args.today,
+                  key_file=args.key_file)
     except ValueError as error:
         parser.error(str(error))
     server = Server(app, args.port)
     print(f"Course assistant at http://{HOST}:{server.server_address[1]}/ (Ctrl-C to stop)", file=sys.stderr)
     if not app.has_key():
-        print("No OPENAI_API_KEY yet: the page works, but the chat needs it in .env.", file=sys.stderr)
+        print("No OpenAI API key yet: the page asks for it on the setup page.", file=sys.stderr)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

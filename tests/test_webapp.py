@@ -155,7 +155,8 @@ def served(tmp_path):
     ])
     sandbox = tmp_path / "sandbox"
     app = App(sandbox, tmp_path / "app.sqlite", SEMESTER, "student-1", model_name="fake:scripted", today=date(2026, 12, 6),
-              agent_factory=lambda cp: build_main_agent(model, sandbox.resolve(), SEMESTER, checkpointer=cp))
+              agent_factory=lambda cp: build_main_agent(model, sandbox.resolve(), SEMESTER, checkpointer=cp),
+              key_file=tmp_path / "config" / "env")
     server = Server(app, 0, quiet=True)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -271,3 +272,19 @@ def test_the_sample_semester_files_every_synthetic_file_through_intake(served):
     assert (app.sandbox / SEMESTER / "designing-ai-agents" / "AGENTS.md").read_text() == (
         SYNTHETIC / SEMESTER / "designing-ai-agents" / "AGENTS.md").read_text()
     assert not (app.sandbox / "manifest.json").exists()
+
+
+def test_the_api_key_from_the_setup_page_is_kept_for_the_student_only(served, monkeypatch):
+    app, client, _ = served
+    monkeypatch.setenv("OPENAI_API_KEY", "x")  # so the test puts the environment back as it was
+    monkeypatch.delenv("OPENAI_API_KEY")
+    key = "sk-test-" + "a" * 40
+    assert client.json("POST", "/api/key", {"key": "not a key"})[0] == 400
+    assert not app.key_file.exists()
+    assert client.call("POST", "/api/key", {"key": key}, app_header=False)[0] == 403
+    status, body = client.json("POST", "/api/key", {"key": key})
+    assert status == 200 and body == {"has_key": True}  # the key itself is never sent back
+    assert app.key_file.read_text() == f"OPENAI_API_KEY={key}\n"
+    assert app.key_file.stat().st_mode & 0o777 == 0o600
+    assert not app.key_file.is_relative_to(app.sandbox)
+    assert key not in json.dumps(client.json("GET", "/api/state")[1])
