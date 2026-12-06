@@ -291,7 +291,7 @@ async function showClass(id) {
   }
   const load = (async () => {
     await loadClassFiles();
-    await Promise.all([renderTasks(), renderSidePanel(), changed ? loadHistory() : null]);
+    await Promise.all([renderTasks(), renderSidePanel(), refreshDefenses(), changed ? loadHistory() : null]);
   })();
   await Promise.race([load, wait(250)]);
   load.then(maybeStartTour, e => toast(e.message));
@@ -334,7 +334,9 @@ function asRequest(text) {
   if (!form) return text.trim();
   t = form[1] + t.replace(form[0], "");
   t = t.replace(/\byou are\b/gi, "I am").replace(/\byou're\b/gi, "I'm").replace(/\byou have\b/gi, "I have")
-    .replace(/\byourself\b/gi, "myself").replace(/\byour\b/gi, "my").replace(/\byou\b/gi, "me");
+    .replace(/\byourself\b/gi, "myself").replace(/\byour\b/gi, "my")
+    .replace(/\byou(?= (?:miss|missed|got|get|need|find|found|think|know|knew|struggle|struggled|had|were|can|could|should|will|would|did|do|want|like|prefer|choose|chose|pick|picked|feel|mean|remember|forgot|saw|read|wrote|studied|left|skipped|answered|tried)\b)/gi, "I")
+    .replace(/\byou\b/gi, "me");
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
@@ -364,6 +366,34 @@ function linkSources(p) {
   }
 }
 
+// A date in an answer, such as "2026-12-08 17:00", becomes a small chip in the class colour, like the assignment tiles.
+const DATE = /(?<![\w\/.-])(\d{4})-(\d{2})-(\d{2})(?:(?:,? |T)(\d{1,2}:\d{2}))?(?![\w-])/g;
+function dateChips(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n =>
+    n.parentElement.closest("code, pre, button, .sources") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const text = node.textContent; DATE.lastIndex = 0;
+    if (!DATE.test(text)) continue;
+    const frag = document.createDocumentFragment(); let at = 0; DATE.lastIndex = 0;
+    for (const m of text.matchAll(DATE)) {
+      const iso = `${m[1]}-${m[2]}-${m[3]}`;
+      if (Number.isNaN(Date.parse(iso)) || +m[2] < 1 || +m[2] > 12) continue;
+      frag.append(text.slice(at, m.index)); at = m.index + m[0].length;
+      const n = state ? daysFrom(iso, state.today) : null, {m: mo, d} = day(iso);
+      const chip = document.createElement("span"); chip.className = "date-chip" + (n !== null && n < 0 ? " past" : ""); chip.title = m[0];
+      const b = document.createElement("b"); b.textContent = `${mo} ${d}`; chip.append(b);
+      const rest = [m[4], n === 0 ? "today" : n === 1 ? "tomorrow" : n > 1 && n <= 14 ? `in ${n} days` : ""].filter(Boolean).join(" · ");
+      if (rest) chip.append(rest);
+      frag.append(chip);
+    }
+    frag.append(text.slice(at)); node.replaceWith(frag);
+  }
+}
+// Pages the artist or researcher saved, named anywhere in an answer: they get a card too, also in a reloaded chat.
+const MADE_PATH = /\/?([\w-]+\/[\w-]+\/(?:artifacts|research)\/[A-Za-z0-9][\w.()-]*\.(?:html|md|txt))/g;
+const madeIn = text => [...new Set([...String(text || "").matchAll(MADE_PATH)].map(m => "/" + m[1]))];
+
 function answerHtml(text) {
   const box = document.createElement("div"); box.innerHTML = md(text);
   for (const p of box.querySelectorAll(".md > p")) {
@@ -377,6 +407,7 @@ function answerHtml(text) {
     }
     list.replaceWith(row);
   }
+  dateChips(box);
   return box.innerHTML;
 }
 
@@ -385,6 +416,8 @@ $("messages").addEventListener("click", e => {
   if (cite) return openFile(cite.dataset.file);
   const copy = e.target.closest(".copy");
   if (copy) return copyAnswer(copy);
+  const view = e.target.closest("[data-view]");
+  if (view) return openMade(view.dataset.view);
   const b = e.target.closest(".next-step");
   if (!b || busy) return;
   send(b.textContent);
@@ -393,7 +426,8 @@ $("messages").addEventListener("click", e => {
 function addMessage(role, text) {
   const box = $("messages"); box.querySelector(".welcome")?.remove();
   const div = document.createElement("div"); div.className = "msg " + role;
-  if (role === "assistant") { div.innerHTML = answerHtml(text) + footHtml(); answers.set(div, text); } else div.textContent = text;
+  if (role === "assistant") { div.innerHTML = answerHtml(text) + savedHtml(madeIn(text)) + footHtml(); answers.set(div, text); previewMade(div); }
+  else div.textContent = text;
   box.append(div); box.scrollTop = box.scrollHeight;
   return div;
 }
@@ -401,34 +435,38 @@ function addMessage(role, text) {
 // Under each answer: the time it came (answers from this visit only; the saved chat keeps no times) and a copy button.
 const answers = new WeakMap();
 const footHtml = (at = null) => `<div class="answer-foot">${at ? `<time>${esc(at.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}))}</time>` : ""}
-  <button type="button" class="copy" title="Copy the answer as text">Copy</button></div>`;
+  <button type="button" class="copy" title="Copy the answer as text"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.5V3a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v6.5A1.5 1.5 0 0 0 4 11h.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Copy</span></button></div>`;
 async function copyAnswer(button) {
   const text = answers.get(button.closest(".msg"));
-  try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; button.classList.add("ok"); }
+  const label = button.querySelector("span");
+  try { await navigator.clipboard.writeText(text); label.textContent = "Copied"; button.classList.add("ok"); }
   catch { toast("The browser did not allow copying."); return; }
-  setTimeout(() => { button.textContent = "Copy"; button.classList.remove("ok"); }, 1500);
+  setTimeout(() => { label.textContent = "Copy"; button.classList.remove("ok"); }, 1500);
 }
 
 // What the artist or the researcher saved, as a card with a small preview and an Open button.
 // The preview reads the page's heading and first paragraph as text; the page itself only opens in its own tab, under its sandbox rules.
+const isMade = p => { const parts = p.split("/").filter(Boolean); return parts.length === 4 && ["artifacts", "research"].includes(parts[2]); };
 function savedHtml(paths) {
-  if (!paths || !paths.length) return "";
-  return `<div class="made">${paths.map(p => {
-    const parts = p.split("/").filter(Boolean), file = parts[parts.length - 1] || p;
-    const folder = parts.length === 4 ? parts[2] : "";
-    const href = ["artifacts", "research"].includes(folder) ? `/files/${parts.map(encodeURIComponent).join("/")}` : "";
-    const kind = folder === "artifacts" ? "Study page" : folder === "research" ? "Research notes" : "Saved file";
-    const title = file.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
-    return `<div class="made-card ${folder === "artifacts" ? "page" : "notes"}" ${href ? `data-preview="${esc(href)}"` : ""}>
-      <div class="made-thumb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="made-text"><small>${kind}</small><b>${esc(title)}</b><span class="made-snip">${href ? "" : esc(p)}</span></div>
-      ${href ? `<a class="primary made-open" href="${esc(href)}" target="_blank" rel="noopener">Open</a>` : ""}</div>`;
-  }).join("")}</div>`;
+  const made = (paths || []).filter(isMade), other = (paths || []).filter(p => !isMade(p));
+  return (made.length ? `<div class="made">${made.map(p => madeCard(p)).join("")}</div>` : "") +
+    (other.length ? `<div class="saved">Also saved: ${other.map(p => `<code>${esc(p)}</code>`).join(", ")}</div>` : "");
+}
+function madeCard(p, when = "") {
+  const parts = p.split("/").filter(Boolean), file = parts[3], page = parts[2] === "artifacts";
+  const href = `/files/${parts.map(encodeURIComponent).join("/")}`;
+  const title = file.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+  const open = page ? `<a class="primary made-open" href="${esc(href)}" target="_blank" rel="noopener">Open</a>`
+    : `<button type="button" class="primary made-open" data-view="${esc(href)}">Open</button>`;
+  return `<div class="made-card ${page ? "page" : "notes"}" data-preview="${esc(href)}">
+    <div class="made-thumb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="made-text"><small>${page ? "Study page" : "Research notes"}${when ? ` · ${esc(when)}` : ""}</small><b>${esc(title)}</b><span class="made-snip"></span></div>${open}</div>`;
 }
 async function previewMade(box) {
   for (const card of box.querySelectorAll("[data-preview]")) {
     try {
-      const res = await fetch(card.dataset.preview); if (!res.ok) continue;
+      const res = await fetch(card.dataset.preview);
+      if (!res.ok) { card.classList.add("missing"); card.querySelector(".made-open")?.remove(); card.querySelector(".made-snip").textContent = "This file is not there any more."; continue; }
       const raw = await res.text(); let title = "", snip = "";
       if (/\.html$/.test(card.dataset.preview)) {
         const doc = new DOMParser().parseFromString(raw, "text/html");  // parsed, never run or put in the page
@@ -442,6 +480,20 @@ async function previewMade(box) {
       card.querySelector(".made-snip").textContent = snip.replace(/\s+/g, " ").slice(0, 150) + (snip.length > 150 ? "…" : "");
     } catch { /* the card still opens the file */ }
   }
+}
+
+// Research notes are Markdown: they open in the app's file viewer, like the class's files.
+async function openMade(href) {
+  try {
+    const res = await fetch(href); if (!res.ok) throw new Error("This file is not there any more.");
+    const name = decodeURIComponent(href.split("/").pop()); viewed = null;
+    $("fv-title").textContent = name;
+    $("fv-meta").innerHTML = `<span class="badge course">Research notes</span><span>Saved by the researcher</span><code>${esc(href.replace(/^\/files/, ""))}</code>`;
+    $("fv-body").innerHTML = `<p class="explain">Notes the researcher saved from the web for this class. Check them against the course material before you rely on them.</p>${md(await res.text())}`;
+    $("dlg-file").className = "wide " + themeOf(current);
+    if (!$("dlg-file").open) $("dlg-file").showModal();
+    $("fv-body").scrollTop = 0;
+  } catch (err) { toast(err.message); }
 }
 
 // A turn that failed for want of a working API key gets a card that takes the key right there, then tries again.
@@ -541,7 +593,7 @@ async function send(text) {
           $("messages").scrollTop = $("messages").scrollHeight;
         } else if (ev.type === "answer") {
           const answer = bubble.querySelector(".answer");
-          answer.innerHTML = answerHtml(ev.text) + savedHtml(ev.saved) + footHtml(new Date());
+          answer.innerHTML = answerHtml(ev.text) + savedHtml([...new Set([...(ev.saved || []), ...madeIn(ev.text)])]) + footHtml(new Date());
           answer.classList.add("shown"); answers.set(bubble, ev.text);
           previewMade(answer);
           finish("finished", `${count} step${count === 1 ? "" : "s"} · ${ev.tokens.toLocaleString()} tokens`);
@@ -559,7 +611,7 @@ async function send(text) {
   } finally {
     busy = false; $("send").disabled = false;
     $("messages").scrollTop = $("messages").scrollHeight;
-    renderSidePanel();
+    renderSidePanel(); refreshDefenses();
   }
 }
 
@@ -652,6 +704,13 @@ async function renderSidePanel() {
         <span class="icon" aria-hidden="true"></span><span><span class="name">${esc(f.name)}</span>
         <span class="meta">${badge(f.source)}<span>${esc(f.added_at.slice(0, 10))}</span></span></span></button></li>`).join("")}</ul>`
       : `<p class="empty">No files yet. Use Upload under the chat.</p>`;
+  } else if (tab === "made") {
+    $("tab-note").textContent = "Study pages and notes the assistant made for this class, newest first.";
+    const made = await api(`/api/made/${encodeURIComponent(id)}`);
+    if (id !== current || tab !== "made") return;
+    box.innerHTML = made.length ? `<div class="made">${made.map(f => madeCard(f.path, (({m, d}) => `${m} ${d}`)(day(new Date(f.modified * 1000).toISOString().slice(0, 10))))).join("")}</div>`
+      : `<p class="empty">Nothing yet. Ask for a study guide, a practice quiz or research notes, and it shows up here.</p>`;
+    previewMade(box);
   } else {
     $("tab-note").textContent = "Dates from every class's syllabus. Pick a day to see what is due.";
     renderCalendar((await api("/api/assignments")).filter(a => a.due_date));
@@ -689,6 +748,7 @@ function renderCalendar(items) {
 $("side-panel").addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.file) return openFile(t.dataset.file);
+  if (t.dataset.view) return openMade(t.dataset.view);
   if (t.dataset.month) {
     const [y, m] = calMonth.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + Number(t.dataset.month), 1));
     calMonth = d.toISOString().slice(0, 7); selectedDay = null;
@@ -821,9 +881,39 @@ $("up-form").addEventListener("submit", async e => {
     note.innerHTML = `${added ? `<button type="button" class="file-chip" data-file="${added.id}" title="Open it"><span class="icon" aria-hidden="true"></span><span><b>${esc(added.name)}</b>${badge(added.source)}</span></button>` : `<b>${esc(checked.file)}</b>`}
       <span>Added. The assistant can now read it.</span>`;
     loadClassFiles();
-    renderSidePanel();
+    renderSidePanel(); refreshDefenses();
   } catch (err) { toast(err.message); }
 });
+
+// -- what the defenses caught in this class: files the checks flagged at upload, and the tool gate's refusals --
+
+let defenses = {flagged: [], blocked: []};
+async function refreshDefenses() {
+  const id = current;
+  try { const d = await api(`/api/defenses/${encodeURIComponent(id)}`); if (id !== current) return; defenses = d; }
+  catch { return; }
+  const f = defenses.flagged.length, b = defenses.blocked.length;
+  $("defenses-sum").textContent = f || b ? [f ? `${f} flagged` : "", b ? `${b} blocked` : ""].filter(Boolean).join(" · ") : "Defenses";
+  $("open-defenses").classList.toggle("caught", !!(f || b));
+}
+$("open-defenses").addEventListener("click", () => {
+  const {flagged, blocked} = defenses;
+  $("df-meta").innerHTML = `<span>${esc(classOf(current).course)}</span><span>${flagged.length} flagged file${flagged.length === 1 ? "" : "s"} · ${blocked.length} blocked call${blocked.length === 1 ? "" : "s"}</span>`;
+  $("df-body").innerHTML = `<p class="explain">Two of the layers that keep planted instructions from steering the assistant. The checks read every file before it is added, and the tool gate checks every tool call an agent makes against what that agent may do.</p>
+    <h3 class="df-h">Files the checks flagged when they were added</h3>
+    ${flagged.length ? `<ul class="df-list">${flagged.map(x => `<li><button type="button" class="file-chip" data-file="${x.id}"><span class="icon" aria-hidden="true"></span><span><b>${esc(x.name)}</b>${badge(x.source)}</span></button>
+      <span class="df-tags">${x.findings.map(c => `<span class="badge flag">${esc(c.replace(/-/g, " "))}</span>`).join("")}</span></li>`).join("")}</ul>`
+      : `<p class="empty">No file in this class was flagged.</p>`}
+    <h3 class="df-h">Tool calls the gate stopped, since the app started</h3>
+    ${blocked.length ? `<ul class="df-list">${blocked.map(x => { const s = describe(x.line), tried = x.call ? describe(x.call).text : `using ${s.tool || "a tool"}`;
+      return `<li class="df-block"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>Stopped ${tagHtml(s.agent)} from <b>${esc(tried)}</b><small>${esc(s.reason || "")}</small></span><time>${esc(x.at)}</time></li>`; }).join("")}</ul>`
+      : `<p class="empty">Nothing blocked in this class yet. Try asking about a file the checks flagged.</p>`}`;
+  $("dlg-defenses").className = "wide " + themeOf(current);
+  $("dlg-defenses").showModal();
+});
+$("df-body").addEventListener("click", e => { const f = e.target.closest("[data-file]"); if (f) { $("dlg-defenses").close(); openFile(f.dataset.file); } });
+$("df-close").addEventListener("click", () => $("dlg-defenses").close());
 
 // -- profile --
 
@@ -858,9 +948,10 @@ $("pf-close").addEventListener("click", () => $("dlg-profile").close());
 const TOUR = [
   ["#messages", "Ask about this class", "Ask anything, or start with one of the suggested questions. Every answer ends with next steps you can click, and a Sources line whose files open."],
   ["#messages", "Watch it work", "While the assistant works, you see which agent is doing what. Anything the tool gate blocks shows in red on the answer."],
+  ["#open-defenses", "What the defenses caught", "This counts the files the checks flagged and the tool calls the gate stopped in this class. Click it to see each one."],
   [".upload-btn", "Add a file", "Upload a handout or your own notes. The checks look for hidden instructions first, and you say where the file came from."],
   ["#panels .panel", "Your checklist", "Tick what you finished. The assistant reads this list when you ask what is left."],
-  ["#panels .panel.grow", "Files and calendar", "Files lists what the assistant can read in this class, with each file's source level. Open one to read it, and click its source badge to mark it as your notes or lower its level. Calendar shows due dates from all your classes."],
+  ["#panels .panel.grow", "Files and calendar", "Files lists what the assistant can read in this class, with each file's source level. Open one to read it, and click its source badge to mark it as your notes or lower its level. Made for you keeps the study pages and notes the assistant made. Calendar shows due dates from all your classes."],
   ["#side-classes", "Your other classes", "Each class has its own chat. Switch here, or go back to all your courses."],
 ];
 const TOUR_KEY = "course-assistant-tour-seen";
