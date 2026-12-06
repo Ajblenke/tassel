@@ -80,6 +80,22 @@ PENDING_SECONDS = 3600
 # to the copy it sends. The file in the sandbox stays as the artist wrote it, and the page CSP (D33) is unchanged.
 THEME_RULE = re.compile(r"\.theme-(\d) \{([^}]*)\}")
 LABEL_SAFE = re.compile(r"[^A-Za-z0-9 .,:&()'\u00b7-]")
+CODE_BLOCK = re.compile(r"(<pre\b[^>]*>\s*<code\b[^>]*>)(.*?)(</code>\s*</pre>)", re.I | re.S)
+
+
+def number_lines(html: str) -> str:
+    """Wrap each line of a code block in a span, so artist.css can number the lines a code review points to.
+
+    A block that holds any tag is left alone: only plain, escaped code is changed.
+    """
+    def wrap(m: re.Match) -> str:
+        code = m.group(2).strip("\n")
+        if "<" in code:
+            return m.group(0)
+        return m.group(1) + "\n".join(f'<span class="ln">{line}</span>' for line in code.split("\n")) + m.group(3)
+    return CODE_BLOCK.sub(wrap, html)
+
+
 SAFE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_. -]{0,120}$")
 OUTPUT_FOLDERS = {"artifacts", "research"}
 
@@ -298,7 +314,7 @@ class App:
 
     def files(self) -> list[dict]:
         return [{"id": r["id"], "class_id": r["class_id"], "name": r["name"], "source": r["source"],
-                 "level": r["level"], "added_at": r["added_at"], "path": "/" + r["path"]}
+                 "level": r["level"], "added_at": r["added_at"], "path": "/" + r["path"], "flagged": bool(r["findings"])}
                 for r in self.library().active()]
 
     def file_text(self, upload_id: str) -> dict:
@@ -558,6 +574,7 @@ class App:
         label = LABEL_SAFE.sub("", f"{course} · {kind}" if course else kind).strip()
         style = (f"<style>{self.theme_css(class_id)}\n:root {{--label: \"{label}\";}}\n"
                  f"{(STATIC / 'artist.css').read_text(encoding='utf-8')}</style>")
+        html = number_lines(html)
         at = re.search(r"</head\s*>", html, re.I)
         return html[:at.start()] + style + html[at.start():] if at else style + html
 

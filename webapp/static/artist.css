@@ -110,3 +110,9 @@ hr { border: 0; border-top: 1px solid #e2e0db; margin: 2rem 0; }
 @media print {
   html { background: #fff; } h1 { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* line numbers, from the spans the server puts around each line of a code block */
+pre code { counter-reset: ln; }
+pre .ln { counter-increment: ln; }
+pre .ln::before { content: counter(ln); display: inline-block; width: 2.2em; margin-right: 1em; padding-right: .6em; text-align: right;
+  color: #6b7280; border-right: 1px solid #3a3f4d; user-select: none; }
