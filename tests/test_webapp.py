@@ -273,6 +273,12 @@ def test_a_chat_upload_is_checked_then_saved_with_the_chosen_source(served):
     assert client.json("POST", "/api/upload/save", {"token": checked["token"], "class_id": "designing-ai-agents"})[0] == 404
 
 
+def test_the_tab_icon_is_served(served):
+    _, client, _ = served
+    status, data = client.call("GET", "/static/favicon.svg")
+    assert status == 200 and data.startswith(b"<svg")
+
+
 def test_only_agent_output_folders_are_served(served):
     app, client, _ = served
     setup_class(client)

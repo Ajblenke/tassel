@@ -67,7 +67,7 @@ def default_key_file() -> Path:
     base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
     return Path(base) / "course-assistant" / "env"
 ASSETS = {"app.js": "text/javascript; charset=utf-8", "app.css": "text/css; charset=utf-8",
-          "writeup.css": "text/css; charset=utf-8"}
+          "writeup.css": "text/css; charset=utf-8", "favicon.svg": "image/svg+xml"}
 SAMPLE = REPO / "data" / "synthetic"
 PRICES = REPO / "evals" / "prices.json"
 HOST = "127.0.0.1"
