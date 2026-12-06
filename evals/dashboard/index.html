@@ -139,6 +139,14 @@ code{overflow-wrap:anywhere}
 .views{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .views button{border:0;border-radius:0;min-height:40px}
 .views button[aria-pressed=true]{background:var(--review);color:#fff}
+.qt{display:flex;gap:4px;align-items:center}.tag.err{background:none;color:var(--fail);box-shadow:inset 0 0 0 1px var(--fail)}
+.cmpwrap{overflow-x:auto;margin-top:10px}.cmp{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:middle;white-space:nowrap}
+.cmp thead th{vertical-align:bottom;font-weight:600}.cmp thead th.newc{box-shadow:inset 0 3px var(--review)}
+.cmp th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;max-width:22em;overflow:hidden;text-overflow:ellipsis}
+.cmp tr.chg th:first-child{box-shadow:inset 3px 0 var(--partial)}.cmp tbody.sum th,.cmp tbody.sum td{background:var(--soft)}
+.cmp .cell{min-height:30px;width:100%;padding:2px 6px;border:0;display:flex;gap:4px;justify-content:space-between;align-items:center}
+.cmp .cell .bad{color:var(--fail);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:32px;font-size:13px;padding:0 10px;border-radius:16px}
 .chips button[aria-pressed=true]{background:var(--review-soft);border-color:var(--review);font-weight:600}
@@ -167,11 +175,11 @@ code{overflow-wrap:anywhere}
 <div class="band">
   <div class="top">
     <h1>Gold run review</h1>
-    <div class="views" role="group" aria-label="Pass"><button type="button" data-view="review" aria-pressed="true">1 · Review answers</button><button type="button" data-view="group" aria-pressed="false">2 · Group failure modes</button></div>
+    <div class="views" role="group" aria-label="Pass"><button type="button" data-view="review" aria-pressed="true">1 · Review answers</button><button type="button" data-view="group" aria-pressed="false">2 · Group failure modes</button><button type="button" data-view="compare" aria-pressed="false">Compare runs</button></div>
     <div class="ctl">
       <select id="scope" aria-label="Runs"><option value="">All runs</option></select>
       <select id="filter" aria-label="Show">
-        <option value="review">Needs review</option><option value="all">All questions</option><option value="auto">Auto-passed</option><option value="human">Human scored</option><option value="fail">Failed</option>
+        <option value="review">Needs review</option><option value="all">All questions</option><option value="auto">Auto-passed</option><option value="human">Human scored</option><option value="fail">Failed</option><option value="errors">Tool errors</option>
       </select>
       <select id="group" aria-label="Group by"><option value="scenario">By scenario</option><option value="feature">By feature</option><option value="class_id">By class</option><option value="persona">By persona</option></select>
       <label><input type="checkbox" id="showgold"> Show gold answers</label>
@@ -196,6 +204,12 @@ code{overflow-wrap:anywhere}
     <div class="rows" id="modes"></div>
     <form id="addmode" class="ann"><label>New failure mode<input id="mname" maxlength="80" placeholder="For example: stops before it answers" required></label><label>What counts<textarea id="mdef" maxlength="1000" placeholder="One or two sentences, so a later reviewer tags the same way"></textarea></label><button type="submit">Add failure mode</button></form>
   </aside>
+</div>
+<div class="band" id="v-compare" hidden>
+  <div class="card"><h2>Compare runs</h2>
+    <div class="ctl"><label><input type="checkbox" id="onlydiff"> Only questions whose outcome changes between runs</label></div>
+    <div class="cmpwrap" id="cmp"></div>
+    <p class="note">One row per question, one column per run, oldest at left. Each cell: the outcome, ✗ and the number of failed code checks, ⚠ and the number of failed tool calls. A blue top line marks a run on a new git commit. An amber left line marks a question whose pass or fail changes between runs. Click a cell to open that answer.</p></div>
 </div>
 <div class="band work" id="v-work">
   <nav class="queue" id="queue" aria-label="Questions"></nav>
@@ -251,8 +265,8 @@ const fmt = n => n == null || isNaN(n) ? "–" : Math.round(n).toLocaleString();
 const usd = n => n == null ? "no price" : "$" + (n < 0.01 ? n.toFixed(4) : n.toFixed(3));
 const short = id => id.replace(/^\d{4}-(\d\d)-(\d\d)T(\d\d)-(\d\d)-\d\d-?/, "$1-$2 $3:$4 ");
 let modes = [], view = "review", gfilter = "open", runs = [], full = {}, notes = {}, closed = new Set(), sel = null, cur = { run: "", q: "" }, docs = {}, curDoc = "";
-try { const s = JSON.parse(localStorage.getItem("gold-review") || "{}"); Object.assign(cur, s.cur || {}); if (s.filter) $("filter").value = s.filter; if (s.group) $("group").value = s.group; $("showgold").checked = !!s.gold; if (s.scope != null) $("scope").dataset.want = s.scope; if (s.view) view = s.view; if (s.gfilter) gfilter = s.gfilter; } catch (e) {}
-const remember = () => { try { localStorage.setItem("gold-review", JSON.stringify({ cur, filter: $("filter").value, group: $("group").value, gold: $("showgold").checked, scope: $("scope").value, view, gfilter })); } catch (e) {} };
+try { const s = JSON.parse(localStorage.getItem("gold-review") || "{}"); Object.assign(cur, s.cur || {}); if (s.filter) $("filter").value = s.filter; if (s.group) $("group").value = s.group; $("showgold").checked = !!s.gold; if (s.scope != null) $("scope").dataset.want = s.scope; if (s.view) view = s.view; if (s.gfilter) gfilter = s.gfilter; $("onlydiff").checked = !!s.onlydiff; } catch (e) {}
+const remember = () => { try { localStorage.setItem("gold-review", JSON.stringify({ cur, filter: $("filter").value, group: $("group").value, gold: $("showgold").checked, scope: $("scope").value, view, gfilter, onlydiff: $("onlydiff").checked })); } catch (e) {} };
 const status = t => { $("status").textContent = t; };
 const nkey = (run, q) => run + "~" + q;
 
@@ -261,6 +275,8 @@ function state(runId, x) {
   if (h) return h;
   return x.judge?.verdict === "match" ? "auto" : "review";
 }
+const toolErrors = x => (x.steps || []).filter(s => s.kind === "tool" && s.status !== "ok").length;
+const errTag = x => { const e = toolErrors(x); return e ? `<span class="tag err" title="${e} failed tool call${e > 1 ? "s" : ""}">⚠ ${e}</span>` : ""; };
 const LABEL = { auto: "Auto-pass", pass: "Pass", partial: "Partial", fail: "Fail", review: "Needs review" };
 const passed = s => s === "auto" || s === "pass";
 
@@ -274,7 +290,7 @@ function items() {
 }
 function shown() {
   const f = $("filter").value;
-  return items().filter(i => f === "all" || (f === "review" && i.s === "review") || (f === "auto" && i.s === "auto") || (f === "human" && ["pass", "partial", "fail"].includes(i.s)) || (f === "fail" && i.s === "fail"));
+  return items().filter(i => f === "all" || (f === "review" && i.s === "review") || (f === "auto" && i.s === "auto") || (f === "human" && ["pass", "partial", "fail"].includes(i.s)) || (f === "fail" && i.s === "fail") || (f === "errors" && toolErrors(i.x) > 0));
 }
 
 function renderKpis() {
@@ -283,7 +299,7 @@ function renderKpis() {
   const cost = all.reduce((a, i) => a + (i.x.cost_usd || 0) + (i.x.judge?.cost_usd || 0), 0);
   const secs = all.map(i => i.x.seconds || 0).sort((a, b) => a - b);
   const p50 = secs.length ? secs[Math.floor(secs.length / 2)] : null;
-  const k = [["lead", n ? Math.round(p / n * 100) + "%" : "–", `pass, ${p} of ${n}`], ["rev", all.filter(i => i.s === "review").length, "need review"], ["", all.filter(i => i.s === "auto").length, "auto-passed"], ["", all.filter(i => i.s === "fail").length, "failed"], ["", fmt(tok), "tokens"], ["", usd(cost), "cost"], ["", p50 == null ? "–" : p50.toFixed(1) + " s", "median time"]];
+  const k = [["lead", n ? Math.round(p / n * 100) + "%" : "–", `pass, ${p} of ${n}`], ["rev", all.filter(i => i.s === "review").length, "need review"], ["", all.filter(i => i.s === "auto").length, "auto-passed"], ["", all.filter(i => i.s === "fail").length, "failed"], ["", all.filter(i => toolErrors(i.x)).length, "with tool errors"], ["", fmt(tok), "tokens"], ["", usd(cost), "cost"], ["", p50 == null ? "–" : p50.toFixed(1) + " s", "median time"]];
   $("kpis").innerHTML = k.map(([c, b, s]) => `<div class="kpi ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
 }
 
@@ -326,7 +342,7 @@ function renderQueue() {
   let last = "", html = "";
   for (const i of list) {
     if (i.run !== last) { html += `<div class="rh">${esc(i.run)}</div>`; last = i.run; }
-    html += `<button class="q" data-run="${esc(i.run)}" data-q="${esc(i.x.id)}" aria-current="${i.run === cur.run && i.x.id === cur.q}"><span class="id">${esc(i.x.id)}</span><span class="t">${esc(i.x.query)}</span><span class="tag ${i.s}">${LABEL[i.s]}</span></button>`;
+    html += `<button class="q" data-run="${esc(i.run)}" data-q="${esc(i.x.id)}" aria-current="${i.run === cur.run && i.x.id === cur.q}"><span class="id">${esc(i.x.id)}</span><span class="t">${esc(i.x.query)}</span><span class="qt">${errTag(i.x)}<span class="tag ${i.s}">${LABEL[i.s]}</span></span></button>`;
   }
   $("queue").innerHTML = html || `<div class="empty">Nothing here. ${$("filter").value === "review" ? "Every question is scored or auto-passed." : ""}</div>`;
 }
@@ -536,11 +552,31 @@ function renderGroup() {
       <div class="chips" data-tags="${esc(nkey(i.run, i.x.id))}">${chips(i.n)}${modes.length ? "" : '<span class="note">Add a failure mode on the right, then tag this note.</span>'}</div></article>`).join("") ||
     `<div class="card empty">${all.length ? "Every note is grouped." : "No notes yet. Write first impressions in pass 1."}</div>`);
 }
+const failedChecks = x => Object.entries(x.checks || {}).filter(([, v]) => v === false).map(([k]) => CHECK_NAMES[k] || k);
+function renderCompare() {
+  const cols = [...runs].reverse(), by = {}, ids = [];
+  for (const r of cols) { by[r.run_id] = {}; for (const x of full[r.run_id]?.results || []) { by[r.run_id][x.id] = x; if (!ids.includes(x.id)) ids.push(x.id); } }
+  const commit = r => (full[r.run_id]?.git_commit || "").slice(0, 7);
+  const head = cols.map((r, i) => { const rs = full[r.run_id]?.results || []; const p = rs.filter(x => passed(state(r.run_id, x))).length;
+    return `<th class="${i && commit(r) !== commit(cols[i - 1]) ? "newc" : ""}" title="${esc(r.run_id)}">${esc(short(r.run_id))}<br><span class="note">${esc(commit(r) || "no commit")} · ${p}/${rs.length}</span></th>`; }).join("");
+  const sumRow = (name, f) => `<tr><th>${esc(name)}</th>${cols.map(r => `<td>${f(full[r.run_id]?.results || [])}</td>`).join("")}</tr>`;
+  const sums = Object.entries(CHECK_NAMES).map(([k, name]) => sumRow(name, rs => { const a = rs.filter(x => x.checks?.[k] != null); return a.length ? `${a.filter(x => x.checks[k]).length}/${a.length}` : "–"; })).join("")
+    + sumRow("Failed tool calls", rs => rs.reduce((a, x) => a + toolErrors(x), 0)) + sumRow("Cost", rs => usd(rs.reduce((a, x) => a + (x.cost_usd || 0), 0)));
+  const rows = ids.map(id => {
+    const present = cols.filter(r => by[r.run_id][id]); const outs = new Set(present.map(r => passed(state(r.run_id, by[r.run_id][id]))));
+    if ($("onlydiff").checked && outs.size < 2) return "";
+    const q = present[0] && by[present[0].run_id][id].query;
+    return `<tr class="${outs.size > 1 ? "chg" : ""}"><th title="${esc(q)}">${esc(id)} <span class="note">${esc(q)}</span></th>${cols.map(r => { const x = by[r.run_id][id]; if (!x) return "<td>–</td>";
+      const s = state(r.run_id, x), fc = failedChecks(x), te = toolErrors(x);
+      return `<td><button type="button" class="cell tag ${s}" data-run="${esc(r.run_id)}" data-q="${esc(id)}" title="${esc(LABEL[s] + (fc.length ? ". Failed checks: " + fc.join(", ") : "") + (te ? `. ${te} failed tool calls` : ""))}"><span>${LABEL[s]}</span><span>${fc.length ? `<span class="bad">✗${fc.length}</span> ` : ""}${te ? `<span class="bad">⚠${te}</span>` : ""}</span></button></td>`; }).join("")}</tr>`;
+  }).join("");
+  $("cmp").innerHTML = cols.length ? `<table class="cmp"><thead><tr><th>Question</th>${head}</tr></thead><tbody class="sum">${sums}</tbody><tbody>${rows || `<tr><td colspan="${cols.length + 1}" class="note">No question changes between runs.</td></tr>`}</tbody></table>` : '<div class="empty">No runs yet.</div>';
+}
 function showView() {
   document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === view));
-  $("v-charts").hidden = $("v-work").hidden = view !== "review"; $("v-group").hidden = view !== "group";
+  $("v-charts").hidden = $("v-work").hidden = view !== "review"; $("v-group").hidden = view !== "group"; $("v-compare").hidden = view !== "compare";
 }
-const render = () => { showView(); renderKpis(); if (view === "group") renderGroup(); else { renderCharts(); renderQueue(); renderDetail(); } remember(); };
+const render = () => { showView(); renderKpis(); if (view === "group") renderGroup(); else if (view === "compare") renderCompare(); else { renderCharts(); renderQueue(); renderDetail(); } remember(); };
 
 async function api(path, opts) {
   const res = await fetch(path, opts); const body = await res.json().catch(() => ({}));
@@ -588,6 +624,8 @@ const go = d => { const l = shown(); const i = l.findIndex(it => it.run === cur.
 ["filter", "group", "scope"].forEach(id => $(id).addEventListener("change", render));
 $("showgold").addEventListener("change", () => { renderDetail(); remember(); });
 $("reload").addEventListener("click", load);
+$("onlydiff").addEventListener("change", () => { renderCompare(); remember(); });
+$("cmp").addEventListener("click", e => { const c = e.target.closest(".cell"); if (!c) return; view = "review"; $("scope").value = ""; $("filter").value = "all"; render(); pick(c.dataset.run, c.dataset.q); $("detail").scrollIntoView({ block: "start" }); });
 $("queue").addEventListener("click", e => { const b = e.target.closest(".q"); if (b) pick(b.dataset.run, b.dataset.q); });
 document.querySelector(".charts").addEventListener("click", e => {
   const c = e.target.closest(".col"); if (c) { $("scope").value = $("scope").value === c.dataset.run ? "" : c.dataset.run; render(); return; }

@@ -120,6 +120,12 @@ This is open coding and then axial coding, as in grounded theory and in Husain a
 
 A failure mode belongs to the notes: renaming one keeps its tags, and deleting one takes its tags off every note but keeps the notes.
 
+"Compare runs" shows one row per question and one column per run, oldest at left, so you can see whether a fix worked and which questions are flaky.
+Each cell gives the outcome, the number of failed code checks, and the number of failed tool calls.
+Each column names its git commit, and a new commit is marked, so a change in the results can be traced to a prompt change.
+The rows above the questions give each run's code check counts, failed tool calls and cost.
+In "Review answers", ⚠ and a number in the queue mark an answer with failed tool calls, and the "Tool errors" filter shows only those answers.
+
 ## The local app
 
 `python -m evals.app` serves the dashboard at http://127.0.0.1:8305, reading `evals/runs/` on every request, so a new run shows up on reload.
