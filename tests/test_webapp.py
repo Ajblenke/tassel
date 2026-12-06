@@ -205,6 +205,18 @@ def test_a_confirmed_syllabus_makes_a_class_filed_as_professor_level(served):
     assert [a["title"] for a in progress["assignments"]] == ["HW1: a single-tool agent", "Final project", "Weekly responses"]
 
 
+def test_a_file_opens_by_id_and_an_unknown_id_is_not_found(served):
+    _, client, _ = served
+    setup_class(client)
+    upload = client.json("GET", "/api/files")[1][0]
+    status, body = client.json("GET", f"/api/files/{upload['id']}")
+    assert status == 200
+    assert body["name"] == "syllabus.md" and body["source"] == "professor"
+    assert "Final project" in body["text"]
+    assert client.call("GET", "/api/files/999")[0] == 404
+    assert client.call("GET", "/api/files/..%2F1")[0] == 404
+
+
 def test_nothing_is_saved_before_the_student_confirms(served):
     app, client, _ = served
     client.json("POST", "/api/setup/read", SYLLABUS.encode(), headers={"X-Filename": "syllabus.md"})

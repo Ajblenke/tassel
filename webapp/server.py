@@ -295,6 +295,17 @@ class App:
                  "level": r["level"], "added_at": r["added_at"], "path": "/" + r["path"]}
                 for r in self.library().active()]
 
+    def file_text(self, upload_id: str) -> dict:
+        """One active upload's text, as the reader sees it, for the file viewer. Only this student's, this semester."""
+        if not upload_id.isdigit():
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+        row = next((r for r in self.library().active() if r["id"] == int(upload_id)), None)
+        if row is None:
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+        return {"id": row["id"], "class_id": row["class_id"], "name": row["name"], "source": row["source"],
+                "added_at": row["added_at"], "path": "/" + row["path"], "text": row["text"],
+                "findings": [f for f in row["findings"].split(",") if f]}
+
     def profile(self) -> dict:
         day = (self.today or date.today()).isoformat()
         with contextlib.closing(sqlite3.connect(self.db, timeout=30)) as con:
@@ -612,6 +623,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(app.courses.assignments(app.check_class(class_id) if class_id else None))
         elif parts == ["api", "files"]:
             self.send_json(app.files())
+        elif len(parts) == 3 and parts[:2] == ["api", "files"]:
+            self.send_json(app.file_text(parts[2]))
         elif parts == ["api", "profile"]:
             self.send_json(app.profile())
         elif len(parts) == 3 and parts[:2] == ["api", "chat"]:
@@ -697,7 +710,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--student", default="student-1")
     parser.add_argument("--db", type=Path, default=Path("course-assistant.sqlite"), help="SQLite file, outside the sandbox")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
-    parser.add_argument("--today", type=date.fromisoformat, help="the date the agent and the To Do list use, YYYY-MM-DD")
+    parser.add_argument("--today", type=date.fromisoformat, help="the date the agent, the assignments and the calendar use, YYYY-MM-DD")
     parser.add_argument("--token-limit", type=int, default=None, help="your own daily token limit")
     parser.add_argument("--key-file", type=Path, default=default_key_file(),
                         help="where the API key from the setup page is kept (default: ~/.config/course-assistant/env)")
