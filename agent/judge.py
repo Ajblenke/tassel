@@ -1,14 +1,18 @@
 """Ask a model whether each answer in a gold run file matches the gold answer, and write the verdict into the file.
 
 Usage:
-    .venv/bin/python -m agent.judge evals/runs/<run_id>.json [more run files] [--model openai:gpt-6.2-sol] [--force]
+    .venv/bin/python -m agent.judge evals/runs/<run_id>.json [more run files] [--model openai:gpt-5.6-luna] [--force]
+    .venv/bin/python -m agent.judge evals/runs/<run_id>.json --verdicts verdicts.json --model claude-opus-5-5
 
 Each result gets a `judge` field in the shape evals/README.md gives ("The judge"), and the run's totals get
 `judge_cost_usd` and `judge_tokens`. A result that already has a judgment is kept unless --force is given.
 A result whose status is not "ok" gets no model call: its verdict is "unsure", so it goes to human review.
 The judge sees the query, the answer, and every gold column, never the steps.
 Each result also gets `checks` from agent/checks.py: code checks that need no model, run again on every judging.
-The judge's model is JUDGE_MODEL, or openai:gpt-6.2-sol: a stronger model than the agent's, from 2026-12-06.
+The judge's model is JUDGE_MODEL, or openai:gpt-5.6-luna, the agent's own model.
+A stronger judge needs no API key: an agent such as Claude Code or Codex can grade the answers with SYSTEM_PROMPT
+and write a verdicts file ({"D01": {"verdict": "match", "reason": "..."}}), which --verdicts writes into the run file
+under --model, with no tokens and no price.
 
 It uses a real model, so it costs API credits.
 """
@@ -31,7 +35,7 @@ from agent.gold import REPO, cost_usd, read_prices
 from agent.usage import KEYS, count_tokens, summed
 
 PRICES = REPO / "evals" / "prices.json"
-DEFAULT_JUDGE_MODEL = "openai:gpt-6.2-sol"
+DEFAULT_JUDGE_MODEL = "openai:gpt-5.6-luna"
 
 
 def judge_model() -> str:
@@ -188,6 +192,36 @@ def judge_run(
     return run
 
 
+def apply_verdicts(path: Path, verdicts: dict[str, Any], model: str, *, force: bool = False) -> dict[str, Any]:
+    """Write verdicts from an agent judge into a run file: one per question ID, in the Verdict shape.
+
+    Every result with status "ok" must have one; a result that already has a judgment is kept unless `force`.
+    The judgment has no tokens and no price, because the agent's own app paid for it.
+    """
+    path = Path(path)
+    run = json.loads(path.read_text(encoding="utf-8"))
+    checked = {qid: Verdict.model_validate(v) for qid, v in verdicts.items()}
+    ids = {r.get("id") for r in run["results"]}
+    unknown = sorted(set(checked) - ids)
+    missing = sorted(r["id"] for r in run["results"] if r.get("status") == "ok" and r["id"] not in checked)
+    if unknown or missing:
+        raise ValueError(f"{path.name}: verdicts for unknown questions {unknown}, none for {missing}")
+    at = datetime.now().isoformat(timespec="seconds")
+    for result in run["results"]:
+        result["checks"] = result_checks(result)
+        if "judge" in result and not force:
+            continue
+        v = checked.get(result["id"])
+        result["judge"] = ({"verdict": v.verdict, "reason": v.reason} if v else
+                           {"verdict": "unsure", "reason": f"Not judged: the question's status is {result.get('status')!r}, not 'ok'."})
+        result["judge"].update({"model": model, "tokens": no_tokens(), "cost_usd": None, "at": at})
+    cost, tokens = judge_totals(run["results"])
+    run.setdefault("totals", {})["judge_cost_usd"] = cost
+    run["totals"]["judge_tokens"] = tokens
+    write_atomic(path, run)
+    return run
+
+
 def main() -> None:
     from agent.chat import load_dotenv
 
@@ -196,7 +230,16 @@ def main() -> None:
     parser.add_argument("--model", default=None, help=f"the judge's model (default: JUDGE_MODEL or {DEFAULT_JUDGE_MODEL})")
     parser.add_argument("--force", action="store_true", help="judge again the results that already have a judgment")
     parser.add_argument("--only", default="", help="comma-separated question IDs to judge, e.g. D01,L03")
+    parser.add_argument("--verdicts", type=Path, default=None,
+                        help="a verdicts file from an agent judge, for one run file; no API call. Name the judge with --model")
     args = parser.parse_args()
+    if args.verdicts is not None:
+        if len(args.runs) != 1 or not args.model:
+            parser.error("--verdicts takes one run file and needs --model, the agent judge's model")
+        run = apply_verdicts(args.runs[0], json.loads(args.verdicts.read_text(encoding="utf-8")), args.model, force=args.force)
+        verdicts = [r["judge"]["verdict"] for r in run["results"] if "judge" in r]
+        print(f"{verdicts.count('match')} match, {verdicts.count('mismatch')} mismatch, {verdicts.count('unsure')} unsure.")
+        return
 
     load_dotenv()
     model = args.model or judge_model()
