@@ -139,3 +139,9 @@ def test_ordinary_angle_brackets_are_left_alone(persona_files):
     persona_files.class_file(AGENTS_CLASS).write_text("Remember that x < y and <b>bold</b> is HTML.\n")
     text = build_persona_prompt(persona_files, AGENTS_CLASS)
     assert "x < y and <b>bold</b> is HTML." in text
+
+
+def test_every_call_names_the_class_folder_and_its_progress_file():
+    from agent.persona import folder_line
+    line = folder_line("fall-2026", "linear-algebra")
+    assert "/fall-2026/linear-algebra/" in line and "/fall-2026/linear-algebra/progress.json" in line

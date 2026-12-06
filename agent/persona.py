@@ -104,6 +104,13 @@ def append_to_system_message(system_message: SystemMessage | None, text: str) ->
     return SystemMessage(content_blocks=blocks)
 
 
+def folder_line(semester: str, class_id: str) -> str:
+    """Where this class's files are. Without it the main agent only knows "/", and guesses paths."""
+    folder = f"/{semester}/{class_id}"
+    return (f"This class's folder is {folder}/. Its uploads are in {folder}/materials/ (ask the reader), "
+            f"and the student's assignment checklist, if there is one, is {folder}/progress.json.")
+
+
 class PersonaMiddleware(AgentMiddleware):
     """Middleware that adds the class persona to the system prompt of every model call.
 
@@ -122,7 +129,7 @@ class PersonaMiddleware(AgentMiddleware):
             raise ValueError("PersonaMiddleware needs a runtime context with a class_id; pass context=Context(...).")
         persona = build_persona_prompt(self.files, class_id)
         today = context.current_date() if hasattr(context, "current_date") else date.today()
-        persona += "\n\n" + date_line(today)
+        persona += "\n\n" + date_line(today) + "\n" + folder_line(self.files.semester, class_id)
         return request.override(system_message=append_to_system_message(request.system_message, persona))
 
     def wrap_model_call(
