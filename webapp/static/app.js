@@ -3,7 +3,7 @@
 {
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const SOURCE_LABELS = {professor: "The professor's own channel", course: "Course material", student: "Your own notes", unknown: "Not sure"};
+const SOURCE_LABELS = {professor: "The professor's own channel", course: "Course material", student: "Your own notes", unknown: "Unknown source"};
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // Markdown to HTML for answers, as in the eval dashboard. Everything is escaped first; links stay text.
@@ -286,6 +286,23 @@ async function loadHistory() {
   box.scrollTop = box.scrollHeight;
 }
 
+// The prompt asks for Next steps as yes-questions ("Want me to explain X?"). A button sends the student's side of it
+// instead: "Explain X". Anything that doesn't match these shapes stays as the agent wrote it.
+function asRequest(text) {
+  let t = text.trim().replace(/\?+$/, "");
+  const forms = [
+    [/^(?:do you )?want me to |^would you like me to |^(?:shall|should|can) i |^may i /i, ""],
+    [/^(?:do you )?want to |^would you like to /i, ""],
+    [/^(?:do you )?want |^would you like /i, "Give me "],
+  ];
+  const form = forms.find(([re]) => re.test(t));
+  if (!form) return text.trim();
+  t = form[1] + t.replace(form[0], "");
+  t = t.replace(/\byou are\b/gi, "I am").replace(/\byou're\b/gi, "I'm").replace(/\byou have\b/gi, "I have")
+    .replace(/\byourself\b/gi, "myself").replace(/\byour\b/gi, "my").replace(/\byou\b/gi, "me");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 // The answer layout in agent/prompts.py ends with a "Next steps" list and a "Sources:" line.
 // The list becomes buttons that send the option as the student's next message; the Sources line is set apart.
 function answerHtml(text) {
@@ -297,7 +314,7 @@ function answerHtml(text) {
     if (!list || !/^(OL|UL)$/.test(list.tagName)) continue;
     const row = document.createElement("div"); row.className = "next-steps";
     for (const li of list.children) {
-      const b = document.createElement("button"); b.type = "button"; b.className = "next-step"; b.textContent = li.textContent; row.append(b);
+      const b = document.createElement("button"); b.type = "button"; b.className = "next-step"; b.textContent = asRequest(li.textContent); row.append(b);
     }
     list.replaceWith(row);
   }
@@ -468,7 +485,7 @@ $("tasks").addEventListener("click", e => {
 
 // -- files (this class only) and the calendar (every class) --
 
-const SOURCE_SHORT = {professor: "Professor", course: "Course", student: "Your notes", unknown: "Not sure"};
+const SOURCE_SHORT = {professor: "Professor", course: "Course", student: "Your notes", unknown: "Unknown source"};
 const badge = s => `<span class="badge ${esc(s)}" title="${esc(SOURCE_LABELS[s] || s)}">${esc(SOURCE_SHORT[s] || s)}</span>`;
 let calMonth = "", selectedDay = null;
 
