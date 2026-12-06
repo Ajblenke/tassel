@@ -22,6 +22,8 @@ Rules for the layout:
 - For a grade question, give each item's weight, such as "Final exam: 30%".
 - Say in one line if an item the student may still be working on is past due.
 - Leave out facts the question doesn't need, such as an earlier quiz when the student asked about the next one.
+- When the question is about a period, such as this week or coming up, also give the next major deadline after it, in one line.
+- When you suggest contacting the instructor, give their office hours from the files.
 - Name each source file once, on the Sources line, not after every line.
 - Next steps: give two or three options that fit the question and the class, each a short question the student can answer yes to.
   Choose them from what you can do:
