@@ -127,6 +127,24 @@ def chat_history(messages: list) -> list[dict]:
     return out
 
 
+def load_keys(key_file: Path, dotenv: Path = Path(".env")) -> str | None:
+    """Load .env, then the key the setup page saved; a key that is not shaped like one is dropped.
+
+    Without that, a badly pasted key in .env (or in the shell) would win over a good one from the page
+    on every restart, and OpenAI answers it with a bare "Error code: 400".
+    Returns a note for the terminal when a key was dropped, else None.
+    """
+    load_dotenv(dotenv)
+    note = None
+    if (key := os.environ.get(KEY_NAME)) is not None and not KEY_SHAPE.fullmatch(key.strip()):
+        del os.environ[KEY_NAME]
+        note = f"Ignored an {KEY_NAME} that does not look like a key (from the shell or {dotenv}); the setup page's key is used."
+    load_dotenv(key_file)
+    if (key := os.environ.get(KEY_NAME)) is not None and not KEY_SHAPE.fullmatch(key.strip()):
+        del os.environ[KEY_NAME]
+    return note
+
+
 def turn_error(error: Exception) -> str:
     """What the student sees when a turn fails: the model provider's own reason when it gives one.
 
@@ -684,8 +702,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--key-file", type=Path, default=default_key_file(),
                         help="where the API key from the setup page is kept (default: ~/.config/course-assistant/env)")
     args = parser.parse_args(argv)
-    load_dotenv()
-    load_dotenv(args.key_file)
+    if note := load_keys(args.key_file):
+        print(note, file=sys.stderr)
     try:
         app = App(args.sandbox, args.db, args.semester, args.student, token_limit=args.token_limit, today=args.today,
                   key_file=args.key_file)

@@ -302,3 +302,18 @@ def test_a_failed_turn_shows_the_providers_reason():
     assert turn_error(explained).endswith("(Invalid value: 'x'.)")
     refused = openai.AuthenticationError("Error code: 401", response=httpx.Response(401, request=request), body=None)
     assert "The API key was refused" in turn_error(refused)
+
+
+def test_a_badly_pasted_key_in_dotenv_gives_way_to_the_pages_key(tmp_path, monkeypatch):
+    import os
+    from webapp.server import load_keys
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    good = "sk-" + "a" * 40
+    (tmp_path / ".env").write_text(f'OPENAI_API_KEY=sk-oops {good}\n')
+    (tmp_path / "env").write_text(f"OPENAI_API_KEY={good}\n")
+    note = load_keys(tmp_path / "env", tmp_path / ".env")
+    assert os.environ["OPENAI_API_KEY"] == good and "Ignored" in note
+    monkeypatch.delenv("OPENAI_API_KEY")
+    (tmp_path / "env").unlink()
+    load_keys(tmp_path / "env", tmp_path / ".env")
+    assert "OPENAI_API_KEY" not in os.environ  # no good key anywhere, so the page asks for one
