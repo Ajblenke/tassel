@@ -8,6 +8,8 @@ description: A self-check practice quiz with hidden answers and explanations. Us
 1. Write 5 to 10 questions from the content in your task only, from easy to hard.
 2. Mix kinds: multiple choice, short answer, and "explain why".
 3. Hide each answer in a `<details>` block with a one or two sentence explanation and its source. No scripts are needed or allowed.
+   Give each question the "I got this right" box from the template, and end with the empty score line: the page counts the ticked boxes itself.
+   Don't add buttons, score boxes, or anything else that would need a script.
 4. This is practice for learning. Don't copy questions from a graded assignment or exam, and don't answer graded work.
 5. Fill in the template below. Keep the `<meta http-equiv>` line exactly as it is.
 
@@ -25,6 +27,8 @@ description: A self-check practice quiz with hidden answers and explanations. Us
   .q ol { list-style: upper-alpha; }
   details { margin-top: .5rem; } summary { cursor: pointer; color: #2456b3; font-weight: 600; }
   .src { color: #5b6272; font-size: .9rem; }
+  body { counter-reset: total score; } .q { counter-increment: total; } .got input:checked + span { counter-increment: score; }
+  .got { display: block; margin-top: .5rem; color: #5b6272; } .score::before { content: "Score: " counter(score) " of " counter(total); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -34,7 +38,9 @@ description: A self-check practice quiz with hidden answers and explanations. Us
   <p><strong>1.</strong> QUESTION</p>
   <ol><li>CHOICE</li><li>CHOICE</li><li>CHOICE</li><li>CHOICE</li></ol>
   <details><summary>Answer</summary><p>ANSWER. EXPLANATION</p><p class="src">Source: SOURCE</p></details>
+  <label class="got"><input type="checkbox"><span>I got this right</span></label>
 </div>
+<p class="score"></p>
 </body>
 </html>
 ```

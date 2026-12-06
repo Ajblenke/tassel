@@ -34,14 +34,28 @@ dt:first-of-type, dt:first-of-type + dd { border-top: 0; }
 .q ol li { padding: .25rem .7rem; border: 1px solid #e2e0db; border-radius: 10px; margin: .35rem 0; }
 .q ol li::marker { color: var(--c); font-weight: 700; }
 details { margin-top: .7rem; }
-summary { display: inline-block; cursor: pointer; list-style: none; padding: .3rem 1rem; border-radius: 999px; font-weight: 600; font-size: .92rem;
+/* an open answer is one panel: the button, then the answer and its source, with no boxes of the page's own inside */
+details[open] { background: var(--c-soft); border: 1px solid color-mix(in srgb, var(--c) 22%, #fff); border-radius: 12px; padding: .55rem .9rem .7rem; }
+details > :not(summary) { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  padding: 0 !important; margin: .5rem 0 0 !important; }
+details > .src { margin-top: .45rem !important; padding-top: .4rem !important; border-top: 1px dashed color-mix(in srgb, var(--c) 30%, #fff) !important; }
+summary { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; list-style: none; padding: .3rem 1rem; border-radius: 999px; font-weight: 600; font-size: .92rem;
   color: var(--c-ink); border: 1px solid color-mix(in srgb, var(--c) 45%, #fff); background: #fff; }
 summary::-webkit-details-marker { display: none; }
-summary::before { content: "Show "; }
-details[open] summary::before { content: "Hide "; }
+summary::after { content: ""; width: .38rem; height: .38rem; margin-top: -.2rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+details[open] summary::after { margin-top: .2rem; transform: rotate(225deg); }
 summary:hover, details[open] summary { background: var(--c); color: #fff; border-color: var(--c); }
-details[open] > :not(summary) { background: var(--c-soft); margin: .5rem 0 0; padding: .55rem .85rem; border-radius: 10px; }
-details[open] > :not(summary) + :not(summary) { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; padding-top: 0; }
+/* the self-check: a box per question, and the page counts the ticks (no script) */
+body { counter-reset: total score; }
+.q { counter-increment: total; }
+.got { display: inline-flex !important; align-items: center; gap: .45rem; margin: .7rem 0 0; font-size: .9rem; font-weight: 600; color: var(--c-ink); cursor: pointer; }
+.got input { width: 1.1rem; height: 1.1rem; accent-color: var(--c); cursor: pointer; margin: 0; }
+.got input:checked + span { counter-increment: score; color: #1f7a3a; }
+.score { position: sticky; bottom: 1rem; display: flex; justify-content: center; margin: 2rem 0 0; pointer-events: none; }
+.score::before { content: "Score: " counter(score) " of " counter(total); pointer-events: auto; background: #1c1f24; color: #fff; font-weight: 700;
+  padding: .45rem 1.1rem; border-radius: 999px; box-shadow: 0 10px 28px rgba(20, 20, 30, .25); }
+/* a button can't do anything on a page with no scripts, so none is shown */
+button, input[type=button], input[type=reset], input[type=submit] { display: none !important; }
 .src { color: #646b75; font-size: .86rem; }
 
 /* code reviews */

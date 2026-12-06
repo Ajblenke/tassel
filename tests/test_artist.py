@@ -1,6 +1,8 @@
 """Tests for the artist subagent (D15, D16, D33) with scripted fake models: no API key, no cost."""
 
 import json
+import re
+from pathlib import Path
 
 import pytest
 
@@ -171,3 +173,10 @@ def test_main_agent_goes_from_upload_to_page_through_reader_and_artist(sandbox):
     # The artist saw the extracts in its task, never the raw file.
     assert "ReAct interleaves" in artist.calls[0][1].text
     assert [json.loads(t).get("path") for t in task_results(result)] == [None, f"{ARTIFACTS}/react.html"]
+
+
+def test_the_quiz_template_counts_ticks_without_a_script_and_passes_the_page_checks():
+    text = (Path(__file__).resolve().parent.parent / "agent" / "skills" / "artist" / "quiz" / "SKILL.md").read_text()
+    page = re.search(r"```html\n(.*?)```", text, re.S).group(1)
+    assert 'class="got"' in page and 'class="score"' in page
+    assert html_problem(page) is None
