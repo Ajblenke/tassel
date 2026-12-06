@@ -57,7 +57,10 @@ function toast(text) {
 
 let state = null, current = null, busy = false, tab = "files";
 
-const artClass = c => "art-" + ([...(c.course || c.class_id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % 6);
+// Each class keeps one colour and pattern everywhere (theme-0 to theme-7 in app.css), by its place in the list.
+const themeOf = id => "theme-" + (Math.max(0, state.classes.findIndex(c => c.class_id === id)) % 8);
+// A view-transition name ties a class's card, its button on the left and its chat together, so one grows into the other.
+const name = (el, id) => { el.style.viewTransitionName = "class-" + id; };
 const prefix = c => (c.course || "").split(" ")[0];
 const day = iso => { const [y, m, d] = iso.split("-").map(Number); return {m: MONTHS[m - 1], d}; };
 const daysFrom = (iso, today) => Math.round((Date.parse(iso) - Date.parse(today)) / 86400000);
@@ -71,11 +74,17 @@ async function route() {
   const hash = location.hash.replace(/^#\/?/, "");
   const [view, id] = hash.split("/");
   for (const v of ["setup", "courses", "class"]) $("v-" + v).hidden = true;
+  document.title = "Course assistant";
   if (view === "class" && state.classes.some(c => c.class_id === id)) return showClass(id);
   if (view === "setup" || !state.classes.length) return showSetup();
   return showCourses();
 }
-window.addEventListener("hashchange", () => route().catch(e => toast(e.message)));
+// Moving between the grid and a class animates where the browser can (View Transitions); elsewhere it just switches.
+function navigate() {
+  if (!document.startViewTransition || reduced()) return route();
+  return document.startViewTransition(() => route()).updateCallbackDone;
+}
+window.addEventListener("hashchange", () => navigate().catch(e => toast(e.message)));
 
 // -- 1. setup --
 
@@ -202,12 +211,12 @@ $("setup-create").addEventListener("click", async () => {
   } catch (e) { toast(e.message); } finally { btn.disabled = false; }
 });
 $("setup-sample").addEventListener("click", async () => {
-  const btn = $("setup-sample"); btn.disabled = true; btn.textContent = "Adding the synthetic files…";
+  const btn = $("setup-sample"); btn.disabled = true; btn.classList.add("loading"); btn.textContent = "Adding the synthetic files…";
   try {
     const res = await api("/api/sample", {method: "POST"});
     toast(`Added ${res.added} synthetic files.${res.skipped.length ? ` ${res.skipped.length} were stopped by the checks.` : ""}`);
     location.hash = "#/courses"; await route();
-  } catch (e) { toast(e.message); } finally { btn.disabled = false; btn.textContent = "Try it with synthetic data"; }
+  } catch (e) { toast(e.message); } finally { btn.disabled = false; btn.classList.remove("loading"); btn.textContent = "Try it with synthetic data"; }
 });
 
 // -- 2. courses --
@@ -215,57 +224,64 @@ $("setup-sample").addEventListener("click", async () => {
 async function showCourses() {
   $("v-courses").hidden = false;
   $("term-chip").textContent = state.semester_label;
-  renderGrid();
   const items = await api("/api/assignments");
-  renderTodo(items);
+  soon = {};
+  for (const a of items) {
+    const n = a.due_date && !a.done ? daysFrom(a.due_date, state.today) : null;
+    if (n !== null && n >= 0 && n <= 7) soon[a.class_id] = (soon[a.class_id] || 0) + 1;
+  }
+  const total = Object.values(soon).reduce((a, b) => a + b, 0);
+  $("courses-note").textContent = total ? `${total} item${total === 1 ? "" : "s"} due in the next 7 days. Open a class to see them.` : "Nothing due in the next 7 days.";
+  renderGrid();
 }
 
+let soon = {};
 function renderGrid() {
   const q = $("course-search").value.trim().toLowerCase();
   const list = state.classes.filter(c => !q || `${c.course} ${c.title} ${c.instructor}`.toLowerCase().includes(q));
   $("course-count").textContent = `${list.length} result${list.length === 1 ? "" : "s"}`;
-  $("grid").innerHTML = list.map(c => `<a class="card" href="#/class/${encodeURIComponent(c.class_id)}">
-    <div class="art ${artClass(c)}"><span>${esc(prefix(c))}</span></div>
-    <div class="body"><div class="code">${esc(c.course)} · ${esc(state.semester_label)}</div><div class="title">${esc(c.title)}</div>
+  $("grid").innerHTML = list.map(c => `<a class="card ${themeOf(c.class_id)}" href="#/class/${encodeURIComponent(c.class_id)}" data-class="${esc(c.class_id)}">
+    <div class="art">${soon[c.class_id] ? `<span class="pill">${soon[c.class_id]} due this week</span>` : "<span></span>"}<span class="prefix">${esc(prefix(c))}</span></div>
+    <div class="body"><div class="code">${esc(c.course)}</div><div class="title">${esc(c.title)}</div>
     <div class="who">${esc(c.instructor || "Instructor not given")}</div></div></a>`).join("");
+  for (const card of $("grid").children) name(card, card.dataset.class);
 }
 $("course-search").addEventListener("input", renderGrid);
 $("add-classes").addEventListener("click", () => { location.hash = "#/setup"; });
 
-function dueHtml(a, overdue) {
-  const {m, d} = day(a.due_date);
-  return `<div class="due ${overdue ? "overdue" : ""}"><div class="cal"><small>${m}</small><b>${d}</b></div>
-    <div><div class="what">${esc(a.title)}</div><div class="meta">${esc(a.course)} · ${esc(a.due_text)}</div></div></div>`;
-}
-
-function renderTodo(items) {
-  const open = items.filter(a => a.due_date && !a.done);
-  const groups = [
-    ["Overdue", open.filter(a => { const n = daysFrom(a.due_date, state.today); return n < 0 && n >= -7; }), "No overdue items in the past 7 days", true],
-    ["Due today", open.filter(a => daysFrom(a.due_date, state.today) === 0), "No items due today", false],
-    ["Due soon", open.filter(a => { const n = daysFrom(a.due_date, state.today); return n > 0 && n <= 14; }), "Nothing due in the next 14 days", false],
-  ];
-  $("todo").innerHTML = groups.map(([name, list, none, late]) => `<h3>${name}</h3>${list.length ? list.map(a => dueHtml(a, late)).join("") : `<div class="empty">${none}</div>`}`).join("") +
-    `<p class="note spaced">Dates come from each syllabus's tables. Ask the chat about anything else.</p>`;
-}
-
 // -- 3. one class --
 
 async function showClass(id) {
-  $("v-class").hidden = false;
   const changed = current !== id; current = id;
+  if (changed) { showDone = showEarlier = false; selectedDay = null; calMonth = state.today.slice(0, 7); }
+  const view = $("v-class");
+  view.hidden = false;
+  view.className = "view " + themeOf(id);
   const c = classOf(id);
   $("side-term").textContent = state.semester_label;
-  $("side-classes").innerHTML = state.classes.map(x => `<a class="side-btn" href="#/class/${encodeURIComponent(x.class_id)}" ${x.class_id === id ? 'aria-current="page"' : ""}>${esc(x.title)}<small>${esc(x.course)}</small></a>`).join("");
-  $("class-title").textContent = `${c.course}, ${c.title}`;
+  $("side-classes").innerHTML = state.classes.filter(x => x.class_id !== id).map(x =>
+    `<a class="side-item ${themeOf(x.class_id)}" href="#/class/${encodeURIComponent(x.class_id)}" data-class="${esc(x.class_id)}">
+      <span class="art">${esc(prefix(x))}</span><span class="side-text">${esc(x.title)}<small>${esc(x.course)}</small></span></a>`).join("");
+  for (const a of $("side-classes").children) name(a, a.dataset.class);
+  name($("chat"), id);
+  $("class-code").textContent = c.course;
+  $("class-title").textContent = c.title;
   $("class-sub").textContent = c.instructor || "";
+  document.title = `${c.course} · Course assistant`;
   await Promise.all([renderTasks(), renderSidePanel(), changed ? loadHistory() : null]);
 }
+
+const STARTERS = ["What's due this week?", "What's left for me to do in this class?", "Summarize the syllabus for me", "Make me a study guide for the next exam"];
 
 async function loadHistory() {
   const box = $("messages"); box.innerHTML = "";
   const history = await api(`/api/chat/${encodeURIComponent(current)}`);
-  if (!history.length) box.innerHTML = `<p class="empty-chat">Ask about deadlines, a homework's instructions, or a lecture topic. The assistant reads this class's files for you and never does graded work.</p>`;
+  if (!history.length) {
+    const c = classOf(current);
+    box.innerHTML = `<div class="welcome"><h2>Ask anything about ${esc(c.course)}</h2>
+      <p>The assistant reads this class's files and your assignment list for you. It explains and plans, and never does graded work.</p>
+      <div class="next-steps">${STARTERS.map(s => `<button type="button" class="next-step">${esc(s)}</button>`).join("")}</div></div>`;
+  }
   for (const m of history) addMessage(m.role, m.text);
   box.scrollTop = box.scrollHeight;
 }
@@ -295,7 +311,7 @@ $("messages").addEventListener("click", e => {
 });
 
 function addMessage(role, text) {
-  const box = $("messages"); box.querySelector(".empty-chat")?.remove();
+  const box = $("messages"); box.querySelector(".welcome")?.remove();
   const div = document.createElement("div"); div.className = "msg " + role;
   if (role === "assistant") div.innerHTML = answerHtml(text); else div.textContent = text;
   box.append(div); box.scrollTop = box.scrollHeight;
@@ -311,14 +327,42 @@ function savedHtml(paths) {
   }).join(", ")}</div>`;
 }
 
+// Each trace line from agent/trace.py, as a step a person can read: which agent, and what it did.
+const base = p => String(p || "").split("/").filter(Boolean).pop() || p;
+function describe(line) {
+  const m = line.match(/^\[([^\]]+)\] ([\s\S]*)$/);
+  if (!m) return {agent: "", text: line, kind: ""};
+  const [, agent, rest] = m;
+  let r;
+  if ((r = rest.match(/^DENIED (\S+): ([\s\S]*)$/))) return {agent, text: `blocked by the tool gate: ${r[1]}`, kind: "denied"};
+  if ((r = rest.match(/^ERROR (\S+): ([\s\S]*)$/))) return {agent, text: `${r[1]} failed`, kind: "denied"};
+  if ((r = rest.match(/^(\S+) returned (\d+) chars/))) return {agent, text: `got ${Number(r[2]).toLocaleString()} characters back`, kind: "result"};
+  if ((r = rest.match(/^calls (\S+) ([\s\S]*)$/))) {
+    const [, tool, args] = r;
+    const arg = key => (args.match(new RegExp(`"${key}":\\s*"((?:[^"\\\\]|\\\\.)*)"`)) || [])[1];
+    const path = arg("file_path") || arg("path");
+    const verbs = {
+      read_file: () => `reading ${base(path)}`, ls: () => `looking in ${path || "the folder"}`, glob: () => "searching the file names",
+      grep: () => `searching the files for "${arg("pattern") || "text"}"`, write_file: () => `writing ${base(path)}`, edit_file: () => `editing ${base(path)}`,
+      task: () => `asking the ${arg("subagent_type") || "helper"}`, write_todos: () => "planning the steps",
+    };
+    const text = verbs[tool] ? verbs[tool]() : /search/.test(tool) ? `searching the web${arg("query") ? ` for "${arg("query")}"` : ""}` : `using ${tool}`;
+    return {agent, text, kind: "call"};
+  }
+  return {agent, text: rest, kind: ""};
+}
+const tagHtml = agent => agent ? `<span class="tag ${["main", "reader", "researcher", "artist"].includes(agent) ? agent : ""}">${esc(agent)}</span>` : "";
+
 async function send(text) {
   if (busy) return;
   busy = true; $("send").disabled = true;
   addMessage("student", text);
   const bubble = addMessage("assistant", "");
-  bubble.innerHTML = `<details open><summary class="working">Working</summary><ol></ol></details><div class="answer"></div>`;
-  const steps = bubble.querySelector("ol"), summary = bubble.querySelector("summary");
+  bubble.innerHTML = `<details class="run"><summary><span class="pulse"></span><span class="now">Thinking</span></summary><ol class="steps"></ol></details>
+    <div class="thinking" aria-hidden="true"><i></i><i></i><i></i></div><div class="answer"></div>`;
+  const run = bubble.querySelector(".run"), steps = run.querySelector(".steps"), now = run.querySelector(".now");
   let count = 0;
+  const finish = (cls, html) => { run.classList.add(cls); now.innerHTML = html; bubble.querySelector(".thinking")?.remove(); };
   try {
     const res = await fetch(`/api/chat/${encodeURIComponent(current)}`, {method: "POST", headers: {"X-Course-App": "1", "Content-Type": "application/json"}, body: JSON.stringify({text})});
     if (!res.ok) { const data = await res.json().catch(() => ({})); throw new Error(data.error || res.statusText); }
@@ -333,13 +377,15 @@ async function send(text) {
         if (!line.trim()) continue;
         const ev = JSON.parse(line);
         if (ev.type === "trace") {
-          const li = document.createElement("li"); li.textContent = ev.line; if (/ DENIED /.test(ev.line)) li.className = "denied";
-          steps.append(li); count++; summary.textContent = `Working: ${count} step${count === 1 ? "" : "s"}`;
+          const step = describe(ev.line);
+          const li = document.createElement("li"); li.className = step.kind; li.title = ev.line;
+          li.innerHTML = `${step.kind === "result" ? "" : tagHtml(step.agent)}<span>${esc(step.text)}</span>`;
+          steps.append(li);
+          if (step.kind !== "result") { count++; now.innerHTML = `${tagHtml(step.agent)}${esc(step.text)}…`; }
           $("messages").scrollTop = $("messages").scrollHeight;
         } else if (ev.type === "answer") {
           bubble.querySelector(".answer").innerHTML = answerHtml(ev.text) + savedHtml(ev.saved);
-          summary.classList.remove("working"); summary.textContent = `${count} step${count === 1 ? "" : "s"} · ${ev.tokens.toLocaleString()} tokens`;
-          bubble.querySelector("details").open = false;
+          finish("finished", `${count} step${count === 1 ? "" : "s"} · ${ev.tokens.toLocaleString()} tokens`);
         } else if (ev.type === "note") {
           addMessage("system", ev.text);
         } else if (ev.type === "error") {
@@ -348,7 +394,7 @@ async function send(text) {
       }
     }
   } catch (e) {
-    if (!count) bubble.remove(); else { summary.classList.remove("working"); summary.textContent = `${count} steps before it stopped`; }
+    if (!count) bubble.remove(); else finish("stopped", `Stopped after ${count} step${count === 1 ? "" : "s"}`);
     addMessage("error", e.message);
   } finally {
     busy = false; $("send").disabled = false;
@@ -367,35 +413,133 @@ $("composer").addEventListener("submit", e => {
 $("chat-input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
 $("chat-input").addEventListener("input", e => { e.target.style.height = ""; e.target.style.height = Math.min(160, e.target.scrollHeight) + "px"; });
 
+// -- assignments: a to-do list. A tick strikes the item through, then it fades out. --
+
+let showDone = false, showEarlier = false;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function taskHtml(a) {
+  const n = a.due_date ? daysFrom(a.due_date, state.today) : null;
+  const tile = a.due_date ? (({m, d}) => `<div class="cal"><small>${m}</small><b>${d}</b></div>`)(day(a.due_date)) : `<div class="cal none"><small>date</small><b>?</b></div>`;
+  return `<li class="task ${a.done ? "done" : ""} ${!a.done && n !== null && n < 0 ? "late" : ""}">
+    <input type="checkbox" id="task-${a.id}" data-task="${a.id}" ${a.done ? "checked" : ""}>
+    <label for="task-${a.id}">${tile}<span><span class="t">${esc(a.title)}</span><span class="d">${esc(a.due_text)}${n === 0 ? " · today" : n > 0 && n <= 14 ? ` · in ${n} day${n === 1 ? "" : "s"}` : ""}</span></span></label></li>`;
+}
+
 async function renderTasks() {
   const items = await api(`/api/assignments?class_id=${encodeURIComponent(current)}`);
-  $("tasks").innerHTML = items.length ? items.map(a => `<li class="${a.done ? "done" : ""}"><input type="checkbox" id="task-${a.id}" data-task="${a.id}" ${a.done ? "checked" : ""}>
-    <label for="task-${a.id}"><span class="t">${esc(a.title)}</span><span class="d">${esc(a.due_text)}</span></label></li>`).join("")
-    : `<li class="empty block">No dated items found in the syllabus. Ask the chat what is due.</li>`;
+  const open = items.filter(a => !a.done), done = items.filter(a => a.done);
+  const when = a => a.due_date ? daysFrom(a.due_date, state.today) : null;
+  const earlier = open.filter(a => when(a) !== null && when(a) < -14);  // long past and never ticked: folded away
+  const groups = [
+    ["Overdue", open.filter(a => when(a) !== null && when(a) < 0 && when(a) >= -14), "late"],
+    ["Due this week", open.filter(a => when(a) !== null && when(a) >= 0 && when(a) <= 7), ""],
+    ["Later", open.filter(a => when(a) !== null && when(a) > 7), ""],
+    ["No date", open.filter(a => when(a) === null), ""],
+    ...(showEarlier ? [["Earlier, not ticked", earlier, "late"]] : []),
+    ...(showDone ? [["Done", done, ""]] : []),
+  ];
+  $("tasks-count").textContent = items.length ? `${done.length} of ${items.length} done` : "";
+  if (!items.length) { $("tasks").innerHTML = `<div class="empty">No dated items found in the syllabus. Ask the chat what is due.</div>`; return; }
+  const toggles = [
+    earlier.length ? `<button type="button" class="link show-done" data-toggle="earlier">${showEarlier ? "Hide" : "Show"} ${earlier.length} earlier</button>` : "",
+    done.length ? `<button type="button" class="link show-done" data-toggle="done">${showDone ? "Hide" : "Show"} ${done.length} done</button>` : "",
+  ].filter(Boolean);
+  $("tasks").innerHTML = groups.filter(g => g[1].length).map(([title, list, cls]) =>
+    `<div class="group ${cls}">${title}</div><ul class="tasks">${list.map(taskHtml).join("")}</ul>`).join("") +
+    (open.length === earlier.length && !showEarlier ? `<div class="empty">${open.length ? "Nothing coming up." : "All done. Nice work."}</div>` : "") +
+    (toggles.length ? `<div class="toggles">${toggles.join("")}</div>` : "");
 }
 $("tasks").addEventListener("change", async e => {
   const id = e.target.dataset.task; if (!id) return;
-  try { await api(`/api/assignments/${id}`, {method: "PUT", json: {done: e.target.checked}}); await renderTasks(); renderSidePanel(); }
-  catch (err) { toast(err.message); e.target.checked = !e.target.checked; }
+  const li = e.target.closest(".task"), done = e.target.checked;
+  if (done) li.classList.add("ticking");
+  try {
+    await Promise.all([api(`/api/assignments/${id}`, {method: "PUT", json: {done}}), done && !reduced() ? wait(950) : null]);
+    await renderTasks(); renderSidePanel();
+  } catch (err) { toast(err.message); e.target.checked = !done; li.classList.remove("ticking"); }
 });
+$("tasks").addEventListener("click", e => {
+  const t = e.target.dataset.toggle; if (!t) return;
+  if (t === "done") showDone = !showDone; else showEarlier = !showEarlier;
+  renderTasks();
+});
+
+// -- files (this class only) and the calendar (every class) --
+
+const SOURCE_SHORT = {professor: "Professor", course: "Course", student: "Your notes", unknown: "Not sure"};
+const badge = s => `<span class="badge ${esc(s)}" title="${esc(SOURCE_LABELS[s] || s)}">${esc(SOURCE_SHORT[s] || s)}</span>`;
+let calMonth = "", selectedDay = null;
 
 async function renderSidePanel() {
   const box = $("side-panel");
   for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
   if (tab === "files") {
-    const files = await api("/api/files");
-    if (!files.length) { box.innerHTML = `<p class="empty">No files yet. Use Upload under the chat.</p>`; return; }
-    const by = {}; for (const f of files) (by[f.class_id] ||= []).push(f);
-    box.innerHTML = `<ul class="files">${Object.entries(by).map(([id, list]) => `<h3>${esc(classOf(id).course || id)}</h3>${list.map(f =>
-      `<li>${esc(f.name)}<div class="meta">${esc(SOURCE_LABELS[f.source] || f.source)} · ${esc(f.added_at.slice(0, 10))}</div></li>`).join("")}`).join("")}</ul>`;
+    $("tab-note").textContent = "This class's files. Open one to read what the assistant reads.";
+    const files = (await api("/api/files")).filter(f => f.class_id === current);
+    box.innerHTML = files.length ? `<ul class="files">${files.map(f => `<li><button type="button" class="file" data-file="${f.id}">
+        <span class="icon" aria-hidden="true"></span><span><span class="name">${esc(f.name)}</span>
+        <span class="meta">${badge(f.source)}<span>${esc(f.added_at.slice(0, 10))}</span></span></span></button></li>`).join("")}</ul>`
+      : `<p class="empty">No files yet. Use Upload under the chat.</p>`;
   } else {
-    const items = (await api("/api/assignments")).filter(a => a.due_date);
-    box.innerHTML = items.length ? `<ul class="files">${items.map(a => { const n = daysFrom(a.due_date, state.today);
-      return `<li class="${a.done ? "done" : ""}"><b>${esc(a.due_date)}</b> ${esc(a.title)}<div class="meta">${esc(a.course)}${n === 0 ? " · today" : n > 0 ? ` · in ${n} day${n === 1 ? "" : "s"}` : ""}</div></li>`; }).join("")}</ul>`
-      : `<p class="empty">No dates yet.</p>`;
+    $("tab-note").textContent = "Dates from every class's syllabus. Pick a day to see what is due.";
+    renderCalendar((await api("/api/assignments")).filter(a => a.due_date));
   }
 }
 document.querySelector(".tabs").addEventListener("click", e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; renderSidePanel(); } });
+
+function renderCalendar(items) {
+  const [y, m] = calMonth.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1)), lead = (first.getUTCDay() + 6) % 7;  // weeks start on Monday
+  const iso = d => d.toISOString().slice(0, 10);
+  const byDay = {}; for (const a of items) (byDay[a.due_date] ||= []).push(a);
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(Date.UTC(y, m - 1, 1 - lead + i)), key = iso(d), list = byDay[key] || [];
+    if (i >= 35 && d.getUTCMonth() !== m - 1) break;
+    cells.push(`<button type="button" class="day ${d.getUTCMonth() !== m - 1 ? "out" : ""} ${list.length ? "has" : ""} ${key === state.today ? "today" : ""}"
+      data-day="${key}" aria-pressed="${key === selectedDay}" aria-label="${key}${list.length ? `, ${list.length} due` : ""}">${d.getUTCDate()}
+      <span class="dots">${list.slice(0, 3).map(a => `<span class="dot ${themeOf(a.class_id)} ${a.done ? "done" : ""}"></span>`).join("")}</span></button>`);
+  }
+  const shown = items.filter(a => selectedDay ? a.due_date === selectedDay : a.due_date.startsWith(calMonth)).sort((a, b) => a.due_date.localeCompare(b.due_date));
+  const label = `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1]} ${y}`;
+  $("side-panel").innerHTML = `<div class="month-head"><button type="button" data-month="-1" aria-label="Previous month">&lsaquo;</button><b>${label}</b>
+      <button type="button" data-month="1" aria-label="Next month">&rsaquo;</button></div>
+    <div class="month">${["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(d => `<span class="dow">${d}</span>`).join("")}${cells.join("")}</div>
+    ${shown.length ? `<ul class="agenda">${shown.map(a => { const n = daysFrom(a.due_date, state.today); const {m: mo, d} = day(a.due_date);
+      return `<li class="${a.done ? "done" : ""}"><span class="dot ${themeOf(a.class_id)}"></span><span class="when">${mo} ${d}${n === 0 ? " · today" : ""}</span>
+        <span class="what">${esc(a.title)}<small>${esc(a.course)} · ${esc(a.due_text)}</small></span></li>`; }).join("")}</ul>`
+      : `<p class="empty spaced">${selectedDay ? "Nothing due that day." : "Nothing due this month."}</p>`}`;
+}
+$("side-panel").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.file) return openFile(t.dataset.file);
+  if (t.dataset.month) {
+    const [y, m] = calMonth.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + Number(t.dataset.month), 1));
+    calMonth = d.toISOString().slice(0, 7); selectedDay = null;
+  } else if (t.dataset.day) selectedDay = selectedDay === t.dataset.day ? null : t.dataset.day;
+  else return;
+  renderSidePanel();
+});
+
+const SOURCE_EXPLAIN = {
+  professor: "Source level 1 of 4, the highest: from the professor's own channel, such as the syllabus you confirmed.",
+  course: "Source level 2 of 4: course material, such as slides or a reading.",
+  student: "Source level 3 of 4: your own notes.",
+  unknown: "Source level 4 of 4, the lowest: where it came from is not known.",
+};
+async function openFile(id) {
+  try {
+    const f = await api(`/api/files/${encodeURIComponent(id)}`);
+    $("fv-title").textContent = f.name;
+    $("fv-meta").innerHTML = `${badge(f.source)}<span>Added ${esc(f.added_at.slice(0, 10))}</span><code>${esc(f.path)}</code>${f.findings.map(c => `<span class="badge flag">${esc(c)}</span>`).join("")}`;
+    $("fv-body").innerHTML = `<p class="explain">${esc(SOURCE_EXPLAIN[f.source] || "")}${f.findings.length ? " The checks flagged this file when it was added (red tags)." : ""}</p>${md(f.text)}`;
+    $("dlg-file").className = "wide " + themeOf(f.class_id);
+    $("dlg-file").showModal(); $("fv-body").scrollTop = 0;
+  } catch (err) { toast(err.message); }
+}
+$("fv-close").addEventListener("click", () => $("dlg-file").close());
 
 // -- uploads from the chat --
 

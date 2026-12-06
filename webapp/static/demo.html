@@ -9,7 +9,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/">Course assistant</a>
+  <a class="brand" href="#/"><span class="logo" aria-hidden="true"></span>Course assistant</a>
   <span class="top-note" id="top-note"></span>
   <a class="top-link" href="/">Write-up</a>
 </header>
@@ -47,38 +47,37 @@
   </section>
 </main>
 
-<!-- 2. The class grid, with a To Do column -->
+<!-- 2. The class grid. A card opens into its class's chat. -->
 <main class="view" id="v-courses" hidden>
-  <div class="courses">
-    <section class="grid-area">
-      <div class="grid-head">
-        <h1>Courses</h1>
-        <button type="button" class="ghost" id="add-classes">Add classes</button>
-      </div>
-      <div class="filters">
-        <input type="search" id="course-search" placeholder="Search your courses" aria-label="Search your courses">
-        <span class="chip" id="term-chip"></span>
-        <span class="count" id="course-count"></span>
-      </div>
-      <div class="grid" id="grid"></div>
-    </section>
-    <aside class="todo" aria-label="To do">
-      <h2>To Do</h2>
-      <div id="todo"></div>
-    </aside>
-  </div>
+  <section class="grid-area">
+    <div class="grid-head">
+      <div><h1>Courses</h1><p class="note" id="courses-note"></p></div>
+      <button type="button" class="ghost" id="add-classes">Add classes</button>
+    </div>
+    <div class="filters">
+      <input type="search" id="course-search" placeholder="Search your courses" aria-label="Search your courses">
+      <span class="chip" id="term-chip"></span>
+      <span class="count" id="course-count"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
 </main>
 
-<!-- 3. One class: classes on the left, chat in the middle, assignments and files on the right -->
+<!-- 3. One class: the other classes on the left, chat in the middle, assignments and files on the right.
+     The class's colour and pattern come from a theme-N class on #v-class. -->
 <main class="view" id="v-class" hidden>
   <div class="class-page">
     <nav class="side" aria-label="Classes">
-      <a class="side-btn term" href="#/courses" id="side-term"></a>
+      <a class="side-back" href="#/courses">&larr; All courses <small id="side-term"></small></a>
       <div id="side-classes"></div>
-      <button type="button" class="side-btn profile" id="open-profile">Profile</button>
+      <button type="button" class="side-profile" id="open-profile">Profile</button>
     </nav>
-    <section class="chat" aria-label="Chat">
-      <div class="chat-head"><h1 id="class-title"></h1><span class="note" id="class-sub"></span></div>
+    <section class="chat" id="chat" aria-label="Chat">
+      <div class="chat-head art">
+        <span class="code" id="class-code"></span>
+        <h1 id="class-title"></h1>
+        <span class="who" id="class-sub"></span>
+      </div>
       <div class="messages" id="messages" aria-live="polite"></div>
       <form class="composer" id="composer">
         <label class="upload-btn" title="Add a file to this class">
@@ -88,18 +87,18 @@
         <button type="submit" class="primary" id="send">Send</button>
       </form>
     </section>
-    <aside class="panels">
+    <aside class="panels" id="panels">
       <section class="panel">
-        <h2>Assignments</h2>
+        <div class="panel-head"><h2>Assignments</h2><span class="count" id="tasks-count"></span></div>
         <p class="note">Tick what you finished. The assistant reads this list.</p>
-        <ul class="tasks" id="tasks"></ul>
+        <div id="tasks"></div>
       </section>
-      <section class="panel">
+      <section class="panel grow">
         <div class="tabs" role="tablist">
           <button type="button" role="tab" data-tab="files" aria-selected="true">Files</button>
           <button type="button" role="tab" data-tab="dates" aria-selected="false">Calendar</button>
         </div>
-        <p class="note">All classes this semester.</p>
+        <p class="note" id="tab-note"></p>
         <div id="side-panel"></div>
       </section>
     </aside>
@@ -121,6 +120,14 @@
   <h2 id="pf-title">Profile</h2>
   <div id="pf-body"></div>
   <div class="dlg-actions"><button type="button" class="primary" id="pf-close">Close</button></div>
+</dialog>
+
+<dialog id="dlg-file" class="wide" aria-labelledby="fv-title">
+  <div class="fv-head">
+    <div><h2 id="fv-title"></h2><div class="fv-meta" id="fv-meta"></div></div>
+    <button type="button" class="ghost" id="fv-close">Close</button>
+  </div>
+  <div class="fv-body" id="fv-body"></div>
 </dialog>
 
 <div class="toast" id="toast" role="status" hidden></div>
