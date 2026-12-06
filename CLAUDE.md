@@ -27,6 +27,7 @@ To chat with the main agent in the terminal (real model, costs API credits):
 .venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents   # leave out --class to choose from a list; /class switches in the chat
 ```
 
+A grader installs and starts it with one command (`install.sh` or `install.ps1`; see `README.md`).
 To use the course assistant as a web page (the chat uses the real model and costs API credits; setup, checkboxes and uploads don't):
 
 ```bash
@@ -77,7 +78,7 @@ Settled since the "always on, durable" plan was dropped on 2026-11-19: intake is
 | --- | --- |
 | Runtime: main agent loop, persona switching, subagents, their permissions and models | Nico |
 | Safety and memory: tool gate, write approvals, provenance, fact memory, folder initialization, tests, synthetic data | Joseph |
-| Web page (D20): the demo | Nico (D44) |
+| Web page (D20): the demo and the install scripts (`install.sh`, `install.ps1`) | Nico (D44) |
 | Web page: the write-up; the terminal app | Joseph (D44) |
 
 The agent architecture is Nico's decision.

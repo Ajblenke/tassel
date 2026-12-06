@@ -3,12 +3,33 @@
 Final project for DATA 305, Designing AI Agents, Fall 2026.
 Team: Joseph Blenke and Nico Kaplun-Muller.
 
-We are building a course assistant for students: a terminal app with one main agent that switches persona for each class and calls a set of subagents.
+We are building a course assistant for students: a local web page (with a terminal app as a fallback) with one main agent that switches persona for each class and calls a set of subagents.
 The student uploads a transcript and their syllabi; the agent sets up a folder for each class and keeps a long-term memory of each one.
 It runs on the student's computer, its file tools stay inside a sandbox folder, and it is built to resist prompt injection and false facts in course files.
 It helps a student study; it does not complete graded work for them.
 
 The current rules and open questions are in [docs/decisions.md](docs/decisions.md).
+
+## Install and try it
+
+You need your own OpenAI API key (https://platform.openai.com/api-keys); the script asks for it and keeps it in `.env` on your computer only.
+The chat costs a few cents of API credits per question; setup, checkboxes and uploads cost nothing.
+
+On macOS or Linux, in a terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Ajblenke/data305-final-project/main/install.sh | sh
+```
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/Ajblenke/data305-final-project/main/install.ps1 | iex
+```
+
+The script puts the app in `data305-course-assistant` in your home folder, installs Python 3.11 or newer through `uv` if needed, and opens http://127.0.0.1:8306/ in your browser.
+Press **Try it**, then **Try it with synthetic data**: it fills the app with five made-up classes, and you can chat, tick assignments, and upload files.
+To start it again later, run the script again, or run `.venv/bin/python -m webapp.server` in that folder (`.venv\Scripts\python.exe -m webapp.server` on Windows).
 
 ## Who owns what
 
@@ -16,7 +37,8 @@ The current rules and open questions are in [docs/decisions.md](docs/decisions.m
 | --- | --- |
 | Runtime: the main agent loop, personas, subagents, their permissions and models | Nico |
 | Safety and memory: the firewall, injection defenses, long-term memory, folder initialization, tests, synthetic data | Joseph |
-| The terminal interface (D20) | Joseph (D44) |
+| The web page (D20): the demo and the install scripts | Nico (D44) |
+| The web page: the write-up; the terminal app | Joseph (D44) |
 
 Nico is deciding the agent architecture; the first decisions (D13 to D15, 2026-11-24) are in [docs/memory-design.md](docs/memory-design.md#1-decisions-so-far).
 Until it lands, each side builds against agreed interfaces and stubs (see [Working in parallel](docs/meeting-notes-2026-11-19.md#working-in-parallel)).
