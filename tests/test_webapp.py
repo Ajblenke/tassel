@@ -217,6 +217,20 @@ def test_a_file_opens_by_id_and_an_unknown_id_is_not_found(served):
     assert client.call("GET", "/api/files/..%2F1")[0] == 404
 
 
+def test_the_student_can_lower_a_files_source_but_never_raise_it(served):
+    _, client, _ = served
+    setup_class(client)
+    upload = client.json("GET", "/api/files")[1][0]
+    url = f"/api/files/{upload['id']}/source"
+    assert client.json("GET", f"/api/files/{upload['id']}")[1]["lower_to"] == ["course", "student", "unknown"]
+    assert client.call("POST", url, {"source": "unknown"}, app_header=False)[0] == 403
+    status, body = client.json("POST", url, {"source": "unknown"})
+    assert status == 200 and body["source"] == "unknown" and body["lower_to"] == ["student"]
+    assert client.json("POST", url, {"source": "professor"})[0] == 400
+    assert client.json("GET", "/api/files")[1][0]["source"] == "unknown"
+    assert client.call("POST", "/api/files/999/source", {"source": "student"})[0] == 400
+
+
 def test_nothing_is_saved_before_the_student_confirms(served):
     app, client, _ = served
     client.json("POST", "/api/setup/read", SYLLABUS.encode(), headers={"X-Filename": "syllabus.md"})

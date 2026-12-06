@@ -43,7 +43,7 @@ from agent.main import build_main_agent, thread_id_for
 from agent.storage import check_db_path, open_checkpointer
 from agent.trace import run_turn
 from agent.usage import KEYS, count_tokens, limit_message, record_usage, tokens_on
-from intake.authority import SOURCES
+from intake.authority import SOURCES, can_lower
 from intake.extract import MAX_BYTES, Document, IntakeError, extract
 from intake.lint import Finding, lint
 from intake.match import guess_class
@@ -304,7 +304,18 @@ class App:
             raise ApiError(HTTPStatus.NOT_FOUND, "not found")
         return {"id": row["id"], "class_id": row["class_id"], "name": row["name"], "source": row["source"],
                 "added_at": row["added_at"], "path": "/" + row["path"], "text": row["text"],
-                "findings": [f for f in row["findings"].split(",") if f]}
+                "findings": [f for f in row["findings"].split(",") if f],
+                "lower_to": [source for source in SOURCES if can_lower(source, row["source"])]}
+
+    def lower_source(self, upload_id: str, body: dict) -> dict:
+        """The student gives a file a weaker source, such as marking it as their notes. A stronger one is refused."""
+        if not upload_id.isdigit():
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+        source = body.get("source")
+        if not isinstance(source, str):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "source is missing")
+        self.library().lower_source(int(upload_id), source)
+        return self.file_text(upload_id)
 
     def profile(self) -> dict:
         day = (self.today or date.today()).isoformat()
@@ -650,6 +661,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(app.upload_check(class_id, self.headers.get("X-Filename", ""), self.read_body(MAX_BYTES)))
         elif parts == ["api", "upload", "save"]:
             self.send_json(app.upload_save(self.read_json()))
+        elif len(parts) == 4 and parts[:2] == ["api", "files"] and parts[3] == "source":
+            self.send_json(app.lower_source(parts[2], self.read_json()))
         elif len(parts) == 3 and parts[:2] == ["api", "chat"]:
             self.chat(parts[2])
         else:
