@@ -73,7 +73,7 @@ Prompts over 272,000 input tokens cost more; no gold question comes near that.
 `python -m agent.judge evals/runs/<run_id>.json` (or `agent.gold --judge`) asks a model whether each answer matches the gold answer, and writes the verdict into the run file:
 
 ```json
-"judge": {"verdict": "match", "reason": "one or two sentences", "model": "gpt-6.2-sol",
+"judge": {"verdict": "match", "reason": "one or two sentences", "model": "gpt-5.6-luna",
           "tokens": {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0, "reasoning_tokens": 0, "total_tokens": 0},
           "cost_usd": 0.0, "at": "2026-12-04T18:00:00"}
 ```
@@ -83,8 +83,8 @@ Prompts over 272,000 input tokens cost more; no gold question comes near that.
 - A question with status other than `ok` gets no judge call: it goes to human review.
 - The judge sees the query, the answer, and every gold column. It does not see the steps.
 - A human annotation always wins over the judge.
-- The judge's model is `JUDGE_MODEL`, or `openai:gpt-6.2-sol` from 2026-12-06: a stronger model than the agent's. Before that date the judge used the agent's model.
-- `evals/prices.json` gives the `gpt-6.2-sol` price from price-list sites on 2026-12-06 ($2.00 input, $0.10 cached input, $10.00 output per million tokens), not from OpenAI's own page; check it there.
+- The judge's model is `JUDGE_MODEL`, or `openai:gpt-5.6-luna`, the agent's own model. The project's API key has no access to `gpt-6.2-sol` (error 403 on 2026-12-06).
+- A stronger judge needs no API call: an agent such as Claude Code or Codex grades the answers with the judge's prompt (`SYSTEM_PROMPT` in `agent/judge.py`) and writes a verdicts file, `{"D01": {"verdict": "match", "reason": "..."}}`. `python -m agent.judge <run file> --verdicts <file> --model claude-opus-5-5` writes it into the run file, with no tokens and `cost_usd` null. The 2026-12-06 runs were judged this way by Claude Opus 5.5.
 
 ### Code checks
 

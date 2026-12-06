@@ -339,7 +339,7 @@ def main() -> None:
     parser.add_argument("--only", default="", help="comma-separated question IDs to run, e.g. D01,L03")
     parser.add_argument("--judge", action="store_true",
                         help="after the run file is written, judge each answer against the gold answer "
-                             "(agent.judge, with JUDGE_MODEL or openai:gpt-6.2-sol; costs API credits)")
+                             "(agent.judge, with JUDGE_MODEL or openai:gpt-5.6-luna; costs API credits)")
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()

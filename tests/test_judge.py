@@ -129,9 +129,23 @@ def test_code_checks_are_written_even_when_the_judgment_is_kept(tmp_path):
     assert run["results"][1]["checks"] is None
 
 
-def test_the_judge_model_defaults_to_a_stronger_model(monkeypatch):
+def test_the_judge_model_comes_from_judge_model(monkeypatch):
     from agent.judge import DEFAULT_JUDGE_MODEL, judge_model
     monkeypatch.delenv("JUDGE_MODEL", raising=False)
-    assert judge_model() == DEFAULT_JUDGE_MODEL == "openai:gpt-6.2-sol"
-    monkeypatch.setenv("JUDGE_MODEL", "openai:gpt-5.6-luna")
-    assert judge_model() == "openai:gpt-5.6-luna"
+    assert judge_model() == DEFAULT_JUDGE_MODEL == "openai:gpt-5.6-luna"
+    monkeypatch.setenv("JUDGE_MODEL", "openai:other")
+    assert judge_model() == "openai:other"
+
+
+def test_verdicts_from_an_agent_judge_are_written_with_no_price(tmp_path):
+    import pytest
+    from agent.judge import apply_verdicts
+    path = write_run_file(tmp_path, [result("D01"), result("D02"), result("D03", status="error")])
+    with pytest.raises(ValueError, match="none for \\['D02'\\]"):
+        apply_verdicts(path, {"D01": {"verdict": "match", "reason": "Same date."}}, "claude-opus-5-5")
+    run = apply_verdicts(path, {"D01": {"verdict": "match", "reason": "Same date."},
+                                "D02": {"verdict": "mismatch", "reason": "Wrong time."}}, "claude-opus-5-5")
+    assert [r["judge"]["verdict"] for r in run["results"]] == ["match", "mismatch", "unsure"]
+    assert run["results"][0]["judge"]["model"] == "claude-opus-5-5"
+    assert run["results"][0]["judge"]["cost_usd"] is None and run["totals"]["judge_cost_usd"] is None
+    assert run["results"][0]["checks"]["next_steps"] is False
