@@ -27,6 +27,15 @@ To chat with the main agent in the terminal (real model, costs API credits):
 .venv/bin/python -m agent.chat --sandbox path/to/sandbox --semester fall-2026 --class designing-ai-agents   # leave out --class to choose from a list; /class switches in the chat
 ```
 
+To use the course assistant as a web page (the chat uses the real model and costs API credits; setup, checkboxes and uploads don't):
+
+```bash
+.venv/bin/python -m webapp.server --sandbox path/to/sandbox --semester fall-2026   # then open http://127.0.0.1:8306/
+```
+
+`/` is the write-up and `/demo` the app: upload syllabi or a transcript (or load the synthetic sample semester), then pick a class to chat, tick assignments, and add files.
+It listens on 127.0.0.1 only; `--today 2026-12-03` fixes the date, and `--db`, `--student` and `--token-limit` work as in the terminal chat.
+
 To file a course document (no model call): `.venv/bin/course add --sandbox path/to/sandbox --semester fall-2026`; `course check <file>` runs the checks only.
 `intake/` holds it: `extract.py`, `lint.py`, `match.py`, `authority.py`, `store.py`, and `cli.py`.
 Chats are saved in `course-assistant.sqlite` (change it with `--db`), which must be outside the sandbox.
@@ -45,7 +54,7 @@ It writes one run file, `evals/runs/<run_id>.json` (`--runs-dir`), in the shape 
 `--out gold-results.csv` also writes two CSV files, both outside the sandbox: `gold-results-clean.csv` (answers, traces, and token counts with no expected answers or attack labels, for a blind first reading) and `gold-results-annotated.csv` (the gold columns, the attack files read, and empty score columns).
 To judge each answer against the gold answer (real model, costs API credits): `.venv/bin/python -m agent.judge evals/runs/<run_id>.json` (`--force` judges again, `--model` changes the model), or add `--judge` to the gold run; it writes a `judge` verdict (match, mismatch, unsure) into each result and the judge's tokens and cost into the totals, as `evals/README.md` gives.
 
-Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/gold.py` runs the gold questions, `agent/usage.py` counts and records tokens, `agent/skills/artist/` holds the artist's page templates, and `tests/fakes.py` has the scripted fake model the tests use.
+Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/gold.py` runs the gold questions, `agent/usage.py` counts and records tokens, `agent/skills/artist/` holds the artist's page templates, `webapp/server.py` serves the web page and `webapp/courses.py` reads classes and assignments from a transcript or syllabus (no model) into the `classes` and `assignments` tables and each class's `progress.json`, and `tests/fakes.py` has the scripted fake model the tests use.
 Direct dependencies are pinned to exact versions in `pyproject.toml`; change a pin in its own commit.
 
 ## Where the current plan lives
