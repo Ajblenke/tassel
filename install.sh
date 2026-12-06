@@ -81,7 +81,7 @@ if grep -Eq '^OPENAI_API_KEY=.+' .env 2>/dev/null; then
   say "Your OpenAI API key is already in $DIR/.env"
 elif ( : < /dev/tty > /dev/tty ) 2>/dev/null; then  # a terminal we can really open, even under "curl | sh"
   say "The chat needs your own OpenAI API key (https://platform.openai.com/api-keys)"
-  printf 'Paste it and press Enter (it is not shown; leave empty to add it later): ' > /dev/tty
+  printf 'Paste it and press Enter (it is not shown; leave empty to type it on the page instead): ' > /dev/tty
   stty -echo < /dev/tty 2>/dev/null || true
   IFS= read -r KEY < /dev/tty || KEY=""
   stty echo < /dev/tty 2>/dev/null || true
@@ -97,10 +97,10 @@ elif ( : < /dev/tty > /dev/tty ) 2>/dev/null; then  # a terminal we can really o
     chmod 600 .env
     say "Saved the key in $DIR/.env (only this computer has it)"
   else
-    say "No key yet. Add a line OPENAI_API_KEY=... to $DIR/.env, then start the app again."
+    say "No key yet: the page will ask for it."
   fi
 else
-  say "No terminal to ask for the key. Add a line OPENAI_API_KEY=... to $DIR/.env before you chat."
+  say "No terminal to ask for the key here: the page will ask for it."
 fi
 
 START="cd \"$DIR\" && .venv/bin/python -m webapp.server --port $PORT"

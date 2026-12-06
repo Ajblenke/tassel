@@ -12,7 +12,7 @@ The current rules and open questions are in [docs/decisions.md](docs/decisions.m
 
 ## Install and try it
 
-You need your own OpenAI API key (https://platform.openai.com/api-keys); the script asks for it and keeps it in `.env` on your computer only.
+You need your own OpenAI API key (https://platform.openai.com/api-keys). The script asks for it, or the page does if you skip that; either way it stays on your computer.
 The chat costs a few cents of API credits per question; setup, checkboxes and uploads cost nothing.
 
 On macOS or Linux, in a terminal:

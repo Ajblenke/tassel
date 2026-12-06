@@ -102,7 +102,7 @@ $ErrorActionPreference = "Continue"
     Say "Your OpenAI API key is already in $EnvFile"
   } else {
     Say "The chat needs your own OpenAI API key (https://platform.openai.com/api-keys)"
-    $secure = Read-Host "Paste it and press Enter (it is not shown; leave empty to add it later)" -AsSecureString
+    $secure = Read-Host "Paste it and press Enter (it is not shown; leave empty to type it on the page instead)" -AsSecureString
     $key = [System.Net.NetworkCredential]::new("", $secure).Password.Trim()
     if ($key) {
       $lines = @()
@@ -111,7 +111,7 @@ $ErrorActionPreference = "Continue"
       Set-Content -Path $EnvFile -Value $lines -Encoding ascii
       Say "Saved the key in $EnvFile (only this computer has it)"
     } else {
-      Say "No key yet. Add a line OPENAI_API_KEY=... to $EnvFile, then start the app again."
+      Say "No key yet: the page will ask for it."
     }
   }
 
