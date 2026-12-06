@@ -70,6 +70,7 @@
     <nav class="side" aria-label="Classes">
       <a class="side-back" href="#/courses">&larr; All courses <small id="side-term"></small></a>
       <div id="side-classes"></div>
+      <button type="button" class="side-profile" id="open-tour">Take the tour</button>
       <button type="button" class="side-profile" id="open-profile">Profile</button>
     </nav>
     <section class="chat" id="chat" aria-label="Chat">
@@ -129,6 +130,20 @@
   </div>
   <div class="fv-body" id="fv-body"></div>
 </dialog>
+
+<!-- The tour: a lit box over one part of the class page and a card that explains it -->
+<div class="tour" id="tour" hidden>
+  <div class="tour-spot" id="tour-spot"></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div class="tour-step" id="tour-step"></div>
+    <h2 id="tour-title"></h2>
+    <p id="tour-text"></p>
+    <div class="dlg-actions">
+      <button type="button" class="ghost" id="tour-skip">Skip</button>
+      <button type="button" class="primary" id="tour-next">Next</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" hidden></div>
 </body>

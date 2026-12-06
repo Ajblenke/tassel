@@ -311,3 +311,12 @@ dialog label { display: block; margin: .25rem 0; }
 .cite { font: inherit; font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: var(--c-soft); color: var(--c-ink); border: 1px solid color-mix(in srgb, var(--c) 30%, #fff); border-radius: 4px; padding: 0 .3rem; }
 .cite:hover { background: var(--c); color: #fff; }
 .agenda-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin: .9rem 0 .1rem; }
+
+/* the tour */
+.tour { position: fixed; inset: 0; z-index: 20; }
+.tour-spot { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(20, 22, 28, .55); outline: 2px solid #fff; transition: top .3s, left .3s, width .3s, height .3s; pointer-events: none; }
+.tour-card { position: fixed; width: min(320px, calc(100vw - 32px)); background: #fff; border-radius: 14px; padding: 1rem 1.1rem; box-shadow: 0 18px 50px rgba(0,0,0,.3); border-top: 5px solid var(--c); transition: top .3s, left .3s; animation: pop .2s ease-out; }
+.tour-card h2 { font-size: 1.05rem; color: var(--c-ink); }
+.tour-card p { margin: 0; font-size: .92rem; }
+.tour-step { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tour .dlg-actions { margin-top: .8rem; }

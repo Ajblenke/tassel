@@ -270,6 +270,7 @@ async function showClass(id) {
   document.title = `${c.course} · Course assistant`;
   await loadClassFiles();
   await Promise.all([renderTasks(), renderSidePanel(), changed ? loadHistory() : null]);
+  maybeStartTour();
 }
 
 const STARTERS = ["What's due this week?", "What's left for me to do in this class?", "Summarize the syllabus for me", "Make me a study guide for the next exam"];
@@ -664,6 +665,60 @@ $("open-profile").addEventListener("click", async () => {
   } catch (e) { toast(e.message); }
 });
 $("pf-close").addEventListener("click", () => $("dlg-profile").close());
+
+
+// -- the tour of a class page: once on the first visit, and again from "Take the tour" --
+
+const TOUR = [
+  ["#messages", "Ask about this class", "Ask anything, or start with one of the suggested questions. Every answer ends with next steps you can click, and a Sources line whose files open."],
+  ["#messages", "Watch it work", "While the assistant works, you see which agent is doing what. Anything the tool gate blocks shows in red on the answer."],
+  [".upload-btn", "Add a file", "Upload a handout or your own notes. The checks look for hidden instructions first, and you say where the file came from."],
+  ["#panels .panel", "Your checklist", "Tick what you finished. The assistant reads this list when you ask what is left."],
+  ["#panels .panel.grow", "Files and calendar", "Files lists what the assistant can read in this class, with each file's source level. Open one to read it. Calendar shows due dates from all your classes."],
+  ["#side-classes", "Your other classes", "Each class has its own chat. Switch here, or go back to all your courses."],
+];
+const TOUR_KEY = "course-assistant-tour-seen";
+let tourAt = -1;
+
+function placeTour() {
+  const [sel, title, text] = TOUR[tourAt];
+  const target = document.querySelector(sel);
+  if (!target || !target.getClientRects().length) return nextTour();
+  const r = target.getBoundingClientRect(), pad = 6, spot = $("tour-spot"), card = $("tour-card");
+  Object.assign(spot.style, {top: `${r.top - pad}px`, left: `${r.left - pad}px`, width: `${r.width + 2 * pad}px`, height: `${r.height + 2 * pad}px`});
+  $("tour-step").textContent = `${tourAt + 1} of ${TOUR.length}`;
+  $("tour-title").textContent = title; $("tour-text").textContent = text;
+  $("tour-next").textContent = tourAt === TOUR.length - 1 ? "Done" : "Next";
+  // The card goes beside the lit box where it fits, else below or above it, and always inside the window.
+  const cw = card.offsetWidth, ch = card.offsetHeight, vw = innerWidth, vh = innerHeight, gap = 16;
+  let x, y;
+  if (r.right + gap + cw < vw) { x = r.right + gap; y = r.top; }
+  else if (r.left - gap - cw > 0) { x = r.left - gap - cw; y = r.top; }
+  else if (r.bottom + gap + ch < vh) { x = r.left; y = r.bottom + gap; }
+  else { x = r.left; y = r.top - gap - ch; }
+  card.style.left = `${Math.max(gap, Math.min(x, vw - cw - gap))}px`;
+  card.style.top = `${Math.max(gap, Math.min(y, vh - ch - gap))}px`;
+}
+function showTour(at) {
+  tourAt = at; $("tour").hidden = false; $("tour").className = "tour " + themeOf(current);
+  document.querySelector(TOUR[at][0])?.scrollIntoView({block: "nearest"});
+  placeTour(); $("tour-next").focus();
+}
+function endTour() { tourAt = -1; $("tour").hidden = true; localStorage.setItem(TOUR_KEY, "1"); $("chat-input").focus(); }
+function nextTour() { if (tourAt < TOUR.length - 1) showTour(tourAt + 1); else endTour(); }
+$("tour-next").addEventListener("click", nextTour);
+$("tour-skip").addEventListener("click", endTour);
+$("open-tour").addEventListener("click", () => showTour(0));
+addEventListener("resize", () => { if (tourAt >= 0) placeTour(); });
+addEventListener("keydown", e => {
+  if (tourAt < 0) return;
+  if (e.key === "Escape") endTour();
+  else if (e.key === "ArrowRight") nextTour();
+  else if (e.key === "ArrowLeft" && tourAt > 0) showTour(tourAt - 1);
+});
+function maybeStartTour() {
+  if (tourAt < 0 && !localStorage.getItem(TOUR_KEY)) setTimeout(() => { if (!$("v-class").hidden) showTour(0); }, 700);  // after the card has grown into the chat
+}
 
 route().catch(e => toast(e.message));
 }
