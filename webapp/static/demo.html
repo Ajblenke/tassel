@@ -18,8 +18,8 @@
 <!-- 1. Upload your syllabus (or transcript) -->
 <main class="view" id="v-setup" hidden>
   <section class="setup">
-    <h1>Please upload your syllabus</h1>
-    <p class="lead">Add one syllabus for each class, or your transcript, which lists all your classes at once. You can add both.
+    <h1 id="setup-title">Please upload your syllabus</h1>
+    <p class="lead" id="setup-lead">Add one syllabus for each class, or your transcript, which lists all your classes at once. You can add both.
       Nothing is saved until you check what was found and press <b>Create classes</b>.</p>
     <form class="key-box" id="key-box" hidden>
       <h2>1. Add your OpenAI API key</h2>
@@ -29,16 +29,26 @@
         <button type="submit" class="primary" id="key-save">Save key</button>
       </div>
     </form>
+    <div class="start" id="start">
     <div class="sample-box" id="sample-box" hidden>
+      <span class="start-tag">Quickest way to see it all</span>
+      <h2>Try it with sample classes</h2>
+      <ul class="sample-list">
+        <li>Five made-up classes, each with its own chat</li>
+        <li>Their syllabi, lecture notes and homework</li>
+        <li>Planted attacks hidden among the files, to show the defenses</li>
+      </ul>
       <button type="button" class="primary big" id="setup-sample">Try it with synthetic data</button>
-      <p class="note">Fills the app with five made-up classes and their files, so you can try the chat, the checkboxes and uploads. A few files are planted attacks, to show the defenses.</p>
+      <p class="note">A list of things to try comes with it.</p>
     </div>
     <label class="drop" id="drop">
+      <span class="start-tag" id="own-tag" hidden>Or use your own</span>
       <input type="file" id="setup-files" accept=".pdf,.md,.txt" multiple>
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V11m0 0-8 8m8-8 8 8M9 30v6a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span><b>Choose files</b> or drop them here</span>
-      <small>PDF, Markdown or text, up to 25 MB each</small>
+      <small>Syllabi or a transcript: PDF, Markdown or text, up to 25 MB each</small>
     </label>
+    </div>
     <div class="setup-log" id="setup-log" aria-live="polite"></div>
     <div id="setup-found"></div>
     <div class="setup-actions">
@@ -52,9 +62,10 @@
 <main class="view" id="v-courses" hidden>
   <section class="grid-area">
     <div class="grid-head">
-      <div><h1>Courses</h1><p class="note" id="courses-note"></p></div>
+      <div><h1>Courses</h1><p class="note" id="courses-note"></p><div class="stats" id="stats"></div></div>
       <button type="button" class="ghost" id="add-classes">Add classes</button>
     </div>
+    <section class="try-card" id="try-card" hidden aria-label="Things to try"></section>
     <div class="filters">
       <input type="search" id="course-search" placeholder="Search your courses" aria-label="Search your courses">
       <span class="chip" id="term-chip"></span>
@@ -71,6 +82,7 @@
     <nav class="side" aria-label="Classes">
       <a class="side-back" href="#/courses">&larr; All courses <small id="side-term"></small></a>
       <div id="side-classes"></div>
+      <button type="button" class="side-profile try-btn" id="open-try" hidden>Things to try <span id="try-count"></span></button>
       <button type="button" class="side-profile" id="open-tour">Take the tour</button>
       <button type="button" class="side-profile" id="open-profile">Profile</button>
     </nav>
@@ -129,6 +141,14 @@
   <h2 id="pf-title">Profile</h2>
   <div id="pf-body"></div>
   <div class="dlg-actions"><button type="button" class="primary" id="pf-close">Close</button></div>
+</dialog>
+
+<dialog id="dlg-try" class="wide" aria-labelledby="try-title">
+  <div class="fv-head">
+    <div><h2 id="try-title">Things to try</h2><div class="fv-meta" id="try-meta"></div></div>
+    <button type="button" class="ghost" id="try-close">Close</button>
+  </div>
+  <div class="fv-body" id="try-body"></div>
 </dialog>
 
 <dialog id="dlg-defenses" class="wide" aria-labelledby="df-title">
