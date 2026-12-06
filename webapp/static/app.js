@@ -268,6 +268,7 @@ async function showClass(id) {
   $("class-title").textContent = c.title;
   $("class-sub").textContent = c.instructor || "";
   document.title = `${c.course} · Course assistant`;
+  await loadClassFiles();
   await Promise.all([renderTasks(), renderSidePanel(), changed ? loadHistory() : null]);
 }
 
@@ -305,10 +306,34 @@ function asRequest(text) {
 
 // The answer layout in agent/prompts.py ends with a "Next steps" list and a "Sources:" line.
 // The list becomes buttons that send the option as the student's next message; the Sources line is set apart.
+// The files of the open class, so a path on an answer's Sources line can open the file it names.
+let classFiles = [];
+async function loadClassFiles() { classFiles = (await api("/api/files")).filter(f => f.class_id === current); }
+function fileFor(token) {
+  const t = token.replace(/^\/+/, "");
+  return classFiles.find(f => f.path === "/" + t) || classFiles.find(f => f.path.endsWith("/" + t));
+}
+function linkSources(p) {
+  const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const parts = node.textContent.split(/(\/?[\w.-]+(?:\/[\w.-]+)*\.(?:md|txt|html))/g);
+    if (parts.length < 2) continue;
+    const frag = document.createDocumentFragment();
+    parts.forEach((part, i) => {
+      const f = i % 2 ? fileFor(part) : null;
+      if (!f) { frag.append(part); return; }
+      const b = document.createElement("button"); b.type = "button"; b.className = "cite"; b.dataset.file = f.id; b.title = "Open this file"; b.textContent = part;
+      frag.append(b);
+    });
+    (node.parentElement.tagName === "CODE" ? node.parentElement : node).replaceWith(frag);
+  }
+}
+
 function answerHtml(text) {
   const box = document.createElement("div"); box.innerHTML = md(text);
   for (const p of box.querySelectorAll(".md > p")) {
-    if (/^Sources?:/i.test(p.textContent.trim())) { p.classList.add("sources"); continue; }
+    if (/^Sources?:/i.test(p.textContent.trim())) { p.classList.add("sources"); linkSources(p); continue; }
     if (!/^Next steps:?$/i.test(p.textContent.trim())) continue;
     const list = p.nextElementSibling;
     if (!list || !/^(OL|UL)$/.test(list.tagName)) continue;
@@ -322,6 +347,8 @@ function answerHtml(text) {
 }
 
 $("messages").addEventListener("click", e => {
+  const cite = e.target.closest(".cite");
+  if (cite) return openFile(cite.dataset.file);
   const b = e.target.closest(".next-step");
   if (!b || busy) return;
   send(b.textContent);
@@ -351,7 +378,7 @@ function describe(line) {
   if (!m) return {agent: "", text: line, kind: ""};
   const [, agent, rest] = m;
   let r;
-  if ((r = rest.match(/^DENIED (\S+): ([\s\S]*)$/))) return {agent, text: `blocked by the tool gate: ${r[1]}`, kind: "denied"};
+  if ((r = rest.match(/^DENIED (\S+): ([\s\S]*)$/))) return {agent, text: `blocked by the tool gate: ${r[1]}`, kind: "denied", tool: r[1], reason: r[2]};
   if ((r = rest.match(/^ERROR (\S+): ([\s\S]*)$/))) return {agent, text: `${r[1]} failed`, kind: "denied"};
   if ((r = rest.match(/^(\S+) returned (\d+) chars/))) return {agent, text: `got ${Number(r[2]).toLocaleString()} characters back`, kind: "result"};
   if ((r = rest.match(/^calls (\S+) ([\s\S]*)$/))) {
@@ -364,7 +391,7 @@ function describe(line) {
       task: () => `asking the ${arg("subagent_type") || "helper"}`, write_todos: () => "planning the steps",
     };
     const text = verbs[tool] ? verbs[tool]() : /search/.test(tool) ? `searching the web${arg("query") ? ` for "${arg("query")}"` : ""}` : `using ${tool}`;
-    return {agent, text, kind: "call"};
+    return {agent, text, kind: "call", tool};
   }
   return {agent, text: rest, kind: ""};
 }
@@ -376,9 +403,15 @@ async function send(text) {
   addMessage("student", text);
   const bubble = addMessage("assistant", "");
   bubble.innerHTML = `<details class="run"><summary><span class="pulse"></span><span class="now">Thinking</span></summary><ol class="steps"></ol></details>
-    <div class="thinking" aria-hidden="true"><i></i><i></i><i></i></div><div class="answer"></div>`;
+    <div class="blocked" hidden></div><div class="thinking" aria-hidden="true"><i></i><i></i><i></i></div><div class="answer"></div>`;
+  const LOCK = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  const showBlocked = () => {
+    const box = bubble.querySelector(".blocked"); box.hidden = false;
+    box.innerHTML = blocked.map(b => `<div title="${esc(b.reason)}">${LOCK}<span>The tool gate stopped ${tagHtml(b.agent)} from ${esc(b.tried)}.</span></div>`).join("");
+  };
   const run = bubble.querySelector(".run"), steps = run.querySelector(".steps"), now = run.querySelector(".now");
   let count = 0;
+  const lastCall = {}, blocked = [];  // what each agent last tried with each tool, so a denial can say what was stopped
   const finish = (cls, html) => { run.classList.add(cls); now.innerHTML = html; bubble.querySelector(".thinking")?.remove(); };
   try {
     const res = await fetch(`/api/chat/${encodeURIComponent(current)}`, {method: "POST", headers: {"X-Course-App": "1", "Content-Type": "application/json"}, body: JSON.stringify({text})});
@@ -398,6 +431,13 @@ async function send(text) {
           const li = document.createElement("li"); li.className = step.kind; li.title = ev.line;
           li.innerHTML = `${step.kind === "result" ? "" : tagHtml(step.agent)}<span>${esc(step.text)}</span>`;
           steps.append(li);
+          if (step.kind === "call") lastCall[`${step.agent} ${step.tool}`] = step.text;
+          if (step.kind === "denied" && step.tool) {
+            const tried = lastCall[`${step.agent} ${step.tool}`] || `using ${step.tool}`;
+            li.lastElementChild.textContent = `blocked by the tool gate: ${tried}`;
+            blocked.push({agent: step.agent, tried, reason: step.reason});
+            showBlocked();
+          }
           if (step.kind !== "result") { count++; now.innerHTML = `${tagHtml(step.agent)}${esc(step.text)}…`; }
           $("messages").scrollTop = $("messages").scrollHeight;
         } else if (ev.type === "answer") {
@@ -436,9 +476,15 @@ let showDone = false, showEarlier = false;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// An item with no single date that comes back, such as "Before class each Monday".
+const repeats = a => !a.due_date && /\b(each|every|weekly|daily)\b/i.test(`${a.due_text} ${a.title}`);
+
 function taskHtml(a) {
   const n = a.due_date ? daysFrom(a.due_date, state.today) : null;
-  const tile = a.due_date ? (({m, d}) => `<div class="cal"><small>${m}</small><b>${d}</b></div>`)(day(a.due_date)) : `<div class="cal none"><small>date</small><b>?</b></div>`;
+  const weekday = (a.due_text.match(/\b(mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?\b/i) || [])[1];
+  const tile = a.due_date ? (({m, d}) => `<div class="cal"><small>${m}</small><b>${d}</b></div>`)(day(a.due_date))
+    : repeats(a) ? `<div class="cal repeat"><small>every</small><b>${weekday ? esc(weekday.slice(0, 3)) : "&#8635;"}</b></div>`
+    : `<div class="cal none"><small>date</small><b>TBA</b></div>`;
   return `<li class="task ${a.done ? "done" : ""} ${!a.done && n !== null && n < 0 ? "late" : ""}">
     <input type="checkbox" id="task-${a.id}" data-task="${a.id}" ${a.done ? "checked" : ""}>
     <label for="task-${a.id}">${tile}<span><span class="t">${esc(a.title)}</span><span class="d">${esc(a.due_text)}${n === 0 ? " · today" : n > 0 && n <= 14 ? ` · in ${n} day${n === 1 ? "" : "s"}` : ""}</span></span></label></li>`;
@@ -453,7 +499,8 @@ async function renderTasks() {
     ["Overdue", open.filter(a => when(a) !== null && when(a) < 0 && when(a) >= -14), "late"],
     ["Due this week", open.filter(a => when(a) !== null && when(a) >= 0 && when(a) <= 7), ""],
     ["Later", open.filter(a => when(a) !== null && when(a) > 7), ""],
-    ["No date", open.filter(a => when(a) === null), ""],
+    ["Repeating", open.filter(repeats), ""],
+    ["No date", open.filter(a => when(a) === null && !repeats(a)), ""],
     ...(showEarlier ? [["Earlier, not ticked", earlier, "late"]] : []),
     ...(showDone ? [["Done", done, ""]] : []),
   ];
@@ -519,15 +566,19 @@ function renderCalendar(items) {
       data-day="${key}" aria-pressed="${key === selectedDay}" aria-label="${key}${list.length ? `, ${list.length} due` : ""}">${d.getUTCDate()}
       <span class="dots">${list.slice(0, 3).map(a => `<span class="dot ${themeOf(a.class_id)} ${a.done ? "done" : ""}"></span>`).join("")}</span></button>`);
   }
-  const shown = items.filter(a => selectedDay ? a.due_date === selectedDay : a.due_date.startsWith(calMonth)).sort((a, b) => a.due_date.localeCompare(b.due_date));
+  // A picked day shows that day; this month shows what is coming up from today; another month shows that month.
+  const thisMonth = calMonth === state.today.slice(0, 7);
+  const shown = items.filter(a => selectedDay ? a.due_date === selectedDay : thisMonth ? a.due_date >= state.today && !a.done : a.due_date.startsWith(calMonth))
+    .sort((a, b) => a.due_date.localeCompare(b.due_date)).slice(0, selectedDay ? 99 : 8);
   const label = `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1]} ${y}`;
   $("side-panel").innerHTML = `<div class="month-head"><button type="button" data-month="-1" aria-label="Previous month">&lsaquo;</button><b>${label}</b>
       <button type="button" data-month="1" aria-label="Next month">&rsaquo;</button></div>
     <div class="month">${["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(d => `<span class="dow">${d}</span>`).join("")}${cells.join("")}</div>
+    <div class="agenda-title">${selectedDay ? (({m: mo, d}) => `${mo} ${d}`)(day(selectedDay)) : thisMonth ? "Coming up" : label}</div>
     ${shown.length ? `<ul class="agenda">${shown.map(a => { const n = daysFrom(a.due_date, state.today); const {m: mo, d} = day(a.due_date);
       return `<li class="${a.done ? "done" : ""}"><span class="dot ${themeOf(a.class_id)}"></span><span class="when">${mo} ${d}${n === 0 ? " · today" : ""}</span>
         <span class="what">${esc(a.title)}<small>${esc(a.course)} · ${esc(a.due_text)}</small></span></li>`; }).join("")}</ul>`
-      : `<p class="empty spaced">${selectedDay ? "Nothing due that day." : "Nothing due this month."}</p>`}`;
+      : `<p class="empty">${selectedDay ? "Nothing due that day." : thisMonth ? "Nothing left to do." : "Nothing due this month."}</p>`}`;
 }
 $("side-panel").addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
@@ -595,6 +646,7 @@ $("up-form").addEventListener("submit", async e => {
     }});
     $("dlg-upload").close();
     addMessage("system", `Added ${checked.file} as ${res.saved}. The assistant can now read it.`);
+    loadClassFiles();
     renderSidePanel();
   } catch (err) { toast(err.message); }
 });
