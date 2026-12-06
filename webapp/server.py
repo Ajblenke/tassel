@@ -294,8 +294,7 @@ class App:
         for item in assignments if isinstance(assignments, list) else []:
             if isinstance(item, dict) and clean(item.get("title")):
                 due = clean(item.get("due_text"), 60)
-                due_date, assumed = parse_due(due, self.semester)
-                items.append(Assignment(clean(item.get("title")), due, due_date, assumed))
+                items.append(Assignment(clean(item.get("title")), due, parse_due(due, self.semester)))
         self.courses.set_assignments(class_id, items)
         self.pending.pop(token, None)
         return note
@@ -618,7 +617,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m webapp.server", description=__doc__.splitlines()[0])
-    parser.add_argument("--sandbox", type=Path, required=True, help="folder the agent works in; made if missing")
+    parser.add_argument("--sandbox", type=Path, default=Path("course-sandbox"),
+                        help="folder the agent works in; made if missing (default: course-sandbox)")
     parser.add_argument("--semester", default="fall-2026")
     parser.add_argument("--student", default="student-1")
     parser.add_argument("--db", type=Path, default=Path("course-assistant.sqlite"), help="SQLite file, outside the sandbox")

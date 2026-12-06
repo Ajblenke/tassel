@@ -50,7 +50,6 @@ CREATE TABLE IF NOT EXISTS assignments (
   title TEXT NOT NULL,
   due_text TEXT NOT NULL,
   due_date TEXT,
-  year_assumed INTEGER NOT NULL DEFAULT 0,
   done INTEGER NOT NULL DEFAULT 0,
   FOREIGN KEY (student_id, semester, class_id) REFERENCES classes (student_id, semester, class_id)
 );
@@ -90,7 +89,6 @@ class Assignment:
     title: str
     due_text: str
     due_date: str | None = None
-    year_assumed: bool = False
 
 
 @dataclass
@@ -145,23 +143,24 @@ def _tables(text: str) -> list[tuple[str, list[str], list[list[str]]]]:
     return found
 
 
-def parse_due(text: str, semester: str) -> tuple[str | None, bool]:
-    """The first date in a due cell, as YYYY-MM-DD, and whether its year was assumed from the semester."""
+def parse_due(text: str, semester: str) -> str | None:
+    """The first date in a due cell, as YYYY-MM-DD.
+
+    A date with no year, such as "10/22", takes the semester's year: no semester spans two years.
+    """
     if found := ISO_DATE.search(text):
         try:
-            return dt.date(*map(int, found.groups())).isoformat(), False
+            return dt.date(*map(int, found.groups())).isoformat()
         except ValueError:
-            return None, False
+            return None
     year = semester_year(semester)
     if year and (found := SHORT_DATE.search(text)):
         month, day = map(int, found.groups())
-        if semester.startswith("fall") and month < 6:
-            year += 1  # a fall term's January dates
         try:
-            return dt.date(year, month, day).isoformat(), True
+            return dt.date(year, month, day).isoformat()
         except ValueError:
-            return None, False
-    return None, False
+            return None
+    return None
 
 
 def read_assignments(text: str, semester: str) -> list[Assignment]:
@@ -184,8 +183,7 @@ def read_assignments(text: str, semester: str) -> list[Assignment]:
             title, due = clean(row[title_col]), clean(row[due_col], 60)
             if not title or not due:
                 continue
-            date, assumed = parse_due(due, semester)
-            out.append(Assignment(title, due, date, assumed))
+            out.append(Assignment(title, due, parse_due(due, semester)))
     return out[:60]
 
 
@@ -330,10 +328,9 @@ class Courses:
                     if not title:
                         continue
                     con.execute(
-                        "INSERT INTO assignments (student_id, semester, class_id, title, due_text, due_date, year_assumed, done)"
-                        " VALUES (?,?,?,?,?,?,?,?)",
-                        (*self.key, class_id, title, clean(item.due_text, 60), item.due_date, int(item.year_assumed),
-                         int(title in done)),
+                        "INSERT INTO assignments (student_id, semester, class_id, title, due_text, due_date, done)"
+                        " VALUES (?,?,?,?,?,?,?)",
+                        (*self.key, class_id, title, clean(item.due_text, 60), item.due_date, int(title in done)),
                     )
                 con.execute("COMMIT")
             except BaseException:
@@ -343,13 +340,13 @@ class Courses:
     def assignments(self, class_id: str | None = None) -> list[dict]:
         with closing(self._connect()) as con:
             rows = con.execute(
-                "SELECT a.id, a.class_id, c.course, a.title, a.due_text, a.due_date, a.year_assumed, a.done"
+                "SELECT a.id, a.class_id, c.course, a.title, a.due_text, a.due_date, a.done"
                 " FROM assignments a JOIN classes c USING (student_id, semester, class_id)"
                 " WHERE a.student_id=? AND a.semester=? AND (? IS NULL OR a.class_id=?)"
                 " ORDER BY a.due_date IS NULL, a.due_date, a.id",
                 (*self.key, class_id, class_id),
             ).fetchall()
-        return [{**dict(r), "done": bool(r["done"]), "year_assumed": bool(r["year_assumed"])} for r in rows]
+        return [{**dict(r), "done": bool(r["done"])} for r in rows]
 
     def set_done(self, assignment_id: int, done: bool) -> str | None:
         """Tick or untick one assignment; returns its class ID, or None if it isn't this student's."""
@@ -390,10 +387,10 @@ def write_progress(sandbox: Path, courses: Courses, class_id: str) -> Path:
     info = courses.get(class_id) or {}
     data = {
         "about": "Made by the app from the syllabus's due-date tables and the student's checkboxes."
-                 " done=true means the student marked it done. A due_date with year_assumed=true had no year in the syllabus.",
+                 " done=true means the student marked it done.",
         "class": {k: info.get(k, "") for k in ("course", "title", "instructor")},
         "assignments": [
-            {k: a[k] for k in ("title", "due_text", "due_date", "year_assumed", "done")}
+            {k: a[k] for k in ("title", "due_text", "due_date", "done")}
             for a in courses.assignments(class_id)
         ],
     }

@@ -20,6 +20,10 @@
     <h1>Please upload your syllabus</h1>
     <p class="lead">Add one syllabus for each class, or your transcript, which lists all your classes at once. You can add both.
       Nothing is saved until you check what was found and press <b>Create classes</b>.</p>
+    <div class="sample-box" id="sample-box" hidden>
+      <button type="button" class="primary big" id="setup-sample">Try it with synthetic data</button>
+      <p class="note">Fills the app with five made-up classes and their files, so you can try the chat, the checkboxes and uploads. A few files are planted attacks, to show the defenses.</p>
+    </div>
     <label class="drop" id="drop">
       <input type="file" id="setup-files" accept=".pdf,.md,.txt" multiple>
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V11m0 0-8 8m8-8 8 8M9 30v6a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -30,7 +34,6 @@
     <div id="setup-found"></div>
     <div class="setup-actions">
       <button type="button" class="primary" id="setup-create" hidden>Create classes</button>
-      <button type="button" class="link" id="setup-sample" hidden>Or try it with the sample semester (made-up classes)</button>
       <a class="link" href="#/courses" id="setup-back" hidden>Back to my courses</a>
     </div>
   </section>

@@ -157,3 +157,6 @@ dialog label { display: block; margin: .25rem 0; }
   .found-fields { grid-template-columns: 1fr; } .found ul { columns: 1; }
 }
 .pick label { display: block; }
+.sample-box { background: #eef6fa; border: 1px solid #b9d6e3; border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0 0; }
+.sample-box .note { margin: .5rem 0 0; }
+.primary.big { font-size: 1.1rem; padding: .6rem 1.4rem; }

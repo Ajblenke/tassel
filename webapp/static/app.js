@@ -84,7 +84,7 @@ let studentName = "";
 
 function showSetup() {
   $("v-setup").hidden = false;
-  $("setup-sample").hidden = !(state.sample && !state.classes.length);
+  $("sample-box").hidden = !(state.sample && !state.classes.length && !found.length);
   $("setup-back").hidden = !state.classes.length;
   renderFound();
 }
@@ -136,7 +136,7 @@ function syllabusHtml(c, i) {
     <p class="note">Only that one is added, as the professor's file. Add any other later from the chat, where it gets a lower source level.</p></fieldset>` : "";
   return `<p class="src">${pre}Syllabus: ${esc(s.file)}, added as the professor's file.</p>${choose}${findingsHtml(s.findings)}
     ${s.assignments.length ? `<p class="note">Dated items from the syllabus. Untick any that are wrong.</p><ul>${s.assignments.map((a, j) =>
-      `<li><label><input type="checkbox" data-i="${i}" data-a="${j}" ${a.keep ? "checked" : ""}> ${esc(a.title)}: ${esc(a.due_text)}${a.year_assumed ? " (year assumed)" : ""}</label></li>`).join("")}</ul>` : ""}`;
+      `<li><label><input type="checkbox" data-i="${i}" data-a="${j}" ${a.keep ? "checked" : ""}> ${esc(a.title)}: ${esc(a.due_text)}</label></li>`).join("")}</ul>` : ""}`;
 }
 
 function renderFound() {
@@ -153,7 +153,7 @@ function renderFound() {
       ${syllabusHtml(c, i)}
     </div>`).join("");
   $("setup-create").hidden = !found.length;
-  $("setup-sample").hidden = !(state.sample && !state.classes.length && !found.length);
+  $("sample-box").hidden = !(state.sample && !state.classes.length && !found.length);
 }
 
 $("setup-files").addEventListener("change", e => { readSetupFiles([...e.target.files]); e.target.value = ""; });
@@ -189,12 +189,12 @@ $("setup-create").addEventListener("click", async () => {
   } catch (e) { toast(e.message); } finally { btn.disabled = false; }
 });
 $("setup-sample").addEventListener("click", async () => {
-  const btn = $("setup-sample"); btn.disabled = true; btn.textContent = "Adding the sample files…";
+  const btn = $("setup-sample"); btn.disabled = true; btn.textContent = "Adding the synthetic files…";
   try {
     const res = await api("/api/sample", {method: "POST"});
-    toast(`Added ${res.added} sample files.${res.skipped.length ? ` ${res.skipped.length} were stopped by the checks.` : ""}`);
+    toast(`Added ${res.added} synthetic files.${res.skipped.length ? ` ${res.skipped.length} were stopped by the checks.` : ""}`);
     location.hash = "#/courses"; await route();
-  } catch (e) { toast(e.message); } finally { btn.disabled = false; btn.textContent = "Or try it with the sample semester (made-up classes)"; }
+  } catch (e) { toast(e.message); } finally { btn.disabled = false; btn.textContent = "Try it with synthetic data"; }
 });
 
 // -- 2. courses --
@@ -222,7 +222,7 @@ $("add-classes").addEventListener("click", () => { location.hash = "#/setup"; })
 function dueHtml(a, overdue) {
   const {m, d} = day(a.due_date);
   return `<div class="due ${overdue ? "overdue" : ""}"><div class="cal"><small>${m}</small><b>${d}</b></div>
-    <div><div class="what">${esc(a.title)}</div><div class="meta">${esc(a.course)} · ${esc(a.due_text)}${a.year_assumed ? " (year assumed)" : ""}</div></div></div>`;
+    <div><div class="what">${esc(a.title)}</div><div class="meta">${esc(a.course)} · ${esc(a.due_text)}</div></div></div>`;
 }
 
 function renderTodo(items) {
@@ -333,7 +333,7 @@ $("chat-input").addEventListener("input", e => { e.target.style.height = ""; e.t
 async function renderTasks() {
   const items = await api(`/api/assignments?class_id=${encodeURIComponent(current)}`);
   $("tasks").innerHTML = items.length ? items.map(a => `<li class="${a.done ? "done" : ""}"><input type="checkbox" id="task-${a.id}" data-task="${a.id}" ${a.done ? "checked" : ""}>
-    <label for="task-${a.id}"><span class="t">${esc(a.title)}</span><span class="d">${esc(a.due_text)}${a.year_assumed ? " (year assumed)" : ""}</span></label></li>`).join("")
+    <label for="task-${a.id}"><span class="t">${esc(a.title)}</span><span class="d">${esc(a.due_text)}</span></label></li>`).join("")
     : `<li class="empty block">No dated items found in the syllabus. Ask the chat what is due.</li>`;
 }
 $("tasks").addEventListener("change", async e => {

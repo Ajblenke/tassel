@@ -25,3 +25,6 @@ logs/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+
+# The web app's default sandbox folder
+course-sandbox/

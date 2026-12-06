@@ -59,11 +59,11 @@ def test_a_syllabus_gives_its_course_title_instructor_and_dated_rows():
         ("HW1: a single-tool agent", "2026-09-18"), ("Final project", "2026-12-08"), ("Weekly responses", None)]
 
 
-def test_a_date_with_no_year_takes_the_semester_year_and_says_so():
-    assert parse_due("10/22", SEMESTER) == ("2026-10-22", True)
-    assert parse_due("1/12", SEMESTER) == ("2027-01-12", True)
-    assert parse_due("2026-12-08 17:00", SEMESTER) == ("2026-12-08", False)
-    assert parse_due("13/45", SEMESTER) == (None, False)
+def test_a_date_with_no_year_takes_the_semester_year():
+    assert parse_due("10/22", SEMESTER) == "2026-10-22"
+    assert parse_due("12/15", SEMESTER) == "2026-12-15"
+    assert parse_due("2026-12-08 17:00", SEMESTER) == "2026-12-08"
+    assert parse_due("13/45", SEMESTER) is None
 
 
 def test_the_transcript_gives_the_name_and_the_classes_in_progress():
