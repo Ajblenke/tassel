@@ -6,7 +6,7 @@ import sqlite3
 import pytest
 
 from intake import cli, store
-from intake.authority import SOURCES, can_replace
+from intake.authority import SOURCES, can_lower, can_replace
 from intake.extract import Document, IntakeError, extract
 from intake.lint import lint, quote_in_text
 from intake.match import guess_class, normalize_name, similarity, verdict
@@ -171,6 +171,15 @@ def test_which_source_may_replace_which():
     }
 
 
+def test_the_student_may_only_lower_a_source():
+    allowed = {(old, new) for new in SOURCES for old in SOURCES if can_lower(new, old)}
+    assert allowed == {
+        ("professor", "course"), ("professor", "unknown"), ("professor", "student"),
+        ("course", "unknown"), ("course", "student"),
+        ("unknown", "student"),
+    }
+
+
 # Storing
 
 def test_save_stores_text_record_and_original(library, outside):
@@ -327,3 +336,17 @@ def test_dragged_paths_and_control_codes(outside):
     path = make(outside, "hw 3.md", HW3)
     assert cli.clean_path(f"'{path}' ") == cli.clean_path(str(path).replace(" ", "\\ ")) == path
     assert "\x1b" not in cli.safe("a\x1b[2Jb")
+
+
+def test_lowering_a_source_changes_the_record_and_raising_is_refused(library, outside):
+    library.save(extract(make(outside, "hw3.md", HW3)), CLASS, "unknown")
+    upload_id = library.active()[0]["id"]
+    with pytest.raises(IntakeError, match="only a weaker source"):
+        library.lower_source(upload_id, "professor")
+    assert library.active()[0]["source"] == "unknown"
+    row = library.lower_source(upload_id, "student")
+    assert (row["source"], row["level"]) == ("student", SOURCES["student"])
+    with pytest.raises(IntakeError, match="only a weaker source"):
+        library.lower_source(upload_id, "unknown")
+    with pytest.raises(IntakeError, match="no such upload"):
+        Library(library.sandbox, library.db, "someone-else", SEMESTER).lower_source(upload_id, "student")

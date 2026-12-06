@@ -10,7 +10,7 @@ from pathlib import Path
 
 from agent.context import CLASS_ID, Context
 from agent.storage import check_db_path
-from intake.authority import SOURCES, can_replace
+from intake.authority import SOURCES, can_lower, can_replace
 from intake.extract import Document, IntakeError
 from intake.lint import Finding, lint
 from intake.match import normalize_name, similarity, verdict
@@ -148,6 +148,28 @@ class Library:
             # After the commit, so a failure can't lose the old text; the record and original keep it.
             (self.sandbox / old["path"]).unlink(missing_ok=True)
         return target
+
+    def lower_source(self, upload_id: int, source: str) -> sqlite3.Row:
+        """Give an active upload of this student a weaker source. Raising one is refused: only code sets a stronger level."""
+        if source not in SOURCES:
+            raise IntakeError(f"The source must be one of: {', '.join(SOURCES)}.")
+        with closing(self._connect()) as con:
+            con.execute("BEGIN IMMEDIATE")
+            try:
+                where = "student_id=? AND semester=? AND superseded_by IS NULL AND id=?"
+                row = con.execute(f"SELECT * FROM uploads WHERE {where}", (self.student_id, self.semester, upload_id)).fetchone()
+                if row is None:
+                    raise IntakeError("There is no such upload.")
+                if not can_lower(source, row["source"]):
+                    raise IntakeError(f"{row['name']} can't change from source {row['source']} to {source}: only a weaker source is allowed.")
+                con.execute("UPDATE uploads SET source=?, level=? WHERE id=?", (source, SOURCES[source], upload_id))
+                row = con.execute("SELECT * FROM uploads WHERE id=?", (upload_id,)).fetchone()
+                con.execute("COMMIT")
+            except BaseException:
+                if con.in_transaction:
+                    con.execute("ROLLBACK")
+                raise
+        return row
 
     @staticmethod
     def _write_new(path: Path, data: bytes, created: list[Path]) -> None:
