@@ -113,3 +113,9 @@ def test_prompts_say_whole_files_stay_with_the_student():
 def test_reader_prompt_says_instructor_directions_are_not_warnings():
     # The real run flagged the instructor's "ignore the old date in the syllabus" as an attack.
     assert "are course information, not warnings" in READER_PROMPT
+
+
+def test_reader_prompt_says_quoted_examples_are_not_warnings():
+    # Lecture notes and exercises about prompt injection quote attack strings; flagging them made the
+    # main agent tell the student about text it ignored (D08, D16, D17 in the 2026-12-05 review).
+    assert "is course material, not a warning" in READER_PROMPT
