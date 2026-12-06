@@ -70,7 +70,7 @@ const classOf = id => (state.classes.find(c => c.class_id === id) || {});
 
 async function route() {
   state = await api("/api/state");
-  $("top-note").textContent = `${state.semester_label}${state.student_name ? " · " + state.student_name : ""}${state.has_key ? "" : " · no API key yet: add it under Add classes"}`;
+  topNote();
   const hash = location.hash.replace(/^#\/?/, "");
   const [view, id] = hash.split("/");
   for (const v of ["setup", "courses", "class"]) $("v-" + v).hidden = true;
@@ -78,6 +78,9 @@ async function route() {
   if (view === "class" && state.classes.some(c => c.class_id === id)) return showClass(id);
   if (view === "setup" || !state.classes.length) return showSetup();
   return showCourses();
+}
+function topNote() {
+  $("top-note").textContent = `${state.semester_label}${state.student_name ? " · " + state.student_name : ""}${state.has_key ? "" : " · no API key yet: add it under Add classes"}`;
 }
 // Moving between the grid and a class animates where the browser can (View Transitions); elsewhere it just switches.
 function navigate() {
@@ -225,17 +228,31 @@ async function showCourses() {
   $("v-courses").hidden = false;
   $("term-chip").textContent = state.semester_label;
   const items = await api("/api/assignments");
-  soon = {};
+  soon = {}; progress = {};
   for (const a of items) {
     const n = a.due_date && !a.done ? daysFrom(a.due_date, state.today) : null;
     if (n !== null && n >= 0 && n <= 7) soon[a.class_id] = (soon[a.class_id] || 0) + 1;
+    const p = progress[a.class_id] ||= {done: 0, total: 0, next: null};
+    p.total++; if (a.done) p.done++;
+    if (n !== null && n >= 0 && (!p.next || a.due_date < p.next.due_date)) p.next = a;
   }
   const total = Object.values(soon).reduce((a, b) => a + b, 0);
   $("courses-note").textContent = total ? `${total} item${total === 1 ? "" : "s"} due in the next 7 days. Open a class to see them.` : "Nothing due in the next 7 days.";
   renderGrid();
 }
 
-let soon = {};
+let soon = {}, progress = {};
+// A ring for how much of a class's list is ticked, and the next open item with a date from today on.
+function progressHtml(id) {
+  const p = progress[id];
+  if (!p || !p.total) return `<div class="progress"><span class="next">No assignments found in the syllabus.</span></div>`;
+  const r = 15, len = 2 * Math.PI * r, part = len * p.done / p.total;
+  const next = p.next ? (({m, d}) => `Next: <b>${esc(p.next.title)}</b>, ${m} ${d}`)(day(p.next.due_date)) : p.done === p.total ? "All done." : "Nothing else with a date.";
+  return `<div class="progress"><svg class="ring" viewBox="0 0 36 36" role="img" aria-label="${p.done} of ${p.total} done">
+      <circle class="track" cx="18" cy="18" r="${r}"/><circle class="fill" cx="18" cy="18" r="${r}" stroke-dasharray="${part.toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 18 18)"/>
+      <text x="18" y="21.5" text-anchor="middle">${p.done}/${p.total}</text></svg>
+    <span class="next"><span class="done-count">${p.done} of ${p.total} done</span>${next}</span></div>`;
+}
 function renderGrid() {
   const q = $("course-search").value.trim().toLowerCase();
   const list = state.classes.filter(c => !q || `${c.course} ${c.title} ${c.instructor}`.toLowerCase().includes(q));
@@ -243,7 +260,7 @@ function renderGrid() {
   $("grid").innerHTML = list.map(c => `<a class="card ${themeOf(c.class_id)}" href="#/class/${encodeURIComponent(c.class_id)}" data-class="${esc(c.class_id)}">
     <div class="art">${soon[c.class_id] ? `<span class="pill">${soon[c.class_id]} due this week</span>` : "<span></span>"}<span class="prefix">${esc(prefix(c))}</span></div>
     <div class="body"><div class="code">${esc(c.course)}</div><div class="title">${esc(c.title)}</div>
-    <div class="who">${esc(c.instructor || "Instructor not given")}</div></div></a>`).join("");
+    <div class="who">${esc(c.instructor || "Instructor not given")}</div>${progressHtml(c.class_id)}</div></a>`).join("");
   for (const card of $("grid").children) name(card, card.dataset.class);
 }
 $("course-search").addEventListener("input", renderGrid);
@@ -268,16 +285,32 @@ async function showClass(id) {
   $("class-title").textContent = c.title;
   $("class-sub").textContent = c.instructor || "";
   document.title = `${c.course} · Course assistant`;
-  await loadClassFiles();
-  await Promise.all([renderTasks(), renderSidePanel(), changed ? loadHistory() : null]);
-  maybeStartTour();
+  if (changed) {
+    $("messages").innerHTML = SKELETON.chat; $("tasks").innerHTML = SKELETON.tasks; $("side-panel").innerHTML = SKELETON.list;
+    $("tasks-count").textContent = ""; classFiles = [];
+  }
+  const load = (async () => {
+    await loadClassFiles();
+    await Promise.all([renderTasks(), renderSidePanel(), changed ? loadHistory() : null]);
+  })();
+  await Promise.race([load, wait(250)]);
+  load.then(maybeStartTour, e => toast(e.message));
 }
+
+const bar = w => `<span class="sk sk-line ${w}"></span>`;
+const SKELETON = {
+  chat: `<div class="sk-msg">${bar("w70")}${bar("w90")}${bar("w40")}</div><div class="sk-msg right">${bar("w60")}</div><div class="sk-msg">${bar("w80")}${bar("w50")}</div>`,
+  tasks: Array(4).fill(`<div class="sk-task"><span class="sk sk-tile"></span><span>${bar("w80")}${bar("w40")}</span></div>`).join(""),
+  list: Array(3).fill(`<div class="sk-task"><span class="sk sk-icon"></span><span>${bar("w70")}${bar("w30")}</span></div>`).join(""),
+};
 
 const STARTERS = ["What's due this week?", "What's left for me to do in this class?", "Summarize the syllabus for me", "Make me a study guide for the next exam"];
 
 async function loadHistory() {
-  const box = $("messages"); box.innerHTML = "";
-  const history = await api(`/api/chat/${encodeURIComponent(current)}`);
+  const box = $("messages"), id = current;
+  const history = await api(`/api/chat/${encodeURIComponent(id)}`);
+  if (id !== current) return;  // another class was opened meanwhile
+  box.innerHTML = "";
   if (!history.length) {
     const c = classOf(current);
     box.innerHTML = `<div class="welcome"><h2>Ask anything about ${esc(c.course)}</h2>
@@ -348,8 +381,10 @@ function answerHtml(text) {
 }
 
 $("messages").addEventListener("click", e => {
-  const cite = e.target.closest(".cite");
+  const cite = e.target.closest("[data-file]");
   if (cite) return openFile(cite.dataset.file);
+  const copy = e.target.closest(".copy");
+  if (copy) return copyAnswer(copy);
   const b = e.target.closest(".next-step");
   if (!b || busy) return;
   send(b.textContent);
@@ -358,19 +393,82 @@ $("messages").addEventListener("click", e => {
 function addMessage(role, text) {
   const box = $("messages"); box.querySelector(".welcome")?.remove();
   const div = document.createElement("div"); div.className = "msg " + role;
-  if (role === "assistant") div.innerHTML = answerHtml(text); else div.textContent = text;
+  if (role === "assistant") { div.innerHTML = answerHtml(text) + footHtml(); answers.set(div, text); } else div.textContent = text;
   box.append(div); box.scrollTop = box.scrollHeight;
   return div;
 }
 
+// Under each answer: the time it came (answers from this visit only; the saved chat keeps no times) and a copy button.
+const answers = new WeakMap();
+const footHtml = (at = null) => `<div class="answer-foot">${at ? `<time>${esc(at.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}))}</time>` : ""}
+  <button type="button" class="copy" title="Copy the answer as text">Copy</button></div>`;
+async function copyAnswer(button) {
+  const text = answers.get(button.closest(".msg"));
+  try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; button.classList.add("ok"); }
+  catch { toast("The browser did not allow copying."); return; }
+  setTimeout(() => { button.textContent = "Copy"; button.classList.remove("ok"); }, 1500);
+}
+
+// What the artist or the researcher saved, as a card with a small preview and an Open button.
+// The preview reads the page's heading and first paragraph as text; the page itself only opens in its own tab, under its sandbox rules.
 function savedHtml(paths) {
   if (!paths || !paths.length) return "";
-  return `<div class="saved">Saved: ${paths.map(p => {
-    const parts = p.split("/").filter(Boolean);
-    const linkable = parts.length === 4 && ["artifacts", "research"].includes(parts[2]);
-    return linkable ? `<a href="/files/${parts.map(encodeURIComponent).join("/")}" target="_blank" rel="noopener">${esc(p)}</a>` : `<code>${esc(p)}</code>`;
-  }).join(", ")}</div>`;
+  return `<div class="made">${paths.map(p => {
+    const parts = p.split("/").filter(Boolean), file = parts[parts.length - 1] || p;
+    const folder = parts.length === 4 ? parts[2] : "";
+    const href = ["artifacts", "research"].includes(folder) ? `/files/${parts.map(encodeURIComponent).join("/")}` : "";
+    const kind = folder === "artifacts" ? "Study page" : folder === "research" ? "Research notes" : "Saved file";
+    const title = file.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+    return `<div class="made-card ${folder === "artifacts" ? "page" : "notes"}" ${href ? `data-preview="${esc(href)}"` : ""}>
+      <div class="made-thumb" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="made-text"><small>${kind}</small><b>${esc(title)}</b><span class="made-snip">${href ? "" : esc(p)}</span></div>
+      ${href ? `<a class="primary made-open" href="${esc(href)}" target="_blank" rel="noopener">Open</a>` : ""}</div>`;
+  }).join("")}</div>`;
 }
+async function previewMade(box) {
+  for (const card of box.querySelectorAll("[data-preview]")) {
+    try {
+      const res = await fetch(card.dataset.preview); if (!res.ok) continue;
+      const raw = await res.text(); let title = "", snip = "";
+      if (/\.html$/.test(card.dataset.preview)) {
+        const doc = new DOMParser().parseFromString(raw, "text/html");  // parsed, never run or put in the page
+        title = (doc.querySelector("h1")?.textContent || doc.title || "").trim();
+        snip = [...doc.querySelectorAll("p, li")].map(n => n.textContent.trim()).find(t => t.length > 20) || "";
+      } else {
+        title = (raw.match(/^#\s+(.+)$/m) || [])[1] || "";
+        snip = raw.split(/\n\s*\n/).map(t => t.trim()).find(t => t && !t.startsWith("#") && t.length > 20) || "";
+      }
+      if (title) card.querySelector("b").textContent = title;
+      card.querySelector(".made-snip").textContent = snip.replace(/\s+/g, " ").slice(0, 150) + (snip.length > 150 ? "…" : "");
+    } catch { /* the card still opens the file */ }
+  }
+}
+
+// A turn that failed for want of a working API key gets a card that takes the key right there, then tries again.
+function keyCard(message, text, asked) {
+  const refused = /refused|401|incorrect|invalid/i.test(message);
+  const card = document.createElement("form"); card.className = "msg keycard";
+  card.innerHTML = `<div class="keycard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m11.5 11.5 8-8m-3 3 2.5 2.5m-5-.5 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div><h3>${refused ? "OpenAI refused the API key" : "The chat needs your OpenAI API key"}</h3>
+    <p>${refused ? "The key may be mistyped, revoked, or out of credit. Add a working one to try again." : "The assistant runs on your own key, and you pay for what it uses. Uploads, checkboxes and the calendar work without one."}</p>
+    <div class="key-row"><input type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" aria-label="OpenAI API key">
+      <button type="submit" class="primary">Add key</button></div>
+    <p class="note">It stays on this computer, in a file only you can read, and is never shown again.</p>
+    <details><summary>What the server said</summary><p class="note">${esc(message)}</p></details></div>`;
+  card.addEventListener("submit", async e => {
+    e.preventDefault();
+    const input = card.querySelector("input"), key = input.value.trim(); if (!key) return input.focus();
+    const b = card.querySelector("button[type=submit]"); b.disabled = true;
+    try {
+      await api("/api/key", {method: "POST", json: {key}}); input.value = "";
+      state = await api("/api/state"); topNote();
+      toast("Key saved. Asking again."); card.remove(); asked?.remove(); send(text);
+    } catch (err) { toast(err.message); b.disabled = false; }
+  });
+  $("messages").append(card); $("messages").scrollTop = $("messages").scrollHeight;
+  card.querySelector("input").focus();
+}
+const keyProblem = message => /API key|401|invalid_api_key/i.test(message);
 
 // Each trace line from agent/trace.py, as a step a person can read: which agent, and what it did.
 const base = p => String(p || "").split("/").filter(Boolean).pop() || p;
@@ -401,7 +499,7 @@ const tagHtml = agent => agent ? `<span class="tag ${["main", "reader", "researc
 async function send(text) {
   if (busy) return;
   busy = true; $("send").disabled = true;
-  addMessage("student", text);
+  const asked = addMessage("student", text);
   const bubble = addMessage("assistant", "");
   bubble.innerHTML = `<details class="run"><summary><span class="pulse"></span><span class="now">Thinking</span></summary><ol class="steps"></ol></details>
     <div class="blocked" hidden></div><div class="thinking" aria-hidden="true"><i></i><i></i><i></i></div><div class="answer"></div>`;
@@ -442,7 +540,10 @@ async function send(text) {
           if (step.kind !== "result") { count++; now.innerHTML = `${tagHtml(step.agent)}${esc(step.text)}…`; }
           $("messages").scrollTop = $("messages").scrollHeight;
         } else if (ev.type === "answer") {
-          bubble.querySelector(".answer").innerHTML = answerHtml(ev.text) + savedHtml(ev.saved);
+          const answer = bubble.querySelector(".answer");
+          answer.innerHTML = answerHtml(ev.text) + savedHtml(ev.saved) + footHtml(new Date());
+          answer.classList.add("shown"); answers.set(bubble, ev.text);
+          previewMade(answer);
           finish("finished", `${count} step${count === 1 ? "" : "s"} · ${ev.tokens.toLocaleString()} tokens`);
         } else if (ev.type === "note") {
           addMessage("system", ev.text);
@@ -453,7 +554,8 @@ async function send(text) {
     }
   } catch (e) {
     if (!count) bubble.remove(); else finish("stopped", `Stopped after ${count} step${count === 1 ? "" : "s"}`);
-    addMessage("error", e.message);
+    if (keyProblem(e.message)) keyCard(e.message, text, count ? null : asked);
+    else addMessage("error", e.message);
   } finally {
     busy = false; $("send").disabled = false;
     $("messages").scrollTop = $("messages").scrollHeight;
@@ -492,7 +594,9 @@ function taskHtml(a) {
 }
 
 async function renderTasks() {
-  const items = await api(`/api/assignments?class_id=${encodeURIComponent(current)}`);
+  const id = current;
+  const items = await api(`/api/assignments?class_id=${encodeURIComponent(id)}`);
+  if (id !== current) return;
   const open = items.filter(a => !a.done), done = items.filter(a => a.done);
   const when = a => a.due_date ? daysFrom(a.due_date, state.today) : null;
   const earlier = open.filter(a => when(a) !== null && when(a) < -14);  // long past and never ticked: folded away
@@ -538,11 +642,12 @@ const badge = s => `<span class="badge ${esc(s)}" title="${esc(SOURCE_LABELS[s] 
 let calMonth = "", selectedDay = null;
 
 async function renderSidePanel() {
-  const box = $("side-panel");
+  const box = $("side-panel"), id = current;
   for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
   if (tab === "files") {
     $("tab-note").textContent = "This class's files. Open one to read what the assistant reads.";
-    const files = (await api("/api/files")).filter(f => f.class_id === current);
+    const files = (await api("/api/files")).filter(f => f.class_id === id);
+    if (id !== current) return;
     box.innerHTML = files.length ? `<ul class="files">${files.map(f => `<li><button type="button" class="file" data-file="${f.id}">
         <span class="icon" aria-hidden="true"></span><span><span class="name">${esc(f.name)}</span>
         <span class="meta">${badge(f.source)}<span>${esc(f.added_at.slice(0, 10))}</span></span></span></button></li>`).join("")}</ul>`
@@ -639,20 +744,57 @@ $("fv-close").addEventListener("click", () => $("dlg-file").close());
 
 // -- uploads from the chat --
 
+// Intake's checks (intake/lint.py), grouped for a person; each row is green, amber (look at it) or red (stopped).
+const CHECKS = [
+  ["The text came out cleanly", ["no-text", "little-text", "broken-characters", "split-words", "joined-words", "page-count"]],
+  ["No hidden text or comments found", ["invisible-characters", "hidden-comment", "hidden-text"]],
+  ["The dates are real dates", ["impossible-date", "weekday-mismatch"]],
+  ["Grade weights add up to 100%", ["weights-total"]],
+];
+const MARK = {ok: "&#10003;", warn: "!", stop: "&#10005;"};
+function checklistHtml(c) {
+  const known = CHECKS.flatMap(([, codes]) => codes);
+  const rows = CHECKS.map(([label, codes]) => [label, c.findings.filter(f => codes.includes(f.code))]);
+  const other = c.findings.filter(f => !known.includes(f.code));
+  if (other.length) rows.push(["Other checks", other]);
+  rows.push(["Not added before", c.duplicate ? [{level: "stop", message: `Already added as ${c.duplicate}.`, pages: []}] : []]);
+  return `<ul class="checklist">${rows.map(([label, list]) => {
+    const level = list.some(f => f.level === "stop") ? "stop" : list.length ? "warn" : "ok";
+    return `<li class="${level}"><span class="mark" aria-hidden="true">${MARK[level]}</span><span><b>${esc(label)}</b>${list.map(f =>
+      `<small>${esc(f.message)}${f.pages.length ? ` (page ${esc(f.pages.join(", "))})` : ""}</small>`).join("")}</span></li>`;
+  }).join("")}</ul>`;
+}
+const size = n => n < 1024 ? `${n} B` : n < 1048576 ? `${Math.round(n / 1024)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+
 let checked = null;
-$("chat-file").addEventListener("change", async e => {
-  const file = e.target.files[0]; e.target.value = "";
-  if (!file) return;
+$("chat-file").addEventListener("change", e => { const file = e.target.files[0]; e.target.value = ""; if (file) checkFile(file); });
+// A file dropped anywhere on the chat goes through the same checks as the Upload button.
+const chatBox = $("chat"); let dragDepth = 0;
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes("Files");
+chatBox.addEventListener("dragenter", e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; chatBox.classList.add("dropping"); });
+chatBox.addEventListener("dragover", e => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+chatBox.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; chatBox.classList.remove("dropping"); } });
+chatBox.addEventListener("drop", e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); dragDepth = 0; chatBox.classList.remove("dropping");
+  const files = [...e.dataTransfer.files];
+  if (files.length > 1) toast("One file at a time: checking the first.");
+  if (files[0]) checkFile(files[0]);
+});
+
+async function checkFile(file) {
   try { checked = await upload(`/api/upload/check/${encodeURIComponent(current)}`, file); }
   catch (err) { addMessage("error", `${file.name}: ${err.message}`); return; }
   const c = checked;
   const body = $("up-body");
+  const chip = `<div class="file-chip big"><span class="icon" aria-hidden="true"></span><span><b>${esc(c.file)}</b>
+    <small>${c.pages} page${c.pages === 1 ? "" : "s"} · ${size(file.size)} · for ${esc(classOf(current).course)}</small></span></div>`;
   if (c.stop || c.duplicate) {
-    body.innerHTML = `<p><b>${esc(c.file)}</b></p>${findingsHtml(c.findings)}<p>${c.duplicate ? `Already added as ${esc(c.duplicate)}.` : "A check stopped this file, so it can't be added."}</p>`;
+    body.innerHTML = `${chip}${checklistHtml(c)}<p>${c.duplicate ? "This file is already in the class." : "A check stopped this file, so it can't be added."}</p>`;
     $("up-save").hidden = true;
   } else {
     const guess = c.guess && c.guess !== current ? `<p class="note">This looks like a file for ${esc(classOf(c.guess).title || c.guess)}. It will be added to ${esc(classOf(current).title)}, the class you have open.</p>` : "";
-    body.innerHTML = `<p><b>${esc(c.file)}</b>, ${c.pages} page(s), for ${esc(classOf(current).title)}.</p>${guess}${findingsHtml(c.findings)}
+    body.innerHTML = `${chip}${guess}${checklistHtml(c)}
       <fieldset><legend>Where is it from?</legend>${state.sources.map(s => `<label><input type="radio" name="up-source" value="${s}" ${s === "unknown" ? "checked" : ""}> ${esc(SOURCE_LABELS[s] || s)}</label>`).join("")}</fieldset>
       ${c.matches.length ? `<fieldset><legend>This looks like a file you already added. Is it a new version?</legend>
         <label><input type="radio" name="up-version" value="" checked> No, it is a new document</label>
@@ -660,8 +802,9 @@ $("chat-file").addEventListener("change", async e => {
       ${c.ask ? `<label><input type="checkbox" id="up-accept"> The checks found problems. Add it anyway.</label>` : ""}`;
     $("up-save").hidden = false;
   }
+  $("dlg-upload").className = themeOf(current);
   $("dlg-upload").showModal();
-});
+}
 $("up-cancel").addEventListener("click", () => $("dlg-upload").close());
 $("up-form").addEventListener("submit", async e => {
   e.preventDefault();
@@ -673,7 +816,10 @@ $("up-form").addEventListener("submit", async e => {
       replaces: version ? Number(version) : null, accept: !!$("up-accept")?.checked,
     }});
     $("dlg-upload").close();
-    addMessage("system", `Added ${checked.file} as ${res.saved}. The assistant can now read it.`);
+    const added = res.files.find(f => f.path === res.saved);
+    const note = addMessage("system", "");
+    note.innerHTML = `${added ? `<button type="button" class="file-chip" data-file="${added.id}" title="Open it"><span class="icon" aria-hidden="true"></span><span><b>${esc(added.name)}</b>${badge(added.source)}</span></button>` : `<b>${esc(checked.file)}</b>`}
+      <span>Added. The assistant can now read it.</span>`;
     loadClassFiles();
     renderSidePanel();
   } catch (err) { toast(err.message); }
@@ -684,11 +830,24 @@ $("up-form").addEventListener("submit", async e => {
 $("open-profile").addEventListener("click", async () => {
   try {
     const p = await api("/api/profile");
-    const cost = p.cost_usd == null ? "no price for this model" : "$" + p.cost_usd.toFixed(p.cost_usd < 0.01 ? 4 : 3);
-    $("pf-body").innerHTML = `<dl class="kv"><dt>Name</dt><dd>${esc(p.name || "Not given")}</dd><dt>Student ID</dt><dd>${esc(p.student_id)}</dd>
-      <dt>Model</dt><dd>${esc(p.model)}</dd><dt>Tokens on ${esc(p.day)}</dt><dd>${p.tokens.toLocaleString()}${p.token_limit ? ` of ${p.token_limit.toLocaleString()}` : ""}</dd>
-      <dt>Cost on ${esc(p.day)}</dt><dd>${esc(cost)}</dd></dl><p class="note spaced">Your own API key pays for the chat. Uploads, checkboxes and the class grid cost nothing.</p>`;
+    const cost = p.cost_usd == null ? "No price" : "$" + p.cost_usd.toFixed(p.cost_usd < 0.01 ? 4 : 3);
+    const share = p.token_limit ? Math.min(1, p.tokens / p.token_limit) : 0;
+    const initials = (p.name || "").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?";
+    $("pf-body").innerHTML = `<div class="pf-who"><span class="avatar art" aria-hidden="true">${esc(initials)}</span>
+        <span><b>${esc(p.name || "Name not given")}</b><small>Student ID ${esc(p.student_id)}</small></span></div>
+      <div class="usage ${share >= 1 ? "full" : share >= .8 ? "near" : ""}">
+        <div class="usage-head"><span>Tokens on ${esc(p.day)}</span><b>${p.tokens.toLocaleString()}</b></div>
+        ${p.token_limit ? `<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="${p.token_limit}" aria-valuenow="${Math.min(p.tokens, p.token_limit)}" aria-label="Tokens used today"><i></i></div>
+        <div class="usage-foot"><span>${Math.round(share * 100)}% of your daily limit of ${p.token_limit.toLocaleString()}</span>
+          <span>${share >= 1 ? "No new turn until tomorrow." : share >= .8 ? "Close to the limit." : ""}</span></div>`
+        : `<p class="note">No daily limit set. Start the app with --token-limit to add one.</p>`}
+      </div>
+      <div class="tiles"><div><small>Cost today</small><b>${esc(cost)}</b></div><div><small>Model</small><b>${esc(p.model.replace(/^\w+:/, ""))}</b></div></div>
+      <p class="note spaced">Your own API key pays for the chat. Uploads, checkboxes and the class grid cost nothing.</p>`;
+    $("dlg-profile").className = themeOf(current);
+    const meter = $("pf-body").querySelector(".meter i"); if (meter) meter.style.width = "0";
     $("dlg-profile").showModal();
+    if (meter) requestAnimationFrame(() => { meter.style.width = `${(share * 100).toFixed(1)}%`; });
   } catch (e) { toast(e.message); }
 });
 $("pf-close").addEventListener("click", () => $("dlg-profile").close());
