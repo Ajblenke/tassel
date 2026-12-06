@@ -20,6 +20,21 @@ strong { color: #1c1f24; }
 /* notes */
 .overview { background: var(--c-soft); border: 1px solid color-mix(in srgb, var(--c) 25%, #fff); border-left: 5px solid var(--c);
   border-radius: 12px; padding: .9rem 1.1rem; font-size: 1.03rem; }
+.toc { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 .5rem; }
+.toc a { text-decoration: none; font-size: .86rem; font-weight: 600; color: var(--c-ink); background: #fff; border: 1px solid #e2e0db;
+  border-radius: 999px; padding: .2rem .8rem; }
+.toc a:hover { border-color: var(--c); color: var(--c); }
+section { scroll-margin-top: 1rem; }
+.example { background: #fff !important; border: 1px solid #e2e0db; border-radius: 12px; padding: .65rem .95rem !important; }
+.example strong:first-child { color: var(--c); }
+/* "Check yourself": a question, not a button */
+details.check { background: #fff; border: 1px dashed color-mix(in srgb, var(--c) 45%, #fff); border-radius: 12px; padding: .55rem .9rem; margin: 1rem 0; }
+details.check[open] { background: var(--c-soft); }
+details.check summary { display: flex; padding: 0; border: 0; border-radius: 0; background: none !important; color: var(--c-ink) !important; font-size: .95rem; gap: .5rem; }
+details.check summary::before { content: "?"; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.4rem; height: 1.4rem;
+  border-radius: 50%; background: var(--c); color: #fff; font-size: .8rem; font-weight: 800; }
+details.check summary::after { margin-left: auto; align-self: center; }
+.sources li { color: #646b75; font-size: .92rem; }
 dl { display: grid; grid-template-columns: minmax(8rem, 13rem) 1fr; margin: .6rem 0; background: #fff; border: 1px solid #e2e0db; border-radius: 12px; overflow: hidden; }
 dt, dd { margin: 0; padding: .6rem .9rem; border-top: 1px solid #ecebe7; }
 dt { background: var(--c-soft); color: var(--c-ink); font-weight: 700; }
@@ -30,6 +45,8 @@ dt:first-of-type, dt:first-of-type + dd { border-top: 0; }
   box-shadow: 0 1px 2px rgba(20, 20, 30, .06); }
 .q > p:first-child strong:first-child { display: inline-flex; align-items: center; justify-content: center; min-width: 1.8rem; height: 1.8rem;
   margin-right: .35rem; border-radius: 50%; background: var(--c); color: #fff; font-size: .85rem; }
+.kind { display: inline-block; vertical-align: .1em; margin-left: .4rem; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--c-ink); background: var(--c-soft); border: 1px solid color-mix(in srgb, var(--c) 25%, #fff); border-radius: 999px; padding: .05rem .55rem; }
 .q ol { list-style: upper-alpha; padding-left: 1.6rem; }
 .q ol li { padding: .25rem .7rem; border: 1px solid #e2e0db; border-radius: 10px; margin: .35rem 0; }
 .q ol li::marker { color: var(--c); font-weight: 700; }
@@ -64,6 +81,17 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; }
 :not(pre) > code { background: #efeeea; border-radius: 4px; padding: 0 .3rem; font-size: .9em; }
 .good { background: #ecf7ee; border: 1px solid #c4e5cc; border-left: 5px solid #1f7a3a; border-radius: 12px; padding: .8rem 1.1rem; }
 .comment { background: #fff; border: 1px solid #e2e0db; border-left: 5px solid #d97706; border-radius: 12px; padding: .5rem 1.1rem; margin: 1rem 0; }
+.good { padding-left: 2.2rem !important; } .good li::marker { content: "✓  "; color: #1f7a3a; font-weight: 800; }
+.comment.fix { border-left-color: #c2410c; } .comment.consider { border-left-color: #0369a1; }
+.comment.fix .line::after { content: "Fix"; } .comment.consider .line::after { content: "Consider"; }
+.comment .line::after { margin-left: .5rem; font-family: system-ui, sans-serif; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+.comment.consider .line { color: #0c4a6e; background: #e0f2fe; }
+.comment.fix .line { color: #9a3412; background: #ffedd5; }
+.todo { list-style: none; padding: 0; }
+.todo li { background: #fff; border: 1px solid #e2e0db; border-radius: 10px; padding: .45rem .8rem; margin: .4rem 0; }
+.todo label { display: flex; align-items: center; gap: .6rem; cursor: pointer; }
+.todo input { width: 1.1rem; height: 1.1rem; accent-color: var(--c); margin: 0; flex: none; }
+.todo input:checked + span { text-decoration: line-through; color: #8b9099; }
 .line { display: inline-block; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; font-weight: 700; color: #8a4b00;
   background: #fff4dc; border-radius: 999px; padding: 0 .6rem; }
 

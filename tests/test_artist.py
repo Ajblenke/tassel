@@ -175,8 +175,14 @@ def test_main_agent_goes_from_upload_to_page_through_reader_and_artist(sandbox):
     assert [json.loads(t).get("path") for t in task_results(result)] == [None, f"{ARTIFACTS}/react.html"]
 
 
-def test_the_quiz_template_counts_ticks_without_a_script_and_passes_the_page_checks():
-    text = (Path(__file__).resolve().parent.parent / "agent" / "skills" / "artist" / "quiz" / "SKILL.md").read_text()
+@pytest.mark.parametrize("skill, parts", [
+    ("quiz", ['class="got"', 'class="score"', 'class="kind"']),
+    ("notes", ['class="toc"', 'class="check"', "<section"]),
+    ("code-review", ['class="comment fix"', 'class="comment consider"', 'class="todo"']),
+])
+def test_each_template_passes_the_page_checks_and_has_its_parts(skill, parts):
+    text = (Path(__file__).resolve().parent.parent / "agent" / "skills" / "artist" / skill / "SKILL.md").read_text()
     page = re.search(r"```html\n(.*?)```", text, re.S).group(1)
-    assert 'class="got"' in page and 'class="score"' in page
+    assert all(part in page for part in parts)
+    assert CSP_META in page
     assert html_problem(page) is None
