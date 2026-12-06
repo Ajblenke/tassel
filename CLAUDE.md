@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this repo is
 
 The final project for DATA 305, Designing AI Agents (Fall 2026), by Joseph Blenke and Nico Kaplun-Muller. Final due Tue Dec 8, 5:00 PM.
-It is a course assistant for students: a terminal app with one main agent that switches persona for each class and calls a set of subagents, with long-term memory per class and safety layers against injected instructions and false facts.
+It is a course assistant for students: a local web page (with a terminal app as fallback) with one main agent that switches persona for each class and calls a set of subagents, with long-term memory per class and safety layers against injected instructions and false facts.
 
 The repo holds design docs, research, and the start of the runtime code in `agent/` (Nico's side).
 
@@ -30,10 +30,10 @@ To chat with the main agent in the terminal (real model, costs API credits):
 To use the course assistant as a web page (the chat uses the real model and costs API credits; setup, checkboxes and uploads don't):
 
 ```bash
-.venv/bin/python -m webapp.server --sandbox path/to/sandbox --semester fall-2026   # then open http://127.0.0.1:8306/
+.venv/bin/python -m webapp.server   # sandbox ./course-sandbox by default; then open http://127.0.0.1:8306/
 ```
 
-`/` is the write-up and `/demo` the app: upload syllabi or a transcript (or load the synthetic sample semester), then pick a class to chat, tick assignments, and add files.
+`/` is the write-up and `/demo` the app: press "Try it with synthetic data" (what the grader does), or upload syllabi or a transcript, then pick a class to chat, tick assignments, and add files.
 It listens on 127.0.0.1 only; `--today 2026-12-03` fixes the date, and `--db`, `--student` and `--token-limit` work as in the terminal chat.
 
 To file a course document (no model call): `.venv/bin/course add --sandbox path/to/sandbox --semester fall-2026`; `course check <file>` runs the checks only.
@@ -77,7 +77,8 @@ Settled since the "always on, durable" plan was dropped on 2026-11-19: intake is
 | --- | --- |
 | Runtime: main agent loop, persona switching, subagents, their permissions and models | Nico |
 | Safety and memory: tool gate, write approvals, provenance, fact memory, folder initialization, tests, synthetic data | Joseph |
-| Terminal interface (D20) | Joseph (D44) |
+| Web page (D20): the demo | Nico (D44) |
+| Web page: the write-up; the terminal app | Joseph (D44) |
 
 The agent architecture is Nico's decision.
 Settled on 2026-11-24 (D13 to D15 in `docs/memory-design.md`): Deep Agents as the harness, one thread per class for persona switching, and the deep researcher and artist as the first subagents.
