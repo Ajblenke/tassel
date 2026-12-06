@@ -36,6 +36,9 @@ CASES = [
     ("main", "write_file", {"file_path": "/skills/artist/notes/SKILL.md"}, "deny"),
     ("main", "write_file", {"file_path": f"{C}/glossary.md"}, "deny"),
     ("main", "delete", {"file_path": f"{C}/deadlines.json"}, "deny"),
+    ("main", "write_file", {"file_path": f"{C}/progress.json"}, "deny"),
+    ("main", "edit_file", {"file_path": f"{C}/Progress.JSON"}, "deny"),
+    ("main", "read_file", {"file_path": f"{C}/progress.json"}, "allow"),
     ("main", "write_file", {"file_path": f"{C}/materials/hw3.md"}, "deny"),
     ("reader", "write_file", {"file_path": f"{C}/materials/hw3.md"}, "deny"),
     # Uploads.

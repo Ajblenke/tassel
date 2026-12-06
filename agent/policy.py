@@ -65,6 +65,8 @@ POLICY: tuple[Rule, ...] = (
          "AGENTS.md changes only through a proposal the student approves (D17, D40)"),
     Rule(ANY_AGENT, WRITE, "deny", ("/skills/**",), "the skills ship with the app and are read only"),
     Rule(ANY_AGENT, WRITE, "deny", ("/**/glossary.md", "/**/deadlines.json"), "only the fact pipeline writes this file"),
+    Rule(ANY_AGENT, WRITE, "deny", ("/**/progress.json",),
+         "only the app writes progress.json, from the syllabus and the student's checkboxes"),
     Rule(ANY_AGENT, WRITE, "deny", ("/**/materials", "/**/materials/**"), "only intake writes uploads"),
     # Uploads: only the reader opens them, and only for its class (D23, D32).
     Rule("reader", READ, "allow", (f"{CLASS}/materials/**",), "the reader reads its class's uploads"),
