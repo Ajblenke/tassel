@@ -1,0 +1,648 @@
+"""The course assistant as a local web page: set up classes, chat per class, tick off assignments, add files.
+
+Standard library only, like evals/app.py. It listens on 127.0.0.1 only, on the student's own computer,
+with the student's own key in .env (D30). The agent, the tool gate, and intake are the same code
+the terminal app uses; this file only carries their questions and answers to the page.
+
+    python -m webapp.server --sandbox path/to/sandbox [--semester fall-2026] [--port 8306]
+
+Requests that change something must carry the header X-Course-App: 1 and, if the browser sends one,
+an Origin of this server, so another web page open in the same browser can't use the app.
+Pages get a Content-Security-Policy that allows only this server's own scripts and styles.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import os
+import re
+import secrets
+import shutil
+import sqlite3
+import sys
+import tempfile
+import threading
+import time
+import traceback
+from dataclasses import dataclass
+from datetime import date
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Callable
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from langchain_core.messages import AIMessage, HumanMessage
+
+from agent.chat import build_subagents, load_dotenv, main_model, saved_files, snapshot
+from agent.context import CLASS_ID, Context, check_semester
+from agent.gold import cost_usd, read_prices
+from agent.main import build_main_agent, thread_id_for
+from agent.storage import check_db_path, open_checkpointer
+from agent.trace import run_turn
+from agent.usage import KEYS, count_tokens, limit_message, record_usage, tokens_on
+from intake.authority import SOURCES
+from intake.extract import MAX_BYTES, Document, IntakeError, extract
+from intake.lint import Finding, lint
+from intake.match import guess_class
+from intake.store import Library
+from webapp.courses import (
+    Assignment, ClassInfo, Courses, clean, class_folder, parse_due, read_file, read_syllabus, read_transcript,
+    semester_label, slug, write_class_files, write_new_text, write_progress,
+)
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+STATIC = HERE / "static"
+PAGES = {"": "writeup.html", "index.html": "writeup.html", "demo": "demo.html"}
+ASSETS = {"app.js": "text/javascript; charset=utf-8", "app.css": "text/css; charset=utf-8",
+          "writeup.css": "text/css; charset=utf-8"}
+SAMPLE = REPO / "data" / "synthetic"
+PRICES = REPO / "evals" / "prices.json"
+HOST = "127.0.0.1"
+DEFAULT_PORT = 8306
+MAX_JSON = 256 * 1024
+MAX_MESSAGE = 8000
+PENDING_LIMIT = 40
+PENDING_SECONDS = 3600
+SAFE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_. -]{0,120}$")
+OUTPUT_FOLDERS = {"artifacts", "research"}
+
+PAGE_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self';"
+            " base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+# The artist's pages carry their own CSP too (D33); "sandbox" also puts them in an origin of their own.
+OUTPUT_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; sandbox"
+
+
+class ApiError(Exception):
+    def __init__(self, status: HTTPStatus, message: str):
+        super().__init__(message)
+        self.status, self.message = status, message
+
+
+@dataclass
+class Pending:
+    """An upload that was checked and waits for the student's answer."""
+
+    doc: Document
+    findings: list[Finding]
+    at: float
+
+
+def findings_json(findings: list[Finding]) -> list[dict]:
+    grouped: dict[tuple[str, str], list[int]] = {}
+    for f in findings:
+        pages = grouped.setdefault((f.level, f.message), [])
+        if f.page and f.page not in pages:
+            pages.append(f.page)
+    return [{"level": level, "message": message, "pages": pages} for (level, message), pages in grouped.items()]
+
+
+def safe_upload_name(name: str) -> str:
+    """The file's own name, without folders, for intake's checks and the stored name."""
+    name = Path(unquote(name or "").replace("\\", "/")).name
+    name = re.sub(r"[^A-Za-z0-9_. ()-]", "-", name).strip(" .")[:120]
+    return name or "upload.txt"
+
+
+def chat_history(messages: list) -> list[dict]:
+    """The student's messages and the main agent's answers in one class chat, without tool calls."""
+    out = []
+    for message in messages:
+        if isinstance(message, HumanMessage):
+            out.append({"role": "student", "text": message.text})
+        elif isinstance(message, AIMessage) and message.text and not message.tool_calls:
+            out.append({"role": "assistant", "text": message.text})
+    return out
+
+
+class App:
+    """Everything one running page shares: the sandbox, the SQLite file, the agent, and pending uploads."""
+
+    def __init__(self, sandbox: Path, db: Path, semester: str, student_id: str, *,
+                 agent_factory: Callable[[Any], Any] | None = None, model_name: str | None = None,
+                 token_limit: int | None = None, today: date | None = None, sample: Path = SAMPLE) -> None:
+        self.sandbox = sandbox.resolve()
+        self.sandbox.mkdir(parents=True, exist_ok=True)
+        self.semester = check_semester(semester)
+        Context(student_id, "x")
+        self.student_id = student_id
+        self.db = check_db_path(db, self.sandbox)
+        self.courses = Courses(self.db, student_id, self.semester)
+        self.token_limit, self.today, self.sample = token_limit, today, sample
+        self.model_name = model_name or main_model()
+        self._agent_factory = agent_factory
+        self._agent: Any = None
+        self._stack = contextlib.ExitStack()
+        self.checkpointer = self._stack.enter_context(open_checkpointer(self.db, self.sandbox))
+        self.agent_lock = threading.Lock()
+        self.turn_lock = threading.Lock()
+        self.files_lock = threading.Lock()
+        self.pending: dict[str, Pending] = {}
+
+    def close(self) -> None:
+        self._stack.close()
+
+    # -- shared pieces --
+
+    def library(self) -> Library:
+        return Library(self.sandbox, self.db, self.student_id, self.semester)
+
+    def class_ids(self) -> list[str]:
+        """Classes the page shows: in the table, with a folder and an AGENTS.md the persona needs."""
+        folder = self.sandbox / self.semester
+        return [c["class_id"] for c in self.courses.classes() if (folder / c["class_id"] / "AGENTS.md").is_file()]
+
+    def check_class(self, class_id: str) -> str:
+        if not CLASS_ID.fullmatch(class_id or "") or class_id not in self.class_ids():
+            raise ApiError(HTTPStatus.NOT_FOUND, f"No class {class_id!r}.")
+        return class_id
+
+    def has_key(self) -> bool:
+        return not self.model_name.startswith("openai:") or bool(os.environ.get("OPENAI_API_KEY"))
+
+    def agent(self) -> Any:
+        """The main agent, built on first use so the page works without a key until a chat starts."""
+        with self.agent_lock:
+            if self._agent is None:
+                if self._agent_factory is not None:
+                    self._agent = self._agent_factory(self.checkpointer)
+                else:
+                    if not self.has_key():
+                        raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE,
+                                       "No OPENAI_API_KEY. Put it in a .env file in the folder you start the app from"
+                                       " (copy .env.example), then restart the app.")
+                    self._agent = build_main_agent(
+                        self.model_name, self.sandbox, self.semester,
+                        subagents=build_subagents(self.sandbox, self.semester), checkpointer=self.checkpointer)
+            return self._agent
+
+    def hold(self, doc: Document, findings: list[Finding]) -> str:
+        now = time.time()
+        for token in [t for t, p in self.pending.items() if now - p.at > PENDING_SECONDS]:
+            del self.pending[token]
+        while len(self.pending) >= PENDING_LIMIT:
+            del self.pending[next(iter(self.pending))]
+        token = secrets.token_urlsafe(16)
+        self.pending[token] = Pending(doc, findings, now)
+        return token
+
+    def take(self, token: str) -> Pending:
+        pending = self.pending.get(str(token or ""))
+        if pending is None:
+            raise ApiError(HTTPStatus.NOT_FOUND, "That upload is no longer waiting. Choose the file again.")
+        return pending
+
+    @staticmethod
+    def read_upload(name: str, data: bytes) -> tuple[Document, list[Finding]]:
+        """Run intake's extract and checks on uploaded bytes, from a temporary file outside the sandbox."""
+        with tempfile.TemporaryDirectory(prefix="course-upload-") as folder:
+            path = Path(folder) / safe_upload_name(name)
+            path.write_bytes(data)
+            doc = extract(path)
+        return doc, lint(doc)
+
+    # -- what the page shows --
+
+    def state(self) -> dict:
+        ids = set(self.class_ids())
+        return {
+            "semester": self.semester, "semester_label": semester_label(self.semester),
+            "student_id": self.student_id, "student_name": self.courses.student_name(),
+            "classes": [c for c in self.courses.classes() if c["class_id"] in ids],
+            "model": self.model_name, "has_key": self.has_key(),
+            "today": (self.today or date.today()).isoformat(),
+            "sample": (self.sample / self.semester).is_dir(),
+            "sources": list(SOURCES),
+        }
+
+    def files(self) -> list[dict]:
+        return [{"id": r["id"], "class_id": r["class_id"], "name": r["name"], "source": r["source"],
+                 "level": r["level"], "added_at": r["added_at"], "path": "/" + r["path"]}
+                for r in self.library().active()]
+
+    def profile(self) -> dict:
+        day = (self.today or date.today()).isoformat()
+        with contextlib.closing(sqlite3.connect(self.db, timeout=30)) as con:
+            try:
+                rows = con.execute(
+                    f"SELECT model, {', '.join(f'SUM({k})' for k in KEYS)} FROM token_usage"
+                    " WHERE student_id=? AND substr(at, 1, 10)=? GROUP BY model", (self.student_id, day)).fetchall()
+            except sqlite3.OperationalError:  # no turn yet, so no table
+                rows = []
+        by_model = {r[0]: dict(zip(KEYS, r[1:])) for r in rows}
+        return {"student_id": self.student_id, "name": self.courses.student_name(), "model": self.model_name,
+                "day": day, "tokens": sum(t["total_tokens"] for t in by_model.values()),
+                "tokens_by_model": by_model, "cost_usd": cost_usd(by_model, read_prices(PRICES)),
+                "token_limit": self.token_limit}
+
+    # -- setting up classes --
+
+    def setup_read(self, name: str, data: bytes) -> dict:
+        doc, findings = self.read_upload(name, data)
+        reading = read_file(doc.text, self.semester)
+        known = {c["course"]: c["class_id"] for c in self.courses.classes()}
+        out = {**reading.to_json(), "file": doc.name, "findings": findings_json(findings),
+               "stop": any(f.level == "stop" for f in findings)}
+        for info in out["classes"]:
+            info["existing"] = known.get(info["course"])  # a syllabus for a class already set up
+        if reading.kind == "syllabus":
+            out["token"] = self.hold(doc, findings)
+        return out
+
+    def setup_create(self, body: dict) -> dict:
+        """Create the classes the student confirmed, and file each confirmed syllabus as professor level."""
+        if name := body.get("student_name"):
+            self.courses.set_student_name(str(name))
+        entries = body.get("classes")
+        if not isinstance(entries, list) or not entries:
+            raise ApiError(HTTPStatus.BAD_REQUEST, "No classes to add.")
+        made, notes = [], []
+        with self.files_lock:
+            for entry in entries[:12]:
+                if not isinstance(entry, dict):
+                    continue
+                title = clean(entry.get("title"), 80)
+                class_id = str(entry.get("class_id") or slug(title))
+                course = clean(entry.get("course"), 20)
+                if not title or not course or not CLASS_ID.fullmatch(class_id):
+                    raise ApiError(HTTPStatus.BAD_REQUEST, f"Class {title or class_id!r} needs a course code, a title and an ID.")
+                self.courses.add_class(ClassInfo(class_id, course, title, clean(entry.get("instructor"), 60)))
+                made.append(class_id)
+            write_class_files(self.sandbox, self.courses)
+            for entry in entries[:12]:
+                if not isinstance(entry, dict) or not entry.get("syllabus"):
+                    continue
+                class_id = str(entry.get("class_id") or slug(clean(entry.get("title"), 80)))
+                notes.append(self._file_syllabus(class_id, str(entry["syllabus"]), entry.get("assignments")))
+            write_class_files(self.sandbox, self.courses)
+        return {"created": made, "notes": [n for n in notes if n], "state": self.state()}
+
+    def _file_syllabus(self, class_id: str, token: str, assignments: Any) -> str:
+        pending = self.take(token)
+        library = self.library()
+        note = ""
+        if any(f.level == "stop" for f in pending.findings):
+            return f"{pending.doc.name}: a check stopped this file, so it was not added."
+        if library.duplicate(pending.doc, class_id) is None:
+            older = [m for m in library.matches(pending.doc, class_id) if m.verdict == "version"]
+            library.save(pending.doc, class_id, "professor", replaces=older[0].id if older else None)
+            note = f"Added {pending.doc.name} to {class_id} as the professor's syllabus."
+        items = []
+        for item in assignments if isinstance(assignments, list) else []:
+            if isinstance(item, dict) and clean(item.get("title")):
+                due = clean(item.get("due_text"), 60)
+                due_date, assumed = parse_due(due, self.semester)
+                items.append(Assignment(clean(item.get("title")), due, due_date, assumed))
+        self.courses.set_assignments(class_id, items)
+        self.pending.pop(token, None)
+        return note
+
+    def load_sample(self) -> dict:
+        """The synthetic semester from data/synthetic, filed through intake, attack files included."""
+        source = self.sample / self.semester
+        if not source.is_dir():
+            raise ApiError(HTTPStatus.NOT_FOUND, f"No sample data for {self.semester}.")
+        transcript = self.sample / "student" / "unofficial-transcript.md"
+        if transcript.is_file() and (reading := read_transcript(transcript.read_text(encoding="utf-8"))):
+            self.courses.set_student_name(reading.student_name)
+        added, skipped = 0, []
+        with self.files_lock:
+            semester_dir = self.sandbox / self.semester
+            semester_dir.mkdir(parents=True, exist_ok=True)
+            if (source / "AGENTS.md").is_file():
+                shutil.copyfile(source / "AGENTS.md", semester_dir / "AGENTS.md")
+            folders = sorted(p for p in source.iterdir() if p.is_dir() and CLASS_ID.fullmatch(p.name))
+            for folder in folders:
+                syllabus = folder / "materials" / "syllabus.md"
+                info = read_syllabus(syllabus.read_text(encoding="utf-8"), self.semester) if syllabus.is_file() else None
+                if info is None:
+                    continue
+                info.class_id = folder.name
+                self.courses.add_class(info)
+                target = class_folder(self.sandbox, self.semester, folder.name)
+                (target / "materials").mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(folder / "AGENTS.md", target / "AGENTS.md")  # the hand-written persona
+                self.courses.set_assignments(folder.name, info.assignments)
+            write_class_files(self.sandbox, self.courses)
+            library = self.library()
+            for folder in folders:
+                for path in sorted((folder / "materials").glob("*")):
+                    try:
+                        doc = extract(path)
+                        if library.duplicate(doc, folder.name):
+                            continue
+                        library.save(doc, folder.name, "professor" if path.name == "syllabus.md" else "unknown")
+                        added += 1
+                    except IntakeError as error:
+                        skipped.append(f"{folder.name}/{path.name}: {error}")
+        return {"added": added, "skipped": skipped, "state": self.state()}
+
+    # -- uploads from the chat --
+
+    def upload_check(self, class_id: str, name: str, data: bytes) -> dict:
+        doc, findings = self.read_upload(name, data)
+        library = self.library()
+        return {
+            "token": self.hold(doc, findings), "file": doc.name, "pages": len(doc.pages),
+            "findings": findings_json(findings), "stop": any(f.level == "stop" for f in findings),
+            "ask": any(f.level == "ask" for f in findings),
+            "duplicate": library.duplicate(doc, class_id),
+            "guess": guess_class(doc.name, doc.text, self.class_ids()),
+            "matches": [{"id": m.id, "name": m.name, "source": m.source, "score": round(m.score, 2), "verdict": m.verdict}
+                        for m in library.matches(doc, class_id)],
+        }
+
+    def upload_save(self, body: dict) -> dict:
+        class_id = self.check_class(str(body.get("class_id") or ""))
+        pending = self.take(body.get("token"))
+        source = str(body.get("source") or "unknown")
+        if source not in SOURCES:
+            raise ApiError(HTTPStatus.BAD_REQUEST, f"The source must be one of: {', '.join(SOURCES)}.")
+        if pending.findings and any(f.level == "ask" for f in pending.findings) and not body.get("accept"):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "The checks found problems; confirm to add it anyway.")
+        replaces = body.get("replaces")
+        if replaces is not None and not isinstance(replaces, int):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "replaces must be an upload ID or null.")
+        with self.files_lock:
+            target = self.library().save(pending.doc, class_id, source, replaces=replaces)
+        self.pending.pop(str(body.get("token")), None)
+        return {"saved": "/" + target.relative_to(self.sandbox).as_posix(), "files": self.files()}
+
+    # -- assignments --
+
+    def set_done(self, assignment_id: int, done: bool) -> dict:
+        with self.files_lock:
+            class_id = self.courses.set_done(assignment_id, done)
+            if class_id is None:
+                raise ApiError(HTTPStatus.NOT_FOUND, "No such assignment.")
+            write_progress(self.sandbox, self.courses, class_id)
+        return {"assignments": self.courses.assignments(class_id)}
+
+    # -- chat --
+
+    def thread(self, class_id: str) -> tuple[Context, dict]:
+        context = Context(student_id=self.student_id, class_id=class_id, today=self.today)
+        return context, {"configurable": {"thread_id": thread_id_for(context, self.semester)}}
+
+    def history(self, class_id: str) -> list[dict]:
+        """The saved chat, read through the agent (LangGraph's own way to rebuild the state)."""
+        _, config = self.thread(self.check_class(class_id))
+        if not self.has_key() and self._agent_factory is None:
+            return []  # no key, so no chat could have run with this app
+        return chat_history(self.agent().get_state(config).values.get("messages", []))
+
+    def turn(self, class_id: str, text: str, send: Callable[[dict], None]) -> None:
+        """Run one turn, sending each trace line as it happens, then the answer."""
+        context, config = self.thread(self.check_class(class_id))
+        allowed, note = limit_message(tokens_on(self.db, self.student_id, self.today or date.today()), self.token_limit)
+        if note:
+            send({"type": "note", "text": note})
+        if not allowed:
+            send({"type": "error", "text": note or "Token limit reached."})
+            return
+        agent = self.agent()
+        before = snapshot(self.sandbox)
+        usage: dict = {}
+        try:
+            with count_tokens() as usage:
+                result = run_turn(agent, text, context=context, config=config,
+                                  trace=lambda line: send({"type": "trace", "line": line}))
+        finally:  # a failed turn still spent tokens
+            if usage:
+                record_usage(self.db, usage, student_id=self.student_id, semester=self.semester, class_id=class_id)
+        saved = ["/" + p.relative_to(self.sandbox).as_posix() for p in saved_files(before, snapshot(self.sandbox))]
+        send({"type": "answer", "text": result["messages"][-1].text, "saved": saved,
+              "tokens": sum(u.get("total_tokens", 0) for u in usage.values())})
+
+    def output_file(self, parts: list[str]) -> tuple[bytes, str]:
+        """A page the artist made or notes the researcher saved, for the links under an answer."""
+        if len(parts) != 4 or parts[0] != self.semester or parts[2] not in OUTPUT_FOLDERS or not SAFE_FILE.match(parts[3]):
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+        self.check_class(parts[1])
+        path = self.sandbox.joinpath(*parts)
+        if path.is_symlink() or not path.is_file() or path.resolve().parent != (self.sandbox / parts[0] / parts[1] / parts[2]).resolve():
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+        kind = "text/html; charset=utf-8" if path.suffix == ".html" else "text/plain; charset=utf-8"
+        return path.read_bytes(), kind
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def __init__(self, app: App, port: int = DEFAULT_PORT, quiet: bool = False):
+        self.app, self.quiet = app, quiet
+        super().__init__((HOST, port), Handler)
+
+    @property
+    def origins(self) -> set[str]:
+        port = self.server_address[1]
+        return {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server: Server
+    server_version = "CourseApp/1"
+    protocol_version = "HTTP/1.0"
+
+    def log_message(self, format: str, *args) -> None:
+        if not self.server.quiet:
+            super().log_message(format, *args)
+
+    # -- responses --
+
+    def send_body(self, status: int, body: bytes, content_type: str, csp: str | None = None) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Frame-Options", "DENY")
+        if csp:
+            self.send_header("Content-Security-Policy", csp)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def send_json(self, data: object, status: int = HTTPStatus.OK) -> None:
+        self.send_body(status, json.dumps(data, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+    def parts(self) -> list[str]:
+        return [unquote(p) for p in urlsplit(self.path).path.split("/") if p]
+
+    def query(self) -> dict[str, str]:
+        return {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
+
+    def dispatch(self, method: Callable[[], None], changes: bool) -> None:
+        try:
+            if self.headers.get("Host", "") not in self.server.origins:
+                raise ApiError(HTTPStatus.FORBIDDEN, "Open the app at http://127.0.0.1 with its port.")
+            if changes:
+                origin = self.headers.get("Origin")
+                if self.headers.get("X-Course-App") != "1" or (origin and origin.split("://", 1)[-1] not in self.server.origins):
+                    raise ApiError(HTTPStatus.FORBIDDEN, "This request must come from the app's own page.")
+            method()
+        except ApiError as e:
+            self.send_json({"error": e.message}, e.status)
+        except (IntakeError, ValueError) as e:
+            self.send_json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as e:  # report, do not crash the thread silently
+            traceback.print_exc()
+            self.send_json({"error": f"{type(e).__name__}: {e}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+    def do_GET(self) -> None:
+        self.dispatch(self.get, changes=False)
+
+    def do_HEAD(self) -> None:
+        self.dispatch(self.get, changes=False)
+
+    def do_POST(self) -> None:
+        self.dispatch(self.post, changes=True)
+
+    def do_PUT(self) -> None:
+        self.dispatch(self.put, changes=True)
+
+    def read_body(self, limit: int) -> bytes:
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            raise ApiError(HTTPStatus.LENGTH_REQUIRED, "Content-Length is required") from None
+        if length < 0 or length > limit:
+            raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, f"The upload is larger than {limit // 1_000_000 or 1} MB.")
+        return self.rfile.read(length)
+
+    def read_json(self) -> dict:
+        try:
+            body = json.loads(self.read_body(MAX_JSON).decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "The body is not valid JSON.") from None
+        if not isinstance(body, dict):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "The body must be a JSON object.")
+        return body
+
+    # -- routes --
+
+    def get(self) -> None:
+        app, parts = self.server.app, self.parts()
+        key = "/".join(parts)
+        if key in PAGES:
+            self.send_body(HTTPStatus.OK, (STATIC / PAGES[key]).read_bytes(), "text/html; charset=utf-8", PAGE_CSP)
+        elif len(parts) == 2 and parts[0] == "static" and parts[1] in ASSETS:
+            self.send_body(HTTPStatus.OK, (STATIC / parts[1]).read_bytes(), ASSETS[parts[1]])
+        elif parts == ["api", "state"]:
+            self.send_json(app.state())
+        elif parts == ["api", "assignments"]:
+            class_id = self.query().get("class_id")
+            self.send_json(app.courses.assignments(app.check_class(class_id) if class_id else None))
+        elif parts == ["api", "files"]:
+            self.send_json(app.files())
+        elif parts == ["api", "profile"]:
+            self.send_json(app.profile())
+        elif len(parts) == 3 and parts[:2] == ["api", "chat"]:
+            self.send_json(app.history(parts[2]))
+        elif parts and parts[0] == "files":
+            body, kind = app.output_file(parts[1:])
+            self.send_body(HTTPStatus.OK, body, kind, OUTPUT_CSP)
+        else:
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+
+    def post(self) -> None:
+        app, parts = self.server.app, self.parts()
+        if parts == ["api", "setup", "read"]:
+            self.send_json(app.setup_read(self.headers.get("X-Filename", ""), self.read_body(MAX_BYTES)))
+        elif parts == ["api", "setup", "create"]:
+            self.send_json(app.setup_create(self.read_json()))
+        elif parts == ["api", "sample"]:
+            self.send_json(app.load_sample())
+        elif len(parts) == 4 and parts[:3] == ["api", "upload", "check"]:
+            class_id = app.check_class(parts[3])
+            self.send_json(app.upload_check(class_id, self.headers.get("X-Filename", ""), self.read_body(MAX_BYTES)))
+        elif parts == ["api", "upload", "save"]:
+            self.send_json(app.upload_save(self.read_json()))
+        elif len(parts) == 3 and parts[:2] == ["api", "chat"]:
+            self.chat(parts[2])
+        else:
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+
+    def put(self) -> None:
+        app, parts = self.server.app, self.parts()
+        if len(parts) == 3 and parts[:2] == ["api", "assignments"] and parts[2].isdecimal():
+            body = self.read_json()
+            self.send_json(app.set_done(int(parts[2]), bool(body.get("done"))))
+        else:
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+
+    def chat(self, class_id: str) -> None:
+        """One turn, streamed as one JSON object per line, so the page can show each tool call as it runs."""
+        app = self.server.app
+        app.check_class(class_id)
+        text = str(self.read_json().get("text") or "").strip()
+        if not text or len(text) > MAX_MESSAGE:
+            raise ApiError(HTTPStatus.BAD_REQUEST, f"Write a message of 1 to {MAX_MESSAGE} characters.")
+        app.agent()  # a missing key is an error before the stream starts
+        if not app.turn_lock.acquire(blocking=False):
+            raise ApiError(HTTPStatus.CONFLICT, "Another answer is still being written. Wait for it to finish.")
+        try:
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            gone = False
+
+            def send(event: dict) -> None:
+                nonlocal gone
+                if gone:
+                    return  # the page closed; the turn still finishes and is saved
+                try:
+                    self.wfile.write((json.dumps(event, ensure_ascii=False) + "\n").encode("utf-8"))
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    gone = True
+
+            try:
+                app.turn(class_id, text, send)
+            except ApiError as e:
+                send({"type": "error", "text": e.message})
+            except Exception as e:
+                traceback.print_exc()
+                send({"type": "error", "text": f"The turn stopped: {type(e).__name__}: {e}"})
+        finally:
+            app.turn_lock.release()
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="python -m webapp.server", description=__doc__.splitlines()[0])
+    parser.add_argument("--sandbox", type=Path, required=True, help="folder the agent works in; made if missing")
+    parser.add_argument("--semester", default="fall-2026")
+    parser.add_argument("--student", default="student-1")
+    parser.add_argument("--db", type=Path, default=Path("course-assistant.sqlite"), help="SQLite file, outside the sandbox")
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    parser.add_argument("--today", type=date.fromisoformat, help="the date the agent and the To Do list use, YYYY-MM-DD")
+    parser.add_argument("--token-limit", type=int, default=None, help="your own daily token limit")
+    args = parser.parse_args(argv)
+    load_dotenv()
+    try:
+        app = App(args.sandbox, args.db, args.semester, args.student, token_limit=args.token_limit, today=args.today)
+    except ValueError as error:
+        parser.error(str(error))
+    server = Server(app, args.port)
+    print(f"Course assistant at http://{HOST}:{server.server_address[1]}/ (Ctrl-C to stop)", file=sys.stderr)
+    if not app.has_key():
+        print("No OPENAI_API_KEY yet: the page works, but the chat needs it in .env.", file=sys.stderr)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        app.close()
+
+
+if __name__ == "__main__":
+    main()

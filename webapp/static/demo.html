@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course assistant</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">Course assistant</a>
+  <span class="top-note" id="top-note"></span>
+  <a class="top-link" href="/">Write-up</a>
+</header>
+
+<!-- 1. Upload your syllabus (or transcript) -->
+<main class="view" id="v-setup" hidden>
+  <section class="setup">
+    <h1>Please upload your syllabus</h1>
+    <p class="lead">Add one syllabus for each class, or your transcript, which lists all your classes at once. You can add both.
+      Nothing is saved until you check what was found and press <b>Create classes</b>.</p>
+    <label class="drop" id="drop">
+      <input type="file" id="setup-files" accept=".pdf,.md,.txt" multiple>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V11m0 0-8 8m8-8 8 8M9 30v6a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>Choose files</b> or drop them here</span>
+      <small>PDF, Markdown or text, up to 25 MB each</small>
+    </label>
+    <div class="setup-log" id="setup-log" aria-live="polite"></div>
+    <div id="setup-found"></div>
+    <div class="setup-actions">
+      <button type="button" class="primary" id="setup-create" hidden>Create classes</button>
+      <button type="button" class="link" id="setup-sample" hidden>Or try it with the sample semester (made-up classes)</button>
+      <a class="link" href="#/courses" id="setup-back" hidden>Back to my courses</a>
+    </div>
+  </section>
+</main>
+
+<!-- 2. The class grid, with a To Do column -->
+<main class="view" id="v-courses" hidden>
+  <div class="courses">
+    <section class="grid-area">
+      <div class="grid-head">
+        <h1>Courses</h1>
+        <button type="button" class="ghost" id="add-classes">Add classes</button>
+      </div>
+      <div class="filters">
+        <input type="search" id="course-search" placeholder="Search your courses" aria-label="Search your courses">
+        <span class="chip" id="term-chip"></span>
+        <span class="count" id="course-count"></span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+    <aside class="todo" aria-label="To do">
+      <h2>To Do</h2>
+      <div id="todo"></div>
+    </aside>
+  </div>
+</main>
+
+<!-- 3. One class: classes on the left, chat in the middle, assignments and files on the right -->
+<main class="view" id="v-class" hidden>
+  <div class="class-page">
+    <nav class="side" aria-label="Classes">
+      <a class="side-btn term" href="#/courses" id="side-term"></a>
+      <div id="side-classes"></div>
+      <button type="button" class="side-btn profile" id="open-profile">Profile</button>
+    </nav>
+    <section class="chat" aria-label="Chat">
+      <div class="chat-head"><h1 id="class-title"></h1><span class="note" id="class-sub"></span></div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <label class="upload-btn" title="Add a file to this class">
+          <input type="file" id="chat-file" accept=".pdf,.md,.txt">Upload
+        </label>
+        <textarea id="chat-input" rows="1" placeholder="Ask about this class" maxlength="8000" aria-label="Message"></textarea>
+        <button type="submit" class="primary" id="send">Send</button>
+      </form>
+    </section>
+    <aside class="panels">
+      <section class="panel">
+        <h2>Assignments</h2>
+        <p class="note">Tick what you finished. The assistant reads this list.</p>
+        <ul class="tasks" id="tasks"></ul>
+      </section>
+      <section class="panel">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="files" aria-selected="true">Files</button>
+          <button type="button" role="tab" data-tab="dates" aria-selected="false">Calendar</button>
+        </div>
+        <p class="note">All classes this semester.</p>
+        <div id="side-panel"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<dialog id="dlg-upload" aria-labelledby="up-title">
+  <form method="dialog" id="up-form">
+    <h2 id="up-title">Add a file</h2>
+    <div id="up-body"></div>
+    <div class="dlg-actions">
+      <button type="button" class="ghost" id="up-cancel">Cancel</button>
+      <button type="submit" class="primary" id="up-save">Add it</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-profile" aria-labelledby="pf-title">
+  <h2 id="pf-title">Profile</h2>
+  <div id="pf-body"></div>
+  <div class="dlg-actions"><button type="button" class="primary" id="pf-close">Close</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

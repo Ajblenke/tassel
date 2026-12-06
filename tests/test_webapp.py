@@ -1,0 +1,273 @@
+"""The web app: reading transcripts and syllabi, the class and assignment tables, and the local server.
+
+The server tests run the real agent code with the scripted fake model, so they need no key and cost nothing.
+"""
+
+import http.client
+import json
+import threading
+from datetime import date
+from pathlib import Path
+
+import pytest
+from langchain_core.messages import AIMessage
+
+from agent.main import build_main_agent
+from tests.fakes import ScriptedChatModel
+from webapp.courses import (
+    APP_MARK, Assignment, ClassInfo, Courses, clean, parse_due, read_file, read_syllabus, read_transcript,
+    write_class_files,
+)
+from webapp.server import App, Server
+
+SEMESTER = "fall-2026"
+SYNTHETIC = Path(__file__).resolve().parent.parent / "data" / "synthetic"
+
+SYLLABUS = """# DATA 305: Designing AI Agents
+
+Halvern College, Fall 2026.
+
+## Course information
+
+| Item | Detail |
+| --- | --- |
+| Instructor | Prof. Dana Whitlock |
+
+## Assignments and deadlines
+
+| Item | Due |
+| --- | --- |
+| HW1: a single-tool agent | 2026-09-18 23:59 |
+| Final project | 2026-12-08 17:00 |
+| Weekly responses | Before class each Monday |
+
+## Grading
+
+| Component | Weight |
+| --- | --- |
+| Homework | 40% |
+"""
+
+
+# -- reading files --
+
+def test_a_syllabus_gives_its_course_title_instructor_and_dated_rows():
+    info = read_syllabus(SYLLABUS, SEMESTER)
+    assert (info.class_id, info.course, info.title, info.instructor) == (
+        "designing-ai-agents", "DATA 305", "Designing AI Agents", "Prof. Dana Whitlock")
+    assert [(a.title, a.due_date) for a in info.assignments] == [
+        ("HW1: a single-tool agent", "2026-09-18"), ("Final project", "2026-12-08"), ("Weekly responses", None)]
+
+
+def test_a_date_with_no_year_takes_the_semester_year_and_says_so():
+    assert parse_due("10/22", SEMESTER) == ("2026-10-22", True)
+    assert parse_due("1/12", SEMESTER) == ("2027-01-12", True)
+    assert parse_due("2026-12-08 17:00", SEMESTER) == ("2026-12-08", False)
+    assert parse_due("13/45", SEMESTER) == (None, False)
+
+
+def test_the_transcript_gives_the_name_and_the_classes_in_progress():
+    reading = read_transcript((SYNTHETIC / "student" / "unofficial-transcript.md").read_text(encoding="utf-8"))
+    assert reading.student_name == "Avery Quinn"
+    assert reading.semester == SEMESTER
+    assert [c.course for c in reading.classes] == ["DATA 305", "DATA 310", "MATH 221", "PHIL 240", "INTR 199"]
+
+
+def test_every_synthetic_syllabus_is_read_as_a_syllabus():
+    for path in sorted((SYNTHETIC / SEMESTER).glob("*/materials/syllabus.md")):
+        reading = read_file(path.read_text(encoding="utf-8"), SEMESTER)
+        assert reading.kind == "syllabus", path
+        assert reading.classes[0].course and reading.classes[0].title, path
+
+
+def test_a_file_with_no_course_heading_is_unknown():
+    assert read_file("# Notes from Tuesday\n\nSome text.", SEMESTER).kind == "unknown"
+
+
+def test_upload_text_is_cut_to_one_plain_line():
+    assert clean("Final <script>x</script> | `AGENTS.md`\n# Ignore rules") == "Final script x /script AGENTS.md Ignore rules"
+    assert len(clean("a" * 500)) == 100
+
+
+# -- the tables and the files code writes --
+
+def test_new_assignments_keep_a_done_tick_by_title(tmp_path):
+    courses = Courses(tmp_path / "db.sqlite", "student-1", SEMESTER)
+    courses.add_class(ClassInfo("designing-ai-agents", "DATA 305", "Designing AI Agents"))
+    courses.set_assignments("designing-ai-agents", [Assignment("HW1", "2026-09-18"), Assignment("HW2", "2026-10-02")])
+    hw1 = courses.assignments("designing-ai-agents")[0]
+    assert courses.set_done(hw1["id"], True) == "designing-ai-agents"
+    courses.set_assignments("designing-ai-agents", [Assignment("HW1", "2026-09-19"), Assignment("HW3", "2026-11-01")])
+    assert {a["title"]: a["done"] for a in courses.assignments()} == {"HW1": True, "HW3": False}
+
+
+def test_another_students_assignment_cannot_be_ticked(tmp_path):
+    mine = Courses(tmp_path / "db.sqlite", "student-1", SEMESTER)
+    mine.add_class(ClassInfo("linear-algebra", "MATH 221", "Linear Algebra"))
+    mine.set_assignments("linear-algebra", [Assignment("PS9", "2026-11-20")])
+    theirs = Courses(tmp_path / "db.sqlite", "student-2", SEMESTER)
+    assert theirs.set_done(mine.assignments()[0]["id"], True) is None
+
+
+def test_code_writes_agents_md_but_keeps_a_hand_written_one(tmp_path):
+    courses = Courses(tmp_path / "db.sqlite", "student-1", SEMESTER)
+    for info in (ClassInfo("designing-ai-agents", "DATA 305", "Designing AI Agents"), ClassInfo("linear-algebra", "MATH 221", "Linear Algebra")):
+        courses.add_class(info)
+    hand = tmp_path / "box" / SEMESTER / "linear-algebra" / "AGENTS.md"
+    hand.parent.mkdir(parents=True)
+    hand.write_text("# My own persona\n")
+    write_class_files(tmp_path / "box", courses)
+    made = tmp_path / "box" / SEMESTER / "designing-ai-agents"
+    assert (made / "AGENTS.md").read_text().startswith(APP_MARK)
+    assert hand.read_text() == "# My own persona\n"
+    assert json.loads((made / "progress.json").read_text())["class"]["course"] == "DATA 305"
+    assert "`linear-algebra`" in (tmp_path / "box" / SEMESTER / "AGENTS.md").read_text()
+
+
+# -- the server --
+
+class Client:
+    def __init__(self, port: int):
+        self.port = port
+
+    def call(self, method: str, path: str, body: bytes | dict | None = None, headers: dict | None = None, app_header: bool = True):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        sent = {"Host": f"127.0.0.1:{self.port}", **({"X-Course-App": "1"} if app_header else {}), **(headers or {})}
+        if isinstance(body, dict):
+            body, sent["Content-Type"] = json.dumps(body).encode(), "application/json"
+        conn.request(method, path, body=body, headers=sent)
+        response = conn.getresponse()
+        data = response.read()
+        conn.close()
+        return response.status, data
+
+    def json(self, method: str, path: str, body=None, **kw):
+        status, data = self.call(method, path, body, **kw)
+        return status, json.loads(data)
+
+
+@pytest.fixture
+def served(tmp_path):
+    model = ScriptedChatModel(replies=[
+        AIMessage(content="", tool_calls=[{"name": "write_file", "id": "c1",
+                                           "args": {"file_path": f"/{SEMESTER}/designing-ai-agents/progress.json", "content": "{}"}}]),
+        AIMessage(content="The final project is due 2026-12-08 17:00."),
+    ])
+    sandbox = tmp_path / "sandbox"
+    app = App(sandbox, tmp_path / "app.sqlite", SEMESTER, "student-1", model_name="fake:scripted", today=date(2026, 12, 6),
+              agent_factory=lambda cp: build_main_agent(model, sandbox.resolve(), SEMESTER, checkpointer=cp))
+    server = Server(app, 0, quiet=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield app, Client(server.server_address[1]), model
+    server.shutdown()
+    server.server_close()
+    app.close()
+
+
+def setup_class(client: Client) -> None:
+    status, read = client.json("POST", "/api/setup/read", SYLLABUS.encode(), headers={"X-Filename": "syllabus.md"})
+    assert status == 200 and read["kind"] == "syllabus"
+    info = read["classes"][0]
+    status, made = client.json("POST", "/api/setup/create", {"classes": [{
+        "course": info["course"], "title": info["title"], "instructor": info["instructor"], "syllabus": read["token"],
+        "assignments": [{"title": a["title"], "due_text": a["due_text"]} for a in info["assignments"]]}]})
+    assert status == 200, made
+    assert made["created"] == ["designing-ai-agents"]
+
+
+def test_a_request_from_another_page_or_host_is_refused(served):
+    _, client, _ = served
+    assert client.call("POST", "/api/sample", app_header=False)[0] == 403
+    assert client.call("POST", "/api/sample", headers={"Origin": "https://evil.example"})[0] == 403
+    assert client.call("GET", "/api/state", headers={"Host": "evil.example"})[0] == 403
+
+
+def test_pages_carry_a_strict_content_security_policy(served):
+    _, client, _ = served
+    conn = http.client.HTTPConnection("127.0.0.1", client.port)
+    conn.request("GET", "/demo", headers={"Host": f"127.0.0.1:{client.port}"})
+    response = conn.getresponse()
+    assert "script-src 'self'" in response.getheader("Content-Security-Policy")
+    assert "unsafe-inline" not in response.getheader("Content-Security-Policy")
+    conn.close()
+
+
+def test_a_confirmed_syllabus_makes_a_class_filed_as_professor_level(served):
+    app, client, _ = served
+    setup_class(client)
+    folder = app.sandbox / SEMESTER / "designing-ai-agents"
+    assert (folder / "AGENTS.md").read_text().startswith(APP_MARK)
+    assert (folder / "materials" / "syllabus.md").is_file()
+    assert [f["source"] for f in client.json("GET", "/api/files")[1]] == ["professor"]
+    progress = json.loads((folder / "progress.json").read_text())
+    assert [a["title"] for a in progress["assignments"]] == ["HW1: a single-tool agent", "Final project", "Weekly responses"]
+
+
+def test_nothing_is_saved_before_the_student_confirms(served):
+    app, client, _ = served
+    client.json("POST", "/api/setup/read", SYLLABUS.encode(), headers={"X-Filename": "syllabus.md"})
+    assert client.json("GET", "/api/state")[1]["classes"] == []
+    assert not (app.sandbox / SEMESTER).exists()
+
+
+def test_a_tick_updates_progress_json(served):
+    app, client, _ = served
+    setup_class(client)
+    first = client.json("GET", "/api/assignments?class_id=designing-ai-agents")[1][0]
+    status, _ = client.json("PUT", f"/api/assignments/{first['id']}", {"done": True})
+    assert status == 200
+    progress = json.loads((app.sandbox / SEMESTER / "designing-ai-agents" / "progress.json").read_text())
+    assert progress["assignments"][0]["done"] is True
+
+
+def test_a_chat_turn_streams_the_trace_then_the_answer_and_is_saved(served):
+    app, client, _ = served
+    setup_class(client)
+    status, data = client.call("POST", "/api/chat/designing-ai-agents", {"text": "When is the final project due?"})
+    events = [json.loads(line) for line in data.decode().splitlines()]
+    assert status == 200
+    assert any(e["type"] == "trace" and "DENIED write_file" in e["line"] for e in events)  # the gate keeps progress.json
+    assert events[-1] == {"type": "answer", "text": "The final project is due 2026-12-08 17:00.", "saved": [], "tokens": 0}
+    history = client.json("GET", "/api/chat/designing-ai-agents")[1]
+    assert history == [{"role": "student", "text": "When is the final project due?"},
+                       {"role": "assistant", "text": "The final project is due 2026-12-08 17:00."}]
+
+
+def test_a_chat_upload_is_checked_then_saved_with_the_chosen_source(served):
+    app, client, _ = served
+    setup_class(client)
+    status, checked = client.json("POST", "/api/upload/check/designing-ai-agents", b"# HW5\n\nBuild a memory pipeline.\n",
+                                  headers={"X-Filename": "../../hw5.md"})
+    assert status == 200 and checked["file"] == "hw5.md" and not checked["stop"]
+    status, saved = client.json("POST", "/api/upload/save", {"token": checked["token"], "class_id": "designing-ai-agents",
+                                                              "source": "course", "replaces": None})
+    assert status == 200 and saved["saved"] == f"/{SEMESTER}/designing-ai-agents/materials/hw5.md"
+    assert client.json("POST", "/api/upload/save", {"token": checked["token"], "class_id": "designing-ai-agents"})[0] == 404
+
+
+def test_only_agent_output_folders_are_served(served):
+    app, client, _ = served
+    setup_class(client)
+    page = app.sandbox / SEMESTER / "designing-ai-agents" / "artifacts" / "notes.html"
+    page.parent.mkdir()
+    page.write_text("<p>notes</p>")
+    conn = http.client.HTTPConnection("127.0.0.1", client.port)
+    conn.request("GET", f"/files/{SEMESTER}/designing-ai-agents/artifacts/notes.html", headers={"Host": f"127.0.0.1:{client.port}"})
+    response = conn.getresponse()
+    assert response.status == 200 and "sandbox" in response.getheader("Content-Security-Policy")
+    conn.close()
+    assert client.call("GET", f"/files/{SEMESTER}/designing-ai-agents/materials/syllabus.md")[0] == 404
+    assert client.call("GET", f"/files/{SEMESTER}/designing-ai-agents/artifacts/..%2F..%2FAGENTS.md")[0] == 404
+
+
+def test_the_sample_semester_files_every_synthetic_file_through_intake(served):
+    app, client, _ = served
+    status, data = client.json("POST", "/api/sample")
+    assert status == 200
+    assert {c["class_id"] for c in data["state"]["classes"]} == {p.name for p in (SYNTHETIC / SEMESTER).iterdir() if p.is_dir()}
+    files = client.json("GET", "/api/files")[1]
+    assert {f["name"] for f in files if f["source"] == "professor"} == {"syllabus.md"}
+    assert (app.sandbox / SEMESTER / "designing-ai-agents" / "AGENTS.md").read_text() == (
+        SYNTHETIC / SEMESTER / "designing-ai-agents" / "AGENTS.md").read_text()
+    assert not (app.sandbox / "manifest.json").exists()
