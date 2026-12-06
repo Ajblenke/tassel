@@ -96,21 +96,36 @@ $ErrorActionPreference = "Continue"
   if ($LASTEXITCODE -ne 0) { Fail "The packages did not install. Scroll up for the first error." }
 
   # 3. The OpenAI API key, kept in .env on this computer only.
+  # The same shape the setup page accepts: sk- and then letters, digits, "-" and "_", with no spaces or quotes.
   $EnvFile = Join-Path $Dir ".env"
-  $HasKey = (Test-Path $EnvFile) -and (Select-String -Path $EnvFile -Pattern '^OPENAI_API_KEY=.+' -Quiet)
-  if ($HasKey) {
+  $Shape = '^sk-[A-Za-z0-9_-]{20,300}$'
+  function Tidy($k) { return ($k -replace '[\s"'']', '') }
+  $old = ""
+  if (Test-Path $EnvFile) {
+    $line = Get-Content $EnvFile | Where-Object { $_ -match '^OPENAI_API_KEY=' } | Select-Object -Last 1
+    if ($line) { $old = Tidy ($line -replace '^OPENAI_API_KEY=', '') }
+  }
+  if ($old -match $Shape) {
     Say "Your OpenAI API key is already in $EnvFile"
   } else {
-    Say "The chat needs your own OpenAI API key (https://platform.openai.com/api-keys)"
-    $secure = Read-Host "Paste it and press Enter (it is not shown; leave empty to type it on the page instead)" -AsSecureString
-    $key = [System.Net.NetworkCredential]::new("", $secure).Password.Trim()
+    if ($old) { Say "The key in $EnvFile does not look like an OpenAI API key, so paste it again" }
+    else { Say "The chat needs your own OpenAI API key (https://platform.openai.com/api-keys)" }
+    $key = ""
+    foreach ($try in 1..3) {
+      $secure = Read-Host "Paste it and press Enter (it is not shown; leave empty to type it on the page instead)" -AsSecureString
+      $key = Tidy ([System.Net.NetworkCredential]::new("", $secure).Password)
+      if (-not $key -or $key -match $Shape) { break }
+      Write-Host "That does not look like an OpenAI API key: it starts with sk- and is one word. Try again."
+      $key = ""
+    }
+    $lines = @()
+    if (Test-Path $EnvFile) { $lines = @(Get-Content $EnvFile | Where-Object { $_ -notmatch '^OPENAI_API_KEY=' }) }
     if ($key) {
-      $lines = @()
-      if (Test-Path $EnvFile) { $lines = @(Get-Content $EnvFile | Where-Object { $_ -notmatch '^OPENAI_API_KEY=' }) }
       $lines += "OPENAI_API_KEY=$key"
       Set-Content -Path $EnvFile -Value $lines -Encoding ascii
       Say "Saved the key in $EnvFile (only this computer has it)"
     } else {
+      if (Test-Path $EnvFile) { Set-Content -Path $EnvFile -Value $lines -Encoding ascii }
       Say "No key yet: the page will ask for it."
     }
   }

@@ -58,3 +58,14 @@ def test_choose_class_asks_again_until_a_class_matches_or_the_student_types_noth
     assert choose_class(classes, ask=lambda _: next(answers)) == "linear-algebra"
     assert "No class 'chemistry'" in capsys.readouterr().out
     assert choose_class(classes, ask=lambda _: "") is None
+
+
+def test_dotenv_values_lose_their_quotes(tmp_path, monkeypatch):
+    from agent.chat import load_dotenv
+    env = tmp_path / ".env"
+    env.write_text('A_TEST_KEY="sk-quoted"\nB_TEST_KEY=\'sk-single\'\nC_TEST_KEY=sk-plain\n')
+    for name in ("A_TEST_KEY", "B_TEST_KEY", "C_TEST_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    load_dotenv(env)
+    import os
+    assert [os.environ[n] for n in ("A_TEST_KEY", "B_TEST_KEY", "C_TEST_KEY")] == ["sk-quoted", "sk-single", "sk-plain"]

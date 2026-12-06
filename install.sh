@@ -77,22 +77,39 @@ fi
 .venv/bin/python -c 'import webapp.server' || fail "The packages did not install. Scroll up for the first error."
 
 # 3. The OpenAI API key, kept in .env on this computer only.
-if grep -Eq '^OPENAI_API_KEY=.+' .env 2>/dev/null; then
+# The same shape the setup page accepts: sk- and then letters, digits, "-" and "_", with no spaces or quotes.
+key_ok() { printf '%s' "$1" | grep -Eq '^sk-[A-Za-z0-9_-]{20,300}$'; }
+tidy_key() { printf '%s' "$1" | tr -d '[:space:]"'"'"; }
+OLD="$(grep -E '^OPENAI_API_KEY=' .env 2>/dev/null | tail -n 1 | cut -d= -f2-)" || OLD=""
+OLD="$(tidy_key "$OLD")"
+if key_ok "$OLD"; then
   say "Your OpenAI API key is already in $DIR/.env"
 elif ( : < /dev/tty > /dev/tty ) 2>/dev/null; then  # a terminal we can really open, even under "curl | sh"
-  say "The chat needs your own OpenAI API key (https://platform.openai.com/api-keys)"
-  printf 'Paste it and press Enter (it is not shown; leave empty to type it on the page instead): ' > /dev/tty
-  stty -echo < /dev/tty 2>/dev/null || true
-  IFS= read -r KEY < /dev/tty || KEY=""
-  stty echo < /dev/tty 2>/dev/null || true
-  printf '\n' > /dev/tty
-  KEY="$(printf '%s' "$KEY" | tr -d '[:space:]')"
-  if [ -n "$KEY" ]; then
-    umask 077
-    if [ -f .env ]; then
-      grep -v '^OPENAI_API_KEY=' .env > .env.tmp || true
-      mv .env.tmp .env
+  if [ -n "$OLD" ]; then
+    say "The key in $DIR/.env does not look like an OpenAI API key, so paste it again"
+  else
+    say "The chat needs your own OpenAI API key (https://platform.openai.com/api-keys)"
+  fi
+  KEY=""
+  for TRY in 1 2 3; do
+    printf 'Paste it and press Enter (it is not shown; leave empty to type it on the page instead): ' > /dev/tty
+    stty -echo < /dev/tty 2>/dev/null || true
+    IFS= read -r KEY < /dev/tty || KEY=""
+    stty echo < /dev/tty 2>/dev/null || true
+    printf '\n' > /dev/tty
+    KEY="$(tidy_key "$KEY")"
+    if [ -z "$KEY" ] || key_ok "$KEY"; then
+      break
     fi
+    printf 'That does not look like an OpenAI API key: it starts with sk- and is one word. Try again.\n' > /dev/tty
+    KEY=""
+  done
+  umask 077
+  if [ -f .env ]; then
+    grep -v '^OPENAI_API_KEY=' .env > .env.tmp || true
+    mv .env.tmp .env
+  fi
+  if [ -n "$KEY" ]; then
     printf 'OPENAI_API_KEY=%s\n' "$KEY" >> .env
     chmod 600 .env
     say "Saved the key in $DIR/.env (only this computer has it)"
