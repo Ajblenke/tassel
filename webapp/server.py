@@ -127,6 +127,28 @@ def chat_history(messages: list) -> list[dict]:
     return out
 
 
+def turn_error(error: Exception) -> str:
+    """What the student sees when a turn fails: the model provider's own reason when it gives one.
+
+    OpenAI's errors carry the reason in `body` (and the HTTP response); the bare text can be just "Error code: 400".
+    The key is never in either.
+    """
+    text = f"The turn stopped: {type(error).__name__}: {error}"
+    body = getattr(error, "body", None)
+    detail = body.get("message") if isinstance(body, dict) else None
+    if detail is None and (response := getattr(error, "response", None)) is not None:
+        try:
+            detail = response.text[:500] or None
+        except Exception:
+            detail = None
+    if detail and str(detail) not in text:
+        text += f" ({detail})"
+    status = getattr(error, "status_code", None)
+    if status == 401:
+        text += " The API key was refused: check it on the setup page or in .env."
+    return text
+
+
 class App:
     """Everything one running page shares: the sandbox, the SQLite file, the agent, and pending uploads."""
 
@@ -644,7 +666,7 @@ class Handler(BaseHTTPRequestHandler):
                 send({"type": "error", "text": e.message})
             except Exception as e:
                 traceback.print_exc()
-                send({"type": "error", "text": f"The turn stopped: {type(e).__name__}: {e}"})
+                send({"type": "error", "text": turn_error(e)})
         finally:
             app.turn_lock.release()
 

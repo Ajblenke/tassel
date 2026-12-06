@@ -288,3 +288,17 @@ def test_the_api_key_from_the_setup_page_is_kept_for_the_student_only(served, mo
     assert app.key_file.stat().st_mode & 0o777 == 0o600
     assert not app.key_file.is_relative_to(app.sandbox)
     assert key not in json.dumps(client.json("GET", "/api/state")[1])
+
+
+def test_a_failed_turn_shows_the_providers_reason():
+    import httpx
+    import openai
+    from webapp.server import turn_error
+    request = httpx.Request("POST", "https://api.openai.com/v1/responses")
+    bare = openai.BadRequestError("Error code: 400", response=httpx.Response(400, request=request, text="bad model"), body=None)
+    assert turn_error(bare) == "The turn stopped: BadRequestError: Error code: 400 (bad model)"
+    explained = openai.BadRequestError("Error code: 400", response=httpx.Response(400, request=request),
+                                       body={"message": "Invalid value: 'x'."})
+    assert turn_error(explained).endswith("(Invalid value: 'x'.)")
+    refused = openai.AuthenticationError("Error code: 401", response=httpx.Response(401, request=request), body=None)
+    assert "The API key was refused" in turn_error(refused)
