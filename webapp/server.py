@@ -76,6 +76,10 @@ MAX_JSON = 256 * 1024
 MAX_MESSAGE = 8000
 PENDING_LIMIT = 40
 PENDING_SECONDS = 3600
+# The artist's pages are shown in the app's own style: the server adds artist.css and the class's colours from app.css
+# to the copy it sends. The file in the sandbox stays as the artist wrote it, and the page CSP (D33) is unchanged.
+THEME_RULE = re.compile(r"\.theme-(\d) \{([^}]*)\}")
+LABEL_SAFE = re.compile(r"[^A-Za-z0-9 .,:&()'\u00b7-]")
 SAFE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_. -]{0,120}$")
 OUTPUT_FOLDERS = {"artifacts", "research"}
 
@@ -193,6 +197,7 @@ class App:
         self.turn_lock = threading.Lock()
         self.files_lock = threading.Lock()
         self.pending: dict[str, Pending] = {}
+        self.blocked: list[dict] = []  # the tool gate's refusals since the server started, for the defenses card
 
     def close(self) -> None:
         self._stack.close()
@@ -502,14 +507,59 @@ class App:
         usage: dict = {}
         try:
             with count_tokens() as usage:
-                result = run_turn(agent, text, context=context, config=config,
-                                  trace=lambda line: send({"type": "trace", "line": line}))
+                calls: dict[str, str] = {}  # each agent's last call of each tool, so a refusal can say what was tried
+
+                def trace(line: str) -> None:
+                    if (m := re.match(r"\[([^\]]+)\] calls (\S+) ", line)):
+                        calls[f"{m[1]} {m[2]}"] = line
+                    elif (m := re.match(r"\[([^\]]+)\] DENIED (\S+):", line)):
+                        self.blocked.append({"class_id": class_id, "line": line, "call": calls.get(f"{m[1]} {m[2]}", ""),
+                                             "at": time.strftime("%H:%M")})
+                    send({"type": "trace", "line": line})
+                result = run_turn(agent, text, context=context, config=config, trace=trace)
         finally:  # a failed turn still spent tokens
             if usage:
                 record_usage(self.db, usage, student_id=self.student_id, semester=self.semester, class_id=class_id)
         saved = ["/" + p.relative_to(self.sandbox).as_posix() for p in saved_files(before, snapshot(self.sandbox))]
         send({"type": "answer", "text": result["messages"][-1].text, "saved": saved,
               "tokens": sum(u.get("total_tokens", 0) for u in usage.values())})
+
+    def made(self, class_id: str) -> list[dict]:
+        """What the artist and the researcher saved for one class, newest first, for the "Made for you" tab."""
+        folder = self.sandbox / self.semester / self.check_class(class_id)
+        out = []
+        for sub in sorted(OUTPUT_FOLDERS):
+            for path in (folder / sub).glob("*"):
+                if path.is_file() and not path.is_symlink() and SAFE_FILE.match(path.name):
+                    out.append({"path": f"/{self.semester}/{class_id}/{sub}/{path.name}", "folder": sub, "name": path.name,
+                                "modified": path.stat().st_mtime})
+        return sorted(out, key=lambda f: -f["modified"])
+
+    def defenses(self, class_id: str) -> dict:
+        """What the defenses caught in one class: files the checks flagged at upload, and the tool gate's refusals."""
+        self.check_class(class_id)
+        flagged = [{"id": r["id"], "name": r["name"], "source": r["source"], "findings": [f for f in r["findings"].split(",") if f]}
+                   for r in self.library().active() if r["class_id"] == class_id and r["findings"]]
+        return {"flagged": flagged, "blocked": [b for b in self.blocked if b["class_id"] == class_id]}
+
+    def theme_css(self, class_id: str) -> str:
+        """The class's colours, as the page gives them: theme-N by the class's place in the list (themeOf in app.js)."""
+        ids = [c["class_id"] for c in self.state()["classes"]]
+        index = ids.index(class_id) % 8 if class_id in ids else 0
+        rules = dict(THEME_RULE.findall((STATIC / "app.css").read_text(encoding="utf-8")))
+        return f":root {{{rules.get(str(index), '')}}}"
+
+    def styled_page(self, html: str, class_id: str) -> str:
+        """An artist page with the app's style added in front of </head>, after the page's own styles so it wins."""
+        course = next((c["course"] for c in self.courses.classes() if c["class_id"] == class_id), "")
+        title = re.search(r"<title>(.*?)</title>", html, re.I | re.S)
+        text = (title.group(1) if title else "").lower()
+        kind = "Practice quiz" if "quiz" in text else "Code review" if "review" in text else "Study notes"
+        label = LABEL_SAFE.sub("", f"{course} · {kind}" if course else kind).strip()
+        style = (f"<style>{self.theme_css(class_id)}\n:root {{--label: \"{label}\";}}\n"
+                 f"{(STATIC / 'artist.css').read_text(encoding='utf-8')}</style>")
+        at = re.search(r"</head\s*>", html, re.I)
+        return html[:at.start()] + style + html[at.start():] if at else style + html
 
     def output_file(self, parts: list[str]) -> tuple[bytes, str]:
         """A page the artist made or notes the researcher saved, for the links under an answer."""
@@ -519,8 +569,9 @@ class App:
         path = self.sandbox.joinpath(*parts)
         if path.is_symlink() or not path.is_file() or path.resolve().parent != (self.sandbox / parts[0] / parts[1] / parts[2]).resolve():
             raise ApiError(HTTPStatus.NOT_FOUND, "not found")
-        kind = "text/html; charset=utf-8" if path.suffix == ".html" else "text/plain; charset=utf-8"
-        return path.read_bytes(), kind
+        if path.suffix == ".html":
+            return self.styled_page(path.read_text(encoding="utf-8", errors="replace"), parts[1]).encode("utf-8"), "text/html; charset=utf-8"
+        return path.read_bytes(), "text/plain; charset=utf-8"
 
 
 class Server(ThreadingHTTPServer):
@@ -637,6 +688,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(app.files())
         elif len(parts) == 3 and parts[:2] == ["api", "files"]:
             self.send_json(app.file_text(parts[2]))
+        elif len(parts) == 3 and parts[:2] == ["api", "made"]:
+            self.send_json(app.made(parts[2]))
+        elif len(parts) == 3 and parts[:2] == ["api", "defenses"]:
+            self.send_json(app.defenses(parts[2]))
         elif parts == ["api", "profile"]:
             self.send_json(app.profile())
         elif len(parts) == 3 and parts[:2] == ["api", "chat"]:
