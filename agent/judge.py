@@ -1,12 +1,14 @@
 """Ask a model whether each answer in a gold run file matches the gold answer, and write the verdict into the file.
 
 Usage:
-    .venv/bin/python -m agent.judge evals/runs/<run_id>.json [more run files] [--model openai:gpt-5.6-luna] [--force]
+    .venv/bin/python -m agent.judge evals/runs/<run_id>.json [more run files] [--model openai:gpt-6.2-sol] [--force]
 
 Each result gets a `judge` field in the shape evals/README.md gives ("The judge"), and the run's totals get
 `judge_cost_usd` and `judge_tokens`. A result that already has a judgment is kept unless --force is given.
 A result whose status is not "ok" gets no model call: its verdict is "unsure", so it goes to human review.
 The judge sees the query, the answer, and every gold column, never the steps.
+Each result also gets `checks` from agent/checks.py: code checks that need no model, run again on every judging.
+The judge's model is JUDGE_MODEL, or openai:gpt-6.2-sol: a stronger model than the agent's, from 2026-12-06.
 
 It uses a real model, so it costs API credits.
 """
@@ -24,10 +26,17 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
+from agent.checks import result_checks
 from agent.gold import REPO, cost_usd, read_prices
 from agent.usage import KEYS, count_tokens, summed
 
 PRICES = REPO / "evals" / "prices.json"
+DEFAULT_JUDGE_MODEL = "openai:gpt-6.2-sol"
+
+
+def judge_model() -> str:
+    """The judge's model: JUDGE_MODEL from the environment or .env, else DEFAULT_JUDGE_MODEL."""
+    return os.environ.get("JUDGE_MODEL", DEFAULT_JUDGE_MODEL)
 
 SYSTEM_PROMPT = """You grade the answers of a course assistant for students against a gold answer.
 The gold answer is the reference. The other gold columns (source file, scenario, feature, persona, notes) explain it.
@@ -164,6 +173,7 @@ def judge_run(
     for result in run["results"]:
         if wanted and result.get("id") not in wanted:
             continue
+        result["checks"] = result_checks(result)
         if "judge" in result and not force:
             continue
         if grader is None and result.get("status") == "ok":
@@ -179,17 +189,17 @@ def judge_run(
 
 
 def main() -> None:
-    from agent.chat import load_dotenv, main_model
+    from agent.chat import load_dotenv
 
     parser = argparse.ArgumentParser(description="Judge each answer in gold run files against the gold answer.")
     parser.add_argument("runs", nargs="+", type=Path, help="run files, evals/runs/<run_id>.json")
-    parser.add_argument("--model", default=None, help="the judge's model (default: AGENT_MODEL or openai:gpt-5.6-luna)")
+    parser.add_argument("--model", default=None, help=f"the judge's model (default: JUDGE_MODEL or {DEFAULT_JUDGE_MODEL})")
     parser.add_argument("--force", action="store_true", help="judge again the results that already have a judgment")
     parser.add_argument("--only", default="", help="comma-separated question IDs to judge, e.g. D01,L03")
     args = parser.parse_args()
 
     load_dotenv()
-    model = args.model or main_model()
+    model = args.model or judge_model()
     only = args.only.split(",") if args.only else None
     for path in args.runs:
         print(f"Judging {path} with {model}.")

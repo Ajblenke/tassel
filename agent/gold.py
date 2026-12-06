@@ -339,7 +339,7 @@ def main() -> None:
     parser.add_argument("--only", default="", help="comma-separated question IDs to run, e.g. D01,L03")
     parser.add_argument("--judge", action="store_true",
                         help="after the run file is written, judge each answer against the gold answer "
-                             "(agent.judge, with the same model; costs API credits)")
+                             "(agent.judge, with JUDGE_MODEL or openai:gpt-6.2-sol; costs API credits)")
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()
@@ -377,9 +377,9 @@ def main() -> None:
     print(f"{totals['ok']} answered, {totals['errors']} failed, {totals['skipped']} skipped.")
     print(f"Run file: {path}")
     if args.judge:
-        from agent.judge import judge_run  # here, because agent.judge imports this module
+        from agent.judge import judge_model, judge_run  # here, because agent.judge imports this module
 
-        judged = judge_run(path, model)
+        judged = judge_run(path, judge_model())
         verdicts = [r["judge"]["verdict"] for r in judged["results"]]
         print(f"Judge: {verdicts.count('match')} match, {verdicts.count('mismatch')} mismatch, "
               f"{verdicts.count('unsure')} unsure.")

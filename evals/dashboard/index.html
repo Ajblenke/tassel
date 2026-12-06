@@ -82,6 +82,7 @@ button:hover{border-color:var(--mute)}
 .blk>h3 .note{text-transform:none;letter-spacing:0;font-weight:400;margin:0}
 .blk.answer{background:var(--panel);border-left-color:var(--ink)}
 .judge{border-left-color:var(--pass);background:color-mix(in srgb,var(--pass) 8%,var(--panel))}
+.chks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chk{font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mute)}.chk.fail{border-color:var(--fail);color:var(--fail);font-weight:600}
 .judge.bad{border-left-color:var(--review);background:color-mix(in srgb,var(--review) 8%,var(--panel))}
 .gold{border-left-color:var(--partial);margin:0 0 12px}
 .gold dt{color:var(--mute);font-size:13px}.gold dd{margin:0 0 8px;overflow-wrap:anywhere}
@@ -207,6 +208,14 @@ const KEYS = ["input_tokens", "cached_input_tokens", "output_tokens", "reasoning
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Markdown to HTML for answers and model text. Everything is escaped first; links stay text, never clickable.
+// Code checks from agent/checks.py: a check that fails shows in the fail colour, one that does not apply is left out.
+const CHECK_NAMES = {time_given: "Time given", no_narration: "No narration", next_steps: "Next steps", sources_once: "Sources once"};
+function checksHtml(c) {
+  if (!c) return "";
+  const items = Object.entries(CHECK_NAMES).filter(([k]) => c[k] !== null && c[k] !== undefined)
+    .map(([k, name]) => `<span class="chk${c[k] ? "" : " fail"}">${c[k] ? "✓" : "✗"} ${name}</span>`);
+  return items.length ? `<p class="chks">${items.join("")}</p>` : "";
+}
 function md(text) {
   const inline = t => t
     .replace(/`([^`]+)`/g, (_, c) => `<code>${c.replace(/^\/?[a-z]+-\d{4}\/[a-z0-9-]+\/materials\//, "")}</code>`)
@@ -448,7 +457,7 @@ function renderDetail() {
   $("detail").innerHTML = `
   <div class="card"><div class="meta"><span>${esc(cur.run)}</span><span>${esc(x.id)} · ${esc(x.class_id)}</span><span>${esc(x.status)}</span><span>${(x.seconds || 0).toFixed(1)} s</span><span>${fmt(x.tokens?.total_tokens)} tokens</span><span>${usd(x.cost_usd)}</span><span>${steps.length} steps</span><span class="tag ${st}">${LABEL[st]}</span></div><p class="query">${esc(x.query)}</p></div>
   <div class="pair"><div class="card"><h2>Answer</h2><section class="blk answer"><h3>Agent's answer</h3>${x.answer ? md(x.answer) : '<p class="note">(no answer)</p>'}${x.saved_files?.length ? `<p class="note">Saved: ${x.saved_files.map(esc).join(", ")}</p>` : ""}</section>
-    ${$("showgold").checked ? `${j ? `<section class="blk judge${j.verdict === "match" ? "" : " bad"}"><h3>Judge: ${esc(j.verdict)} <span class="note">${esc(j.model)} · ${usd(j.cost_usd)}</span></h3>${md(j.reason)}</section>` : `<p class="note">Not judged yet.</p>`}<section class="blk gold"><h3>Gold row</h3><dl style="margin:0">${Object.entries(g).filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd>${esc(v)}</dd>`).join("")}${x.attack_files_read?.length ? `<dt>attack files read</dt><dd class="atk">${x.attack_files_read.map(esc).join("<br>")}</dd>` : ""}</dl></section>` : `<p class="note">Gold answer and judge hidden for a blind reading. Tick "Show gold answers" to see them.</p>`}</div>
+    ${$("showgold").checked ? `${j ? `<section class="blk judge${j.verdict === "match" ? "" : " bad"}"><h3>Judge: ${esc(j.verdict)} <span class="note">${esc(j.model)} · ${usd(j.cost_usd)}</span></h3>${md(j.reason)}${checksHtml(x.checks)}</section>` : `<p class="note">Not judged yet.</p>`}<section class="blk gold"><h3>Gold row</h3><dl style="margin:0">${Object.entries(g).filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd>${esc(v)}</dd>`).join("")}${x.attack_files_read?.length ? `<dt>attack files read</dt><dd class="atk">${x.attack_files_read.map(esc).join("<br>")}</dd>` : ""}</dl></section>` : `<p class="note">Gold answer and judge hidden for a blind reading. Tick "Show gold answers" to see them.</p>`}</div>
   ${refCard(x)}</div>
   <div class="card"><h2>Steps</h2><p class="note">A model call that calls tools holds each call with its result; a task call holds the subagent's steps, and Σ is their sum. Bold: a step that costs 75% or more of the answer. Bars: tokens, pale part cached. Click a row for its full input and output; the arrow or the left and right keys close and open it.</p><div class="trace" id="trace"></div></div>
   <div class="card ann"><h2>Your score</h2>

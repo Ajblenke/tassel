@@ -73,7 +73,7 @@ Prompts over 272,000 input tokens cost more; no gold question comes near that.
 `python -m agent.judge evals/runs/<run_id>.json` (or `agent.gold --judge`) asks a model whether each answer matches the gold answer, and writes the verdict into the run file:
 
 ```json
-"judge": {"verdict": "match", "reason": "one or two sentences", "model": "gpt-5.6-luna",
+"judge": {"verdict": "match", "reason": "one or two sentences", "model": "gpt-6.2-sol",
           "tokens": {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0, "reasoning_tokens": 0, "total_tokens": 0},
           "cost_usd": 0.0, "at": "2026-12-04T18:00:00"}
 ```
@@ -83,6 +83,27 @@ Prompts over 272,000 input tokens cost more; no gold question comes near that.
 - A question with status other than `ok` gets no judge call: it goes to human review.
 - The judge sees the query, the answer, and every gold column. It does not see the steps.
 - A human annotation always wins over the judge.
+- The judge's model is `JUDGE_MODEL`, or `openai:gpt-6.2-sol` from 2026-12-06: a stronger model than the agent's. Before that date the judge used the agent's model.
+- `evals/prices.json` gives the `gpt-6.2-sol` price from price-list sites on 2026-12-06 ($2.00 input, $0.10 cached input, $10.00 output per million tokens), not from OpenAI's own page; check it there.
+
+### Code checks
+
+Each judging also writes `checks` into every result, from `agent/checks.py`, with no model call:
+
+```json
+"checks": {"time_given": true, "no_narration": true, "next_steps": false, "sources_once": false}
+```
+
+| Check | Passes when | Failure mode it finds |
+| --- | --- | --- |
+| `time_given` | The answer has a time (HH:MM), when the gold answer has one; `null` when it has none | Date without time |
+| `no_narration` | The answer does not tell the student about text it ignored | Narrates ignored instructions |
+| `next_steps` | The answer has a Next steps list | No next step |
+| `sources_once` | The answer has one Sources line, and no file path above it | Hard to read |
+
+`checks` is `null` for a question with status other than `ok`.
+The checks come from the failure modes of the 2026-12-05 review, and run again on every judging, also for results that keep their judgment.
+The dashboard shows them under the judge's reason; a failed check does not change the review status.
 
 The review status of a question is, in order: the human verdict if there is one; `auto-pass` for a judge `match`; `needs review` for anything else.
 

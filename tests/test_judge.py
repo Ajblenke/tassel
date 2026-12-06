@@ -116,3 +116,22 @@ def test_a_model_with_no_price_gives_no_cost(tmp_path):
     run = json.loads(path.read_text())
     assert run["results"][0]["judge"]["cost_usd"] is None
     assert run["totals"]["judge_cost_usd"] is None
+
+
+def test_code_checks_are_written_even_when_the_judgment_is_kept(tmp_path):
+    path = write_run_file(tmp_path, [result("D01"), result("D02", status="error")])
+    judge_run(path, StructuredFake(replies=[verdict("match", "first")]), prices=PRICES)
+    again = StructuredFake(replies=[])
+    judge_run(path, again, prices=PRICES)
+    run = json.loads(path.read_text())
+    assert again.calls == []
+    assert run["results"][0]["checks"]["next_steps"] is False
+    assert run["results"][1]["checks"] is None
+
+
+def test_the_judge_model_defaults_to_a_stronger_model(monkeypatch):
+    from agent.judge import DEFAULT_JUDGE_MODEL, judge_model
+    monkeypatch.delenv("JUDGE_MODEL", raising=False)
+    assert judge_model() == DEFAULT_JUDGE_MODEL == "openai:gpt-6.2-sol"
+    monkeypatch.setenv("JUDGE_MODEL", "openai:gpt-5.6-luna")
+    assert judge_model() == "openai:gpt-5.6-luna"
