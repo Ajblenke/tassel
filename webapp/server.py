@@ -101,12 +101,13 @@ class Pending:
 
 
 def findings_json(findings: list[Finding]) -> list[dict]:
-    grouped: dict[tuple[str, str], list[int]] = {}
+    grouped: dict[tuple[str, str, str], list[int]] = {}
     for f in findings:
-        pages = grouped.setdefault((f.level, f.message), [])
+        pages = grouped.setdefault((f.code, f.level, f.message), [])
         if f.page and f.page not in pages:
             pages.append(f.page)
-    return [{"level": level, "message": message, "pages": pages} for (level, message), pages in grouped.items()]
+    return [{"code": code, "level": level, "message": message, "pages": pages}
+            for (code, level, message), pages in grouped.items()]
 
 
 def safe_upload_name(name: str) -> str:
