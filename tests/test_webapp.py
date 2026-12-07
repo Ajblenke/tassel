@@ -339,7 +339,7 @@ def test_only_agent_output_folders_are_served(served):
     app, client, _ = served
     setup_class(client)
     page = app.sandbox / SEMESTER / "designing-ai-agents" / "artifacts" / "notes.html"
-    page.parent.mkdir()
+    page.parent.mkdir(exist_ok=True)
     page.write_text("<p>notes</p>")
     conn = http.client.HTTPConnection("127.0.0.1", client.port)
     conn.request("GET", f"/files/{SEMESTER}/designing-ai-agents/artifacts/notes.html", headers={"Host": f"127.0.0.1:{client.port}"})
@@ -354,7 +354,7 @@ def test_an_artist_page_is_sent_in_the_apps_style_and_the_file_is_not_changed(se
     app, client, _ = served
     setup_class(client)
     page = app.sandbox / SEMESTER / "designing-ai-agents" / "artifacts" / "quiz.html"
-    page.parent.mkdir()
+    page.parent.mkdir(exist_ok=True)
     written = "<!doctype html><html><head><title>Memory: practice quiz</title><style>h1{color:red}</style></head><body><h1>Quiz</h1></body></html>"
     page.write_text(written)
     status, data = client.call("GET", f"/files/{SEMESTER}/designing-ai-agents/artifacts/quiz.html")
@@ -386,7 +386,7 @@ def test_made_for_you_lists_only_the_agents_output_folders(served):
     setup_class(client)
     folder = app.sandbox / SEMESTER / "designing-ai-agents"
     for sub, name in [("artifacts", "quiz.html"), ("research", "notes.md")]:
-        (folder / sub).mkdir()
+        (folder / sub).mkdir(exist_ok=True)
         (folder / sub / name).write_text("x")
     status, made = client.json("GET", "/api/made/designing-ai-agents")
     assert status == 200

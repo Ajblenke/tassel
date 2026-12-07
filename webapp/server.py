@@ -215,6 +215,8 @@ class App:
         self.pending: dict[str, Pending] = {}
         self.blocked: list[dict] = []  # the tool gate's refusals since the server started, for the defenses card
         self.fill_missing_dates()
+        for class_id in self.class_ids():  # classes made before write_class_files made artifacts/
+            (class_folder(self.sandbox, self.semester, class_id) / "artifacts").mkdir(exist_ok=True)
 
     def close(self) -> None:
         self._stack.close()
@@ -451,7 +453,8 @@ class App:
                 info.class_id = folder.name
                 self.courses.add_class(info)
                 target = class_folder(self.sandbox, self.semester, folder.name)
-                (target / "materials").mkdir(parents=True, exist_ok=True)
+                for sub in ("materials", "artifacts"):
+                    (target / sub).mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(folder / "AGENTS.md", target / "AGENTS.md")  # the hand-written persona
                 self.courses.set_assignments(folder.name, info.assignments)
             write_class_files(self.sandbox, self.courses)

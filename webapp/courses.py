@@ -627,7 +627,8 @@ def write_class_files(sandbox: Path, courses: Courses) -> None:
     semester_dir = sandbox / courses.semester
     for info in classes:
         folder = class_folder(sandbox, courses.semester, info["class_id"])
-        (folder / "materials").mkdir(parents=True, exist_ok=True)
+        for sub in ("materials", "artifacts"):  # artifacts/ is the artist's; with it there, listing it works
+            (folder / sub).mkdir(parents=True, exist_ok=True)
         agents = folder / "AGENTS.md"
         if not agents.exists() or agents.read_text(encoding="utf-8", errors="replace").startswith(APP_MARK):
             write_new_text(agents, class_agents_md(info))
