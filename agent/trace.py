@@ -8,6 +8,8 @@ with `subgraphs=True`; Deep Agents names each subagent's messages after the suba
 A run can also ask for steps: one dict per model reply and per tool result, with the full text
 up to MAX_STEP_CHARS, each model reply's tokens, and each step's `started_at` and `seconds`
 (the model call or the tool run, timed by agent/timing.py; None when it wasn't timed).
+A model step also has `context_tokens` (the prompt's input tokens, cached ones included), `context_limit`
+(the model's context window) and `context_pct`, each None when unknown (agent/context_window.py).
 The gold runner keeps them in its run file.
 """
 
@@ -17,6 +19,7 @@ from typing import Any
 
 from langchain_core.messages import AIMessage, RemoveMessage, ToolMessage
 
+from agent.context_window import context_pct, pct_note
 from agent.timing import collect_timings, model_key, tool_key
 
 MAX_TRACE_CHARS = 200
@@ -78,13 +81,24 @@ def _timing(timings: dict[str, dict[str, Any]] | None, key: str) -> dict[str, An
     return {"started_at": found.get("started_at"), "seconds": found.get("seconds")}
 
 
-def _seconds_note(timings: dict[str, dict[str, Any]] | None, key: str) -> str:
+def _context(message: AIMessage, timings: dict[str, dict[str, Any]] | None) -> dict[str, Any]:
+    """How full the model's context window was on the call that made this reply."""
+    tokens = int(message.usage_metadata.get("input_tokens", 0)) if message.usage_metadata else None
+    limit = ((timings or {}).get(model_key(message.id)) or {}).get("context_limit")
+    return {"context_tokens": tokens, "context_limit": limit, "context_pct": context_pct(tokens, limit)}
+
+
+def _seconds_note(timings: dict[str, dict[str, Any]] | None, key: str, message: AIMessage | None = None) -> str:
     """" [1.23 s]", for the end of a trace line, or "" when the step wasn't timed.
 
+    With the model reply `message`, it also says how full the context window was: " [1.23 s, ctx 14%]".
     It goes at the end so readers of the lines (webapp/server.py, webapp/static/app.js) still match their start.
     """
     seconds = ((timings or {}).get(key) or {}).get("seconds")
-    return f" [{seconds:.2f} s]" if seconds is not None else ""
+    if seconds is None:
+        return ""
+    ctx = pct_note(_context(message, timings)["context_pct"]) if message is not None else ""
+    return f" [{seconds:.2f} s, {ctx}]" if ctx else f" [{seconds:.2f} s]"
 
 
 def trace_steps(
@@ -114,6 +128,7 @@ def trace_steps(
                     "model": message.response_metadata.get("model_name"),
                     **_timing(timings, model_key(message.id)),
                     "tokens": _tokens(message),
+                    **_context(message, timings),
                     "text": message.text[:MAX_STEP_CHARS],
                     "tool_calls": [{"name": call["name"], "args": call["args"]} for call in message.tool_calls],
                 })
@@ -143,7 +158,8 @@ def trace_lines(
 ) -> list[str]:
     """Lines for one streamed update. `names` remembers which agent runs in each namespace.
 
-    With `timings`, a call line ends with the model call's seconds, such as " [1.23 s]", and a result line with the tool run's.
+    With `timings`, a call line ends with the model call's seconds and context use, such as " [1.23 s, ctx 14%]",
+    and a result line with the tool run's seconds.
     """
     lines = []
     for node, change in update.items():
@@ -159,11 +175,11 @@ def trace_lines(
                 agent = _agent_of(message, namespace, names)
                 names[namespace] = agent
                 # The model call's time goes on its first call line only; parallel calls share one model call.
-                took = _seconds_note(timings, model_key(message.id))
+                took = _seconds_note(timings, model_key(message.id), message)
                 for call in message.tool_calls:
                     lines.append(f"[{agent}] calls {call['name']} {_short(json.dumps(call['args'], ensure_ascii=False))}{took}")
                     took = ""
-            elif isinstance(message, AIMessage) and (took := _seconds_note(timings, model_key(message.id))):
+            elif isinstance(message, AIMessage) and (took := _seconds_note(timings, model_key(message.id), message)):
                 # A reply with no tool call: an agent's answer, or a subagent's text in place of its response tool.
                 # Only a timed trace shows it, as it has nothing else to report.
                 agent = _agent_of(message, namespace, names)

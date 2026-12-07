@@ -185,3 +185,36 @@ def test_steps_are_not_timed_outside_run_turn(sandbox):
     from agent.timing import _TIMINGS
     turn(sandbox, list(MAIN), list(READER), None, None)
     assert _TIMINGS.get() is None
+
+
+def used(message: AIMessage, input_tokens: int) -> AIMessage:
+    message.usage_metadata = {"input_tokens": input_tokens, "output_tokens": 10, "total_tokens": input_tokens + 10}
+    return message
+
+
+def test_each_model_step_says_how_full_its_context_window_was(sandbox):
+    # The main model's profile gives its window; the reader's model has none and no name, so it has no limit.
+    main = ScriptedChatModel(profile={"max_input_tokens": 200_000}, replies=[
+        used(delegate(READER_NAME, "hw3?"), 28_000), used(AIMessage(content="ok"), 2_468)])
+    reader = build_reader(sandbox, SEMESTER, model=ScriptedChatModel(replies=[
+        used(tool_call("MaterialExtracts", summary="HW3 covers ReAct.", extracts=[]), 5_000)]))
+    agent = build_main_agent(main, sandbox, SEMESTER, subagents=[reader])
+    context = Context("s1", CLASS)
+    lines, steps = [], []
+    run_turn(agent, "hw3?", context=context, config={"configurable": {"thread_id": thread_id_for(context, SEMESTER)}},
+             trace=lines.append, steps=steps.append)
+    main_call, reader_reply, task, answer = steps
+    assert (main_call["context_tokens"], main_call["context_limit"], main_call["context_pct"]) == (28_000, 200_000, 14.0)
+    assert (answer["context_tokens"], answer["context_pct"]) == (2_468, 1.23)
+    assert (reader_reply["context_tokens"], reader_reply["context_limit"], reader_reply["context_pct"]) == (5_000, None, None)
+    assert "context_pct" not in task
+    # The trace lines: 14% and over shows whole percents, under 10% one decimal, an unknown limit nothing.
+    assert re.fullmatch(r"\[main\] calls task .* \[\d+\.\d\d s, ctx 14%\]", lines[0])
+    assert re.fullmatch(r"\[main\] replies with 2 chars \[\d+\.\d\d s, ctx 1\.2%\]", lines[-1])
+    assert any(re.fullmatch(r"\[reader\] calls MaterialExtracts .* \[\d+\.\d\d s\]", line) for line in lines)
+
+
+def test_a_model_step_without_usage_has_no_context_tokens(sandbox):
+    steps = []
+    turn(sandbox, list(MAIN), list(READER), None, steps.append)
+    assert all(s["context_tokens"] is None and s["context_pct"] is None for s in steps if s["kind"] == "model")

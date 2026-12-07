@@ -7,7 +7,7 @@ Without --class, the app lists the semester's classes and asks which one.
 In the chat, `/class <id>` switches to that class's chat, and `/class` alone lists the classes to choose from.
 
 Chats are saved in a SQLite file (--db, D43), so running it again for the same class goes on where it stopped.
---trace prints every tool call and gate refusal to stderr as it happens, each with its seconds (no extra tokens); save it with 2> trace.txt.
+--trace prints every tool call and gate refusal to stderr as it happens, each with its seconds and, for a model call, how full its context window was, such as [1.23 s, ctx 14%] (no extra tokens); save it with 2> trace.txt.
 
 Every turn's tokens are saved in the same SQLite file (table token_usage, agent/usage.py); --token-limit sets
 your own daily limit.
@@ -137,7 +137,7 @@ def main() -> None:
     parser.add_argument("--student", default="student-1")
     # Placeholder location until the folder-initialization spec (piece 11) sets one. Must be outside the sandbox.
     parser.add_argument("--db", type=Path, default=Path("course-assistant.sqlite"), help="SQLite file for saved chats")
-    parser.add_argument("--trace", action="store_true", help="print every tool call and gate refusal, with its seconds, to stderr")
+    parser.add_argument("--trace", action="store_true", help="print every tool call and gate refusal, with its seconds and context use, to stderr")
     parser.add_argument("--token-limit", type=positive_int, default=None,
                         help="your own daily token limit, for your own API key: a warning at 80%%, no new turn at"
                              " 100%%; it is checked before each turn, so one long turn can go past it")

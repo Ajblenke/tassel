@@ -8,6 +8,9 @@ sets for one turn, so nothing piles up when no one reads the times. The model ne
 A model call's time includes what LangChain does inside the model node after the reply,
 such as checking a subagent's structured reply (the reader's copy check).
 A tool run's time includes the tool gate; for the `task` tool it is the whole subagent run.
+
+A model call's entry also holds `context_limit`, the model's context window in input tokens
+(agent/context_window.py), so the trace can say how full the window was.
 """
 
 import time
@@ -23,7 +26,10 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.prebuilt.tool_node import ToolCallRequest
 from langgraph.types import Command
 
-# "model:<message id>" or "tool:<tool call id>" -> {"started_at": ISO time, "seconds": float}.
+from agent.context_window import context_limit
+
+# "model:<message id>" or "tool:<tool call id>" -> {"started_at": ISO time, "seconds": float},
+# and for a model call also "context_limit": int or None.
 # LangGraph copies the context into its worker threads, and the dict is shared, so subagents and
 # parallel tool calls write into the same one.
 _TIMINGS: ContextVar[dict[str, dict[str, Any]] | None] = ContextVar("step_timings", default=None)
@@ -52,21 +58,22 @@ def _now() -> tuple[str, float]:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds"), time.perf_counter()
 
 
-def _record(key: str, started_at: str, start: float) -> None:
+def _record(key: str, started_at: str, start: float, **extra: Any) -> None:
     timings = _TIMINGS.get()
     if timings is not None:
-        timings[key] = {"started_at": started_at, "seconds": round(time.perf_counter() - start, 3)}
+        timings[key] = {"started_at": started_at, "seconds": round(time.perf_counter() - start, 3), **extra}
 
 
-def _record_model(response: ModelResponse, started_at: str, start: float) -> None:
+def _record_model(request: ModelRequest, response: ModelResponse, started_at: str, start: float) -> None:
     if _TIMINGS.get() is None:
         return
+    limit = context_limit(request.model)
     for message in response.result:
         if isinstance(message, AIMessage):
             if message.id is None:
                 # LangGraph would give it an ID anyway when it is added to the state.
                 message.id = str(uuid.uuid4())
-            _record(model_key(message.id), started_at, start)
+            _record(model_key(message.id), started_at, start, context_limit=limit)
 
 
 class StepTimer(AgentMiddleware):
@@ -79,7 +86,7 @@ class StepTimer(AgentMiddleware):
     ) -> ModelResponse:
         started_at, start = _now()
         response = handler(request)
-        _record_model(response, started_at, start)
+        _record_model(request, response, started_at, start)
         return response
 
     async def awrap_model_call(
@@ -89,7 +96,7 @@ class StepTimer(AgentMiddleware):
     ) -> ModelResponse:
         started_at, start = _now()
         response = await handler(request)
-        _record_model(response, started_at, start)
+        _record_model(request, response, started_at, start)
         return response
 
     def wrap_tool_call(
