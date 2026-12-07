@@ -32,6 +32,7 @@ from agent.folders import MATERIALS, RUNTIME_PRIVATE, SKILLS_READ_ONLY
 from agent.gate import ToolGate
 from agent.main import AGENTS_MD_READ_ONLY, build_backend
 from agent.prompts import READER_PROMPT
+from agent.sources import SourcesMiddleware
 
 READER_NAME = "reader"
 
@@ -216,6 +217,7 @@ def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
             FilesystemMiddleware(
                 backend=build_backend(sandbox), tools=["ls", "read_file", "glob", "grep"], permissions=permissions
             ),
+            SourcesMiddleware(sandbox, semester),
             ToolGate(READER_NAME, semester),
             ReplyWithExtracts(),
         ],

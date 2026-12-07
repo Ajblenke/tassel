@@ -28,6 +28,7 @@ from agent.folders import NO_MATERIALS, RUNTIME_MOUNT, RUNTIME_PRIVATE, SKILLS_M
 from agent.gate import ToolGate
 from agent.persona import PersonaFiles, PersonaMiddleware
 from agent.prompts import BASE_RULES
+from agent.sources import SourcesMiddleware
 from agent.timing import StepTimer
 
 # No agent may write, edit, or delete any AGENTS.md (memory-design.md section 4 and D14).
@@ -117,7 +118,8 @@ def build_main_agent(
     return create_deep_agent(
         model=_without_general_purpose_subagent(model),
         system_prompt=BASE_RULES,
-        middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)), ToolGate("main", semester)],
+        middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)),
+                    SourcesMiddleware(sandbox, semester), ToolGate("main", semester)],
         subagents=[_timed(spec) for spec in subagents] or None,
         backend=build_backend(sandbox),
         # A second layer under the tool gate: Deep Agents' static path rules, which also filter
