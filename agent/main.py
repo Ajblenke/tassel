@@ -29,6 +29,7 @@ from agent.folders import NO_MATERIALS, RUNTIME_MOUNT, RUNTIME_PRIVATE, SKILLS_M
 from agent.gate import ToolGate
 from agent.persona import PersonaFiles, PersonaMiddleware
 from agent.prompts import BASE_RULES, PROGRESS_RULES
+from agent.provenance import ProvenanceHeaders
 from agent.sources import SourcesMiddleware
 from agent.timing import StepTimer
 
@@ -135,7 +136,8 @@ def build_main_agent(
         model=_without_general_purpose_subagent(model),
         system_prompt=rules + ("\n\n" + PROGRESS_RULES if any(t.name == "mark_done" for t in tools) else ""),
         middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester), uploads_note),
-                    SourcesMiddleware(sandbox, semester), ToolGate("main", semester, policy), *extra],
+                    SourcesMiddleware(sandbox, semester), ToolGate("main", semester, policy),
+                    ProvenanceHeaders(sandbox, semester), *extra],
         tools=list(tools) or None,
         subagents=[_timed(spec) for spec in subagents] or None,
         backend=build_backend(sandbox),

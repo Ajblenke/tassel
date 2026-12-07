@@ -32,6 +32,7 @@ from agent.folders import MATERIALS, RUNTIME_PRIVATE, SKILLS_READ_ONLY
 from agent.gate import ToolGate
 from agent.main import AGENTS_MD_READ_ONLY, build_backend
 from agent.prompts import READER_PROMPT
+from agent.provenance import ProvenanceHeaders
 from agent.sources import SourcesMiddleware
 
 READER_NAME = "reader"
@@ -255,6 +256,7 @@ def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
             ),
             SourcesMiddleware(sandbox, semester),
             ToolGate(READER_NAME, semester, policy),
+            ProvenanceHeaders(sandbox, semester),
             ReplyWithExtracts(),
         ],
         "response_format": ToolStrategy(extracts_schema(sandbox, semester, web=bool(tools))),
