@@ -186,6 +186,56 @@ Read from the `main` branches of `mem0ai/mem0` and `getzep/graphiti` on 2026-11-
 - **Experiments**: one run is the baseline, and other runs show the change on each item next to it.
 - For us: the tree, the emphasis, and the warning level fit our step view; the judge-to-human confusion matrix and the baseline comparison fit our dashboard.
 
+## Why students, and why a soundboard
+
+Added 2026-12-06 for the project page.
+First pass from search results and news coverage; check each number against its primary source before the page quotes it.
+
+### How students use AI
+
+- [Gallup and Lumina, State of Higher Education 2026](https://news.gallup.com/poll/704090/routine-college-students-despite-campus-limits.aspx): 57% of U.S. college students use AI for coursework at least weekly, about one in five daily (about 3,800 students, fielded 2025-10).
+  The top reason students give is help to understand complex material.
+  52% say at least some of their classes have no clear AI policy.
+  48% at schools that discourage AI, and 27% at schools that prohibit it, still use it weekly.
+- [RAND, 2026-03](https://www.rand.org/pubs/research_reports/RRA4742-1.html): AI use for homework rose from 48% to 62% of students aged 12 to 29 between 2025-05 and 2025-12.
+  67% agree that more AI for schoolwork will harm critical thinking, up from 54%; 70% of college students agree.
+  Nearly 80% say AI to understand an assignment is not cheating.
+- [Inside Higher Ed survey, via Axios](https://axios.com/2026/08/04/college-ai-use-kogod-american-university): 85% of 1,038 students used generative AI for coursework in the past 12 months.
+- [HEPI Student Generative AI Survey 2026](https://www.hepi.ac.uk/reports/student-generative-ai-survey-2026/): 94% of UK undergraduates use generative AI for assessed work.
+- [Anthropic Education Report, 2025-04](https://www.anthropic.com/research/anthropic-education-report-how-university-students-use-claude): 574,740 student conversations sorted into direct and collaborative, for problem solving and for making output.
+  Coverage says about 47% were direct, answers with little engagement; we have not found that number in Anthropic's own text yet.
+- Survey numbers depend on the definition of use: ever, past year, or weekly.
+
+### What it does to learning
+
+- [Bastani et al., PNAS 2025](https://papers.ssrn.com/abstract=4895486): about 1,000 high school math students.
+  With plain GPT-4, practice scores rose 48%, but exam scores without AI fell 17% below students who never had it.
+  A tutor version that gives hints, not answers, raised practice scores 127% and removed most of the harm.
+  The paper says students used the plain version as a "crutch".
+- [Bastani et al., follow-up, via Wharton](https://knowledge.wharton.upenn.edu/article/when-does-ai-assistance-undermine-learning/): chess students with on-demand AI help gained 30%, against 64% with controlled help.
+- [Kosmyna et al., MIT Media Lab, 2025, preprint](https://www.media.mit.edu/publications/your-brain-on-chatgpt/): 54 people wrote essays with an LLM, a search engine, or nothing.
+  The LLM group had the weakest brain connectivity, the lowest sense of ownership, and the worst recall of their own essays.
+  Small and not peer reviewed; the authors warn against overreading it.
+- [Georgiou, 2025, preprint](https://arxiv.org/abs/2507.00181): lower cognitive engagement in the ChatGPT group than the control group.
+- Pattern across these: AI raises performance while it is there, and learning depends on whether the design keeps the student doing the thinking.
+
+### Where the friction is
+
+- Wrong facts: in [a thematic analysis of 63 students](https://arxiv.org/html/2602.17671), the main complaints were made-up citations, false information, and confident wrong answers.
+  In [Duke's student survey](https://ctl.duke.edu/caradite/ai-student-survey/ai-accuracy-and-limitations/), 90% want AI to be open about its limits.
+- Unclear rules: per Gallup and RAND above, many classes have no clear AI policy, so students guess what is allowed.
+- No course context: general chatbots do not know the syllabus, the deadlines, or the student's earlier work.
+  We have no survey number for this yet; our own gold questions are the evidence.
+
+### Teaching, not answering
+
+- [Wang and Christie, "Lazy Theory of Mind Makes LLMs Bad Teachers", off policy, 2026-12-04](https://offpolicyinc.com/work/theory-of-mind/): frontier models lose a simulated student on 39% to 61% of turns.
+  When asked, the same models say the student does not know the concept 79% to 89% of the time, but they do not act on it.
+  The authors call this a belief-to-action gap: the model knows what the student lacks and explains past it anyway.
+  More thinking tokens did not help, and a steering direction inside the model halved the error.
+  Simulated students only, no human learners.
+- For us: the agent should check what the student already knows and build from the student's own ideas, not hand over a finished answer.
+
 ## Not started
 
 - Interface: Slack or Discord bot
