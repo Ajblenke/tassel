@@ -28,3 +28,5 @@ logs/
 
 # The web app's default sandbox folder
 course-sandbox/
+# Copies of the student's uploads, kept next to the SQLite file (intake/store.py)
+originals/
