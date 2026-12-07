@@ -491,3 +491,13 @@ def test_a_professor_file_added_from_the_chat_fills_an_empty_assignment_list(ser
     client.json("PUT", f"/api/assignments/{items[0]['id']}", {"done": True})
     assert add(PDF_SYLLABUS.replace("Machine", "Deep"), "syllabus-v2.txt", "professor")["dated"] == 0  # a list it has stays
     assert client.json("GET", f"/api/assignments?class_id={class_id}")[1][0]["done"] is True
+
+
+def test_at_start_a_class_with_no_dates_takes_them_from_its_professor_file(served):
+    app, client, _ = served
+    class_id = client.json("POST", "/api/setup/create", {"classes": [{"course": "DATA 302", "title": "Machine Learning"}]})[1]["created"][0]
+    doc, _ = app.read_upload("syllabus.txt", PDF_SYLLABUS.encode())
+    app.library().save(doc, class_id, "professor")  # saved the way the chat did before it read dates
+    assert client.json("GET", f"/api/assignments?class_id={class_id}")[1] == []
+    app.fill_missing_dates()
+    assert len(client.json("GET", f"/api/assignments?class_id={class_id}")[1]) == 3

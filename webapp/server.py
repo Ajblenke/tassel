@@ -214,6 +214,7 @@ class App:
         self.files_lock = threading.Lock()
         self.pending: dict[str, Pending] = {}
         self.blocked: list[dict] = []  # the tool gate's refusals since the server started, for the defenses card
+        self.fill_missing_dates()
 
     def close(self) -> None:
         self._stack.close()
@@ -486,6 +487,18 @@ class App:
             dated = self._dates_from(class_id, pending.doc.text) if source == "professor" else 0
         self.pending.pop(str(body.get("token")), None)
         return {"saved": "/" + target.relative_to(self.sandbox).as_posix(), "files": self.files(), "dated": dated}
+
+    def fill_missing_dates(self) -> None:
+        """At start: a class with no dated items takes them from its professor's files, oldest first.
+
+        This catches a syllabus added from the chat before the chat read dates.
+        """
+        rows = [r for r in self.library().active() if r["source"] == "professor"]
+        with self.files_lock:
+            for class_id in self.class_ids():
+                for row in sorted((r for r in rows if r["class_id"] == class_id), key=lambda r: r["id"]):
+                    if self._dates_from(class_id, row["text"]):
+                        break
 
     def _dates_from(self, class_id: str, text: str) -> int:
         """A professor's file added from the chat gives the class its dated items, if it has none yet.
