@@ -14,6 +14,7 @@ We chose LangGraph. See the decisions in [memory-design.md](memory-design.md#1-d
 - [LangSmith cron jobs](https://docs.langchain.com/langsmith/cron-jobs) and [standalone server](https://docs.langchain.com/langsmith/deploy-standalone-server): cron is documented only for the hosted product and Agent Server, and standalone needs a license key, Postgres, and Redis.
 - [LangGraph security advisories](https://github.com/langchain-ai/langgraph/security/advisories): check affected versions before pinning one.
 - [pi durable](https://earendil.com/posts/pi-durable/): strong restart handling and stored timers, but TypeScript and experimental.
+- [Timing analysis](timing-analysis.md) (2026-12-07): model output tokens set the time of a question; the local file tools take under 6 ms a call.
 
 ### Crash test
 
