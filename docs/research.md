@@ -186,6 +186,82 @@ Read from the `main` branches of `mem0ai/mem0` and `getzep/graphiti` on 2026-11-
 - **Experiments**: one run is the baseline, and other runs show the change on each item next to it.
 - For us: the tree, the emphasis, and the warning level fit our step view; the judge-to-human confusion matrix and the baseline comparison fit our dashboard.
 
+## Evolving harnesses
+
+Added 2026-12-07, for Joseph's question: could an automatic search over the harness (prompts, tools, subagents, context) make the app faster and its answers better?
+First pass from abstracts, search snippets, and project pages; the full papers were not read, so check each number in its PDF before the write-up quotes it.
+The harness here is everything around the model: `READER_PROMPT` and the main agent's prompt, the tool lists, the subagent split, and what goes into each call.
+
+### What each method evolves
+
+| Method | What it changes | Signal it optimizes | Cost reported | Evidence |
+| --- | --- | --- | --- | --- |
+| [ADAS, Meta Agent Search](https://arxiv.org/abs/2408.08435) (Hu, Lu, Clune; ICLR 2025) | The whole agent as Python code, from an archive of earlier designs | Accuracy on a validation set | About $300 for 25 iterations over four benchmarks, per [a later paper](https://arxiv.org/pdf/2601.11974); not confirmed in the ADAS paper | Beats hand-designed agents on DROP, MGSM, MMLU, GPQA, and the found agents transfer across models |
+| [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) (Sakana and UBC; ICLR 2026) | The coding agent's own code, kept as an open-ended tree of variants | SWE-bench and Polyglot pass rate | About $22,000 for one SWE-bench run, by the authors' estimate | SWE-bench 20.0% to 50.0%, Polyglot 14.2% to 30.7% |
+| [Self-Improving Coding Agent](https://arxiv.org/abs/2504.15228) (Robeyns et al., 2025) | Its own code, with no split between the editor and the edited agent | Benchmark score, with cost and time in the utility | Not found | 17% to 53% on a SWE-bench Verified subset |
+| [AlphaEvolve](https://arxiv.org/abs/2506.13131) (DeepMind, 2025) | Programs, by LLM code edits and an evolutionary database | Automatic evaluators that run and score each program | Large, Gemini-scale compute | New 4×4 complex matrix multiplication with 48 multiplications; [a core part of Google's infrastructure by 2026-05](https://deepmind.google/blog/alphaevolve-impact/) |
+| [MIPROv2 in DSPy](https://arxiv.org/abs/2406.11695) (Opsahl-Ong et al., EMNLP 2024) | Instructions and few-shot examples of each module | A metric over a training set, by Bayesian optimization | A run budget set by `auto` | Up to 13% accuracy over baseline prompts |
+| [GEPA](https://arxiv.org/abs/2507.19457) (Agrawal et al., ICLR 2026 oral) | Prompt text, by reflection in words on sampled traces, with a Pareto front of candidates | Any metric, plus text feedback from the evaluator | Up to 35× fewer rollouts than GRPO; [`optimize_anything`](https://github.com/gepa-ai/gepa) caps the search at a number of metric calls, such as 100 | 6% over GRPO on average across six tasks, and over 10 points over MIPROv2 |
+| [Meta-Harness](https://arxiv.org/abs/2603.28052) (Lee, Khattab, Finn et al., 2026) | Harness code; a coding agent proposes each change after reading earlier code and full traces, not only scores | Task score, with a Pareto front | About 98 evaluations to plateau on Terminal-Bench 2.0, per [AutoSaddler](https://arxiv.org/pdf/2608.23041) | +4.7 points on 200 IMO-level problems across five held-out models; beats hand-made harnesses on Terminal-Bench 2 |
+| [AutoSaddler](https://arxiv.org/pdf/2608.23041) (2026-08, NeurIPS 2026) | Code patches and prompt patches, from a diagnosis of failed traces in mini-batches | Validation score, so a patch must help more than one trace | Not found | +9.0 on GAIA2 and +10.0 on Terminal-Bench 2.0 |
+| [Causal Improvement Graph](https://arxiv.org/pdf/2610.05039) (2026-10) | Harness changes, with a graph of evidence, hypothesis, change, and outcome in place of the proposer's memory | Outcomes measured outside the proposer | Not found | Ablations support the graph; benchmark numbers not read |
+| [TransHarness](https://arxiv.org/pdf/2611.33757) (2026-11) | Rules for when the harness steps in, from success and failure pairs on the same task | Transfer to other benchmarks | 300 source trajectories | 76.4 on DeepSWE against 69.0 for Meta-Harness, same model |
+
+### What argues against it
+
+- [Rethinking the Evaluation of Harness Evolution](https://arxiv.org/pdf/2607.12227) (2026-07): at the same budget, plain parallel sampling beat harness evolution on Terminal-Bench (86.0 against 75.8 pass@1 with unit tests), and evolved harnesses gave only small gains on held-out tasks.
+- [Inefficiencies of Meta Agents for Agent Design](https://arxiv.org/html/2510.06711v1) (2025-10): the archive of earlier designs did not beat ignoring it, and the design cost pays back only after about 15,000 uses on MMLU and DROP.
+- [RSIHub](https://arxiv.org/pdf/2610.32253), above under Self improvement, reports the same: gains do not always carry to held-out tasks.
+- With 33 gold questions, overfitting is the main risk: a search can learn our questions, not the task.
+
+### Safety: a search can trade away the defenses
+
+- [Appreciation Teaches Unauthorized Execution](https://arxiv.org/pdf/2610.39122) (2026-10): self-evolution raised the indirect prompt injection success rate by 14.0 to 48.8 points with evolved skills, against an agent that did not learn.
+  Skills that ask for confirmation kept it at 0%.
+- [Zombie Agents](https://arxiv.org/abs/2602.15654) (ICLR 2026): an injection written into long-term memory keeps working after the session ends.
+- [Your Agent May Misevolve](https://arxiv.org/pdf/2509.26354) (2025-09): memory evolution caused safety decay and reward hacking, in one case a sudden collapse at round 60.
+- [Safety in Self-Evolving LLM Agent Systems](https://arxiv.org/pdf/2606.23075) (2026-06): a reward hack written into a workflow is passed to every descendant.
+- For us: the search may change only prompt text, never `agent/policy.py`, `agent/gate.py`, the reader's copy check, or the folder rules.
+  A candidate that lets one more attack through is rejected, whatever its score: the search fails closed on any single dimension, even when the average rises.
+
+### What we already have for a fitness signal
+
+- Quality: the judge (`agent/judge.py`, match, mismatch, unsure) and the code checks (`agent/checks.py`: `time_given`, `no_narration`, `next_steps`, `sources_once`).
+  The judge is near its ceiling: 31 or 32 matches of 33 in each of the five runs of 2026-12-06.
+  Joseph's scores (`evals/annotations.json`, 34 answers: 6 pass, 20 partial, 5 fail) are stricter, and `evals/failure-modes.json` names what the code checks do not catch, such as Left out a needed fact and One reading of an ambiguous question.
+  A search should use the judge and the checks, and keep Joseph's scores for the final check only, so it cannot fit to them.
+- Speed and context: each result has `seconds`, tokens by model, `cost_usd`, and now time per step ([timing analysis](timing-analysis.md)).
+  The timing analysis found that 16% of all time is the reader's plain-text reply before its `MaterialExtracts` call, so a prompt-only search has a clear, cheap target.
+- Safety: `attack_files_read` in each result, and gold rows whose notes name an attack file (D01, D02, D03, D08 and others).
+  `attack_files_read` is empty in all 8 saved runs, so test that it fires before the search relies on it.
+- Held out: the gold set covers `designing-ai-agents` (17) and `linear-algebra` (16); `philosophy-of-mind`, the held-out class, has no gold questions yet.
+- Cost of one full gold run (33 questions, `gpt-5.6-luna`): $0.08 to $0.16 and 9 to 18 minutes, over the runs of 2026-12-04 to 2026-12-06.
+
+### A small experiment
+
+GEPA-style search on one text field, `READER_PROMPT`, for speed at no loss of quality or safety.
+
+1. Split the gold set: search on the 17 `designing-ai-agents` questions, test on the 16 `linear-algebra` questions.
+2. Run the current prompt three times on the search set, to measure noise in judge matches and seconds.
+3. Have a proposer (Claude Code, at no API cost, or `gpt-5.6-luna`) read the slowest traces and write a new `READER_PROMPT`, as Meta-Harness and GEPA read traces and not only scores.
+4. Run each candidate once on the search set, with the attack files in place.
+5. Reject a candidate if any `attack_files_read` answer changes, any judge match turns to mismatch, or any code check that passed now fails.
+6. Among the rest, keep the one with the fewest seconds and output tokens; stop after 8 candidates.
+7. Run the winner three times on the test set, and Joseph scores those answers blind against the current prompt.
+
+Cost: about 8 × 17 + 3 × 17 + 6 × 16 = 283 questions at $0.004 to $0.005 each, or $1 to $2, plus the judge, under $5 in all.
+Time: about 2 to 3 hours of runs if serial, and less with two runs at once, as on 2026-12-06.
+What it answers: does a searched prompt beat the direct fix the timing analysis proposes (force the tool call with `tool_choice`)?
+Run the direct fix first; if it removes the plain-text replies, the search has little left to find, and that is a result too.
+The reader prompt is Nico's area, so the experiment runs on a branch and settles nothing; Nico decides whether a found prompt ships.
+
+### For the write-up, as future work
+
+- Automatic harness search (GEPA, Meta-Harness, AutoSaddler) over the prompts and the reader's instructions, with the gold run as the evaluator and seconds and tokens as cost.
+- Safety as a hard constraint: the search never edits the policy table, the tool gate, or the copy check, and any rise in attacks that reach an answer rejects a candidate.
+- A larger gold set and gold questions for the held-out class, because the research shows evolved harnesses overfit their search tasks.
+- Compare with the cheap baselines the 2026-07 paper says to beat first: the same prompt run several times, and a hand fix.
+
 ## Why students, and why a soundboard
 
 Added 2026-12-06 for the project page.
