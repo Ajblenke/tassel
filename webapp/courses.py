@@ -31,6 +31,9 @@ FILE_CODE = re.compile(r"(?<![A-Za-z])([A-Za-z]{2,5})[ _-]?(\d{3}[A-Za-z]?)(?!\d
 NOT_TITLE = re.compile(r"\((?:section|sec\.?)[^)]*\)|\b(?:section|sec\.?)\s*[\w-]+|\b(?:fall|spring|summer|winter)\s+(?:term\s+)?\d{4}\b"
                        r"|\bcourse\s+syllabus\b|\bsyllabus\b|\b[FS]\d{2}\b", re.I)
 TASK_WORDS = re.compile(r"\b(due|exam|midterm|final|quiz|test|project|homework|hw\d*|assignment|paper|essay|report|presentation|problem set|lab)\b", re.I)
+# A time or a time range on a dated line, such as "2:00 PM", "14:00" or "between 2 pm 5 pm".
+_CLOCK = r"\d{1,2}(?::\d{2})?\s*(?:[ap]\.?m\b\.?)|\d{1,2}:\d{2}"
+LINE_TIME = re.compile(rf"(?:\b(?:between|from|at)\s+)?(?<![\d:])(?:{_CLOCK})(?:\s*(?:-|–|—|to|and)?\s*(?:{_CLOCK}))?", re.I)
 DUE_HEADERS = {"due", "date", "deadline", "due date"}
 MAX_FIELD = 100
 APP_MARK = "<!-- Written by the course assistant web app. -->"
@@ -217,14 +220,20 @@ def _dated_lines(text: str, semester: str) -> list[Assignment]:
         found = ISO_DATE.search(line) or MONTH_DATE.search(line) or SHORT_DATE.search(line)
         if not found or not (due := parse_due(found.group(0), semester)):
             continue
-        title = clean(re.sub(r"\s+", " ", (line[:found.start()] + " " + line[found.end():])).strip(" :,-–—()"), 80)
+        rest = line[:found.start()] + " " + line[found.end():]
+        due_text = found.group(0)
+        if time := LINE_TIME.search(rest):  # the time goes with the date, not into the title
+            due_text += ", " + "-".join(c.strip(" .") for c in re.findall(_CLOCK, time.group(0), re.I))
+            rest = rest[:time.start()] + " " + rest[time.end():]
+        title = re.sub(r"\s+", " ", rest).strip(" :,-–—().")
+        title = clean(title + ")" * (title.count("(") - title.count(")")), 80)  # a bracket the date was cut out of
         title = re.sub(r"^(?:week\s*)?\d{1,2}\b\.?\s+", "", title, flags=re.I)  # a schedule's week number
         weekday = r"(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*\.?,?"
         title = re.sub(rf"^{weekday}\s+|\s+{weekday}$", "", title, flags=re.I).strip(" :,-–—")
         if len(title) < 3 or (title.lower(), due) in seen:
             continue
         seen.add((title.lower(), due))
-        out.append(Assignment(title, clean(found.group(0), 60), due))
+        out.append(Assignment(title, clean(due_text, 60), due))
     return out[:40]
 
 
@@ -489,6 +498,33 @@ class Courses:
             con.execute("UPDATE assignments SET done=? WHERE id=?", (int(done), assignment_id))
         return row["class_id"]
 
+    def edit_assignment(self, assignment_id: int, title: str, due_text: str, due_date: str | None) -> str | None:
+        """The student's own change, such as a new date the professor approved; returns the class ID, or None."""
+        with closing(self._connect()) as con:
+            row = con.execute("SELECT class_id FROM assignments WHERE id=? AND student_id=? AND semester=?",
+                              (assignment_id, *self.key)).fetchone()
+            if row is None:
+                return None
+            con.execute("UPDATE assignments SET title=?, due_text=?, due_date=? WHERE id=?",
+                        (title, due_text, due_date, assignment_id))
+        return row["class_id"]
+
+    def add_assignment(self, class_id: str, title: str, due_text: str, due_date: str | None) -> int:
+        with closing(self._connect()) as con:
+            cur = con.execute(
+                "INSERT INTO assignments (student_id, semester, class_id, title, due_text, due_date, done)"
+                " VALUES (?, ?, ?, ?, ?, ?, 0)", (*self.key, class_id, title, due_text, due_date))
+        return int(cur.lastrowid)
+
+    def delete_assignment(self, assignment_id: int) -> str | None:
+        with closing(self._connect()) as con:
+            row = con.execute("SELECT class_id FROM assignments WHERE id=? AND student_id=? AND semester=?",
+                              (assignment_id, *self.key)).fetchone()
+            if row is None:
+                return None
+            con.execute("DELETE FROM assignments WHERE id=?", (assignment_id,))
+        return row["class_id"]
+
 
 def write_new_text(path: Path, text: str) -> None:
     """Write a file atomically, refusing to follow a symbolic link at the target."""
@@ -517,7 +553,7 @@ def write_progress(sandbox: Path, courses: Courses, class_id: str) -> Path:
     """progress.json in the class folder, made from the table. Only the app writes it (policy table)."""
     info = courses.get(class_id) or {}
     data = {
-        "about": "Made by the app from the syllabus's due-date tables and the student's checkboxes."
+        "about": "Made by the app from the syllabus's due-date tables, the student's checkboxes and the student's own edits."
                  " done=true means the student marked it done.",
         "class": {k: info.get(k, "") for k in ("course", "title", "instructor")},
         "assignments": [

@@ -15,7 +15,7 @@ from langchain_core.messages import AIMessage
 from agent.main import build_main_agent
 from tests.fakes import ScriptedChatModel
 from webapp.courses import (
-    APP_MARK, Assignment, ClassInfo, Courses, clean, parse_due, read_file, read_syllabus, read_transcript,
+    APP_MARK, Assignment, ClassInfo, Courses, clean, parse_due, read_assignments, read_file, read_syllabus, read_transcript,
     write_class_files,
 )
 from webapp.server import App, Server, number_lines
@@ -518,3 +518,35 @@ def test_the_school_time_zone_is_kept_and_reaches_the_agent(served):
     app._agent_factory = lambda _app: type("A", (), {"stream": lambda self, *a, context, **k: seen.append(context) or iter(())})()
     client.call("POST", "/api/chat/designing-ai-agents", {"text": "When is the final project due?"})
     assert seen and seen[0].time_zone == "America/Chicago"
+
+
+def test_the_student_can_move_add_and_delete_items_and_progress_follows(served):
+    app, client, _ = served
+    setup_class(client)
+    first = client.json("GET", "/api/assignments?class_id=designing-ai-agents")[1][0]
+    client.json("PUT", f"/api/assignments/{first['id']}", {"done": True})
+    status, out = client.json("PUT", f"/api/assignments/{first['id']}",
+                              {"title": "Final (approved late)", "due_date": "2026-12-15", "due_time": "12:00"})
+    assert status == 200, out
+    moved = next(a for a in out["assignments"] if a["id"] == first["id"])
+    assert (moved["title"], moved["due_text"], moved["due_date"], moved["done"]) == ("Final (approved late)", "Dec 15, 12:00", "2026-12-15", True)
+    progress = json.loads((app.sandbox / SEMESTER / "designing-ai-agents" / "progress.json").read_text())
+    assert any(a["due_date"] == "2026-12-15" for a in progress["assignments"])
+
+    status, out = client.json("POST", "/api/assignments/designing-ai-agents", {"title": "Reading", "due_text": "Before each class"})
+    added = next(a for a in out["assignments"] if a["title"] == "Reading")
+    assert (added["due_text"], added["due_date"]) == ("Before each class", None)
+    assert client.json("POST", f"/api/assignments/{added['id']}/delete")[0] == 200
+    assert all(a["title"] != "Reading" for a in client.json("GET", "/api/assignments?class_id=designing-ai-agents")[1])
+
+    assert client.json("PUT", f"/api/assignments/{first['id']}", {"title": " "})[0] == 400
+    assert client.json("PUT", f"/api/assignments/{first['id']}", {"title": "x", "due_date": "2026-13-01"})[0] == 400
+    assert client.json("PUT", f"/api/assignments/{first['id']}", {"title": "x", "due_time": "25:00"})[0] == 400
+    assert client.json("PUT", "/api/assignments/99999", {"title": "x"})[0] == 404
+    assert client.json("POST", "/api/assignments/no-such-class", {"title": "x"})[0] == 404
+
+
+def test_a_time_on_a_dated_line_goes_with_the_date_not_the_title():
+    items = read_assignments("Final Exam - between 2 pm 5 pm. December 10th\nHomework 3 due Sep 18 at 11:59 pm\n", SEMESTER)
+    assert [(a.title, a.due_text, a.due_date) for a in items] == [
+        ("Final Exam", "December 10th, 2 pm-5 pm", "2026-12-10"), ("Homework 3 due", "Sep 18, 11:59 pm", "2026-09-18")]

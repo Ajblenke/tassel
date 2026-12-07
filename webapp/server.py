@@ -536,6 +536,53 @@ class App:
             write_progress(self.sandbox, self.courses, class_id)
         return {"assignments": self.courses.assignments(class_id)}
 
+    def _assignment_fields(self, body: dict) -> tuple[str, str, str | None]:
+        """Title, due text and due date from the student's form. The date is YYYY-MM-DD or empty."""
+        title = clean(str(body.get("title") or ""))
+        if not title:
+            raise ApiError(HTTPStatus.BAD_REQUEST, "Give the item a title.")
+        raw = str(body.get("due_date") or "").strip()
+        if raw:
+            try:
+                due_date: str | None = date.fromisoformat(raw).isoformat()
+            except ValueError:
+                raise ApiError(HTTPStatus.BAD_REQUEST, "The date must be YYYY-MM-DD.") from None
+        else:
+            due_date = None
+        due_time = str(body.get("due_time") or "").strip()
+        if due_time and not re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", due_time):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "The time must be HH:MM.")
+        if due_date:
+            day = date.fromisoformat(due_date)
+            due_text = f"{day:%b} {day.day}" + (f", {due_time}" if due_time else "")
+        else:  # no date: keep the words the item had, such as "Before class each Monday"
+            due_text = clean(str(body.get("due_text") or ""), 60)
+        return title, due_text or "No date", due_date
+
+    def edit_assignment(self, assignment_id: int, body: dict) -> dict:
+        title, due_text, due_date = self._assignment_fields(body)
+        with self.files_lock:
+            class_id = self.courses.edit_assignment(assignment_id, title, due_text, due_date)
+            if class_id is None:
+                raise ApiError(HTTPStatus.NOT_FOUND, "No such assignment.")
+            write_progress(self.sandbox, self.courses, class_id)
+        return {"assignments": self.courses.assignments(class_id)}
+
+    def add_assignment(self, class_id: str, body: dict) -> dict:
+        title, due_text, due_date = self._assignment_fields(body)
+        with self.files_lock:
+            self.courses.add_assignment(class_id, title, due_text, due_date)
+            write_progress(self.sandbox, self.courses, class_id)
+        return {"assignments": self.courses.assignments(class_id)}
+
+    def delete_assignment(self, assignment_id: int) -> dict:
+        with self.files_lock:
+            class_id = self.courses.delete_assignment(assignment_id)
+            if class_id is None:
+                raise ApiError(HTTPStatus.NOT_FOUND, "No such assignment.")
+            write_progress(self.sandbox, self.courses, class_id)
+        return {"assignments": self.courses.assignments(class_id)}
+
     # -- chat --
 
     def thread(self, class_id: str) -> tuple[Context, dict]:
@@ -768,6 +815,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(app.setup_create(self.read_json()))
         elif parts == ["api", "sample"]:
             self.send_json(app.load_sample())
+        elif len(parts) == 3 and parts[:2] == ["api", "assignments"] and not parts[2].isdecimal():
+            self.send_json(app.add_assignment(app.check_class(parts[2]), self.read_json()))
+        elif len(parts) == 4 and parts[:2] == ["api", "assignments"] and parts[2].isdecimal() and parts[3] == "delete":
+            self.send_json(app.delete_assignment(int(parts[2])))
         elif parts == ["api", "time-zone"]:
             self.send_json(app.set_time_zone(self.read_json()))
         elif parts == ["api", "key"]:
@@ -788,7 +839,10 @@ class Handler(BaseHTTPRequestHandler):
         app, parts = self.server.app, self.parts()
         if len(parts) == 3 and parts[:2] == ["api", "assignments"] and parts[2].isdecimal():
             body = self.read_json()
-            self.send_json(app.set_done(int(parts[2]), bool(body.get("done"))))
+            if "title" in body:  # the student's edit; otherwise a tick
+                self.send_json(app.edit_assignment(int(parts[2]), body))
+            else:
+                self.send_json(app.set_done(int(parts[2]), bool(body.get("done"))))
         else:
             raise ApiError(HTTPStatus.NOT_FOUND, "not found")
 

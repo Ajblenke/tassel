@@ -110,7 +110,7 @@
     <aside class="panels" id="panels">
       <section class="panel">
         <div class="panel-head"><h2>Assignments</h2><span class="count" id="tasks-count"></span></div>
-        <p class="note">Tick what you finished. The assistant reads this list.</p>
+        <p class="note">Tick what you finished, or change a date the professor moved. The assistant reads this list.</p>
         <div id="tasks"></div>
       </section>
       <section class="panel grow">
@@ -133,6 +133,23 @@
     <div class="dlg-actions">
       <button type="button" class="ghost" id="up-cancel">Cancel</button>
       <button type="submit" class="primary" id="up-save">Add it</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-task" aria-labelledby="tk-title">
+  <form method="dialog" id="tk-form">
+    <h2 id="tk-title">Change this item</h2>
+    <div class="tk-fields">
+      <label class="wide">Title<input type="text" id="tk-name" maxlength="100" required></label>
+      <label>Date<input type="date" id="tk-date"></label>
+      <label>Time <small>(optional)</small><input type="time" id="tk-time"></label>
+    </div>
+    <p class="note">Your change goes into this class's list and calendar, and the assistant reads it from there. The syllabus file stays as it is.</p>
+    <div class="dlg-actions">
+      <button type="button" class="link danger" id="tk-delete">Delete</button>
+      <button type="button" class="ghost" id="tk-cancel">Cancel</button>
+      <button type="submit" class="primary">Save</button>
     </div>
   </form>
 </dialog>

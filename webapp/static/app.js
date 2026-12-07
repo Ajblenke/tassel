@@ -669,6 +669,9 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // An item with no single date that comes back, such as "Before class each Monday".
 const repeats = a => !a.due_date && /\b(each|every|weekly|daily)\b/i.test(`${a.due_text} ${a.title}`);
 
+const PENCIL = `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+let taskItems = [];
+
 function taskHtml(a) {
   const n = a.due_date ? daysFrom(a.due_date, state.today) : null;
   const weekday = (a.due_text.match(/\b(mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?\b/i) || [])[1];
@@ -677,13 +680,15 @@ function taskHtml(a) {
     : `<div class="cal none"><small>date</small><b>TBA</b></div>`;
   return `<li class="task ${a.done ? "done" : ""} ${!a.done && n !== null && n < 0 ? "late" : ""}">
     <input type="checkbox" id="task-${a.id}" data-task="${a.id}" ${a.done ? "checked" : ""}>
-    <label for="task-${a.id}">${tile}<span><span class="t">${esc(a.title)}</span><span class="d">${esc(a.due_text)}${n === 0 ? " · today" : n > 0 && n <= 14 ? ` · in ${n} day${n === 1 ? "" : "s"}` : ""}</span></span></label></li>`;
+    <label for="task-${a.id}">${tile}<span><span class="t">${esc(a.title)}</span><span class="d">${esc(a.due_text)}${n === 0 ? " · today" : n > 0 && n <= 14 ? ` · in ${n} day${n === 1 ? "" : "s"}` : ""}</span></span></label>
+    <button type="button" class="task-edit" data-edit="${a.id}" title="Change this item" aria-label="Change ${esc(a.title)}">${PENCIL}</button></li>`;
 }
 
 async function renderTasks() {
   const id = current;
   const items = await api(`/api/assignments?class_id=${encodeURIComponent(id)}`);
   if (id !== current) return;
+  taskItems = items;
   const open = items.filter(a => !a.done), done = items.filter(a => a.done);
   const when = a => a.due_date ? daysFrom(a.due_date, state.today) : null;
   const earlier = open.filter(a => when(a) !== null && when(a) < -14);  // long past and never ticked: folded away
@@ -697,8 +702,10 @@ async function renderTasks() {
     ...(showDone ? [["Done", done, ""]] : []),
   ];
   $("tasks-count").textContent = items.length ? `${done.length} of ${items.length} done` : "";
-  if (!items.length) { $("tasks").innerHTML = `<div class="empty">No dated items found in the syllabus. Ask the chat what is due.</div>`; return; }
+  const add = `<button type="button" class="link" data-add="1">+ Add an item</button>`;
+  if (!items.length) { $("tasks").innerHTML = `<div class="empty">No dated items found in the syllabus. Ask the chat what is due, or add them yourself.</div><div class="toggles">${add}</div>`; return; }
   const toggles = [
+    add,
     earlier.length ? `<button type="button" class="link show-done" data-toggle="earlier">${showEarlier ? "Hide" : "Show"} ${earlier.length} earlier</button>` : "",
     done.length ? `<button type="button" class="link show-done" data-toggle="done">${showDone ? "Hide" : "Show"} ${done.length} done</button>` : "",
   ].filter(Boolean);
@@ -717,9 +724,49 @@ $("tasks").addEventListener("change", async e => {
   } catch (err) { toast(err.message); e.target.checked = !done; li.classList.remove("ticking"); }
 });
 $("tasks").addEventListener("click", e => {
+  const edit = e.target.closest("[data-edit]");
+  if (edit) return openTask(taskItems.find(a => a.id === +edit.dataset.edit));
+  if (e.target.dataset.add) return openTask(null);
   const t = e.target.dataset.toggle; if (!t) return;
   if (t === "done") showDone = !showDone; else showEarlier = !showEarlier;
   renderTasks();
+});
+
+// -- the student's own change to an item, such as a new date the professor approved --
+
+let editing = null;  // the item being changed, or null for a new one
+function timeOf(text) {  // "2:00 PM" or "14:00" in an item's due text, as HH:MM for the time field
+  const m = (text || "").match(/\b(\d{1,2}):(\d{2})\s*(?:([ap])\.?m\b\.?)?/i);
+  if (!m) return "";
+  let h = +m[1]; const ap = (m[3] || "").toLowerCase();
+  if (ap === "p" && h < 12) h += 12; if (ap === "a" && h === 12) h = 0;
+  return h < 24 ? `${String(h).padStart(2, "0")}:${m[2]}` : "";
+}
+function openTask(item) {
+  editing = item;
+  $("tk-title").textContent = item ? "Change this item" : "Add an item";
+  $("tk-name").value = item ? item.title : "";
+  $("tk-date").value = item?.due_date || "";
+  $("tk-time").value = item ? timeOf(item.due_text) : "";
+  $("tk-delete").hidden = !item;
+  $("dlg-task").className = themeOf(current);
+  $("dlg-task").showModal(); $("tk-name").focus();
+}
+$("tk-cancel").addEventListener("click", () => $("dlg-task").close());
+$("tk-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const json = {title: $("tk-name").value.trim(), due_date: $("tk-date").value, due_time: $("tk-time").value, due_text: editing?.due_text || ""};
+  try {
+    if (editing) await api(`/api/assignments/${editing.id}`, {method: "PUT", json});
+    else await api(`/api/assignments/${encodeURIComponent(current)}`, {method: "POST", json});
+    $("dlg-task").close(); toast(editing ? "Changed. The assistant sees the new date from your next message." : "Added to the list.");
+    await renderTasks(); renderSidePanel();
+  } catch (err) { toast(err.message); }
+});
+$("tk-delete").addEventListener("click", async () => {
+  if (!editing || !confirm(`Delete "${editing.title}" from this class's list?`)) return;
+  try { await api(`/api/assignments/${editing.id}/delete`, {method: "POST"}); $("dlg-task").close(); await renderTasks(); renderSidePanel(); }
+  catch (err) { toast(err.message); }
 });
 
 // -- files (this class only) and the calendar (every class) --
