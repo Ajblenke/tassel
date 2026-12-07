@@ -414,6 +414,33 @@ def test_the_defenses_card_lists_flagged_files_and_the_gates_refusals(served):
     assert [(f["name"], f["findings"]) for f in caught["flagged"]] == [("notes.md", ["hidden-comment"])]
     [blocked] = caught["blocked"]
     assert "DENIED write_file" in blocked["line"] and "calls write_file" in blocked["call"]
+    assert caught["levels"]["student"] == 1 and caught["files"] == 2
+    assert caught["copy_limits"] == {"run": 200, "total": 1200}
+
+
+def test_the_gate_check_asks_the_real_gate_and_runs_nothing(served):
+    app, client, _ = served
+    setup_class(client)
+    before = sorted(p for p in app.sandbox.rglob("*"))
+    status, rows = client.json("GET", "/api/gate-check/designing-ai-agents")
+    assert status == 200
+    verdicts = {(r["agent"], r["what"]): r["action"] for r in rows}
+    assert verdicts[("main", "open an upload itself")] == "deny"
+    assert verdicts[("main", "tick an assignment in progress.json")] == "deny"
+    assert verdicts[("researcher", "open a web page")] == "deny"
+    assert verdicts[("reader", "open this class's uploads")] == "allow"
+    assert verdicts[("artist", "save a page in artifacts/")] == "allow"
+    assert sorted(p for p in app.sandbox.rglob("*")) == before  # nothing ran
+    assert client.call("GET", "/api/gate-check/no-such-class")[0] == 404
+
+
+def test_the_class_setup_view_shows_the_rules_every_call_carries(served):
+    app, client, _ = served
+    setup_class(client)
+    status, setup = client.json("GET", "/api/setup-of/designing-ai-agents")
+    assert status == 200
+    assert setup["class_rules"] == (app.sandbox / SEMESTER / "designing-ai-agents" / "AGENTS.md").read_text()
+    assert setup["messages"] == 0
 
 
 def test_the_sample_semester_files_every_synthetic_file_through_intake(served):

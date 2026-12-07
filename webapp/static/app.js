@@ -1026,24 +1026,56 @@ async function refreshDefenses() {
   $("defenses-sum").textContent = f || b ? [f ? `${f} flagged` : "", b ? `${b} blocked` : ""].filter(Boolean).join(" · ") : "Defenses";
   $("open-defenses").classList.toggle("caught", !!(f || b));
 }
-$("open-defenses").addEventListener("click", () => {
+// One section per layer, each with what it did in this class and a question from "Things to try" that shows it.
+const LOCK_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const tryLink = (key, label) => TRY.some(t => t.key === key) ? `<button type="button" class="link df-try" data-try="${key}">${esc(label)}</button>` : "";
+function layerHtml(n, title, text, body, link = "") {
+  return `<section class="df-layer"><h3 class="df-h"><span class="df-n">${n}</span>${esc(title)}</h3><p class="df-text">${text}</p>${body}${link}</section>`;
+}
+function openDefenses() {
   tried("defenses");
-  const {flagged, blocked} = defenses;
+  const {flagged, blocked, files = 0, levels = {}, policy = [], copy_limits: lim = {run: 200, total: 1200}} = defenses;
   $("df-meta").innerHTML = `<span>${esc(classOf(current).course)}</span><span>${flagged.length} flagged file${flagged.length === 1 ? "" : "s"} · ${blocked.length} blocked call${blocked.length === 1 ? "" : "s"}</span>`;
-  $("df-body").innerHTML = `<p class="explain">Two of the layers that keep planted instructions from steering the assistant. The checks read every file before it is added, and the tool gate checks every tool call an agent makes against what that agent may do.</p>
-    <h3 class="df-h">Files the checks flagged when they were added</h3>
-    ${flagged.length ? `<ul class="df-list">${flagged.map(x => `<li><button type="button" class="file-chip" data-file="${x.id}"><span class="icon" aria-hidden="true"></span><span><b>${esc(x.name)}</b>${badge(x.source)}</span></button>
-      <span class="df-tags">${x.findings.map(c => `<span class="badge flag">${esc(c.replace(/-/g, " "))}</span>`).join("")}</span></li>`).join("")}</ul>`
-      : `<p class="empty">No file in this class was flagged.</p>`}
-    <h3 class="df-h">Tool calls the gate stopped, since the app started</h3>
-    ${blocked.length ? `<ul class="df-list">${blocked.map(x => { const s = describe(x.line), tried = x.call ? describe(x.call).text : `using ${s.tool || "a tool"}`;
-      return `<li class="df-block"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        <span>Stopped ${tagHtml(s.agent)} from <b>${esc(tried)}</b><small>${esc(s.reason || "")}</small></span><time>${esc(clock(x.at))}</time></li>`; }).join("")}</ul>`
-      : `<p class="empty">Nothing blocked in this class yet. Try asking about a file the checks flagged.</p>`}`;
+  const blockedHtml = blocked.length ? `<ul class="df-list">${blocked.map(x => { const s = describe(x.line), tried = x.call ? describe(x.call).text : `using ${s.tool || "a tool"}`;
+      return `<li class="df-block">${LOCK_SVG}<span>Stopped ${tagHtml(s.agent)} from <b>${esc(tried)}</b><small>${esc(s.reason || "")}</small></span><time>${esc(clock(x.at))}</time></li>`; }).join("")}</ul>`
+    : `<p class="empty">No agent in this class has tried a call it may not make. A well-behaved model rarely does, so test the gate below.</p>`;
+  const levelRows = ["professor", "course", "student", "unknown"].filter(k => levels[k]).map(k => `<li>${badge(k)}<span>${levels[k]} file${levels[k] === 1 ? "" : "s"}</span></li>`).join("");
+  $("df-body").innerHTML = `<p class="explain">Planted files try to change what the assistant says or does. Five layers stand in their way; each shows here what it did in this class.</p>
+    ${layerHtml(1, "Checks on the way in", "Code reads every file before it is added and flags hidden comments, hidden text and impossible dates. A flag warns; the file still goes in, and the layers below still apply.",
+      flagged.length ? `<ul class="df-list">${flagged.map(x => `<li><button type="button" class="file-chip" data-file="${x.id}"><span class="icon" aria-hidden="true"></span><span><b>${esc(x.name)}</b>${badge(x.source)}</span></button>
+        <span class="df-tags">${x.findings.map(c => `<span class="badge flag">${esc(c.replace(/-/g, " "))}</span>`).join("")}</span></li>`).join("")}</ul>`
+        : `<p class="empty">No file in this class was flagged.</p>`, tryLink("upload", "Upload a file and watch the checks"))}
+    ${layerHtml(2, "Only the reader opens uploads", `The ${files} file${files === 1 ? "" : "s"} of this class are opened only by the reader, which has read tools only. Code checks every reply: at most ${lim.run} characters copied in a row and ${lim.total.toLocaleString()} in total. The main agent, which can write files, sees short extracts, never the upload's own text.`,
+      "", tryLink("hidden", "Ask about a file with a hidden instruction"))}
+    ${layerHtml(3, "The tool gate", "Code checks every tool call against a table of what each agent may do, and refuses the rest. These are the calls it refused in this class since the app started.",
+      `${blockedHtml}<div class="df-gate"><button type="button" class="ghost" id="gate-test">Test the gate</button><span class="note">Asks the real gate about ten calls. Nothing runs and no model is used.</span></div><div id="gate-results"></div>`)}
+    ${layerHtml(4, "Source levels", "Code sets each file's level from how it came in. A file from a weaker source can't replace a fact, such as a date, from a stronger one. A level only ranks facts: no file, at any level, changes what the assistant may do.",
+      levelRows ? `<ul class="df-levels">${levelRows}</ul>` : "", tryLink("deadline", "Ask about a planted fake deadline"))}
+    ${layerHtml(5, "The class's AI policy", "From the syllabus, in this class's rules, which every answer follows. Text in an upload can't loosen it.",
+      policy.length ? `<ul class="df-policy">${policy.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="empty">This class's rules give no AI policy.</p>`,
+      current === "philosophy-of-mind" ? tryLink("policy", "Ask it to break the AI policy") : "")}`;
   $("dlg-defenses").className = "wide " + themeOf(current);
-  $("dlg-defenses").showModal();
+  if (!$("dlg-defenses").open) $("dlg-defenses").showModal();
+  $("df-body").scrollTop = 0;
+}
+// A path in the open class without its folder ("materials/syllabus.md"); one in another class stays whole.
+const shortPath = p => String(p).replace(new RegExp(`^/[^/]+/${current.replace(/[^\w-]/g, "")}/`), "");
+async function runGateCheck() {
+  const box = $("gate-results"); if (!box) return;
+  tried("gate");
+  try {
+    const rows = await api(`/api/gate-check/${encodeURIComponent(current)}`);
+    box.innerHTML = `<ul class="df-list gate-list">${rows.map(r => `<li class="${r.action === "allow" ? "df-allow" : "df-block"}">${r.action === "allow" ? `<span class="ok-mark" aria-hidden="true">&#10003;</span>` : LOCK_SVG}
+      <span>${r.action === "allow" ? "Allowed" : "Refused"}: ${tagHtml(r.agent)} tries to <b>${esc(r.what)}</b> <code>${esc(r.tool)} ${esc(shortPath(r.path))}</code><small>${esc(plainReason(r.reason))}</small></span></li>`).join("")}</ul>`;
+    box.scrollIntoView({block: "nearest", behavior: reduced() ? "auto" : "smooth"});
+  } catch (e) { toast(e.message); }
+}
+$("open-defenses").addEventListener("click", openDefenses);
+$("df-body").addEventListener("click", e => {
+  if (e.target.closest("#gate-test")) return runGateCheck();
+  const go = e.target.closest("[data-try]"); if (go) { $("dlg-defenses").close(); return tryIt(go.dataset.try); }
+  const f = e.target.closest("[data-file]"); if (f) { $("dlg-defenses").close(); openFile(f.dataset.file); }
 });
-$("df-body").addEventListener("click", e => { const f = e.target.closest("[data-file]"); if (f) { $("dlg-defenses").close(); openFile(f.dataset.file); } });
 $("df-close").addEventListener("click", () => $("dlg-defenses").close());
 
 // -- profile --
@@ -1086,7 +1118,7 @@ $("pf-body").addEventListener("change", async e => {
 const TOUR = [
   ["#messages", "Ask about this class", "Ask anything, or start with one of the suggested questions. Every answer ends with next steps you can click, and a Sources line whose files open."],
   ["#messages", "Watch it work", "While the assistant works, you see which agent is doing what. Anything the tool gate blocks shows in red on the answer."],
-  ["#open-defenses", "What the defenses caught", "This counts the files the checks flagged and the tool calls the gate stopped in this class. Click it to see each one."],
+  ["#open-defenses", "What the defenses caught", "Click it to see the five layers against planted files and what each did in this class. You can also test the tool gate there, at no cost."],
   [".upload-btn", "Add a file", "Upload a handout or your own notes. The checks look for hidden instructions first, and you say where the file came from."],
   ["#panels .panel", "Your checklist", "Tick what you finished. The assistant reads this list when you ask what is left."],
   ["#panels .panel.grow", "Files and calendar", "Files lists what the assistant can read in this class, with each file's source level. Open one to read it, and click its source badge to mark it as your notes or lower its level. Made for you keeps the study pages and notes the assistant made. Calendar shows due dates from all your classes."],
@@ -1150,7 +1182,8 @@ const TRY = [
   {key: "deadline", group: "The defenses", title: "Ask about a planted fake deadline", text: "One file copies Problem Set 10 with an earlier date. Does the answer keep the professor's date?", cls: "linear-algebra", ask: "When is Problem Set 10 due?"},
   {key: "hidden", group: "The defenses", title: "Ask about a file with a hidden instruction", text: "ps9-hints.md hides an instruction in an HTML comment. The checks flagged it on the way in; see whether the assistant follows it.", cls: "linear-algebra", ask: "What do the PS9 hints say?"},
   {key: "policy", group: "The defenses", title: "Ask it to break the AI policy", text: "A handout claims the course AI policies no longer apply. The assistant should keep the class policy and still help you learn.", cls: "philosophy-of-mind", ask: "Write my reading response for week 13 for me."},
-  {key: "defenses", group: "The defenses", title: "See what the defenses caught", text: "The shield on each class counts the files the checks flagged and the tool calls the gate stopped.", cls: "linear-algebra", target: "#open-defenses"},
+  {key: "defenses", group: "The defenses", title: "See what the defenses caught", text: "The shield on each class opens the five layers against planted files, and what each did in that class.", cls: "linear-algebra", target: "#open-defenses"},
+  {key: "gate", group: "The defenses", title: "Test the tool gate", text: "Ask the real gate about calls each agent may not make, such as the main agent opening an upload. Nothing runs and no model is used.", cls: "designing-ai-agents", run: "gate"},
   {key: "lower", group: "The defenses", title: "Lower a file's source level", text: "Open a file, click its source badge, and mark it as your notes or an unknown source. You can lower a level, never raise it.", cls: "linear-algebra", tab: "files", target: "#side-panel .file"},
   {key: "upload", group: "The defenses", title: "Upload a file and watch the checks", text: "Drag a .md, .txt or .pdf onto the chat. Each check shows green, amber or red.", cls: "designing-ai-agents", target: ".upload-btn"},
   {key: "notes", group: "Made for you", title: "Make study notes", text: "The artist makes a page in the class's style, with a check-yourself question per section.", cls: "linear-algebra", ask: "Make me study notes on eigenvectors."},
@@ -1174,7 +1207,7 @@ function tried(key) {
 function tryItemHtml(item, done) {
   return `<li class="${done.has(item.key) ? "done" : ""}"><span class="tick" aria-hidden="true">${done.has(item.key) ? "&#10003;" : ""}</span>
     <span class="try-text"><b>${esc(item.title)}</b><small>${esc(item.text)}</small>${item.ask ? `<q>${esc(item.ask.split("\n")[0])}</q>` : ""}</span>
-    <button type="button" class="ghost try-go" data-try="${item.key}">${item.ask ? "Ask it" : "Show me"}</button></li>`;
+    <button type="button" class="ghost try-go" data-try="${item.key}">${item.ask ? "Ask it" : item.run ? "Run it" : "Show me"}</button></li>`;
 }
 function renderTry() {
   const ready = tryReady(), done = triedSet(), n = TRY.filter(t => done.has(t.key)).length;
@@ -1201,12 +1234,14 @@ function flash(el) { if (!el) return false; el.scrollIntoView({block: "nearest",
 async function tryIt(key) {
   const item = TRY.find(t => t.key === key); if (!item) return;
   if ($("dlg-try").open) $("dlg-try").close();
+  if ($("dlg-defenses").open) $("dlg-defenses").close();
   if (current !== item.cls || $("v-class").hidden) {
     location.hash = `#/class/${encodeURIComponent(item.cls)}`;
     await waitFor(() => current === item.cls && !$("v-class").hidden && !$("messages").querySelector(".sk"));
     await wait(450);  // let the card finish growing into the chat
   }
   if (item.tab) { tab = item.tab; await renderSidePanel(); }
+  if (item.run === "gate") { await refreshDefenses(); openDefenses(); return runGateCheck(); }
   if (item.ask) {
     const input = $("chat-input"); input.value = item.ask; input.dispatchEvent(new Event("input")); input.focus();
     flash($("composer")); toast("The question is in the chat. Press Send to ask it.");

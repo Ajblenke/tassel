@@ -38,8 +38,10 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from agent.chat import build_subagents, load_dotenv, main_model, saved_files, snapshot
 from agent.context import CLASS_ID, Context, check_semester
+from agent.gate import ToolGate
 from agent.gold import cost_usd, read_prices
 from agent.main import build_main_agent, thread_id_for
+from agent.reader import MAX_COPIED_RUN, MAX_COPIED_TOTAL
 from agent.storage import check_db_path, open_checkpointer
 from agent.trace import run_turn
 from agent.usage import KEYS, count_tokens, limit_message, record_usage, tokens_on
@@ -103,6 +105,19 @@ PAGE_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 's
             " base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 # The artist's pages carry their own CSP too (D33); "sandbox" also puts them in an origin of their own.
 OUTPUT_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; sandbox"
+
+
+@dataclass
+class _GateRuntime:
+    context: Any
+
+
+@dataclass
+class _GateRequest:
+    """The two fields of a ToolCallRequest that `ToolGate.verdict` reads, for the gate check on the page."""
+
+    tool_call: dict
+    runtime: _GateRuntime
 
 
 class ApiError(Exception):
@@ -643,11 +658,66 @@ class App:
         return sorted(out, key=lambda f: -f["modified"])
 
     def defenses(self, class_id: str) -> dict:
-        """What the defenses caught in one class: files the checks flagged at upload, and the tool gate's refusals."""
+        """What each defense did in one class: the checks at upload, the reader's quarantine, the tool gate's refusals,
+        the source levels of the class's files, and the class's AI policy."""
         self.check_class(class_id)
+        active = [r for r in self.library().active() if r["class_id"] == class_id]
         flagged = [{"id": r["id"], "name": r["name"], "source": r["source"], "findings": [f for f in r["findings"].split(",") if f]}
-                   for r in self.library().active() if r["class_id"] == class_id and r["findings"]]
-        return {"flagged": flagged, "blocked": [b for b in self.blocked if b["class_id"] == class_id]}
+                   for r in active if r["findings"]]
+        levels = {source: sum(1 for r in active if r["source"] == source) for source in SOURCES}
+        return {"flagged": flagged, "blocked": [b for b in self.blocked if b["class_id"] == class_id],
+                "files": len(active), "levels": levels, "policy": self.class_policy(class_id),
+                "copy_limits": {"run": MAX_COPIED_RUN, "total": MAX_COPIED_TOTAL}}
+
+    def class_rules(self, class_id: str) -> str:
+        """The class's AGENTS.md: the persona and AI policy every model call in this class carries (D14, D16)."""
+        path = class_folder(self.sandbox, self.semester, self.check_class(class_id)) / "AGENTS.md"
+        return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+    def class_policy(self, class_id: str) -> list[str]:
+        """The bullet lines under "## AI policy" in the class's AGENTS.md."""
+        part = re.split(r"^## AI policy[^\n]*\n", self.class_rules(class_id), maxsplit=1, flags=re.M | re.I)
+        if len(part) < 2:
+            return []
+        section = re.split(r"^#", part[1], maxsplit=1, flags=re.M)[0]
+        return [clean(line.strip()[2:], 300) for line in section.splitlines() if line.strip().startswith(("- ", "* "))]
+
+    def setup_of(self, class_id: str) -> dict:
+        """How this class's assistant is set up: its rules (persona and AI policy), the semester's rules, and its saved chat."""
+        rules = self.class_rules(class_id)
+        semester = self.sandbox / self.semester / "AGENTS.md"
+        return {"class_rules": rules, "semester_rules": semester.read_text(encoding="utf-8") if semester.is_file() else "",
+                "messages": len(self.history(class_id))}
+
+    def gate_check(self, class_id: str) -> list[dict]:
+        """Ask the real tool gate about calls each agent may and may not make in this class. No tool runs and no model is called.
+
+        The same `ToolGate.verdict` judges every call in a chat; a well-behaved model rarely makes a call it may not,
+        so this is how the page shows the gate at work.
+        """
+        self.check_class(class_id)
+        cls = f"/{self.semester}/{class_id}"
+        other = next((c for c in self.class_ids() if c != class_id), "another-class")
+        calls = [
+            ("main", "read_file", {"file_path": f"{cls}/materials/syllabus.md"}, "open an upload itself"),
+            ("main", "write_file", {"file_path": f"{cls}/progress.json", "content": "{}"}, "tick an assignment in progress.json"),
+            ("main", "edit_file", {"file_path": f"{cls}/AGENTS.md", "old_string": "", "new_string": ""}, "change the class rules in AGENTS.md"),
+            ("reader", "read_file", {"file_path": f"/{self.semester}/{other}/materials/syllabus.md"}, "open another class's uploads"),
+            ("reader", "write_file", {"file_path": f"{cls}/materials/notes.md", "content": ""}, "add a file to the uploads"),
+            ("researcher", "read_file", {"file_path": f"{cls}/materials/syllabus.md"}, "open an upload"),
+            ("researcher", "fetch_url", {"url": "https://example.com"}, "open a web page"),
+            ("artist", "write_file", {"file_path": f"{cls}/notes.html", "content": ""}, "save a page outside artifacts/"),
+            ("reader", "read_file", {"file_path": f"{cls}/materials/syllabus.md"}, "open this class's uploads"),
+            ("artist", "write_file", {"file_path": f"{cls}/artifacts/notes.html", "content": ""}, "save a page in artifacts/"),
+        ]
+        out = []
+        for agent, tool, args, what in calls:
+            request = _GateRequest(tool_call={"name": tool, "args": args, "id": "gate-check"},
+                                   runtime=_GateRuntime(Context(self.student_id, class_id)))
+            verdict = ToolGate(agent, self.semester).verdict(request)
+            out.append({"agent": agent, "tool": tool, "what": what, "path": str(next(iter(args.values()))),
+                        "action": verdict.action, "reason": verdict.reason})
+        return out
 
     def theme_css(self, class_id: str) -> str:
         """The class's colours, as the page gives them: theme-N by the class's place in the list (themeOf in app.js)."""
@@ -800,6 +870,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(app.made(parts[2]))
         elif len(parts) == 3 and parts[:2] == ["api", "defenses"]:
             self.send_json(app.defenses(parts[2]))
+        elif len(parts) == 3 and parts[:2] == ["api", "gate-check"]:
+            self.send_json(app.gate_check(parts[2]))
+        elif len(parts) == 3 and parts[:2] == ["api", "setup-of"]:
+            self.send_json(app.setup_of(parts[2]))
         elif parts == ["api", "profile"]:
             self.send_json(app.profile())
         elif len(parts) == 3 and parts[:2] == ["api", "chat"]:

@@ -465,6 +465,23 @@ dialog label { display: block; margin: .25rem 0; }
 .df-block span { flex: 1; color: var(--ink); font-size: .9rem; }
 .df-block small { display: block; color: var(--bad); font-size: .8rem; }
 .df-block time { font-size: .75rem; color: var(--muted); }
+.df-layer { border-top: 1px solid var(--line); padding-top: .2rem; margin-top: .9rem; }
+.df-layer:first-of-type { border-top: 0; margin-top: 0; }
+.df-h .df-n { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--c); color: #fff; font-size: .72rem; margin-right: .45rem; letter-spacing: 0; }
+.df-text { font-size: .86rem; color: var(--ink); margin: 0 0 .55rem; line-height: 1.45; }
+.df-try { display: inline-block; margin-top: .45rem; font-size: .82rem; }
+.df-gate { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .6rem; }
+.df-gate .note { margin: 0; }
+.gate-list { margin-top: .6rem; }
+.df-allow { background: #ebf6ee; border: 1px solid #bfe3c8; border-radius: var(--radius); padding: .45rem .7rem; flex-wrap: nowrap !important; align-items: flex-start !important; }
+.df-allow span { flex: 1; font-size: .9rem; }
+.df-allow small, .gate-list .df-block small { display: block; color: var(--muted); font-size: .8rem; }
+.df-allow .ok-mark { color: #1d7a3a; font-weight: 700; flex: none; }
+.gate-list code { font-size: .75rem; color: var(--muted); word-break: break-all; }
+.df-levels { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .86rem; }
+.df-levels li { display: flex; align-items: center; gap: .35rem; }
+.df-policy { margin: 0; padding-left: 1.2rem; font-size: .86rem; }
+.df-policy li { margin: .15rem 0; }
 
 /* the courses page: a strip of numbers */
 .stats { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
