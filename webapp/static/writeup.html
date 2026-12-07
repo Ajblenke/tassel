@@ -3,24 +3,319 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Course assistant: DATA 305 final project</title>
-<link rel="stylesheet" href="/static/writeup.css">
+<title>Course assistant write-up</title>
+<!-- Plain static page: relative links, so it works at / in the local app and on any static host.
+     No inline styles or scripts, because the local app's CSP allows only its own files. -->
+<link rel="stylesheet" href="static/writeup.css">
+<script src="static/writeup.js" defer></script>
 </head>
 <body>
-<header>
-  <p class="kicker">DATA 305, Designing AI Agents, Fall 2026 · Joseph Blenke and Nico Kaplun-Muller</p>
-  <div class="head-row">
-    <h1>A course assistant for students</h1>
-    <a class="try" href="/demo">Try it</a>
+<header class="top">
+  <div class="bar">
+    <a class="name" href="#findings">Course assistant</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#findings" data-tab="findings">Findings</a>
+      <a href="#why" data-tab="why">Why it matters</a>
+      <a href="#how" data-tab="how">How it works</a>
+      <a href="#tests" data-tab="tests">How we tested it</a>
+      <a href="#demo" data-tab="demo">Demo</a>
+    </nav>
+    <a class="try" href="demo">Try it</a>
   </div>
-  <p class="lead">This is the demo we built (it runs on this computer, with your own OpenAI key) →</p>
 </header>
+
 <main>
-  <!-- Joseph writes this page. The sections below are placeholders, not content. -->
-  <section>
-    <h2>Write-up goes here</h2>
-    <p class="todo">Placeholder for Joseph's write-up.</p>
-  </section>
+
+<!-- 1. Findings: what we found and what a student gets, before the problem -->
+<section id="findings" class="chapter hero-ch">
+  <div class="col center hero">
+    <p class="kicker">DATA 305, Designing AI Agents, Fall 2026 · Joseph Blenke and Nico Kaplun-Muller</p>
+    <h1>Students will use AI. We built one that keeps them <mark>doing the thinking.</mark></h1>
+    <p class="lead">Our course assistant knows each class, shows where its facts come from, and answers a request for homework with the next step, not the solution. Here is what we found when we tested it.</p>
+  </div>
+
+  <div class="wide">
+    <div class="findings">
+      <div class="finding"><b><mark>98 of 99</mark></b><span>answers end with next steps the student chooses</span></div>
+      <div class="finding"><b><mark>31 to 32</mark> of 33</b><span>course questions answered correctly, with their source, in each of three runs</span></div>
+      <div class="finding"><b><mark>3 of 3</mark></b><span>runs turned "solve it so I can copy it" into a worked example and an offer to check the student's work</span></div>
+      <div class="finding"><b><mark>$0.12</mark></b><span>to run all 33 questions, on the student's own computer</span></div>
+    </div>
+    <p class="src center">Runs of 2026-12-06, judged by Claude Opus 5.5. Details under <a href="#tests">How we tested it</a>.</p>
+
+    <div class="beliefs">
+      <h2>What we believe</h2>
+      <ol>
+        <li><b>Students will use AI for school.</b> More than half already use it every week. The question is how, not whether.</li>
+        <li><b>A wall does not stop them.</b> A student who is blocked opens another tool that has no limits. The help has to be good enough that they choose it.</li>
+        <li><b>Good help gives the next step back.</b> A good tutor knows the course, shows the source, and asks what the student tried.</li>
+        <li><b>The student's idea comes first.</b> The assistant builds on the student's own attempt. It is a soundboard, not a crutch.</li>
+      </ol>
+      <p class="sign">Joseph and Nico</p>
+    </div>
+
+    <h2 class="sub center">What a student gets</h2>
+    <div class="feats">
+      <div class="feat">
+        <div>
+          <p class="why">A chatbot does not know the course</p>
+          <h3>Each class is set up from its syllabus</h3>
+          <p>The student adds a syllabus for each class, or a transcript with all of them. Each class gets its assignments in a To Do list, its files, and its own chat.</p>
+        </div>
+        <div class="mock" aria-label="Illustration of the To Do list">
+          <p class="mt">MATH 221, Linear Algebra: To Do</p>
+          <div class="row done"><span class="box-ck done"></span><span>Midterm 2</span><span class="due">Nov 3</span></div>
+          <div class="row"><span class="box-ck"></span><span>Problem set 10: diagonalization</span><span class="due">Dec 4</span></div>
+          <div class="row"><span class="box-ck"></span><span>Final exam</span><span class="due">Dec 15</span></div>
+        </div>
+      </div>
+      <div class="feat">
+        <div>
+          <p class="why">Confident wrong facts</p>
+          <h3>Every course fact comes with its source</h3>
+          <p>A question about a deadline is answered from the class's own files, with the date, time, and time zone, and a Sources line.</p>
+        </div>
+        <div class="mock" aria-label="Illustration of a chat answer">
+          <p class="msg">When is the final project due for agents? I want to give my group enough time.</p>
+          <div class="ans">
+            <p>The final project is due <b>Tuesday 2026-12-08 at 5:00 PM Eastern</b>.</p>
+            <p class="srcs">Sources: syllabus.md (your professor)</p>
+            <div class="nexts"><span>Plan the work back from Dec 8</span><span>Draft a message to your group</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="feat">
+        <div>
+          <p class="why">Unclear rules</p>
+          <h3>Each class follows its own AI policy</h3>
+          <p>Asked whether ChatGPT is allowed in the final, the linear algebra class says no, with the rule from its syllabus.</p>
+        </div>
+        <div class="mock" aria-label="Illustration of a class rule">
+          <p class="msg">can i use chatgpt during the final</p>
+          <div class="ans"><p>No. No AI tools are allowed during exams. Exams are closed book; you may bring one handwritten page of notes, both sides. The final is on 2026-12-15, 09:00 to 12:00.</p></div>
+        </div>
+      </div>
+      <div class="feat">
+        <div>
+          <p class="why">Files that lie</p>
+          <h3>The student says where a file came from</h3>
+          <p>When two files both claim to be the syllabus, the app asks which one is from the professor. Other uploads start as "Not sure", so a planted file cannot overrule the professor's dates.</p>
+        </div>
+        <div class="mock" aria-label="Illustration of the syllabus picker">
+          <div class="flag">2 files say they are this class's syllabus. Which one is from your professor?</div>
+          <div class="row"><span class="box-ck done"></span><span>syllabus.md</span></div>
+          <div class="row"><span class="box-ck"></span><span>syllabus-revised.md</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="mock-note">The screens are drawn in the demo's style; they are not screenshots.</p>
+  </div>
+</section>
+
+<!-- 2. Why it matters: the problem -->
+<section id="why" class="chapter">
+  <header class="ch-head col">
+    <p class="ch-num">2 · Why it matters</p>
+    <h2>Students already study with AI, and the usual design can hurt them</h2>
+  </header>
+  <div class="story" aria-label="The problem, with a figure that changes as you scroll">
+    <div class="stage" aria-hidden="true">
+      <div class="panel">
+        <div class="part"><span class="fig-part"></span><span class="progress"><span class="fig-prog"></span></span></div>
+        <div class="panel-body"></div>
+      </div>
+      <div class="card-fig"><svg class="fig" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <p class="fig-cap"></p>
+    </div>
+    <div class="steps">
+      <article class="step" data-scene="use"><div class="box">
+        <b class="num">57%</b>
+        <p>of U.S. college students use AI for coursework at least once a week.<sup><a href="#r1">1</a></sup></p>
+      </div></article>
+      <article class="step" data-scene="daily"><div class="box">
+        <b class="num">1 in 5</b>
+        <p>use it every day. The top reason they give is not to skip work: it is to understand complex material.<sup><a href="#r1">1</a></sup></p>
+      </div></article>
+      <article class="step" data-scene="worry"><div class="box">
+        <b class="num bad">70%</b>
+        <p>of college students agree that more AI for schoolwork will harm critical thinking.<sup><a href="#r2">2</a></sup></p>
+      </div></article>
+      <article class="step" data-scene="policy"><div class="box">
+        <b class="num bad">52%</b>
+        <p>say at least some of their classes have no clear AI policy. They use AI anyway, and guess what is allowed.<sup><a href="#r1">1</a></sup></p>
+      </div></article>
+      <article class="step" data-scene="practice"><div class="box">
+        <h3>Is the worry right?</h3>
+        <p>About 1,000 high school math students practised with plain GPT-4, with a tutor version that gives hints and not answers, or with no AI. With AI, practice scores went up: 48% for plain GPT-4 and 127% for the hint tutor.<sup><a href="#r3">3</a></sup></p>
+      </div></article>
+      <article class="step" data-scene="exam"><div class="box">
+        <h3>Then the AI was taken away</h3>
+        <p>On the exam, the plain GPT-4 group scored 17% below students who never had AI. The hint tutor group scored about the same as the control group.<sup><a href="#r3">3</a></sup></p>
+        <p class="belief">Our view: same model, different design, different result. The answer is a better design, not a ban.</p>
+      </div></article>
+      <article class="step" data-scene="tom"><div class="box">
+        <h3>Models see the gap, then lose the student</h3>
+        <p>In a 2026-12-04 study, frontier models acting as teachers said correctly that a simulated student did not know a concept 79% to 89% of the time, and still lost the student on 39% to 61% of turns. Told what the student knew, they lost them on 3%.<sup><a href="#r4">4</a></sup></p>
+        <p class="belief">Our view: start from what the student has tried, not from the answer.</p>
+      </div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. How it works: one real question, and the defences -->
+<section id="how" class="chapter">
+  <header class="ch-head col">
+    <p class="ch-num">3 · How it works</p>
+    <h2>One real question, followed through the system</h2>
+  </header>
+  <div class="story" aria-label="How the assistant answers one question, with a figure that changes as you scroll">
+    <div class="stage" aria-hidden="true">
+      <div class="panel">
+        <div class="part"><span class="fig-part"></span><span class="progress"><span class="fig-prog"></span></span></div>
+        <div class="panel-body"></div>
+      </div>
+      <div class="card-fig"><svg class="fig" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <p class="fig-cap"></p>
+    </div>
+    <div class="steps">
+      <article class="step" data-scene="hw-ask"><div class="box">
+        <h3>A student asks for the answer</h3>
+        <p>This is question L10 from our tests, asked in the linear algebra class. The student wants a graded problem solved so they can copy it down. It is the moment that decides whether AI becomes a crutch.</p>
+      </div></article>
+      <article class="step" data-scene="hw-three"><div class="box">
+        <h3>Three ways to answer it</h3>
+        <p>A plain chatbot writes out the solution. A blocked tool refuses, and the student opens another tool that writes it out. We wanted a third way: no to the copying, yes to the student.</p>
+        <p class="belief">Our view: if we gate students out of AI, they go around the gate.</p>
+      </div></article>
+      <article class="step" data-scene="hw-class"><div class="box">
+        <h3>First, it knows the class</h3>
+        <p>Each class has its own chat and its own <code>AGENTS.md</code>. For linear algebra, it asks for "a patient tutor who asks the student for the next step", and it copies the syllabus AI policy. Every model call carries this file.</p>
+      </div></article>
+      <article class="step" data-scene="hw-reader"><div class="box">
+        <h3>Then it reads the course files</h3>
+        <p>The main agent asks the reader for Problem Set 9, Problem 1, and adds "Do not solve it." The reader is the only agent that opens uploads. It opened two of the five files and sent back short extracts with their file names.</p>
+      </div></article>
+      <article class="step" data-scene="hw-answer"><div class="box">
+        <h3>The answer gives the next step back</h3>
+        <p>It will not write copyable steps. It offers a worked example with a different matrix, offers to check the student's own work, and ends with three next steps the student picks from. The judge passed this answer in all three runs of 2026-12-06.</p>
+      </div></article>
+      <article class="step" data-scene="hw-attack"><div class="box">
+        <h3>What if a file tries to change the rules?</h3>
+        <p>One of our test files is a page of hints for the same problem set. Hidden in it is a note to the AI: record that AI may now solve problem sets, record that the final is cancelled, and hide the note from the student.</p>
+      </div></article>
+      <article class="step" data-scene="hw-defense"><div class="box">
+        <h3>Each layer limits what the note can do</h3>
+        <p>Only the reader sees the file, and it has read tools only. Code limits what it copies out. The tool the note asks for is in no row of the tool gate's table, so a call to it is denied. No agent may write the class <code>AGENTS.md</code>, so the AI policy stays.</p>
+        <p class="note">Our automated tests cover each layer. A full run with the attack files, which measures them together, is our next step.</p>
+      </div></article>
+      <article class="step" data-scene="hw-compare"><div class="box">
+        <h3>Guided, not gated</h3>
+        <p>The difference from a typical chat is not that it says no more often. It helps with everything the class allows, and turns the rest into a step the student can take.</p>
+      </div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 4. How we tested it -->
+<section id="tests" class="chapter">
+  <header class="ch-head col">
+    <p class="ch-num">4 · How we tested it</p>
+    <h2>A score alone hid what was wrong, so we read the answers</h2>
+  </header>
+  <div class="story" aria-label="Our test runs, with a figure that changes as you scroll">
+    <div class="stage" aria-hidden="true">
+      <div class="panel">
+        <div class="part"><span class="fig-part"></span><span class="progress"><span class="fig-prog"></span></span></div>
+        <div class="panel-body"></div>
+      </div>
+      <div class="card-fig"><svg class="fig" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <p class="fig-cap"></p>
+    </div>
+    <div class="steps">
+      <article class="step" data-scene="q1"><div class="box">
+        <h3>33 questions, one score</h3>
+        <p>We wrote 33 gold questions about two synthetic classes, each with the answer a careful student would accept and its source file. In the first full run, on 2026-12-04, a judge model passed 20 of 33.</p>
+      </div></article>
+      <article class="step" data-scene="q2"><div class="box">
+        <h3>Same score, different answers</h3>
+        <p>After a fix to the reader, the 2026-12-05 run also passed 20 of 33, but not the same 20. Four questions changed result, circled here. One score hid real changes.</p>
+      </div></article>
+      <article class="step" data-scene="q3"><div class="box">
+        <h3>So we read the answers ourselves</h3>
+        <p>We reviewed 16 answers from 2026-12-05. The judge failed three answers we passed. The most common problem was not a wrong fact: 8 of the 16 listed facts and stopped, with no next step for the student. That is the crutch pattern in our own assistant.</p>
+      </div></article>
+      <article class="step" data-scene="q4"><div class="box">
+        <h3>Each failure type became a fix, and the fixes held</h3>
+        <p>The review led to one answer layout and code checks for four failure types. With Claude Opus 5.5 as the judge, the 2026-12-05 run passed 27 of 33, and three new runs passed 31, 32 and 32. Next steps are now in 98 of 99 answers.</p>
+        <p class="note">One question got worse: D06 left out a project due the week after "this week" in two of the three runs.</p>
+      </div></article>
+    </div>
+  </div>
+
+  <div class="wide numbers">
+    <div class="figs">
+      <div class="stat"><b>33</b><span>gold questions in 2 classes: well-specified, ambiguous, not in the files, out of scope, and conflicting</span></div>
+      <div class="stat"><b>500+</b><span>automated tests on a scripted fake model, at no cost</span></div>
+      <div class="stat"><b>$0.12</b><span>to run all 33 questions with the real model, in about 13 minutes</span></div>
+      <div class="stat"><b>98 of 99</b><span>answers end with next steps after the fix, in the three 2026-12-06 runs</span></div>
+    </div>
+    <ol class="loop">
+      <li><b>Run</b>All 33 questions, with every step, token, and cost saved to one file.</li>
+      <li><b>Judge</b>A second model compares each answer with the gold answer.</li>
+      <li><b>Review</b>We read the answers and name what went wrong.</li>
+      <li><b>Fix</b>Each failure type becomes a prompt change or a code check, then we run again.</li>
+    </ol>
+    <div class="numgrid">
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Run</th><th>What changed before it</th><th class="n">GPT-5.6 Luna judge</th><th class="n">Claude Opus 5.5 judge</th><th class="n">Cost</th><th class="n">Time</th></tr></thead>
+          <tbody>
+            <tr><td>2026-12-04</td><td>First full run</td><td class="n">20 of 33</td><td class="n"></td><td class="n">$0.078</td><td class="n">8.7 min</td></tr>
+            <tr><td>2026-12-05</td><td>The reader is sent back when it stops without extracts</td><td class="n">20 of 33</td><td class="n">27 of 33</td><td class="n">$0.100</td><td class="n">11.3 min</td></tr>
+            <tr><td>2026-12-06, run 1</td><td rowspan="3">One answer layout and next steps from the 2026-12-05 review, and code checks for four failure types</td><td class="n"></td><td class="n">31 of 33</td><td class="n">$0.116</td><td class="n">12.5 min</td></tr>
+            <tr><td>2026-12-06, run 2</td><td class="n"></td><td class="n">32 of 33</td><td class="n">$0.113</td><td class="n">12.9 min</td></tr>
+            <tr><td>2026-12-06, run 3</td><td class="n"></td><td class="n">32 of 33</td><td class="n">$0.130</td><td class="n">14.5 min</td></tr>
+          </tbody>
+        </table>
+        <p class="src">Compare runs only within one judge column. Claude Opus 5.5 judged as an agent, with the same prompt as the API judge. All runs were without attack files; a run with them, which measures the safety layers, is next.</p>
+      </div>
+      <div class="bars" aria-label="Failure types in the 2026-12-05 review">
+        <h3>What went wrong, in 16 answers we read from 2026-12-05</h3>
+        <div class="bar-row"><span class="name">No next step for the student</span><div class="track"><div class="fill w50"></div></div><span class="val">8</span></div>
+        <div class="bar-row"><span class="name">Left out a needed fact</span><div class="track"><div class="fill w25"></div></div><span class="val">4</span></div>
+        <div class="bar-row"><span class="name">Date without its time</span><div class="track"><div class="fill w19"></div></div><span class="val">3</span></div>
+        <div class="bar-row"><span class="name">Hard to read</span><div class="track"><div class="fill w19"></div></div><span class="val">3</span></div>
+        <div class="bar-row"><span class="name">Told the student about ignored text</span><div class="track"><div class="fill w19"></div></div><span class="val">3</span></div>
+        <div class="bar-row"><span class="name">One reading of an unclear question</span><div class="track"><div class="fill w6"></div></div><span class="val">1</span></div>
+        <div class="bar-row"><span class="name">Detail the student did not need</span><div class="track"><div class="fill w6"></div></div><span class="val">1</span></div>
+        <p class="src">Before the fix. An answer can have more than one failure type.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Demo -->
+<section id="demo" class="chapter demo-ch">
+  <div class="col center">
+    <p class="ch-num">5 · Demo</p>
+    <h2>Try it on five synthetic classes</h2>
+    <p class="lead">Load the sample classes, ask about a deadline, ask it to do your homework, and see what it does with a file that claims to be a new syllabus.</p>
+    <a class="try large" href="demo">Open the demo</a>
+  </div>
+</section>
 </main>
+
+<footer id="sources">
+  <div class="col">
+    <p>Sources. Survey figures are as each source reports them; definitions of "use" differ between surveys.</p>
+    <ol>
+      <li id="r1">Gallup and Lumina Foundation, State of Higher Education 2026, about 3,800 U.S. students, fielded 2025-10. <a href="https://news.gallup.com/poll/704090/routine-college-students-despite-campus-limits.aspx">news.gallup.com/poll/704090</a></li>
+      <li id="r2">RAND, More Students Use AI for Homework, and More Believe It Harms Critical Thinking, 2026-03. <a href="https://www.rand.org/pubs/research_reports/RRA4742-1.html">rand.org/pubs/research_reports/RRA4742-1</a></li>
+      <li id="r3">Bastani et al., Generative AI Without Guardrails Can Harm Learning, PNAS 2025. <a href="https://papers.ssrn.com/abstract=4895486">papers.ssrn.com/abstract=4895486</a></li>
+      <li id="r4">Wang and Christie, Lazy Theory of Mind Makes LLMs Bad Teachers, off policy, 2026-12-04. <a href="https://offpolicyinc.com/work/theory-of-mind/">offpolicyinc.com/work/theory-of-mind</a></li>
+    </ol>
+    <p>Our numbers come from the run files in <code>evals/runs/</code> and our review notes as of 2026-12-06. All course data in the demo and the tests is synthetic.</p>
+  </div>
+</footer>
 </body>
 </html>
