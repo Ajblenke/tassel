@@ -1208,6 +1208,9 @@ addEventListener("resize", () => { if (tourAt >= 0) placeTour(); });
 addEventListener("keydown", e => {
   if (tourAt < 0) return;
   if (e.key === "Escape") endTour();
+  else if (e.key === "Tab") {  // keep focus on the tour card's two buttons while it is open
+    e.preventDefault(); (document.activeElement === $("tour-next") ? $("tour-skip") : $("tour-next")).focus();
+  }
   else if (e.key === "ArrowRight") nextTour();
   else if (e.key === "ArrowLeft" && tourAt > 0) showTour(tourAt - 1);
 });

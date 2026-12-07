@@ -90,7 +90,7 @@ input[type=text], input[type=search], input[type=password], select, textarea { f
 .start.two .sample-box, .start.two .drop { margin: 0; }
 .start.two .drop { justify-content: center; }
 .start-tag { font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; opacity: .85; }
-.drop .start-tag { color: var(--muted); margin-bottom: .6rem; }
+.drop .start-tag { color: var(--muted); opacity: 1; margin-bottom: .6rem; }
 .sample-box h2 { font-size: 1.5rem; margin: .3rem 0 .5rem; color: #fff; }
 .sample-list { margin: 0 0 1.2rem; padding-left: 1.1rem; line-height: 1.7; }
 .sample-list li::marker { color: rgba(255,255,255,.7); }
@@ -193,7 +193,7 @@ input[type=text], input[type=search], input[type=password], select, textarea { f
 .made-open { text-decoration: none; font-size: .88rem; padding: .35rem .9rem; border-radius: 999px; }
 /* under each answer */
 .answer.shown { animation: fade-in .45s ease-out; }
-.answer-foot { display: flex; justify-content: flex-end; align-items: center; gap: .6rem; margin-top: .45rem; font-size: .74rem; color: #9a9fa7; }
+.answer-foot { display: flex; justify-content: flex-end; align-items: center; gap: .6rem; margin-top: .45rem; font-size: .74rem; color: var(--muted); }
 .copy { display: inline-flex; align-items: center; gap: .3rem; background: none; border: 1px solid transparent; color: var(--muted); font-size: .74rem; padding: .1rem .45rem; border-radius: 6px; }
 .copy svg { width: .85rem; height: .85rem; }
 .copy:hover { border-color: var(--line-strong); color: var(--c-ink); }
@@ -312,7 +312,7 @@ button.file-chip:hover { border-color: var(--c); }
     linear-gradient(var(--line-c) 0 0) 32% 68% / 34% 2px no-repeat, color-mix(in srgb, var(--c) 14%, #fff);
 }
 .file .name { font-weight: 600; font-size: .86rem; overflow-wrap: anywhere; line-height: 1.3; }
-.file .meta { display: flex; gap: .4rem; align-items: center; margin-top: .15rem; font-size: .74rem; color: #9a9fa7; }
+.file .meta { display: flex; gap: .4rem; align-items: center; margin-top: .15rem; font-size: .74rem; color: var(--muted); }
 .badge { display: inline-block; font-size: .68rem; font-weight: 700; border-radius: 999px; padding: .02rem .5rem; letter-spacing: .02em; }
 .badge.professor { background: #dcf3e3; color: #166534; }
 .badge.course { background: #dfeefa; color: #0b4f80; }
