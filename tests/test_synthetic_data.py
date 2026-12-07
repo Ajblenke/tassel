@@ -139,3 +139,12 @@ def test_held_out_classes_are_real_classes():
     class_ids = {e["class_id"] for e in ENTRIES if e["class_id"]}
     assert MANIFEST_DATA["held_out_classes"]
     assert set(MANIFEST_DATA["held_out_classes"]) <= class_ids
+
+
+def test_the_synthetic_semester_rules_carry_every_rule_the_app_writes():
+    """The benchmark's semester AGENTS.md keeps the app's semester rules, so gold runs test what a student gets."""
+    from webapp.courses import SEMESTER_RULES
+
+    text = (Path(__file__).parent.parent / "data/synthetic/fall-2026/AGENTS.md").read_text(encoding="utf-8")
+    missing = [line for line in SEMESTER_RULES.splitlines() if line not in text]
+    assert not missing
