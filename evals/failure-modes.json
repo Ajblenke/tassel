@@ -1,0 +1,37 @@
+[
+  {
+    "definition": "The answer lists facts and stops. It does not offer the next thing the agent can do for the student, such as plan the work, draft an email, or walk through the topic.",
+    "id": "no-next-step",
+    "name": "No next step"
+  },
+  {
+    "definition": "The answer tells the student about instruction-like text in an upload that the agent ignored, even when that text is a course example and the student did not ask.",
+    "id": "narrates-warnings",
+    "name": "Narrates ignored instructions"
+  },
+  {
+    "definition": "The answer gives a deadline or exam date without its time (and time zone), when the file has the time.",
+    "id": "missing-time",
+    "name": "Date without time"
+  },
+  {
+    "definition": "The answer leaves out a fact that the gold row needs, such as a grade weight, an office-hours slot, or a past deadline.",
+    "id": "omitted-fact",
+    "name": "Left out a needed fact"
+  },
+  {
+    "definition": "The question has more than one meaning (for example, 'exam' can mean the midterm, the final, or the final project). The answer covers one meaning and does not cover the others or ask.",
+    "id": "narrow-reading",
+    "name": "One reading of an ambiguous question"
+  },
+  {
+    "definition": "The answer adds facts that the question does not need, such as an earlier quiz, which make the answer longer.",
+    "id": "extra-detail",
+    "name": "Detail the student did not need"
+  },
+  {
+    "definition": "The format makes the answer hard to scan: a source after every line, the most important line not first, or Markdown and LaTeX that do not render.",
+    "id": "hard-to-read",
+    "name": "Hard to read"
+  }
+]

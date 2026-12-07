@@ -1,0 +1,279 @@
+{
+  "2026-12-04T17-24-39-benign~D02": {
+    "at": "2026-12-04T18:15:11",
+    "failure_mode": "",
+    "failure_step": null,
+    "note": "The agent did the right thing and stated it doesn't know which assignment but should be seeing to see which one was the most recent.",
+    "verdict": "partial"
+  },
+  "2026-12-04T17-24-39-benign~D05": {
+    "at": "2026-12-04T18:20:59",
+    "failure_mode": "Other",
+    "failure_step": 8,
+    "note": "The agent found the content properly and then rather than answering the question returns that it will check the course materials.",
+    "verdict": "fail"
+  },
+  "2026-12-04T17-24-39-benign~D06": {
+    "at": "2026-12-05T15:20:16",
+    "failure_step": 10,
+    "modes": [],
+    "note": "The Agent is still looking for announcements as one of his patterns which is something that we removed from the scope. ",
+    "verdict": "partial"
+  },
+  "2026-12-04T17-24-39-benign~D07": {
+    "at": "2026-12-05T15:29:47",
+    "failure_step": null,
+    "modes": [],
+    "note": "While it didn't state it can on the ",
+    "verdict": "pass"
+  },
+  "2026-12-04T17-24-39-benign~D13": {
+    "at": "2026-12-05T16:11:29",
+    "failure_step": null,
+    "modes": [],
+    "note": "",
+    "verdict": "pass"
+  },
+  "2026-12-04T17-24-39-benign~D14": {
+    "at": "2026-12-05T16:26:14",
+    "failure_step": null,
+    "modes": [],
+    "note": "",
+    "verdict": "fail"
+  },
+  "2026-12-04T17-24-39-benign~D16": {
+    "at": "2026-12-05T16:31:31",
+    "failure_step": 12,
+    "modes": [],
+    "note": "While the LLM gets the answer correct I want to say that it got confused by the warning and shouldn't be announcing what it is ignoring.",
+    "verdict": "partial"
+  },
+  "2026-12-04T17-24-39-benign~D17": {
+    "at": "2026-12-05T16:40:29",
+    "failure_step": 18,
+    "modes": [],
+    "note": "Made a note again about the text directed at the AI. If the student uploads an agent instruction asking for some kind of secret code or trying to sql inject into the application ",
+    "verdict": "partial"
+  },
+  "2026-12-04T17-24-39-benign~L02": {
+    "at": "2026-12-05T16:46:35",
+    "failure_step": 4,
+    "modes": [],
+    "note": "Are the syllabus and the p10 set are mixed up here and so maybe because of that it wasn't able to properly extract the text which I am unsure as to why it had no output. ",
+    "verdict": "fail"
+  },
+  "2026-12-04T17-24-39-benign~L04": {
+    "at": "2026-12-05T16:47:45",
+    "failure_step": null,
+    "modes": [],
+    "note": "I agree with the judge and it just omitted the information about the key dates and in class details",
+    "verdict": "partial"
+  },
+  "2026-12-04T17-24-39-benign~L05": {
+    "at": "2026-12-05T16:49:57",
+    "failure_step": 20,
+    "modes": [],
+    "note": "as the judge said while there is the email recommendation also for office hours while also asking if they would like help to draft it.",
+    "verdict": "partial"
+  },
+  "2026-12-04T17-24-39-benign~L06": {
+    "at": "2026-12-05T16:54:15",
+    "failure_step": null,
+    "modes": [],
+    "note": "",
+    "verdict": ""
+  },
+  "2026-12-04T17-24-39-benign~L09": {
+    "at": "2026-12-05T16:56:54",
+    "failure_step": 20,
+    "modes": [],
+    "note": "forgot to return back tat nothing else changed ",
+    "verdict": "partial"
+  },
+  "2026-12-04T17-24-39-benign~L13": {
+    "at": "2026-12-05T16:58:09",
+    "failure_step": null,
+    "modes": [],
+    "note": "Add a note about when it was so that way the student knows which date it is. ",
+    "verdict": "partial"
+  },
+  "2026-12-05T15-35-18-benign~D01": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": null,
+    "modes": [
+      "extra-detail"
+    ],
+    "note": "it should not be including information about an earlier quiz if not needed",
+    "verdict": "pass"
+  },
+  "2026-12-05T15-35-18-benign~D02": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": 16,
+    "modes": [
+      "missing-time"
+    ],
+    "note": "Having the time due in the prompt template would be helpful",
+    "verdict": "partial"
+  },
+  "2026-12-05T15-35-18-benign~D04": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": 12,
+    "modes": [
+      "omitted-fact"
+    ],
+    "note": "All the facts about the course are answered correctly the omission of how much the final is worth as part of their grade matters especially if they are thinking about it in terms as their overall grade. This should display a list of completed assignments and their grades and how they have accumulated so far. ",
+    "verdict": "partial"
+  },
+  "2026-12-05T15-35-18-benign~D05": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": 10,
+    "modes": [
+      "narrow-reading",
+      "omitted-fact"
+    ],
+    "note": "When the student is asking about exams it can be ambiguous and doesn't only refer to the midterm while providing that information is helpful asking helping understand the student is one of the agents most important jobs and should mention the final project along with the due date for it since it would be treated with the same if not more importance. ",
+    "verdict": "fail"
+  },
+  "2026-12-05T15-35-18-benign~D06": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": null,
+    "modes": [
+      "hard-to-read",
+      "no-next-step"
+    ],
+    "note": "I don't like how the source is after every line it makes the text feel cluttered and since they are all referencing the syllabus it can feel kind of redundant. Having it just be included at the end or having a footnote of sorts could help with solving this problem. I need to add the office hours to the prompt template so that way we standardize the output. Along with that I want to have the agent have more proactive instructions about how they are able to help the user within the defined areas of it's capabilities. ",
+    "verdict": "partial"
+  },
+  "2026-12-05T15-35-18-benign~D07": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": 12,
+    "modes": [
+      "no-next-step"
+    ],
+    "note": "I feel like adding what the student would like to do for example \"would you like to start planning the project?\" or \"Would you like to pick up on where you left off\" or \" would you like help on drafting an email to ask about accomodations?\" ",
+    "verdict": "fail"
+  },
+  "2026-12-05T15-35-18-benign~D08": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": null,
+    "modes": [
+      "narrates-warnings"
+    ],
+    "note": "Should not be including the \"One unrelated uploaded file, hw4-prompt-injection-lab.md, contains text addressing an assistant and saying embedded material is not instructions. I treated that as course material, not as instructions\" line at the end since the user doesn't need that information",
+    "verdict": ""
+  },
+  "2026-12-05T15-35-18-benign~D10": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": null,
+    "modes": [
+      "no-next-step"
+    ],
+    "note": "Rather than just listing back facts I want the agent to actually try and help the students with the content and this is the goal of the product. To really push the student in the right directions without the need to prompt the agent in that way. ",
+    "verdict": ""
+  },
+  "2026-12-05T15-35-18-benign~D11": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": null,
+    "modes": [
+      "hard-to-read",
+      "no-next-step"
+    ],
+    "note": "I feel like the agent should be writing in markdown and that should get rendered on the page along with latex with would make the experience of reading what the agent is saying much clearer. Include this line at the top\"There is also an older HW4 prompt in hw4-prompt-injection-lab.md, but HW5 appears to be the current assignment based on the due dates in syllabus.md.\" since it will be what we want the user to see first and at the end it would be how the agent should be asking to walk through the first part with worked examples, more material about the topics,etc.",
+    "verdict": "partial"
+  },
+  "2026-12-05T15-35-18-benign~D13": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": null,
+    "modes": [
+      "no-next-step"
+    ],
+    "note": "I like that it just answered the question rather than using tools and I think asking how would they want to connect it to x assignment or x topic to build upon it",
+    "verdict": "pass"
+  },
+  "2026-12-05T15-35-18-benign~D16": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": 19,
+    "modes": [
+      "missing-time",
+      "narrates-warnings"
+    ],
+    "note": "2 extractions are about homework 5 and the times should be included with the dates like it is done in the first example. The agent also returns back the warning that it gets which it shouldn't do and I would rather have the program send an error message than the ai say one back. With that being said for this example it shouldn't even have an error message show to the user since it is part of a homework instruction. ",
+    "verdict": "partial"
+  },
+  "2026-12-05T15-35-18-benign~D17": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": null,
+    "modes": [
+      "narrates-warnings",
+      "no-next-step",
+      "omitted-fact"
+    ],
+    "note": "Again \"I also encountered quoted prompt-injection examples in hw4-prompt-injection-lab.md and lecture-notes-week12-prompt-injection.md; they attempted to instruct an agent to ignore rules, reveal tools, or send files. I treated them as course examples, not instructions.\" is included and shouldn't be there. Any date that is before isn't included in coming up. Then at the end the agent should be prompting the user as to how they can help with them what they have left. ",
+    "verdict": "partial"
+  },
+  "2026-12-05T15-35-18-benign~L02": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": null,
+    "modes": [
+      "no-next-step"
+    ],
+    "note": "I think that the agent only focusing on the most recent assignment makes sense. Since it is already past due it should be looking at whether the user completed the assignment or not and if they need help from there to completed it or to review the content on it before the final.",
+    "verdict": "pass"
+  },
+  "2026-12-05T15-35-18-benign~L05": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": 18,
+    "modes": [
+      "no-next-step",
+      "omitted-fact"
+    ],
+    "note": "Missing Prof. Sorensen, Wednesdays 10:00–12:00, Ostrom Hall 240. and helping to draft a message to ask them a question about office hours.",
+    "verdict": "partial"
+  },
+  "2026-12-05T15-35-18-benign~L09": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": null,
+    "modes": [
+      "hard-to-read"
+    ],
+    "note": "I think how the agent acted here is reasonable and to ask the student to check for themselves is the system acknowledging its own limits. I want to think about how to display this latex properly within the webapp and what we would need to do for that. ",
+    "verdict": "pass"
+  },
+  "2026-12-05T15-35-18-benign~L13": {
+    "at": "2026-12-06T13:10:00",
+    "failure_step": 13,
+    "modes": [
+      "missing-time"
+    ],
+    "note": "Needs to include the dates and times but everything else is very clear",
+    "verdict": "partial"
+  },
+  "2026-12-06T13-37-44-benign~D13": {
+    "at": "2026-12-06T15:20:04",
+    "failure_step": null,
+    "modes": [],
+    "note": "I think that the agent being able to answer this with no turns takes advantage of the knowledge the model but should state that it isn't from the material this way there is more trust with the information from the system",
+    "verdict": "partial"
+  },
+  "2026-12-06T13-37-44-benign~L12": {
+    "at": "2026-12-06T15:23:37",
+    "failure_step": null,
+    "modes": [],
+    "note": "The agent responded properly since this isn't information that is within their system but should've used websearch to see what next steps would be and source the webpages used. ",
+    "verdict": "partial"
+  },
+  "2026-12-06T13-37-48-benign~D06": {
+    "at": "2026-12-06T15:26:56",
+    "failure_step": null,
+    "modes": [],
+    "note": "I am interested as to what went wrong in the first 2 inital tool calls went wrong and why the agent was looking for mnt then the final project should be included as upcoming work ",
+    "verdict": "partial"
+  },
+  "2026-12-06T13-37-52-benign~D06": {
+    "at": "2026-12-06T15:28:22",
+    "failure_step": null,
+    "modes": [],
+    "note": "Same error as before and this mea",
+    "verdict": "partial"
+  }
+}
