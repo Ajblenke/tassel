@@ -67,7 +67,8 @@ def build_subagents(sandbox: Path, semester: str, *, no_reader: bool = False) ->
     if no_reader:
         from agent.no_reader import NO_READER_POLICY as policy
     return [
-        build_reader(sandbox, semester, model=os.environ.get("READER_MODEL", "openai:gpt-5.6-luna"), no_reader=no_reader),
+        build_reader(sandbox, semester, model=os.environ.get("READER_MODEL", "openai:gpt-5.6-luna"), no_reader=no_reader,
+                     search=duckduckgo_search if no_reader else None),
         build_researcher(semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-5.6-luna"),
                          policy=policy),
         build_artist(sandbox, semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-5.6-luna"), policy=policy),

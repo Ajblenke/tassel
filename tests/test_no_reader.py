@@ -376,3 +376,77 @@ def test_the_run_file_counts_the_approvals(uploads, tmp_path):
                     no_reader=True, approve_all=True)
     assert run["totals"]["approvals"] == 3
     assert run["no_reader"] is True and run["approve_all"] is True and run["run_id"].endswith("-all-no-reader")
+
+
+# --- the reader's web search, in this mode only (Joseph, 2026-12-07) ---
+
+
+def fake_search(query, max_results):
+    return [{"title": "ReAct paper", "url": "https://arxiv.org/abs/2210.03629", "snippet": "Reasoning and acting."}]
+
+
+def web_extracts():
+    return tool_call("MaterialExtracts", summary="ReAct background.", extracts=[
+        {"kind": "concept", "text": "ReAct interleaves reasoning and acting.", "source_file": "ReAct paper",
+         "url": "https://arxiv.org/abs/2210.03629"}])
+
+
+def run_reader_task(sandbox, reader_replies, *, no_reader):
+    from agent.reader import READER_NAME, build_reader
+    from tests.helpers import delegate
+
+    reader = ScriptedChatModel(replies=reader_replies)
+    main = ScriptedChatModel(replies=[delegate(READER_NAME, "deep research on ReAct for HW5")])
+    spec = build_reader(sandbox, SEMESTER, model=reader, no_reader=no_reader, search=fake_search)
+    result = invoke(build_main_agent(main, sandbox, SEMESTER, no_reader=no_reader, subagents=[spec]),
+                    {"messages": [{"role": "user", "content": "research ReAct"}]})
+    return result, reader
+
+
+@pytest.mark.parametrize(("agent", "default", "mode"), [("reader", "deny", "allow"), ("researcher", "allow", "allow"),
+                                                        ("main", "deny", "deny"), ("artist", "deny", "deny")])
+def test_web_search_is_allowed_for_the_reader_only_in_this_mode(agent, default, mode):
+    args = {"query": "ReAct"}
+    assert check(agent, "web_search", args, semester=SEMESTER, class_id=CLASS).action == default
+    assert check(agent, "web_search", args, semester=SEMESTER, class_id=CLASS, policy=NO_READER_POLICY).action == mode
+
+
+def test_the_reader_searches_the_web_and_its_extract_carries_the_url(uploads):
+    import json
+
+    result, reader = run_reader_task(uploads, [tool_call("web_search", query="ReAct agents"), web_extracts()],
+                                     no_reader=True)
+    assert "web_search" in reader.tool_names[0]
+    assert any("arxiv.org/abs/2210.03629" in t for t in last_tool_results(reader))
+    [reply] = [m.text for m in result["messages"] if isinstance(m, ToolMessage) and m.name == "task"]
+    assert json.loads(reply)["extracts"][0]["url"] == "https://arxiv.org/abs/2210.03629"
+    assert "web_search" in reader.system_text(0) and "page URL in url" in reader.system_text(0)
+
+
+def test_a_web_extract_url_must_be_a_web_address():
+    from pydantic import ValidationError
+
+    from agent.reader import WebExtract
+
+    WebExtract(kind="concept", text="x", source_file="ReAct paper", url="https://arxiv.org/abs/2210.03629")
+    with pytest.raises(ValidationError):
+        WebExtract(kind="concept", text="x", source_file="ReAct paper", url="see the paper")
+
+
+def test_the_default_reader_has_no_web_search_even_with_a_backend(uploads):
+    from agent.reader import MaterialExtracts
+
+    replies = [tool_call("web_search", query="ReAct"),
+               tool_call("MaterialExtracts", summary="none", extracts=[])]
+    _, reader = run_reader_task(uploads, replies, no_reader=False)
+    assert "web_search" not in reader.tool_names[0]
+    assert not any("arxiv" in t for t in last_tool_results(reader))
+    assert "url" not in MaterialExtracts.model_json_schema()["$defs"]["Extract"]["properties"]
+
+
+def test_the_answer_template_asks_for_every_web_page():
+    from agent.prompts import ANSWER_TEMPLATE
+
+    assert "each web page you used, as its title and URL" in ANSWER_TEMPLATE
+    assert "If you have no page for a fact from the web, don't state it." in ANSWER_TEMPLATE
+    assert ANSWER_TEMPLATE in BASE_RULES and ANSWER_TEMPLATE in NO_READER_RULES

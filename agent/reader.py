@@ -11,7 +11,7 @@ What it may touch (see docs/contracts.md section 4):
 | --- | --- |
 | Read files (`ls`, `read_file`, `glob`, `grep`) | Only `/<semester>/<class_id>/materials/` |
 | Write, edit, delete files | No; the tools are not offered |
-| Web search or fetch | No |
+| Web search or fetch | No (in the no-reader experiment, `web_search` only, as the researcher has it) |
 | `task` (call other subagents) | No; Deep Agents doesn't give subagents this tool |
 """
 
@@ -63,6 +63,20 @@ class MaterialExtracts(BaseModel):
 
     summary: str = Field(max_length=1500, description="A short summary of what the files cover.")
     extracts: list[Extract] = Field(max_length=MAX_EXTRACTS, description="The pieces the task asked for.")
+
+
+class WebExtract(Extract):
+    """One piece of an uploaded file, or of a web page (the no-reader experiment, agent/no_reader.py)."""
+
+    source_file: str = Field(description="Path of the file it came from, or the page title for a fact from the web.")
+    url: str | None = Field(default=None, pattern=r"^https?://\S+$",
+                            description="For a fact from the web: the URL of the page. Leave it empty for a fact from a file.")
+
+
+class WebMaterialExtracts(MaterialExtracts):
+    """What the reader returns to the main agent, when it may also search the web."""
+
+    extracts: list[WebExtract] = Field(max_length=MAX_EXTRACTS, description="The pieces the task asked for.")
 
 
 # Limits on text copied word for word from uploads, so the reader can't pass a whole file
@@ -119,13 +133,15 @@ def copied_text_problem(summary: str, extracts: list[Extract], uploads: dict[str
     return None
 
 
-def extracts_schema(sandbox: Path, semester: str) -> type[MaterialExtracts]:
+def extracts_schema(sandbox: Path, semester: str, *, web: bool = False) -> type[MaterialExtracts]:
     """MaterialExtracts, plus the copy check against this sandbox's uploads.
 
     A reply that fails goes back to the reader as an error, and it tries again (ToolStrategy).
+    With `web`, each extract may also carry the URL of a web page (WebMaterialExtracts).
     """
+    base = WebMaterialExtracts if web else MaterialExtracts
 
-    class CheckedExtracts(MaterialExtracts):
+    class CheckedExtracts(base):  # type: ignore[valid-type,misc]
         __doc__ = MaterialExtracts.__doc__
         model_config = ConfigDict(title="MaterialExtracts")
 
@@ -202,7 +218,7 @@ def reader_permissions(semester: str, *, research: bool = False) -> list[Filesys
 
 
 def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | None = None,
-                 no_reader: bool = False) -> SubAgent:
+                 no_reader: bool = False, search: Any = None) -> SubAgent:
     """Create the reader's subagent spec, to pass to `build_main_agent(subagents=[...])`.
 
     Args:
@@ -211,18 +227,25 @@ def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
         model: The reader's own model. It only collects material, so a small model is enough (D25).
         no_reader: The experiment in `agent/no_reader.py`: the reader is kept for deep work, may also read
             its class's research/, and uses that mode's policy table.
+        search: With `no_reader` only: the search backend (`agent.search.SearchFn`) for its `web_search` tool,
+            so it can search the web for deep research (Joseph, 2026-12-07). It still writes nothing.
     """
     permissions = reader_permissions(semester, research=no_reader)
     policy = prompt = None
+    description, tools = READER_DESCRIPTION, []
     if no_reader:
-        from agent.no_reader import NO_READER_POLICY, NO_READER_READER_PROMPT
+        from agent.no_reader import NO_READER_POLICY, NO_READER_READER_DESCRIPTION, NO_READER_READER_PROMPT
 
-        policy, prompt = NO_READER_POLICY, NO_READER_READER_PROMPT
+        policy, prompt, description = NO_READER_POLICY, NO_READER_READER_PROMPT, NO_READER_READER_DESCRIPTION
+        if search is not None:
+            from agent.researcher import make_web_search_tool
+
+            tools = [make_web_search_tool(search)]
     spec: dict[str, Any] = {
         "name": READER_NAME,
-        "description": READER_DESCRIPTION,
+        "description": description,
         "system_prompt": prompt or READER_PROMPT,
-        "tools": [],
+        "tools": tools,
         "permissions": permissions,
         "middleware": [
             # Replaces the default file middleware, which would also offer write_file, edit_file and delete.
@@ -234,7 +257,7 @@ def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
             ToolGate(READER_NAME, semester, policy),
             ReplyWithExtracts(),
         ],
-        "response_format": ToolStrategy(extracts_schema(sandbox, semester)),
+        "response_format": ToolStrategy(extracts_schema(sandbox, semester, web=bool(tools))),
     }
     if model is not None:
         spec["model"] = model
