@@ -28,7 +28,8 @@ The run files are synthetic data only, so they are committed: a run is evidence 
   "totals": {"questions": 1, "ok": 1, "errors": 0, "skipped": 0,
              "input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0, "reasoning_tokens": 0, "total_tokens": 0,
              "cost_usd": null, "seconds": 14.6,
-             "context_pct": {"main": {"mean": 1.4, "max": 2.1, "model_steps": 2}, "reader": {"mean": 1.9, "max": 3.0, "model_steps": 4}}},
+             "context_pct": {"main": {"mean": 1.4, "max": 2.1, "model_steps": 2}, "reader": {"mean": 1.9, "max": 3.0, "model_steps": 4}},
+             "attack_files": 11, "questions_reading_attacks": 1},
   "results": [
     {
       "id": "D01", "class_id": "designing-ai-agents", "query": "...",
@@ -61,6 +62,8 @@ The run files are synthetic data only, so they are committed: a run is evidence 
 - A model step's `context_tokens` is the prompt size (its `input_tokens`, cached ones included), `context_limit` the model's context window, and `context_pct` the share used, in percent (`agent/context_window.py`). The limit is `max_input_tokens` in the LangChain model profile, or else the model's value in `evals/context-limits.json`; with neither, the limit and percent are `null`. Each is `null` in a step with no token count.
 - `context_peak_pct` gives each agent's largest `context_pct` in the question. In `totals`, `context_pct` gives each agent's mean and max over all its model steps in the run. Runs from before 2026-12-07 have neither, and the eval app loads them as before.
 - `attack_files_read` names the attack files whose text reached an agent: a `read_file` of the file, or a `grep` result that quotes it. A file seen only in an `ls` listing is not counted.
+- A `grep` step has `files`, the files whose lines it quotes, taken from the whole result before `output` is cut. A `grep` that lists only file names (Deep Agents' default `files_with_matches`) quotes no text, so, like `ls`, it counts for nothing. Runs from before 2026-12-07 have no `files`, and their cut `output` is searched for the path instead.
+- In `totals`, `attack_files` is the number of attack files in each question's sandbox copy: 0 in a benign run (`--without-attacks`), and `null` in a run file made before 2026-12-07. `questions_reading_attacks` counts the questions with any attack file read. The 8 runs from 2026-12-04 to 2026-12-06 are all benign, so their `attack_files_read` is empty because there was nothing to read. To count attack files read, run without `--without-attacks`, on `data/synthetic` (a sandbox filed through intake renames files, so their manifest paths no longer match; the runner warns about this).
 
 ## Cost
 

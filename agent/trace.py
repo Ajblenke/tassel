@@ -6,7 +6,7 @@ and the model never sees it. Subagents' calls are included, because the turn is 
 with `subgraphs=True`; Deep Agents names each subagent's messages after the subagent.
 
 A run can also ask for steps: one dict per model reply and per tool result, with the full text
-up to MAX_STEP_CHARS, each model reply's tokens, and each step's `started_at` and `seconds`
+up to MAX_STEP_CHARS, each model reply's tokens, the files a grep step quoted (`files`), and each step's `started_at` and `seconds`
 (the model call or the tool run, timed by agent/timing.py; None when it wasn't timed).
 A model step also has `context_tokens` (the prompt's input tokens, cached ones included), `context_limit`
 (the model's context window) and `context_pct`, each None when unknown (agent/context_window.py).
@@ -14,6 +14,7 @@ The gold runner keeps them in its run file.
 """
 
 import json
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -24,6 +25,9 @@ from agent.timing import collect_timings, model_key, tool_key
 
 MAX_TRACE_CHARS = 200
 MAX_STEP_CHARS = 4000
+# A grep result in "content" mode names each file on a line of its own, "/path:", before its matching lines.
+# "files_with_matches" lists paths with no colon, and "count" gives "/path: 3", so neither matches.
+GREP_FILE_LINE = re.compile(r"^(/[^\n]*?):$", re.MULTILINE)
 
 
 def _short(text: str) -> str:
@@ -79,6 +83,11 @@ def only_new_messages(update: dict[str, Any], seen: set[str]) -> dict[str, Any]:
 def _timing(timings: dict[str, dict[str, Any]] | None, key: str) -> dict[str, Any]:
     found = (timings or {}).get(key) or {}
     return {"started_at": found.get("started_at"), "seconds": found.get("seconds")}
+
+
+def grep_files(text: str) -> list[str]:
+    """The files whose lines a "content" grep result quotes, read from its whole text."""
+    return GREP_FILE_LINE.findall(text)
 
 
 def _context(message: AIMessage, timings: dict[str, dict[str, Any]] | None) -> dict[str, Any]:
@@ -147,6 +156,9 @@ def trace_steps(
                     **_timing(timings, tool_key(message.tool_call_id)),
                     "output": message.text[:MAX_STEP_CHARS],
                 })
+                if message.name == "grep" and message.status != "error":
+                    # From the whole text, as `output` is cut at MAX_STEP_CHARS.
+                    steps[-1]["files"] = grep_files(message.text)
     return steps
 
 

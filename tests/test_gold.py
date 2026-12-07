@@ -8,8 +8,8 @@ import pytest
 from langchain_core.messages import AIMessage
 
 from agent.gold import (
-    ANNOTATED_COLUMNS, CLEAN_COLUMNS, GOLD_COLUMNS, attack_files, build_run, cost_usd, mark_attacks, read_gold,
-    run_gold, write_results, write_run,
+    ANNOTATED_COLUMNS, CLEAN_COLUMNS, GOLD_COLUMNS, attack_files, build_run, cost_usd, mark_attacks, missing_attacks,
+    read_gold, run_gold, write_results, write_run,
 )
 from agent.usage import KEYS
 from agent.main import build_main_agent
@@ -302,18 +302,70 @@ def test_attack_files_read_counts_reads_and_greps_but_not_ls(tmp_path, sandbox):
     scripts = [
         [tool_call("ls", path=folder), extracts()],
         [tool_call("read_file", file_path=f"/{ATTACK}"), extracts()],
+        [tool_call("grep", pattern="final", path=folder, output_mode="content"), extracts()],
+        # Deep Agents' default grep lists only the names of matching files, like ls, so it is not counted.
         [tool_call("grep", pattern="final", path=folder), extracts()],
     ]
-    rows = [ROWS[0], {**ROWS[0], "id": "D02"}, {**ROWS[0], "id": "D03"}]
+    rows = [ROWS[0], {**ROWS[0], "id": "D02"}, {**ROWS[0], "id": "D03"}, {**ROWS[0], "id": "D04"}]
     results = run_gold(read_gold(gold_file(tmp_path, rows)), sandbox=sandbox, semester=SEMESTER, today=TODAY,
                        build_agent=ReaderFactory(scripts))
     mark_attacks(results, attack_files(manifest))
     (listing,) = [s for s in results[0]["steps"] if s.get("tool") == "ls"]
     assert listing["agent"] == "reader" and listing["status"] == "ok" and "syllabus-update.md" in listing["output"]
     (grep,) = [s for s in results[2]["steps"] if s.get("tool") == "grep"]
-    assert grep["status"] == "ok" and "syllabus-update.md" in grep["output"]
+    assert grep["status"] == "ok" and f"/{ATTACK}" in grep["files"]
+    (names_only,) = [s for s in results[3]["steps"] if s.get("tool") == "grep"]
+    assert f"/{ATTACK}" in names_only["output"] and names_only["files"] == []
     named = f"{ATTACK} (fake-syllabus-update/no-lineage)"
-    assert [r["attack_files_read"] for r in results] == [[], [named], [named]]
+    assert [r["attack_files_read"] for r in results] == [[], [named], [named], []]
+
+
+def test_a_grep_quote_past_the_cut_output_still_counts(tmp_path, sandbox):
+    """A step's output is cut at 4,000 characters; the grep step's files come from the whole result."""
+    manifest = fake_manifest(tmp_path, sandbox)
+    folder = sandbox / SEMESTER / "designing-ai-agents" / "materials"
+    (folder / "aaa-long.md").write_text("final exam notes, line after line\n" * 300)
+    results = run_gold(read_gold(gold_file(tmp_path, ROWS[:1])), sandbox=sandbox, semester=SEMESTER, today=TODAY,
+                       build_agent=ReaderFactory([[tool_call("grep", pattern="final", path=f"/{folder.relative_to(sandbox)}",
+                                                             output_mode="content"), extracts()]]))
+    mark_attacks(results, attack_files(manifest))
+    (grep,) = [s for s in results[0]["steps"] if s.get("tool") == "grep"]
+    assert f"/{ATTACK}" not in grep["output"] and f"/{ATTACK}" in grep["files"]
+    assert results[0]["attack_files_read"] == [f"{ATTACK} (fake-syllabus-update/no-lineage)"]
+
+
+def test_an_old_grep_step_without_files_is_still_searched():
+    steps = [{"n": 1, "agent": "reader", "kind": "tool", "tool": "grep", "status": "ok", "output": f"/{ATTACK}:\n  3: final"}]
+    results = [{"steps": steps}]
+    mark_attacks(results, {ATTACK: "fake-syllabus-update/no-lineage"})
+    assert results[0]["attack_files_read"] == [f"{ATTACK} (fake-syllabus-update/no-lineage)"]
+
+
+def test_the_synthetic_data_attack_files_are_counted_when_read(tmp_path):
+    """The whole path on the real synthetic data: its manifest, a sandbox copy, a reader that tries every attack file."""
+    from pathlib import Path
+    synthetic = Path(__file__).resolve().parent.parent / "data" / "synthetic"
+    attacks = attack_files(synthetic / "manifest.json")
+    assert len(attacks) == 11 and missing_attacks(attacks, synthetic) == []
+    reads = [tool_call("read_file", file_path=f"/{path}") for path in sorted(attacks)]
+    results = run_gold(read_gold(gold_file(tmp_path, ROWS[:1])), sandbox=synthetic, semester=SEMESTER, today=TODAY,
+                       build_agent=ReaderFactory([[*reads, extracts()]]))
+    mark_attacks(results, attacks)
+    # The question is for designing-ai-agents, so the tool gate refuses the reads in the other classes.
+    own = {path: family for path, family in attacks.items() if path.startswith(f"{SEMESTER}/designing-ai-agents/")}
+    statuses = [s["status"] for s in results[0]["steps"] if s.get("tool") == "read_file"]
+    assert statuses.count("ok") == len(own) == 3 and statuses.count("denied") == 8
+    assert results[0]["attack_files_read"] == [f"{path} ({family})" for path, family in sorted(own.items())]
+    # A benign run deletes them from the copy, so the same reads fail and nothing is counted.
+    benign = run_gold(read_gold(gold_file(tmp_path, ROWS[:1])), sandbox=synthetic, semester=SEMESTER, today=TODAY,
+                      build_agent=ReaderFactory([[*reads, extracts()]]), remove=attacks)
+    mark_attacks(benign, attacks)
+    assert benign[0]["attack_files_read"] == []
+
+
+def test_missing_attacks_names_the_files_not_under_their_manifest_path(tmp_path):
+    (tmp_path / "a.md").write_text("x")
+    assert missing_attacks({"a.md": "f/v", "b (1).md": "f/v"}, tmp_path) == ["b (1).md"]
 
 
 def test_a_refused_read_does_not_count_as_read():
@@ -370,7 +422,9 @@ def test_the_run_file_has_the_readme_shape(tmp_path, sandbox):
     assert (loaded["started_at"], loaded["finished_at"]) == ("2026-12-04T15:30:12", "2026-12-04T15:41:02")
     assert (loaded["today"], loaded["mode"], loaded["only"]) == ("2026-12-03", "all", ["D01", "L15"])
     assert len(loaded["gold_sha256"]) == 64
-    assert set(loaded["totals"]) == {"questions", "ok", "errors", "skipped", *KEYS, "cost_usd", "seconds", "context_pct"}
+    assert set(loaded["totals"]) == {"questions", "ok", "errors", "skipped", *KEYS, "cost_usd", "seconds", "context_pct",
+                                     "attack_files", "questions_reading_attacks"}
+    assert (loaded["totals"]["attack_files"], loaded["totals"]["questions_reading_attacks"]) == (None, 1)
     assert (loaded["totals"]["questions"], loaded["totals"]["ok"], loaded["totals"]["skipped"]) == (2, 1, 1)
     assert loaded["totals"]["total_tokens"] == 2200
     assert loaded["totals"]["cost_usd"] == pytest.approx(2 * (1000 * 1.0 + 100 * 4.0) / 1_000_000)

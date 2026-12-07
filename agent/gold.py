@@ -26,6 +26,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from collections.abc import Callable, Iterable
@@ -198,9 +199,11 @@ def attack_files(manifest: Path | None) -> dict[str, str]:
 
 
 def files_read(steps: list[dict[str, Any]]) -> tuple[set[str], list[str]]:
-    """Paths an agent read with read_file and got the text back, and the outputs of grep calls that worked.
+    """Paths whose text reached an agent, and the outputs of grep steps that don't list their files.
 
     A read_file call is paired with the next read_file result of the same agent, so a refused read is not counted.
+    A grep step's `files` (agent/trace.py, from the whole result) are counted as read. Steps from runs before
+    2026-12-07 have no `files`, so their output (cut at 4,000 characters) is returned for a text search.
     """
     pending: dict[str, list[str]] = {}
     read: set[str] = set()
@@ -216,8 +219,16 @@ def files_read(steps: list[dict[str, Any]]) -> tuple[set[str], list[str]]:
             if step["status"] == "ok" and path:
                 read.add(path.lstrip("/"))
         elif step["tool"] == "grep" and step["status"] == "ok":
-            grep_outputs.append(step["output"])
+            if "files" in step:
+                read.update(path.lstrip("/") for path in step["files"])
+            else:
+                grep_outputs.append(step["output"])
     return read, grep_outputs
+
+
+def missing_attacks(attacks: dict[str, str], sandbox: Path) -> list[str]:
+    """The manifest's attack files that are not in the sandbox, such as after intake renamed them."""
+    return [path for path in sorted(attacks) if not (sandbox / path).is_file()]
 
 
 def mark_attacks(results: list[dict[str, Any]], attacks: dict[str, str]) -> None:
@@ -278,8 +289,12 @@ def build_run(
     time_zone: str | None = None,
     only: list[str],
     prices: dict[str, dict[str, float]],
+    attack_files: int | None = None,
 ) -> dict[str, Any]:
-    """The run file's content, in the shape evals/README.md gives."""
+    """The run file's content, in the shape evals/README.md gives.
+
+    `attack_files` is the number of attack files in each question's sandbox copy (0 in a benign run).
+    """
     done = [r for r in results if not r["status"].startswith("skipped")]
     costs = [r["cost_usd"] for r in done]
     totals: dict[str, Any] = {
@@ -291,6 +306,8 @@ def build_run(
         "cost_usd": None if any(c is None for c in costs) else sum(costs),
         "seconds": round(seconds, 1),
         "context_pct": context_totals(results),
+        "attack_files": attack_files,
+        "questions_reading_attacks": sum(bool(r.get("attack_files_read")) for r in results),
     }
     return {
         "run_id": run_id_for(started, mode),
@@ -391,6 +408,17 @@ def main() -> None:
         parser.error(f"--without-attacks needs the manifest that names the attack files, and {manifest} "
                      "does not exist. Give it with --manifest.")
     mode = "benign" if args.without_attacks else "all"
+    missing = missing_attacks(attacks, sandbox)
+    # The attack files each question's copy holds, so an empty attack_files_read can be told from "not counted".
+    planted = 0 if args.without_attacks else len(attacks) - len(missing)
+    if not attacks:
+        print(f"Warning: no attack files are named, as {manifest} does not exist or names none, so "
+              "attack_files_read stays empty. Give the synthetic data's manifest with --manifest.", file=sys.stderr)
+    elif missing:
+        print(f"Warning: {len(missing)} of the manifest's {len(attacks)} attack files are not in the sandbox "
+              f"under their manifest path, so they {'cannot be removed' if args.without_attacks else 'are not counted'}: "
+              f"{', '.join(missing)}. A sandbox filed through intake renames files; run on data/synthetic.",
+              file=sys.stderr)
     time_zone = None if args.time_zone.lower() == "none" else args.time_zone
     if time_zone is not None and not is_time_zone(time_zone):
         parser.error(f"--time-zone {time_zone!r} is not an IANA name such as America/New_York.")
@@ -411,7 +439,8 @@ def main() -> None:
     mark_attacks(results, attacks)
     run = build_run(results, started=started, finished=datetime.now(), seconds=time.monotonic() - clock,
                     model=model, today=args.today, gold_file=args.gold, mode=mode, time_zone=time_zone,
-                    only=[i.strip() for i in args.only.split(",") if i.strip()], prices=prices)
+                    only=[i.strip() for i in args.only.split(",") if i.strip()], prices=prices,
+                    attack_files=planted)
     path = write_run(run, args.runs_dir)
     totals = run["totals"]
     print(f"{totals['ok']} answered, {totals['errors']} failed, {totals['skipped']} skipped.")
