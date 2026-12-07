@@ -127,7 +127,7 @@ function mergeReading(r) {
     log(`${r.file}: a transcript with ${r.classes.length} classes in progress.`);
   } else if (r.kind === "syllabus") {
     const c = r.classes[0];
-    let entry = found.find(f => f.course === c.course);
+    let entry = c.course ? found.find(f => f.course === c.course) : null;  // with no code found, each file is its own entry
     if (!entry) { entry = {...c, class_id: c.existing || "", existing: c.existing, syllabi: [], pick: 0}; found.push(entry); }
     if (!entry.instructor) entry.instructor = c.instructor;
     if (r.stop) { log(`${r.file}: a check stopped this file, so it can't be added.`, "bad"); return; }

@@ -80,8 +80,55 @@ def test_every_synthetic_syllabus_is_read_as_a_syllabus():
         assert reading.classes[0].course and reading.classes[0].title, path
 
 
-def test_a_file_with_no_course_heading_is_unknown():
-    assert read_file("# Notes from Tuesday\n\nSome text.", SEMESTER).kind == "unknown"
+def test_a_file_with_nothing_found_comes_back_with_blank_fields_to_fill_in():
+    reading = read_file("# Notes from Tuesday\n\nSome text.", SEMESTER)
+    assert reading.kind == "syllabus" and (reading.classes[0].course, reading.classes[0].title) == ("", "")
+    assert "type them in" in reading.note
+
+
+PDF_SYLLABUS = """<!-- page 1 -->
+Halvern College
+DATA 302: Machine Learning (Section 01)
+Fall 2026 Syllabus
+Professor: Mina Okafor
+Office hours: Tue 2-4 pm
+
+Schedule
+Week 3  Homework 1 due Sep 18
+Week 8  Midterm exam Thu, Oct 22
+Week 14 Final project report due December 8th
+Week 5  Reading: chapter 2
+"""
+
+
+def test_a_pdf_syllabus_gives_its_code_title_instructor_and_dated_lines():
+    reading = read_file(PDF_SYLLABUS, SEMESTER, "DATA302_Syllabus_F26(1).pdf")
+    info = reading.classes[0]
+    assert (reading.kind, info.course, info.title, info.instructor) == ("syllabus", "DATA 302", "Machine Learning", "Mina Okafor")
+    assert [(a.title, a.due_date) for a in info.assignments] == [
+        ("Homework 1 due", "2026-09-18"), ("Midterm exam", "2026-10-22"), ("Final project report due", "2026-12-08")]
+
+
+def test_a_code_alone_on_its_line_takes_the_next_line_as_title_and_the_file_name_gives_a_missing_code():
+    info = read_file("DATA 210\nIntroduction to Data Science\nFall 2026", SEMESTER).classes[0]
+    assert (info.course, info.title) == ("DATA 210", "Introduction to Data Science")
+    reading = read_file("Course syllabus\nCourse title: Data Wrangling\nWelcome!", SEMESTER, "Data_210_Syllabus_Fall_2026.pdf")
+    assert (reading.classes[0].course, reading.classes[0].title) == ("DATA 210", "Data Wrangling")
+
+
+def test_a_pdf_transcript_gives_the_classes_of_its_last_term():
+    text = """Unofficial Transcript
+Student Name: Avery Quinn
+Spring 2026
+DATA 201 Statistics A 3.00 12.00
+Fall 2026
+DATA 302 Machine Learning IP 3.00
+DATA 210 Introduction to Data Science IP 3.00
+Cumulative GPA 3.80
+"""
+    reading = read_file(text, SEMESTER)
+    assert (reading.kind, reading.student_name, reading.semester) == ("transcript", "Avery Quinn", SEMESTER)
+    assert [(c.course, c.title) for c in reading.classes] == [("DATA 302", "Machine Learning"), ("DATA 210", "Introduction to Data Science")]
 
 
 def test_upload_text_is_cut_to_one_plain_line():

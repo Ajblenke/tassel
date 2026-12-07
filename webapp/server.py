@@ -358,7 +358,7 @@ class App:
 
     def setup_read(self, name: str, data: bytes) -> dict:
         doc, findings = self.read_upload(name, data)
-        reading = read_file(doc.text, self.semester)
+        reading = read_file(doc.text, self.semester, doc.name)
         known = {c["course"]: c["class_id"] for c in self.courses.classes()}
         out = {**reading.to_json(), "file": doc.name, "findings": findings_json(findings),
                "stop": any(f.level == "stop" for f in findings)}

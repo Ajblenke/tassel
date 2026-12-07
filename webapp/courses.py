@@ -23,6 +23,14 @@ from agent.context import CLASS_ID, Context
 COURSE_CODE = re.compile(r"\b([A-Z]{2,5}) ?(\d{3}[A-Z]?)\b")
 ISO_DATE = re.compile(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b")
 SHORT_DATE = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+MONTH_DATE = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b", re.I)
+# A course code in a file name, where case and separators vary: "Data_210_Syllabus.pdf", "DATA302_F26.pdf".
+FILE_CODE = re.compile(r"(?<![A-Za-z])([A-Za-z]{2,5})[ _-]?(\d{3}[A-Za-z]?)(?!\d)")
+# Words on a syllabus's title line that are not part of the course title.
+NOT_TITLE = re.compile(r"\((?:section|sec\.?)[^)]*\)|\b(?:section|sec\.?)\s*[\w-]+|\b(?:fall|spring|summer|winter)\s+(?:term\s+)?\d{4}\b"
+                       r"|\bcourse\s+syllabus\b|\bsyllabus\b|\b[FS]\d{2}\b", re.I)
+TASK_WORDS = re.compile(r"\b(due|exam|midterm|final|quiz|project|homework|hw\d*|assignment|paper|essay|report|presentation|problem set|lab)\b", re.I)
 DUE_HEADERS = {"due", "date", "deadline", "due date"}
 MAX_FIELD = 100
 APP_MARK = "<!-- Written by the course assistant web app. -->"
@@ -154,6 +162,11 @@ def parse_due(text: str, semester: str) -> str | None:
         except ValueError:
             return None
     year = semester_year(semester)
+    if year and (found := MONTH_DATE.search(text)):
+        try:
+            return dt.date(year, MONTHS.index(found.group(1).lower()[:3]) + 1, int(found.group(2))).isoformat()
+        except ValueError:
+            return None
     if year and (found := SHORT_DATE.search(text)):
         month, day = map(int, found.groups())
         try:
@@ -184,7 +197,31 @@ def read_assignments(text: str, semester: str) -> list[Assignment]:
             if not title or not due:
                 continue
             out.append(Assignment(title, due, parse_due(due, semester)))
-    return out[:60]
+    return out[:60] or _dated_lines(text, semester)
+
+
+def _dated_lines(text: str, semester: str) -> list[Assignment]:
+    """For a syllabus with no tables, such as text from a PDF: lines that name graded work and give a date.
+
+    The student unticks any that are wrong before the classes are made.
+    """
+    out, seen = [], set()
+    for line in text.replace("\r", "").split("\n"):
+        line = re.sub(r"\s+", " ", line).strip(" |•-*")
+        if len(line) > 160 or not TASK_WORDS.search(line):
+            continue
+        found = ISO_DATE.search(line) or MONTH_DATE.search(line) or SHORT_DATE.search(line)
+        if not found or not (due := parse_due(found.group(0), semester)):
+            continue
+        title = clean(re.sub(r"\s+", " ", (line[:found.start()] + " " + line[found.end():])).strip(" :,-–—()"), 80)
+        title = re.sub(r"^(?:week\s*)?\d{1,2}\b\.?\s+", "", title, flags=re.I)  # a schedule's week number
+        weekday = r"(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*\.?,?"
+        title = re.sub(rf"^{weekday}\s+|\s+{weekday}$", "", title, flags=re.I).strip(" :,-–—")
+        if len(title) < 3 or (title.lower(), due) in seen:
+            continue
+        seen.add((title.lower(), due))
+        out.append(Assignment(title, clean(found.group(0), 60), due))
+    return out[:40]
 
 
 def _instructor(text: str) -> str:
@@ -192,13 +229,57 @@ def _instructor(text: str) -> str:
         for row in rows:
             if len(row) >= 2 and row[0].strip().lower() == "instructor":
                 return clean(row[1], 60)
-    if found := re.search(r"^\s*Instructor\s*:\s*([^,\n]+)", text, re.MULTILINE | re.IGNORECASE):
+    if found := re.search(r"^\s*(?:Instructors?|Professor|Lecturer|Taught by)\s*[:\-–]\s*([^,\n|]+)", text, re.MULTILINE | re.IGNORECASE):
+        # A PDF line often goes on with the email or office: stop at a wide gap or the next label.
+        name = re.split(r"\s{2,}|\xa0|\b(?:e-?mail|office|phone|tel)\b", found.group(1), maxsplit=1, flags=re.I)[0]
+        return clean(name.strip(" :;-–"), 60)
+    if found := re.search(r"\b((?:Prof\.|Professor|Dr\.)\s+[A-Z][\w.'-]+(?:\s+[A-Z][\w.'-]+){0,2})", text[:3000]):
         return clean(found.group(1), 60)
     return ""
 
 
-def read_syllabus(text: str, semester: str) -> ClassInfo | None:
-    """The course code and title from the first heading, the instructor, and the due-date tables."""
+def _title_from(text: str) -> str:
+    return clean(re.sub("[\"“”]", "", NOT_TITLE.sub("", text)).strip(" :,-–—|·•()"), 80)
+
+
+def find_course(text: str, file_name: str = "") -> tuple[str, str]:
+    """The course code and title from a syllabus with no Markdown heading, such as text from a PDF.
+
+    The code is the first one in the opening lines, else the one in the file name. The title is the rest
+    of the code's line, or the next line when the code stands alone, or a "Course title:" line.
+    Either may come back empty; the student fills it in before the class is made.
+    """
+    lines = [re.sub(r"\s+", " ", l).strip().lstrip("#").strip() for l in text.replace("\r", "").split("\n")[:80]]
+    lines = [l for l in lines if l and not l.startswith("<!--")]
+    code, title = "", ""
+    for i, line in enumerate(lines):
+        if not (found := COURSE_CODE.search(line)):
+            continue
+        code, title = f"{found.group(1)} {found.group(2)}", _title_from(line[found.end():])
+        if len(title) < 4 and i + 1 < len(lines) and not COURSE_CODE.search(lines[i + 1]):
+            title = _title_from(lines[i + 1])
+        break
+    if not code and (found := FILE_CODE.search(Path(file_name).stem)):
+        code = f"{found.group(1).upper()} {found.group(2).upper()}"
+    if len(title) < 4 and (label := re.search(r"^\s*(?:course\s+)?(?:title|name)\s*[:\-–]\s*(.+)$", text[:4000], re.I | re.M)):
+        title = _title_from(label.group(1))
+    return code, title if len(title) >= 4 else ""
+
+
+def read_syllabus(text: str, semester: str, file_name: str = "") -> ClassInfo | None:
+    """The course code and title from the first heading, the instructor, and the due-date tables.
+
+    With no such heading (text from a PDF, say), the code and title come from find_course.
+    """
+    if info := _syllabus_heading(text, semester):
+        return info
+    code, title = find_course(text, file_name)
+    if not code and not title:
+        return None
+    return ClassInfo(slug(title), code, title, _instructor(text), read_assignments(text, semester))
+
+
+def _syllabus_heading(text: str, semester: str) -> ClassInfo | None:
     for line in text.replace("\r", "").split("\n")[:40]:
         if not line.startswith("# "):
             continue
@@ -242,22 +323,55 @@ def read_transcript(text: str) -> Reading | None:
             instructor = clean(row[col["instructor"]], 60) if "instructor" in col else ""
             classes.append(ClassInfo(slug(title), f"{code.group(1)} {code.group(2)}", title, instructor))
         return Reading("transcript", classes, name, semester_slug(term))
-    return None
+    if not re.search(r"\b(gpa|credits?|credit hours|units|cumulative)\b", text, re.I):
+        return None  # a syllabus that mentions transcripts, say
+    return _transcript_lines(text, name)
 
 
-def read_file(text: str, semester: str) -> Reading:
+def _transcript_lines(text: str, name: str) -> Reading:
+    """A transcript with no tables, such as text from a PDF: the course lines under the last term heading.
+
+    The last term listed is taken as the one in progress. Grades, credits and points at the end of a line are dropped.
+    """
+    if not name and (found := re.search(r"^\s*(?:Student\s+)?Name\s*[:\-–]\s*([^\n|]+)", text, re.I | re.M)):
+        name = clean(found.group(1), 60)
+    term_re = re.compile(r"\b(fall|spring|summer|winter)\s+(?:term\s+|semester\s+)?(\d{4})\b", re.I)
+    lines = [re.sub(r"\s+", " ", l).strip() for l in text.replace("\r", "").split("\n")]
+    starts = [i for i, l in enumerate(lines) if term_re.search(l) and not COURSE_CODE.search(l)]
+    if not starts:
+        return Reading("transcript", [], name, note="This looks like a transcript, but no term was found. Add each class's syllabus instead.")
+    at = starts[-1]
+    term = term_re.search(lines[at])
+    classes = []
+    for line in lines[at + 1:]:
+        if term_re.search(line) and not COURSE_CODE.search(line):
+            break
+        if not (code := COURSE_CODE.search(line)):
+            continue
+        rest = re.sub(r"(\s+(?:[A-F][+-]?|IP|In Progress|P|NP|W|\d+(?:\.\d+)?))+\s*$", "", line[code.end():], flags=re.I)
+        title = clean(rest.strip(" :,-–—|"), 80)
+        if title and slug(title):
+            classes.append(ClassInfo(slug(title), f"{code.group(1)} {code.group(2)}", title))
+    note = "" if classes else "This looks like a transcript, but no classes were found under its last term. Add each class's syllabus instead."
+    return Reading("transcript", classes[:12], name, semester_slug(f"{term.group(1)} {term.group(2)}"), note=note)
+
+
+def read_file(text: str, semester: str, file_name: str = "") -> Reading:
     """Decide what an uploaded file is and read what code can find in it."""
     if transcript := read_transcript(text):
         if transcript.semester and transcript.semester != semester:
             transcript.note = (f"The transcript's term in progress is {semester_label(transcript.semester)},"
                                f" but this app is set up for {semester_label(semester)}.")
         return transcript
-    if info := read_syllabus(text, semester):
-        found = len(info.assignments)
-        note = f"Found {found} dated item(s) in its tables." if found else (
-            "Found no table of due dates. You can still ask the chat what is due.")
-        return Reading("syllabus", [info], note=note)
-    return Reading("unknown", note="No course code and title in the first heading, and not a transcript.")
+    info = read_syllabus(text, semester, file_name)
+    missing = [] if info else ["course code", "title"]
+    info = info or ClassInfo("", "", "", _instructor(text), read_assignments(text, semester))
+    missing += [w for w, v in (("course code", info.course), ("title", info.title)) if not v and w not in missing]
+    found = len(info.assignments)
+    note = f"Found {found} dated item(s)." if found else "Found no due dates. You can still ask the chat what is due."
+    if missing:
+        note += f" Couldn't find the {' or '.join(missing)}: type {'them' if len(missing) > 1 else 'it'} in below, or remove this file."
+    return Reading("syllabus", [info], note=note)
 
 
 class Courses:
