@@ -272,6 +272,8 @@ button.file-chip:hover { border-color: var(--c); }
 .panel-head { display: flex; justify-content: space-between; align-items: baseline; }
 .empty { color: var(--muted); font-size: .85rem; background: #f4f3f0; text-align: center; padding: .9rem; border-radius: var(--radius); }
 .note.spaced { margin-top: 1rem; }
+.pf-restart { display: grid; gap: .3rem; justify-items: start; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line, #e3e5ea); }
+.pf-restart small { font-size: .75rem; color: var(--muted); }
 
 /* assignments, laid out as a to-do list */
 .group { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: .9rem 0 .3rem; font-weight: 700; }
@@ -310,7 +312,7 @@ button.file-chip:hover { border-color: var(--c); }
     linear-gradient(var(--line-c) 0 0) 32% 68% / 34% 2px no-repeat, color-mix(in srgb, var(--c) 14%, #fff);
 }
 .file .name { font-weight: 600; font-size: .86rem; overflow-wrap: anywhere; line-height: 1.3; }
-.file .meta { display: flex; gap: .4rem; align-items: center; margin-top: .15rem; font-size: .74rem; color: var(--muted); }
+.file .meta { display: flex; gap: .4rem; align-items: center; margin-top: .15rem; font-size: .74rem; color: #9a9fa7; }
 .badge { display: inline-block; font-size: .68rem; font-weight: 700; border-radius: 999px; padding: .02rem .5rem; letter-spacing: .02em; }
 .badge.professor { background: #dcf3e3; color: #166534; }
 .badge.course { background: #dfeefa; color: #0b4f80; }

@@ -508,11 +508,45 @@ class App:
                         skipped.append(f"{folder.name}/{path.name}: {error}")
         return {"added": added, "skipped": skipped, "state": self.state()}
 
-    def tick_sample_past_work(self) -> None:
+    def restart_sample(self) -> dict:
+        """Put the sample classes back as they were first loaded: no chat, no made pages or research notes,
+        the syllabus's assignments with the sample's ticks, and no blocked calls.
+        Files the student uploaded stay, and so do classes that are not in the sample."""
+        source = self.sample / self.semester
+        if not source.is_dir():
+            raise ApiError(HTTPStatus.NOT_FOUND, f"No sample data for {self.semester}.")
+        ids = [c for c in self.class_ids() if (source / c / "AGENTS.md").is_file()]
+        if not ids:
+            raise ApiError(HTTPStatus.CONFLICT, "The sample is not loaded, so there is nothing to start over.")
+        if not self.turn_lock.acquire(blocking=False):
+            raise ApiError(HTTPStatus.CONFLICT, "An answer is still being written. Wait for it to finish.")
+        try:
+            with self.files_lock:
+                for class_id in ids:
+                    _, config = self.thread(class_id)
+                    self.checkpointer.delete_thread(config["configurable"]["thread_id"])
+                    target = class_folder(self.sandbox, self.semester, class_id)
+                    for sub in ("artifacts", "research"):
+                        if (target / sub).is_dir():
+                            shutil.rmtree(target / sub)
+                    (target / "artifacts").mkdir()
+                    info = read_syllabus((source / class_id / "materials" / "syllabus.md").read_text(encoding="utf-8"),
+                                         self.semester)
+                    self.courses.set_assignments(class_id, info.assignments if info else [], keep_done=False)
+                self.tick_sample_past_work(ids)
+                write_class_files(self.sandbox, self.courses)
+                self.blocked = [b for b in self.blocked if b["class_id"] not in ids]
+        finally:
+            self.turn_lock.release()
+        return {"classes": ids, "state": self.state()}
+
+    def tick_sample_past_work(self, class_ids: list[str] | None = None) -> None:
         """The made-up student of the sample handed in what was due more than two weeks ago, so the rings show progress
         and "what's left" has an answer worth reading. Recent and coming work stays open."""
         today = self.today or date.today()
         for item in self.courses.assignments():
+            if class_ids is not None and item["class_id"] not in class_ids:
+                continue
             if item["due_date"] and (today - date.fromisoformat(item["due_date"])).days > SAMPLE_DONE_AFTER_DAYS:
                 self.courses.set_done(item["id"], True)
 
@@ -922,6 +956,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(app.setup_create(self.read_json()))
         elif parts == ["api", "sample"]:
             self.send_json(app.load_sample())
+        elif parts == ["api", "sample", "restart"]:
+            self.send_json(app.restart_sample())
         elif len(parts) == 3 and parts[:2] == ["api", "assignments"] and not parts[2].isdecimal():
             self.send_json(app.add_assignment(app.check_class(parts[2]), self.read_json()))
         elif len(parts) == 4 and parts[:2] == ["api", "assignments"] and parts[2].isdecimal() and parts[3] == "delete":

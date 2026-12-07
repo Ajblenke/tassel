@@ -465,6 +465,33 @@ def test_the_sample_semester_files_every_synthetic_file_through_intake(served):
     assert not (app.sandbox / "manifest.json").exists()
 
 
+def test_starting_the_sample_over_clears_what_the_grader_did_and_keeps_uploads(served):
+    app, client, _ = served
+    assert client.json("POST", "/api/sample/restart")[0] == 409  # nothing to start over yet
+    client.json("POST", "/api/sample")
+    first = client.json("GET", "/api/assignments")[1]
+    client.call("POST", "/api/chat/designing-ai-agents", {"text": "When is the final project due?"})
+    assert client.json("GET", "/api/chat/designing-ai-agents")[1]
+    assert app.blocked  # the scripted write to progress.json was refused
+    folder = app.sandbox / SEMESTER / "designing-ai-agents"
+    (folder / "artifacts" / "notes.html").write_text("<p>made</p>")
+    (folder / "research").mkdir(exist_ok=True)
+    (folder / "research" / "notes.md").write_text("notes")
+    open_item = next(a for a in first if not a["done"])
+    assert client.json("PUT", f"/api/assignments/{open_item['id']}", {"done": True})[0] == 200
+    files = client.json("GET", "/api/files")[1]
+
+    status, data = client.json("POST", "/api/sample/restart")
+    assert status == 200 and "designing-ai-agents" in data["classes"]
+    assert client.json("GET", "/api/chat/designing-ai-agents")[1] == []
+    assert not app.blocked
+    assert list((folder / "artifacts").iterdir()) == [] and not (folder / "research").exists()
+    again = client.json("GET", "/api/assignments")[1]
+    rows = lambda items: sorted((a["class_id"], a["title"], a["due_date"] or "", a["done"]) for a in items)
+    assert rows(again) == rows(first)
+    assert client.json("GET", "/api/files")[1] == files
+
+
 def test_the_api_key_from_the_setup_page_is_kept_for_the_student_only(served, monkeypatch):
     app, client, _ = served
     monkeypatch.setenv("OPENAI_API_KEY", "x")  # so the test puts the environment back as it was

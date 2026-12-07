@@ -494,12 +494,12 @@ class Courses:
                  dt.datetime.now().isoformat(timespec="seconds")),
             )
 
-    def set_assignments(self, class_id: str, items: list[Assignment]) -> None:
-        """Replace a class's assignments; a title marked done before stays done."""
+    def set_assignments(self, class_id: str, items: list[Assignment], *, keep_done: bool = True) -> None:
+        """Replace a class's assignments; a title marked done before stays done, unless keep_done is False."""
         with closing(self._connect()) as con:
             con.execute("BEGIN IMMEDIATE")
             try:
-                done = {r["title"] for r in con.execute(
+                done = set() if not keep_done else {r["title"] for r in con.execute(
                     "SELECT title FROM assignments WHERE student_id=? AND semester=? AND class_id=? AND done=1",
                     (*self.key, class_id))}
                 con.execute("DELETE FROM assignments WHERE student_id=? AND semester=? AND class_id=?", (*self.key, class_id))

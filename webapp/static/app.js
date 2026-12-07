@@ -1130,7 +1130,9 @@ $("open-profile").addEventListener("click", async () => {
       <div class="pf-zone"><label>School's time zone ${zoneSelect("pf-zone-input", p.time_zone || browserZone())}</label>
         <small>The assistant uses it for deadlines whose files give no time zone. A change is saved at once.</small></div>
       <div class="tiles"><div><small>Cost today</small><b>${esc(cost)}</b></div><div><small>Model</small><b>${esc(p.model.replace(/^\w+:/, ""))}</b></div></div>
-      <p class="note spaced">Your own API key pays for the chat. Uploads, checkboxes and the class grid cost nothing.</p>`;
+      <p class="note spaced">Your own API key pays for the chat. Uploads, checkboxes and the class grid cost nothing.</p>
+      ${state.sample ? `<div class="pf-restart"><button type="button" class="ghost" id="pf-restart">Start the sample over</button>
+        <small>Clears the synthetic classes' chats, made pages, research notes, ticks and blocked calls. Files you uploaded stay.</small></div>` : ""}`;
     $("dlg-profile").className = themeOf(current);
     const meter = $("pf-body").querySelector(".meter i"); if (meter) meter.style.width = "0";
     $("dlg-profile").showModal();
@@ -1138,6 +1140,18 @@ $("open-profile").addEventListener("click", async () => {
   } catch (e) { toast(e.message); }
 });
 $("pf-close").addEventListener("click", () => $("dlg-profile").close());
+$("pf-body").addEventListener("click", async e => {
+  const btn = e.target.closest("#pf-restart"); if (!btn) return;
+  if (!confirm("Start the sample over? The synthetic classes lose their chats, made pages, research notes and ticks. Files you uploaded stay.")) return;
+  btn.disabled = true; btn.textContent = "Starting over…";
+  try {
+    await api("/api/sample/restart", {method: "POST"});
+    localStorage.removeItem(TRIED_KEY);
+    $("dlg-profile").close();
+    current = null; await route();
+    toast("The sample is back as it was first loaded.");
+  } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = "Start the sample over"; }
+});
 $("pf-body").addEventListener("change", async e => {
   if (e.target.id !== "pf-zone-input") return;
   if (await saveZone(e.target.value)) toast(`Time zone saved: ${e.target.selectedOptions[0].textContent}.`);
