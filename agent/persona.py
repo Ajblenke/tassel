@@ -120,7 +120,8 @@ def folder_line(semester: str, class_id: str, has_progress: bool = False) -> str
     if has_progress:
         line += (f" The student's assignment checklist is {folder}/progress.json: the dated items from the syllabus,"
                  " and which ones the student marked done. Read it when the student asks what is due or what is left."
-                 " Only the app changes it; if the student says they finished something, tell them to tick it in the app.")
+                 " Never write it. If the student says they finished something and you have no mark_done tool,"
+                 " tell them to tick it in the app.")
     return line
 
 

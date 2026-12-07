@@ -59,6 +59,9 @@ CASES = [
     ("main", "ls", {}, "allow"),
     ("main", "task", {"description": "x", "subagent_type": "reader"}, "allow"),
     ("main", "web_search", {"query": "x"}, "deny"),
+    ("main", "mark_done", {"assignment": "HW5"}, "allow"),
+    ("main", "mark_not_done", {"assignment": "HW5"}, "allow"),
+    ("reader", "mark_done", {"assignment": "HW5"}, "deny"),
     # Researcher.
     ("researcher", "web_search", {"query": "x"}, "allow"),
     ("researcher", "write_file", {"file_path": f"{C}/research/notes.md"}, "allow"),

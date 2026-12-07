@@ -20,6 +20,7 @@ from deepagents import (
 from deepagents._models import get_model_provider, resolve_model
 from deepagents.backends import CompositeBackend, FilesystemBackend, StateBackend
 from langchain_core.language_models import BaseChatModel
+from langchain_core.tools import BaseTool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Checkpointer
 
@@ -27,7 +28,7 @@ from agent.context import Context, check_semester
 from agent.folders import NO_MATERIALS, RUNTIME_MOUNT, RUNTIME_PRIVATE, SKILLS_MOUNT, SKILLS_READ_ONLY
 from agent.gate import ToolGate
 from agent.persona import PersonaFiles, PersonaMiddleware
-from agent.prompts import BASE_RULES
+from agent.prompts import BASE_RULES, PROGRESS_RULES
 from agent.sources import SourcesMiddleware
 from agent.timing import StepTimer
 
@@ -103,6 +104,7 @@ def build_main_agent(
     semester: str,
     *,
     subagents: Sequence[SubAgent] = (),
+    tools: Sequence[BaseTool] = (),
     checkpointer: Checkpointer | None = None,
 ) -> Any:
     """Create the main agent.
@@ -112,14 +114,17 @@ def build_main_agent(
         sandbox: The folder the agent works in. Its file tools can't reach outside it.
         semester: The semester folder inside the sandbox, such as "fall-2026".
         subagents: Subagent specs (the researcher and artist come in later branches).
+        tools: The main agent's own tools, such as `mark_done` (`agent.progress`). Subagents never get them.
+            With `mark_done`, the prompt also gets `PROGRESS_RULES`.
         checkpointer: Where threads are saved. In memory by default (tests);
             the app passes `agent.storage.open_checkpointer` so chats survive a restart (D43).
     """
     return create_deep_agent(
         model=_without_general_purpose_subagent(model),
-        system_prompt=BASE_RULES,
+        system_prompt=BASE_RULES + ("\n\n" + PROGRESS_RULES if any(t.name == "mark_done" for t in tools) else ""),
         middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)),
                     SourcesMiddleware(sandbox, semester), ToolGate("main", semester)],
+        tools=list(tools) or None,
         subagents=[_timed(spec) for spec in subagents] or None,
         backend=build_backend(sandbox),
         # A second layer under the tool gate: Deep Agents' static path rules, which also filter

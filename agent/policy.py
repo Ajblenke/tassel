@@ -78,6 +78,8 @@ POLICY: tuple[Rule, ...] = (
     # The main agent: the rest of the sandbox, and its subagents (D38).
     Rule("main", READ + WRITE, "allow", ("/**",), "the main agent works in the sandbox"),
     Rule("main", ("task",), "allow", (), "the main agent hands tasks to its subagents"),
+    # Checking off an assignment the student says is done: the app's table, never a raw write to progress.json.
+    Rule("main", ("mark_done", "mark_not_done"), "allow", (), "the main agent checks off what the student says is done"),
     # The researcher: web search and its class's research/ (D22, D24).
     Rule("researcher", ("web_search",), "allow", (), "the researcher searches the web"),
     Rule("researcher", READ + WRITE, "allow", (f"{CLASS}/research/**",), "the researcher keeps notes in research/"),
