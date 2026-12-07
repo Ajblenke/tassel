@@ -547,3 +547,7 @@ dialog label { display: block; margin: .25rem 0; }
 .tk-fields label:focus-within { outline: 0; }  /* the input shows the focus, not the whole label */
 .tk-fields input:focus { outline: 2px solid var(--c); outline-offset: 1px; border-color: transparent; }
 .tk-fields small { font-size: .75rem; }
+@media (max-width: 600px) {
+  .chat-head { flex-direction: column; gap: .6rem; }
+  .chat-head > .head-btns { justify-content: flex-start; }
+}
