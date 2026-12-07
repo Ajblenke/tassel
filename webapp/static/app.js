@@ -595,11 +595,13 @@ function plainReason(text) {
   const t = String(text || "").replace(/^Error:\s*/i, "").replace(/^permission denied:\s*/i, "").replace(/\s*\((?:D\d+(?:,\s*)?)+\)/g, "").trim();
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
-// A timed trace line ends with the step's seconds, such as " [1.23 s]" (agent/trace.py).
+// A timed trace line ends with the step's seconds, such as " [1.23 s]", and a model call's line
+// also with how full the context window was, such as " [1.23 s, ctx 14%]" (agent/trace.py).
 function describe(line) {
-  const t = line.match(/^([\s\S]*) \[(\d+\.\d+) s\]$/);
+  const t = line.match(/^([\s\S]*) \[(\d+\.\d+) s(?:, (ctx [\d.]+%))?\]$/);
   const step = describeStep(t ? t[1] : line);
   if (t) step.seconds = Number(t[2]);
+  if (t && t[3]) step.ctx = t[3];
   return step;
 }
 function describeStep(line) {
@@ -662,7 +664,7 @@ async function send(text) {
         if (ev.type === "trace") {
           const step = describe(ev.line);
           const li = document.createElement("li"); li.className = step.kind; li.title = ev.line;
-          li.innerHTML = `${step.kind === "result" ? "" : tagHtml(step.agent)}<span>${esc(step.text)}${step.seconds !== undefined ? ` · ${step.seconds.toFixed(1)} s` : ""}</span>`;
+          li.innerHTML = `${step.kind === "result" ? "" : tagHtml(step.agent)}<span>${esc(step.text)}${step.seconds !== undefined ? ` · ${step.seconds.toFixed(1)} s` : ""}${step.ctx ? ` · ${esc(step.ctx)}` : ""}</span>`;
           steps.append(li);
           if (step.kind === "call") lastCall[`${step.agent} ${step.tool}`] = step.text;
           if (step.kind === "denied" && step.tool) {
