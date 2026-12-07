@@ -551,3 +551,4 @@ dialog label { display: block; margin: .25rem 0; }
   .chat-head { flex-direction: column; gap: .6rem; }
   .chat-head > .head-btns { justify-content: flex-start; }
 }
+#up-body .hint { display: block; margin: .1rem 0 .2rem 1.5rem; color: var(--muted); font-size: .78rem; line-height: 1.35; }
