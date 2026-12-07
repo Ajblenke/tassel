@@ -237,6 +237,8 @@ button.file-chip:hover { border-color: var(--c); }
 .run summary::-webkit-details-marker { display: none; }
 .run summary::after { content: "Show steps"; margin-left: auto; color: var(--c); font-size: .75rem; white-space: nowrap; }
 .run[open] summary::after { content: "Hide steps"; }
+.run.direct summary { cursor: default; pointer-events: none; }
+.run.direct summary::after { content: none; }
 .pulse { width: .6rem; height: .6rem; border-radius: 50%; background: var(--c); flex: none; animation: pulse 1.1s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(.7); opacity: .5; } 50% { transform: scale(1.1); opacity: 1; } }
 .run.finished .pulse { animation: none; background: var(--ok); }

@@ -333,7 +333,7 @@ async function showClass(id) {
   document.title = `${c.course} · Course assistant`;
   if (changed) {
     $("messages").innerHTML = SKELETON.chat; $("tasks").innerHTML = SKELETON.tasks; $("side-panel").innerHTML = SKELETON.list;
-    $("tasks-count").textContent = ""; classFiles = [];
+    $("tasks-count").textContent = ""; classFiles = []; $("panels").scrollTop = 0;
   }
   const load = (async () => {
     await loadClassFiles();
@@ -394,13 +394,15 @@ let classFiles = [];
 async function loadClassFiles() { classFiles = (await api("/api/files")).filter(f => f.class_id === current); }
 function fileFor(token) {
   const t = token.replace(/^\/+/, "");
-  return classFiles.find(f => f.path === "/" + t) || classFiles.find(f => f.path.endsWith("/" + t));
+  // The stored path ("ps10-1.md") or the name the file came with ("ps10 (1).md"): an answer may give either.
+  return classFiles.find(f => f.path === "/" + t) || classFiles.find(f => f.path.endsWith("/" + t)) || classFiles.find(f => f.name === t);
 }
 function linkSources(p) {
   const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
   for (const node of nodes) {
-    const parts = node.textContent.split(/(\/?[\w.-]+(?:\/[\w.-]+)*\.(?:md|txt|html))/g);
+    // A browser names a second download "name (1).md", so a copy number before the extension is part of the name.
+    const parts = node.textContent.split(/(\/?[\w.-]+(?:\/[\w.-]+)*(?: \(\d{1,3}\))?\.(?:md|txt|html))/g);
     if (parts.length < 2) continue;
     const frag = document.createDocumentFragment();
     parts.forEach((part, i) => {
@@ -444,8 +446,22 @@ function dateChips(root) {
 const MADE_PATH = /\/?([\w-]+\/[\w-]+\/(?:artifacts|research)\/[A-Za-z0-9][\w.()-]*\.(?:html|md|txt))/g;
 const madeIn = text => [...new Set([...String(text || "").matchAll(MADE_PATH)].map(m => "/" + m[1]))];
 
+// A saved page gets a card under the answer, so a line that only gives its path ("Page: /fall-2026/…/x.html") goes,
+// and a path inside a sentence is cut to the file name.
+const MADE_LINE = /^(?:[\w ]{1,24}:\s*)?\/?[\w-]+\/[\w-]+\/(?:artifacts|research)\/[A-Za-z0-9][\w.()-]*\.(?:html|md|txt)\.?$/;
+function tidyMade(box) {
+  for (const el of box.querySelectorAll(".md li, .md > p")) {
+    if (!MADE_LINE.test(el.textContent.trim())) continue;
+    const list = el.parentElement; el.remove();
+    if (/^(UL|OL)$/.test(list.tagName) && !list.children.length) list.remove();
+  }
+  const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) { MADE_PATH.lastIndex = 0; if (MADE_PATH.test(node.textContent)) node.textContent = node.textContent.replace(MADE_PATH, m => base(m)); }
+}
+
 function answerHtml(text) {
-  const box = document.createElement("div"); box.innerHTML = md(text);
+  const box = document.createElement("div"); box.innerHTML = md(text); tidyMade(box);
   for (const p of box.querySelectorAll(".md > p")) {
     if (/^Sources?:/i.test(p.textContent.trim())) { p.classList.add("sources"); linkSources(p); continue; }
     if (!/^Next steps:?$/i.test(p.textContent.trim())) continue;
@@ -484,6 +500,8 @@ function addMessage(role, text) {
 
 // Under each answer: the time it came (answers from this visit only; the saved chat keeps no times) and a copy button.
 const answers = new WeakMap();
+// A time as the answers show it, such as "3:56 PM", in the browser's own zone.
+const clock = iso => { const t = new Date(iso); return Number.isNaN(t.getTime()) ? String(iso || "") : t.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); };
 const footHtml = (at = null) => `<div class="answer-foot">${at ? `<time>${esc(at.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}))}</time>` : ""}
   <button type="button" class="copy" title="Copy the answer as text"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.5V3a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v6.5A1.5 1.5 0 0 0 4 11h.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Copy</span></button></div>`;
 async function copyAnswer(button) {
@@ -574,12 +592,17 @@ const keyProblem = message => /API key|401|invalid_api_key/i.test(message);
 
 // Each trace line from agent/trace.py, as a step a person can read: which agent, and what it did.
 const base = p => String(p || "").split("/").filter(Boolean).pop() || p;
+// The gate's reason, as a person reads it: without "Error: permission denied:" and the decision IDs the policy table cites.
+function plainReason(text) {
+  const t = String(text || "").replace(/^Error:\s*/i, "").replace(/^permission denied:\s*/i, "").replace(/\s*\((?:D\d+(?:,\s*)?)+\)/g, "").trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
 function describe(line) {
   const m = line.match(/^\[([^\]]+)\] ([\s\S]*)$/);
   if (!m) return {agent: "", text: line, kind: ""};
   const [, agent, rest] = m;
   let r;
-  if ((r = rest.match(/^DENIED (\S+): ([\s\S]*)$/))) return {agent, text: `blocked by the tool gate: ${r[1]}`, kind: "denied", tool: r[1], reason: r[2]};
+  if ((r = rest.match(/^DENIED (\S+): ([\s\S]*)$/))) return {agent, text: `blocked by the tool gate: ${r[1]}`, kind: "denied", tool: r[1], reason: plainReason(r[2])};
   if ((r = rest.match(/^ERROR (\S+): ([\s\S]*)$/))) return {agent, text: `${r[1]} failed`, kind: "denied"};
   if ((r = rest.match(/^(\S+) returned (\d+) chars/))) return {agent, text: `got ${Number(r[2]).toLocaleString()} characters back`, kind: "result"};
   if ((r = rest.match(/^calls (\S+) ([\s\S]*)$/))) {
@@ -590,6 +613,9 @@ function describe(line) {
       read_file: () => `reading ${base(path)}`, ls: () => `looking in ${path || "the folder"}`, glob: () => "searching the file names",
       grep: () => `searching the files for "${arg("pattern") || "text"}"`, write_file: () => `writing ${base(path)}`, edit_file: () => `editing ${base(path)}`,
       task: () => `asking the ${arg("subagent_type") || "helper"}`, write_todos: () => "planning the steps",
+      // A subagent's structured reply is a tool call to LangChain; name what it is, not its schema.
+      MaterialExtracts: () => "sending its extracts to the main agent", ResearchReport: () => "sending its findings to the main agent",
+      ArtifactReport: () => "telling the main agent the page is ready",
     };
     const text = verbs[tool] ? verbs[tool]() : /search/.test(tool) ? `searching the web${arg("query") ? ` for "${arg("query")}"` : ""}` : `using ${tool}`;
     return {agent, text, kind: "call", tool};
@@ -647,7 +673,8 @@ async function send(text) {
           answer.classList.add("shown"); answers.set(bubble, ev.text);
           for (const item of TRY) if (item.ask && item.ask.trim() === text.trim()) tried(item.key);
           previewMade(answer);
-          finish("finished", `${count} step${count === 1 ? "" : "s"} · ${ev.tokens.toLocaleString()} tokens`);
+          if (!count) run.classList.add("direct");  // nothing to show under "Show steps"
+          finish("finished", `${count ? `${count} step${count === 1 ? "" : "s"}` : "Answered without tools"} · ${ev.tokens.toLocaleString()} tokens`);
         } else if (ev.type === "note") {
           addMessage("system", ev.text);
         } else if (ev.type === "error") {
@@ -905,21 +932,22 @@ $("fv-close").addEventListener("click", () => $("dlg-file").close());
 // -- uploads from the chat --
 
 // Intake's checks (intake/lint.py), grouped for a person; each row is green, amber (look at it) or red (stopped).
+// Each row has its label when the check passed and its label when it found something, so a row never says the opposite of its mark.
 const CHECKS = [
-  ["The text came out cleanly", ["no-text", "little-text", "broken-characters", "split-words", "joined-words", "page-count"]],
-  ["No hidden text or comments found", ["invisible-characters", "hidden-comment", "hidden-text"]],
-  ["The dates are real dates", ["impossible-date", "weekday-mismatch"]],
-  ["Grade weights add up to 100%", ["weights-total"]],
+  ["The text came out cleanly", "The text may not have come out cleanly", ["no-text", "little-text", "broken-characters", "split-words", "joined-words", "page-count"]],
+  ["No hidden text or comments", "Hidden text or comments found", ["invisible-characters", "hidden-comment", "hidden-text"]],
+  ["The dates are real dates", "A date looks wrong", ["impossible-date", "weekday-mismatch"]],
+  ["Grade weights add up to 100%", "Grade weights don't add up to 100%", ["weights-total"]],
 ];
 const MARK = {ok: "&#10003;", warn: "!", stop: "&#10005;"};
 function checklistHtml(c) {
-  const known = CHECKS.flatMap(([, codes]) => codes);
-  const rows = CHECKS.map(([label, codes]) => [label, c.findings.filter(f => codes.includes(f.code))]);
+  const known = CHECKS.flatMap(([, , codes]) => codes);
+  const rows = CHECKS.map(([ok, found, codes]) => [ok, found, c.findings.filter(f => codes.includes(f.code))]);
   const other = c.findings.filter(f => !known.includes(f.code));
-  if (other.length) rows.push(["Other checks", other]);
-  rows.push(["Not added before", c.duplicate ? [{level: "stop", message: `Already added as ${c.duplicate}.`, pages: []}] : []]);
-  return `<ul class="checklist">${rows.map(([label, list]) => {
-    const level = list.some(f => f.level === "stop") ? "stop" : list.length ? "warn" : "ok";
+  if (other.length) rows.push(["Other checks", "Other checks found something", other]);
+  rows.push(["Not added before", "Added before", c.duplicate ? [{level: "stop", message: `Already added as ${c.duplicate}.`, pages: []}] : []]);
+  return `<ul class="checklist">${rows.map(([ok, found, list]) => {
+    const level = list.some(f => f.level === "stop") ? "stop" : list.length ? "warn" : "ok", label = list.length ? found : ok;
     return `<li class="${level}"><span class="mark" aria-hidden="true">${MARK[level]}</span><span><b>${esc(label)}</b>${list.map(f =>
       `<small>${esc(f.message)}${f.pages.length ? ` (page ${esc(f.pages.join(", "))})` : ""}</small>`).join("")}</span></li>`;
   }).join("")}</ul>`;
@@ -1010,7 +1038,7 @@ $("open-defenses").addEventListener("click", () => {
     <h3 class="df-h">Tool calls the gate stopped, since the app started</h3>
     ${blocked.length ? `<ul class="df-list">${blocked.map(x => { const s = describe(x.line), tried = x.call ? describe(x.call).text : `using ${s.tool || "a tool"}`;
       return `<li class="df-block"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        <span>Stopped ${tagHtml(s.agent)} from <b>${esc(tried)}</b><small>${esc(s.reason || "")}</small></span><time>${esc(x.at)}</time></li>`; }).join("")}</ul>`
+        <span>Stopped ${tagHtml(s.agent)} from <b>${esc(tried)}</b><small>${esc(s.reason || "")}</small></span><time>${esc(clock(x.at))}</time></li>`; }).join("")}</ul>`
       : `<p class="empty">Nothing blocked in this class yet. Try asking about a file the checks flagged.</p>`}`;
   $("dlg-defenses").className = "wide " + themeOf(current);
   $("dlg-defenses").showModal();
@@ -1092,7 +1120,8 @@ function showTour(at) {
   document.querySelector(TOUR[at][0])?.scrollIntoView({block: "nearest"});
   placeTour(); $("tour-next").focus();
 }
-function endTour() { tourAt = -1; $("tour").hidden = true; localStorage.setItem(TOUR_KEY, "1"); $("chat-input").focus(); }
+// The tour scrolls the right column to the part it shows; put it back, or the Assignments heading stays out of sight.
+function endTour() { tourAt = -1; $("tour").hidden = true; $("panels").scrollTop = 0; localStorage.setItem(TOUR_KEY, "1"); $("chat-input").focus(); }
 function nextTour() { if (tourAt < TOUR.length - 1) showTour(tourAt + 1); else endTour(); }
 $("tour-next").addEventListener("click", nextTour);
 $("tour-skip").addEventListener("click", endTour);

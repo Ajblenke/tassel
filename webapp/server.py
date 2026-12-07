@@ -27,7 +27,7 @@ import threading
 import time
 import traceback
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -621,7 +621,7 @@ class App:
                         calls[f"{m[1]} {m[2]}"] = line
                     elif (m := re.match(r"\[([^\]]+)\] DENIED (\S+):", line)):
                         self.blocked.append({"class_id": class_id, "line": line, "call": calls.get(f"{m[1]} {m[2]}", ""),
-                                             "at": time.strftime("%H:%M")})
+                                             "at": datetime.now().astimezone().isoformat(timespec="seconds")})
                     send({"type": "trace", "line": line})
                 result = run_turn(agent, text, context=context, config=config, trace=trace)
         finally:  # a failed turn still spent tokens
