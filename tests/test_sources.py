@@ -58,6 +58,14 @@ def test_replacing_or_lowering_an_upload_rewrites_sources_json(library, outside,
     assert listed(sandbox) == [{"path": f"{FOLDER}/materials/hw3-v2.md", "source": "student"}]
 
 
+def test_removing_an_upload_rewrites_sources_json(library, outside, sandbox):
+    add(library, outside, "syllabus.md", SYLLABUS, "professor")
+    add(library, outside, "syllabus-revised.md", FAKE, "unknown")
+    fake = next(r["id"] for r in library.active(CLASS) if r["name"] == "syllabus-revised.md")
+    library.remove(fake)
+    assert listed(sandbox) == [{"path": f"{FOLDER}/materials/syllabus.md", "source": "professor"}]
+
+
 def test_entries_that_intake_could_not_have_written_are_left_out(sandbox):
     entries = [
         {"path": f"{FOLDER}/materials/syllabus.md", "source": "professor"},
