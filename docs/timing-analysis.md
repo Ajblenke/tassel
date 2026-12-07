@@ -104,3 +104,9 @@ What would help, in order of effect:
 Each step in a run file now has `started_at` (ISO time) and `seconds`.
 For a model step, `seconds` is the model call (plus the copy check, which runs inside the same node); for a tool step, it is the tool run.
 The next gold run can then confirm the estimates above with measured times.
+
+## Context use per step
+
+Each model step in a run file also has `context_tokens`, `context_limit` and `context_pct` (see `evals/README.md`), and each result has the peak per agent.
+The limit for `gpt-5.6-luna` is 1,050,000 input tokens, from its profile in `langchain-openai` (`max_input_tokens`), and `evals/context-limits.json` holds the same value for a model built without a profile.
+With a window that large, the percents will be small, so the trace shows one decimal under 10%, such as `[1.23 s, ctx 1.4%]`.

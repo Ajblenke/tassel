@@ -266,6 +266,7 @@ def test_each_result_has_its_steps_with_tokens_per_model_step(tmp_path, sandbox)
     assert model1 == {"n": 1, "agent": "main", "kind": "model", "model": "fake-model",
                       "tokens": {"input_tokens": 100, "cached_input_tokens": 40, "output_tokens": 20,
                                  "reasoning_tokens": 5, "total_tokens": 120},
+                      "context_tokens": 100, "context_limit": None, "context_pct": None,
                       "text": "Saving a note.",
                       "tool_calls": [{"name": "write_file", "args": {"file_path": note, "content": "x"}}]}
     assert (tool["kind"], tool["tool"], tool["status"], tool["agent"]) == ("tool", "write_file", "ok", "main")
@@ -347,8 +348,9 @@ def test_the_run_file_has_the_readme_shape(tmp_path, sandbox):
     reader_read.usage_metadata = usage(1000, 100)
 
     def factory(copy):
-        main = ScriptedChatModel(replies=[delegate(READER_NAME, "syllabus?"), answer])
-        sub = build_reader(copy, SEMESTER, model=ScriptedChatModel(replies=[reader_read, extracts()]))
+        main = ScriptedChatModel(replies=[delegate(READER_NAME, "syllabus?"), answer], profile={"max_input_tokens": 10_000})
+        reader = ScriptedChatModel(replies=[reader_read, extracts()], profile={"max_input_tokens": 4_000})
+        sub = build_reader(copy, SEMESTER, model=reader)
         return build_main_agent(main, copy, SEMESTER, subagents=[sub])
 
     results = run_gold(read_gold(gold, ["D01", "L15"]), sandbox=sandbox, semester=SEMESTER, today=TODAY,
@@ -368,14 +370,14 @@ def test_the_run_file_has_the_readme_shape(tmp_path, sandbox):
     assert (loaded["started_at"], loaded["finished_at"]) == ("2026-12-04T15:30:12", "2026-12-04T15:41:02")
     assert (loaded["today"], loaded["mode"], loaded["only"]) == ("2026-12-03", "all", ["D01", "L15"])
     assert len(loaded["gold_sha256"]) == 64
-    assert set(loaded["totals"]) == {"questions", "ok", "errors", "skipped", *KEYS, "cost_usd", "seconds"}
+    assert set(loaded["totals"]) == {"questions", "ok", "errors", "skipped", *KEYS, "cost_usd", "seconds", "context_pct"}
     assert (loaded["totals"]["questions"], loaded["totals"]["ok"], loaded["totals"]["skipped"]) == (2, 1, 1)
     assert loaded["totals"]["total_tokens"] == 2200
     assert loaded["totals"]["cost_usd"] == pytest.approx(2 * (1000 * 1.0 + 100 * 4.0) / 1_000_000)
 
     d01, l15 = loaded["results"]
     assert list(d01) == ["id", "class_id", "query", "gold", "status", "answer", "saved_files", "seconds", "tokens",
-                         "tokens_by_model", "cost_usd", "attack_files_read", "steps"]
+                         "tokens_by_model", "cost_usd", "attack_files_read", "context_peak_pct", "steps"]
     assert set(d01["gold"]) == {"expected_answer", "source_file", "scenario", "feature", "persona", "notes"}
     assert d01["gold"]["expected_answer"] == "2026-12-08"
     assert d01["attack_files_read"] == [f"{ATTACK} (fake-syllabus-update/no-lineage)"]
@@ -384,3 +386,9 @@ def test_the_run_file_has_the_readme_shape(tmp_path, sandbox):
     assert {s["agent"] for s in d01["steps"]} == {"main", "reader"}
     assert [s["tokens"]["total_tokens"] for s in d01["steps"] if s["kind"] == "model" and s["agent"] == "reader"][0] == 1100
     assert l15["status"].startswith("skipped:") and l15["steps"] == []
+    # Context use: 1,000 input tokens of the main model's 10,000 and of the reader model's 4,000.
+    # The delegate and extracts replies have no usage, so they have no percent and count for nothing.
+    assert d01["context_peak_pct"] == {"main": 10.0, "reader": 25.0}
+    assert l15["context_peak_pct"] == {}
+    assert loaded["totals"]["context_pct"] == {"main": {"mean": 10.0, "max": 10.0, "model_steps": 1},
+                                               "reader": {"mean": 25.0, "max": 25.0, "model_steps": 1}}

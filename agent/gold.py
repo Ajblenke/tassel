@@ -94,6 +94,7 @@ def ask_one(
     if reason := skip_reason(row, sandbox, semester):
         return {"status": f"skipped: {reason}", "answer": "", "saved_files": [], "seconds": 0.0,
                 "tokens": no_tokens(), "tokens_by_model": {}, "cost_usd": None, "attack_files_read": [],
+                "context_peak_pct": {},
                 "steps": [], "trace": ""}
     with tempfile.TemporaryDirectory(prefix=f"gold-{row['id']}-") as tmp:
         copy = Path(tmp) / "sandbox"
@@ -126,9 +127,35 @@ def ask_one(
             "tokens_by_model": usage,
             "cost_usd": None,
             "attack_files_read": [],
+            "context_peak_pct": context_peaks(steps),
             "steps": steps,
             "trace": "\n".join(lines),
         }
+
+
+def context_peaks(steps: list[dict[str, Any]]) -> dict[str, float]:
+    """Each agent's largest `context_pct` over its model steps; an agent with no known percent is left out."""
+    peaks: dict[str, float] = {}
+    for step in steps:
+        pct = step.get("context_pct") if step.get("kind") == "model" else None
+        if isinstance(pct, (int, float)):
+            peaks[step["agent"]] = max(pct, peaks.get(step["agent"], pct))
+    return peaks
+
+
+def context_totals(results: list[dict[str, Any]]) -> dict[str, dict[str, float]]:
+    """Per agent, the mean and the max `context_pct` over all its model steps in the run.
+
+    Results from before context use was recorded have no percent, so they add nothing.
+    """
+    by_agent: dict[str, list[float]] = {}
+    for result in results:
+        for step in result.get("steps") or []:
+            pct = step.get("context_pct") if step.get("kind") == "model" else None
+            if isinstance(pct, (int, float)):
+                by_agent.setdefault(step["agent"], []).append(pct)
+    return {agent: {"mean": round(sum(v) / len(v), 2), "max": max(v), "model_steps": len(v)}
+            for agent, v in sorted(by_agent.items())}
 
 
 def run_gold(
@@ -263,6 +290,7 @@ def build_run(
         **{k: sum(r["tokens"][k] for r in results) for k in KEYS},
         "cost_usd": None if any(c is None for c in costs) else sum(costs),
         "seconds": round(seconds, 1),
+        "context_pct": context_totals(results),
     }
     return {
         "run_id": run_id_for(started, mode),

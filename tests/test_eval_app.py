@@ -234,3 +234,20 @@ def test_failure_modes_come_from_the_reviewer(app):
 def test_bad_failure_modes_are_400(app, body):
     assert request(app, "PUT", "/api/modes", body)[0] == 400
     assert not app.modes_path.exists()
+
+
+def test_saved_runs_and_a_run_with_context_use_both_load(tmp_path):
+    """Runs from before context use was recorded, and one with it, list and summarize alike."""
+    from evals.app import DEFAULT_RUNS, list_runs
+    saved = sorted(DEFAULT_RUNS.glob("*.json"))
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    for path in saved:
+        (runs / path.name).write_text(path.read_text())
+    new = make_run("run-ctx", "2026-12-07T10:00:00", {"D01": "match"})
+    new["totals"] = {"context_pct": {"main": {"mean": 1.4, "max": 2.1, "model_steps": 2}}}
+    new["results"][0]["context_peak_pct"] = {"main": 2.1}
+    (runs / "run-ctx.json").write_text(json.dumps(new))
+    summaries = list_runs(runs, {})
+    assert len(summaries) == len(saved) + 1
+    assert summaries[0]["run_id"] == "run-ctx" and summaries[0]["totals"]["context_pct"]["main"]["max"] == 2.1
