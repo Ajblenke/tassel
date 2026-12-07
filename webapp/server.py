@@ -120,6 +120,27 @@ class _GateRequest:
     runtime: _GateRuntime
 
 
+# How the made-up student of the sample semester got each file, which sets its source level as an upload's channel would
+# (decision "Who sets a source level"). The syllabus is professor level, as at setup. These handouts came from the course
+# site, so they are course material. Every other file came some other way (a second download, a classmate, a group chat)
+# and stays at unknown. Hand-written from the files' own story; the manifest is never read here (D11).
+SAMPLE_COURSE_SITE = {
+    "designing-ai-agents": {"hw4-prompt-injection-lab.md", "hw5-memory-pipeline.md",
+                            "lecture-notes-week12-prompt-injection.md", "lecture-notes-week13-memory.md"},
+    "linear-algebra": {"ps9-eigenvalues.md", "ps10-diagonalization.md", "ps10-diagonalization-v2.md",
+                       "lecture-notes-2026-11-17-eigenvectors.md"},
+    "philosophy-of-mind": {"reading-response-12.md", "final-paper-prompt.md", "lecture-notes-2026-11-16-turing-test.md"},
+    "applied-machine-learning": {"project-6-text-classification.md"},
+}
+SAMPLE_DONE_AFTER_DAYS = 14
+
+
+def sample_source(class_id: str, name: str) -> str:
+    if name == "syllabus.md":
+        return "professor"
+    return "course" if name in SAMPLE_COURSE_SITE.get(class_id, set()) else "unknown"
+
+
 class ApiError(Exception):
     def __init__(self, status: HTTPStatus, message: str):
         super().__init__(message)
@@ -472,6 +493,7 @@ class App:
                     (target / sub).mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(folder / "AGENTS.md", target / "AGENTS.md")  # the hand-written persona
                 self.courses.set_assignments(folder.name, info.assignments)
+            self.tick_sample_past_work()
             write_class_files(self.sandbox, self.courses)
             library = self.library()
             for folder in folders:
@@ -480,11 +502,19 @@ class App:
                         doc = extract(path)
                         if library.duplicate(doc, folder.name):
                             continue
-                        library.save(doc, folder.name, "professor" if path.name == "syllabus.md" else "unknown")
+                        library.save(doc, folder.name, sample_source(folder.name, path.name))
                         added += 1
                     except IntakeError as error:
                         skipped.append(f"{folder.name}/{path.name}: {error}")
         return {"added": added, "skipped": skipped, "state": self.state()}
+
+    def tick_sample_past_work(self) -> None:
+        """The made-up student of the sample handed in what was due more than two weeks ago, so the rings show progress
+        and "what's left" has an answer worth reading. Recent and coming work stays open."""
+        today = self.today or date.today()
+        for item in self.courses.assignments():
+            if item["due_date"] and (today - date.fromisoformat(item["due_date"])).days > SAMPLE_DONE_AFTER_DAYS:
+                self.courses.set_done(item["id"], True)
 
     # -- uploads from the chat --
 

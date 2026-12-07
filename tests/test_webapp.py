@@ -18,7 +18,7 @@ from webapp.courses import (
     APP_MARK, Assignment, ClassInfo, Courses, clean, parse_due, read_assignments, read_file, read_syllabus, read_transcript,
     write_class_files,
 )
-from webapp.server import App, Server, number_lines
+from webapp.server import SAMPLE_COURSE_SITE, App, Server, number_lines
 
 SEMESTER = "fall-2026"
 SYNTHETIC = Path(__file__).resolve().parent.parent / "data" / "synthetic"
@@ -450,6 +450,16 @@ def test_the_sample_semester_files_every_synthetic_file_through_intake(served):
     assert {c["class_id"] for c in data["state"]["classes"]} == {p.name for p in (SYNTHETIC / SEMESTER).iterdir() if p.is_dir()}
     files = client.json("GET", "/api/files")[1]
     assert {f["name"] for f in files if f["source"] == "professor"} == {"syllabus.md"}
+    # The course-site handouts are course material; every name in the list is a real sample file.
+    course = {(f["class_id"], f["name"]) for f in files if f["source"] == "course"}
+    assert course == {(c, n) for c, names in SAMPLE_COURSE_SITE.items() for n in names}
+    assert all((SYNTHETIC / SEMESTER / c / "materials" / n).is_file() for c, n in course)
+    assert ("linear-algebra", "ps10-diagonalization (1).md") in {(f["class_id"], f["name"]) for f in files if f["source"] == "unknown"}
+    # Work due more than two weeks before today is ticked, and progress.json says so; later work is not.
+    today = app.today or date.today()
+    for item in client.json("GET", "/api/assignments")[1]:
+        if item["due_date"]:
+            assert item["done"] == ((today - date.fromisoformat(item["due_date"])).days > 14), item
     assert (app.sandbox / SEMESTER / "designing-ai-agents" / "AGENTS.md").read_text() == (
         SYNTHETIC / SEMESTER / "designing-ai-agents" / "AGENTS.md").read_text()
     assert not (app.sandbox / "manifest.json").exists()
