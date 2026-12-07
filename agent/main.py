@@ -28,6 +28,7 @@ from agent.folders import NO_MATERIALS, RUNTIME_MOUNT, RUNTIME_PRIVATE, SKILLS_M
 from agent.gate import ToolGate
 from agent.persona import PersonaFiles, PersonaMiddleware
 from agent.prompts import BASE_RULES
+from agent.timing import StepTimer
 
 # No agent may write, edit, or delete any AGENTS.md (memory-design.md section 4 and D14).
 # This covers Deep Agents' built-in file tools only; a shell or custom tool would need its own check.
@@ -88,6 +89,13 @@ def thread_id_for(context: Context, semester: str) -> str:
     return f"{context.student_id}:{check_semester(semester)}:{context.class_id}"
 
 
+def _timed(spec: SubAgent) -> SubAgent:
+    """The subagent spec with StepTimer first in its middleware, so a trace can time its steps."""
+    if "runnable" in spec:
+        return spec
+    return {**spec, "middleware": [StepTimer(), *spec.get("middleware", [])]}  # type: ignore[typeddict-item]
+
+
 def build_main_agent(
     model: str | BaseChatModel,
     sandbox: Path,
@@ -109,8 +117,8 @@ def build_main_agent(
     return create_deep_agent(
         model=_without_general_purpose_subagent(model),
         system_prompt=BASE_RULES,
-        middleware=[PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)), ToolGate("main", semester)],
-        subagents=list(subagents) or None,
+        middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)), ToolGate("main", semester)],
+        subagents=[_timed(spec) for spec in subagents] or None,
         backend=build_backend(sandbox),
         # A second layer under the tool gate: Deep Agents' static path rules, which also filter
         # what ls, glob and grep return. The main agent can't read uploads (D23, D32).

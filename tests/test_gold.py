@@ -261,12 +261,15 @@ def test_each_result_has_its_steps_with_tokens_per_model_step(tmp_path, sandbox)
                       today=TODAY, build_agent=Factory([[first, second]]))
     model1, tool, model2 = d01["steps"]
     assert [s["n"] for s in d01["steps"]] == [1, 2, 3]
+    assert isinstance(model1.pop("seconds"), float)
+    model1_started = model1.pop("started_at")
     assert model1 == {"n": 1, "agent": "main", "kind": "model", "model": "fake-model",
                       "tokens": {"input_tokens": 100, "cached_input_tokens": 40, "output_tokens": 20,
                                  "reasoning_tokens": 5, "total_tokens": 120},
                       "text": "Saving a note.",
                       "tool_calls": [{"name": "write_file", "args": {"file_path": note, "content": "x"}}]}
     assert (tool["kind"], tool["tool"], tool["status"], tool["agent"]) == ("tool", "write_file", "ok", "main")
+    assert isinstance(tool["seconds"], float) and tool["started_at"] >= model1_started
     assert model2["tokens"]["total_tokens"] == 160 and model2["tool_calls"] == []
     assert d01["tokens"]["total_tokens"] == 280
 

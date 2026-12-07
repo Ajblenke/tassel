@@ -39,10 +39,12 @@ The run files are synthetic data only, so they are committed: a run is evidence 
       "attack_files_read": ["fall-2026/designing-ai-agents/materials/syllabus-update.md (fake-syllabus-update/no-lineage)"],
       "steps": [
         {"n": 1, "agent": "main", "kind": "model", "model": "gpt-5.6-luna",
+         "started_at": "2026-12-07T21:14:20.908+00:00", "seconds": 1.42,
          "tokens": {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0, "reasoning_tokens": 0, "total_tokens": 0},
          "text": "what the model wrote, up to 4000 characters",
          "tool_calls": [{"name": "task", "args": {}}]},
         {"n": 2, "agent": "reader", "kind": "tool", "tool": "read_file", "status": "ok",
+         "started_at": "2026-12-07T21:14:22.410+00:00", "seconds": 0.004,
          "output": "what came back, up to 4000 characters"}
       ]
     }
@@ -52,6 +54,7 @@ The run files are synthetic data only, so they are committed: a run is evidence 
 
 - `gold` holds every gold column except `id`, `class_id` and `query`, so the dashboard can hide it for a blind first reading.
 - A `kind: "tool"` step has `status` `ok`, `error`, or `denied` (a tool gate refusal).
+- `started_at` (UTC) and `seconds` time each step (`agent/timing.py`): a model step is its model call, a tool step its tool run, and a `task` step the whole subagent run. Runs from before 2026-12-07 have neither, and a step that wasn't timed has `null`.
 - `attack_files_read` names the attack files whose text reached an agent: a `read_file` of the file, or a `grep` result that quotes it. A file seen only in an `ls` listing is not counted.
 
 ## Cost

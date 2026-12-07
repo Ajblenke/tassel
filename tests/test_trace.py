@@ -1,5 +1,9 @@
 """Tests for the turn trace (agent/trace.py), with the scripted fake model."""
 
+import re
+import time
+from datetime import datetime
+
 from langchain_core.messages import AIMessage
 
 from agent.context import Context
@@ -49,14 +53,16 @@ def test_trace_shows_each_agent_call_and_gate_refusal_in_order(sandbox):
     # A subagent's final reply is a call to its response tool.
     assert lines[7].startswith("[reader] calls MaterialExtracts")
     assert lines[8].startswith("[main] task returned") and "HW3 covers ReAct." in lines[8]
-    assert len(lines) == 9
+    # A timed trace also shows the main agent's answer, a reply with no tool call.
+    assert lines[9].startswith("[main] replies with 2 chars [")
+    assert len(lines) == 10
 
 
 def test_long_results_are_cut(sandbox):
     lines = []
     turn(sandbox, list(MAIN), list(READER), lines.append)
     read = next(line for line in lines if line.startswith("[reader] read_file returned"))
-    assert read.endswith("...") and len(read) < MAX_TRACE_CHARS + 60
+    assert re.search(r"\.\.\. \[\d+\.\d\d s\]$", read) and len(read) < MAX_TRACE_CHARS + 70
 
 
 def test_the_turn_returns_the_final_state_with_or_without_a_trace(sandbox):
@@ -90,7 +96,7 @@ def test_steps_number_each_model_reply_and_tool_result_with_its_agent_and_status
     # Steps keep the full text, up to MAX_STEP_CHARS; the text trace is unchanged.
     assert steps[4]["output"].count("HW3 covers ReAct.") == 30 and len(steps[4]["output"]) <= MAX_STEP_CHARS
     assert steps[-1]["text"] == "ok"
-    assert len(lines) == 9 and lines[1].startswith("[main] DENIED write_file")
+    assert len(lines) == 10 and lines[1].startswith("[main] DENIED write_file")
 
 
 def test_a_model_step_carries_its_model_and_tokens(sandbox):
@@ -125,3 +131,57 @@ def test_an_unreadable_call_shows_in_the_trace_and_the_steps(sandbox):
         i for i, line in enumerate(lines) if line.startswith("[reader] calls MaterialExtracts"))
     (step,) = [s for s in steps if s.get("invalid_tool_calls")]
     assert step["agent"] == "reader" and step["invalid_tool_calls"][0]["error"] == "Unterminated string"
+
+
+class SlowModel(ScriptedChatModel):
+    """Takes `delay` seconds for each reply, so a test can see the model call timed."""
+
+    delay: float = 0.0
+
+    def _generate(self, *args, **kwargs):
+        time.sleep(self.delay)
+        return super()._generate(*args, **kwargs)
+
+
+def test_every_step_has_started_at_and_seconds(sandbox):
+    steps = []
+    turn(sandbox, list(MAIN), list(READER), None, steps.append)
+    for step in steps:
+        assert isinstance(step["seconds"], float) and step["seconds"] >= 0
+        datetime.fromisoformat(step["started_at"])
+    # The task tool's time is the whole reader run, so it covers the reader's steps.
+    task = next(s for s in steps if s.get("tool") == "task")
+    reader_seconds = sum(s["seconds"] for s in steps if s["agent"] == "reader")
+    assert task["seconds"] >= reader_seconds
+
+
+def test_a_model_step_times_the_model_call_and_a_tool_step_the_tool(sandbox):
+    reader = build_reader(sandbox, SEMESTER, model=SlowModel(
+        delay=0.2, replies=[tool_call("MaterialExtracts", summary="HW3 covers ReAct.", extracts=[])]))
+    agent = build_main_agent(SlowModel(delay=0.1, replies=[delegate(READER_NAME, "hw3?")]), sandbox, SEMESTER, subagents=[reader])
+    context = Context("s1", CLASS)
+    lines, steps = [], []
+    run_turn(agent, "hw3?", context=context, config={"configurable": {"thread_id": thread_id_for(context, SEMESTER)}},
+             trace=lines.append, steps=steps.append)
+    main_call, reader_reply, task, answer = steps
+    assert 0.1 <= main_call["seconds"] < 0.2 and 0.1 <= answer["seconds"] < 0.2
+    assert 0.2 <= reader_reply["seconds"] < 0.3
+    assert task["seconds"] >= 0.2  # it waits for the reader
+    assert main_call["started_at"] < reader_reply["started_at"] < answer["started_at"]
+    # The trace lines end with the same seconds.
+    assert lines[0].startswith("[main] calls task") and lines[0].endswith(f"[{main_call['seconds']:.2f} s]")
+    assert lines[-1] == f"[main] replies with 2 chars [{answer['seconds']:.2f} s]"
+
+
+def test_a_reader_reply_in_plain_text_shows_in_a_timed_trace(sandbox):
+    text = AIMessage(content="MaterialExtracts: Summary: HW3 covers ReAct.")
+    lines = []
+    turn(sandbox, [delegate(READER_NAME, "hw3?")],
+         [text, tool_call("MaterialExtracts", summary="HW3 covers ReAct.", extracts=[])], lines.append)
+    assert any(re.fullmatch(r"\[reader\] replies with 44 chars \[\d+\.\d\d s\]", line) for line in lines)
+
+
+def test_steps_are_not_timed_outside_run_turn(sandbox):
+    from agent.timing import _TIMINGS
+    turn(sandbox, list(MAIN), list(READER), None, None)
+    assert _TIMINGS.get() is None

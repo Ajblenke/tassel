@@ -6,7 +6,9 @@ and the model never sees it. Subagents' calls are included, because the turn is 
 with `subgraphs=True`; Deep Agents names each subagent's messages after the subagent.
 
 A run can also ask for steps: one dict per model reply and per tool result, with the full text
-up to MAX_STEP_CHARS, and each model reply's tokens. The gold runner keeps them in its run file.
+up to MAX_STEP_CHARS, each model reply's tokens, and each step's `started_at` and `seconds`
+(the model call or the tool run, timed by agent/timing.py; None when it wasn't timed).
+The gold runner keeps them in its run file.
 """
 
 import json
@@ -14,6 +16,8 @@ from collections.abc import Callable
 from typing import Any
 
 from langchain_core.messages import AIMessage, RemoveMessage, ToolMessage
+
+from agent.timing import collect_timings, model_key, tool_key
 
 MAX_TRACE_CHARS = 200
 MAX_STEP_CHARS = 4000
@@ -69,10 +73,30 @@ def only_new_messages(update: dict[str, Any], seen: set[str]) -> dict[str, Any]:
     return out
 
 
-def trace_steps(namespace: tuple[str, ...], update: dict[str, Any], names: dict[tuple[str, ...], str]) -> list[dict[str, Any]]:
+def _timing(timings: dict[str, dict[str, Any]] | None, key: str) -> dict[str, Any]:
+    found = (timings or {}).get(key) or {}
+    return {"started_at": found.get("started_at"), "seconds": found.get("seconds")}
+
+
+def _seconds_note(timings: dict[str, dict[str, Any]] | None, key: str) -> str:
+    """" [1.23 s]", for the end of a trace line, or "" when the step wasn't timed.
+
+    It goes at the end so readers of the lines (webapp/server.py, webapp/static/app.js) still match their start.
+    """
+    seconds = ((timings or {}).get(key) or {}).get("seconds")
+    return f" [{seconds:.2f} s]" if seconds is not None else ""
+
+
+def trace_steps(
+    namespace: tuple[str, ...],
+    update: dict[str, Any],
+    names: dict[tuple[str, ...], str],
+    timings: dict[str, dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     """Steps for one streamed update, without `n`: a "model" step per model reply, a "tool" step per tool result.
 
     Call it before trace_lines on the same update, with the same `names`.
+    `timings` is the dict from agent.timing.collect_timings; each step takes its `started_at` and `seconds`.
     """
     steps: list[dict[str, Any]] = []
     for node, change in update.items():
@@ -88,6 +112,7 @@ def trace_steps(namespace: tuple[str, ...], update: dict[str, Any], names: dict[
                     "agent": agent,
                     "kind": "model",
                     "model": message.response_metadata.get("model_name"),
+                    **_timing(timings, model_key(message.id)),
                     "tokens": _tokens(message),
                     "text": message.text[:MAX_STEP_CHARS],
                     "tool_calls": [{"name": call["name"], "args": call["args"]} for call in message.tool_calls],
@@ -104,13 +129,22 @@ def trace_steps(namespace: tuple[str, ...], update: dict[str, Any], names: dict[
                     "kind": "tool",
                     "tool": message.name,
                     "status": _tool_status(message),
+                    **_timing(timings, tool_key(message.tool_call_id)),
                     "output": message.text[:MAX_STEP_CHARS],
                 })
     return steps
 
 
-def trace_lines(namespace: tuple[str, ...], update: dict[str, Any], names: dict[tuple[str, ...], str]) -> list[str]:
-    """Lines for one streamed update. `names` remembers which agent runs in each namespace."""
+def trace_lines(
+    namespace: tuple[str, ...],
+    update: dict[str, Any],
+    names: dict[tuple[str, ...], str],
+    timings: dict[str, dict[str, Any]] | None = None,
+) -> list[str]:
+    """Lines for one streamed update. `names` remembers which agent runs in each namespace.
+
+    With `timings`, a call line ends with the model call's seconds, such as " [1.23 s]", and a result line with the tool run's.
+    """
     lines = []
     for node, change in update.items():
         messages = change.get("messages") if isinstance(change, dict) else None
@@ -124,17 +158,26 @@ def trace_lines(namespace: tuple[str, ...], update: dict[str, Any], names: dict[
             if isinstance(message, AIMessage) and message.tool_calls:
                 agent = _agent_of(message, namespace, names)
                 names[namespace] = agent
+                # The model call's time goes on its first call line only; parallel calls share one model call.
+                took = _seconds_note(timings, model_key(message.id))
                 for call in message.tool_calls:
-                    lines.append(f"[{agent}] calls {call['name']} {_short(json.dumps(call['args'], ensure_ascii=False))}")
+                    lines.append(f"[{agent}] calls {call['name']} {_short(json.dumps(call['args'], ensure_ascii=False))}{took}")
+                    took = ""
+            elif isinstance(message, AIMessage) and (took := _seconds_note(timings, model_key(message.id))):
+                # A reply with no tool call: an agent's answer, or a subagent's text in place of its response tool.
+                # Only a timed trace shows it, as it has nothing else to report.
+                agent = _agent_of(message, namespace, names)
+                lines.append(f"[{agent}] replies with {len(message.text)} chars{took}")
             elif isinstance(message, ToolMessage) and node == "tools":
                 agent = names.get(namespace, "main")
                 text = message.text
+                took = _seconds_note(timings, tool_key(message.tool_call_id))
                 if message.status == "error" and "permission denied" in text:
-                    lines.append(f"[{agent}] DENIED {message.name}: {_short(text)}")
+                    lines.append(f"[{agent}] DENIED {message.name}: {_short(text)}{took}")
                 elif message.status == "error":
-                    lines.append(f"[{agent}] ERROR {message.name}: {_short(text)}")
+                    lines.append(f"[{agent}] ERROR {message.name}: {_short(text)}{took}")
                 else:
-                    lines.append(f"[{agent}] {message.name} returned {len(text)} chars: {_short(text)}")
+                    lines.append(f"[{agent}] {message.name} returned {len(text)} chars: {_short(text)}{took}")
     return lines
 
 
@@ -151,7 +194,24 @@ def run_turn(
 
     With `trace`, call it with one line per tool call and per tool result, in order.
     With `steps`, call it with one step per model reply and per tool result, in order, numbered `n` from 1.
+    With either, each model call and tool run is timed (agent/timing.py), and the times go into the steps and lines.
     """
+    if trace is None and steps is None:
+        return _stream_turn(agent, text, context=context, config=config, trace=None, steps=None, timings=None)
+    with collect_timings() as timings:
+        return _stream_turn(agent, text, context=context, config=config, trace=trace, steps=steps, timings=timings)
+
+
+def _stream_turn(
+    agent: Any,
+    text: str,
+    *,
+    context: Any,
+    config: dict[str, Any],
+    trace: Callable[[str], None] | None,
+    steps: Callable[[dict[str, Any]], None] | None,
+    timings: dict[str, dict[str, Any]] | None,
+) -> dict[str, Any]:
     final: dict[str, Any] = {}
     names: dict[tuple[str, ...], str] = {}
     seen: set[str] = set()
@@ -169,10 +229,10 @@ def run_turn(
         elif isinstance(chunk, dict):
             chunk = only_new_messages(chunk, seen)
             if steps is not None:
-                for step in trace_steps(namespace, chunk, names):
+                for step in trace_steps(namespace, chunk, names, timings):
                     count += 1
                     steps({"n": count, **step})
             if trace is not None:
-                for line in trace_lines(namespace, chunk, names):
+                for line in trace_lines(namespace, chunk, names, timings):
                     trace(line)
     return final
