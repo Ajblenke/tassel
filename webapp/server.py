@@ -553,6 +553,9 @@ class App:
 
     # -- uploads from the chat --
 
+    def has_professor_file(self, class_id: str) -> bool:
+        return any(r["source"] == "professor" for r in self.library().active(class_id))
+
     def upload_check(self, class_id: str, name: str, data: bytes) -> dict:
         doc, findings = self.read_upload(name, data)
         library = self.library()
@@ -564,6 +567,8 @@ class App:
             "guess": guess_class(doc.name, doc.text, self.class_ids()),
             "matches": [{"id": m.id, "name": m.name, "source": m.source, "score": round(m.score, 2), "verdict": m.verdict}
                         for m in library.matches(doc, class_id)],
+            # Only a class with no professor file may take one from the dialog: its syllabus, as setup would file it.
+            "professor_slot": not self.has_professor_file(class_id),
         }
 
     def upload_save(self, body: dict) -> dict:
@@ -572,6 +577,10 @@ class App:
         source = str(body.get("source") or "unknown")
         if source not in SOURCES:
             raise ApiError(HTTPStatus.BAD_REQUEST, f"The source must be one of: {', '.join(SOURCES)}.")
+        if source == "professor" and self.has_professor_file(class_id):
+            # Decision "Who sets a source level": the student does not pick the professor level for an upload.
+            raise ApiError(HTTPStatus.BAD_REQUEST, "This class already has its syllabus at the professor level. "
+                                                   "Add this file as unknown source or as your own notes.")
         if pending.findings and any(f.level == "ask" for f in pending.findings) and not body.get("accept"):
             raise ApiError(HTTPStatus.BAD_REQUEST, "The checks found problems; confirm to add it anyway.")
         replaces = body.get("replaces")

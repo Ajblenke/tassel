@@ -560,7 +560,12 @@ def test_a_professor_file_added_from_the_chat_fills_an_empty_assignment_list(ser
     progress = json.loads((app.sandbox / SEMESTER / class_id / "progress.json").read_text())
     assert len(progress["assignments"]) == 3
     client.json("PUT", f"/api/assignments/{items[0]['id']}", {"done": True})
-    assert add(PDF_SYLLABUS.replace("Machine", "Deep"), "syllabus-v2.txt", "professor")["dated"] == 0  # a list it has stays
+    checked = client.json("POST", f"/api/upload/check/{class_id}", PDF_SYLLABUS.replace("Machine", "Deep").encode(),
+                          headers={"X-Filename": "syllabus-v2.txt"})[1]
+    assert checked["professor_slot"] is False  # the dialog no longer offers the professor level
+    status, refused = client.json("POST", "/api/upload/save", {"token": checked["token"], "class_id": class_id,
+                                                              "source": "professor", "replaces": None, "accept": True})
+    assert status == 400 and "already has its syllabus" in refused["error"]
     assert client.json("GET", f"/api/assignments?class_id={class_id}")[1][0]["done"] is True
 
 

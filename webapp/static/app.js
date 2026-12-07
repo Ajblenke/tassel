@@ -984,7 +984,7 @@ async function checkFile(file) {
   } else {
     const guess = c.guess && c.guess !== current ? `<p class="note">This looks like a file for ${esc(classOf(c.guess).title || c.guess)}. It will be added to ${esc(classOf(current).title)}, the class you have open.</p>` : "";
     body.innerHTML = `${chip}${guess}${checklistHtml(c)}
-      <fieldset><legend>Where is it from?</legend>${state.sources.map(s => `<label><input type="radio" name="up-source" value="${s}" ${s === "unknown" ? "checked" : ""}> ${esc(SOURCE_LABELS[s] || s)}${s === "professor" ? `<small class="hint">Pick this only for files the professor shared, such as on the course site or in an email from them. A file at this level ranks with the syllabus.</small>` : ""}</label>`).join("")}</fieldset>
+      <fieldset><legend>Where is it from?</legend>${state.sources.filter(s => s !== "professor" || c.professor_slot).map(s => `<label><input type="radio" name="up-source" value="${s}" ${s === "unknown" ? "checked" : ""}> ${esc(s === "professor" ? "This class's syllabus, from the professor" : SOURCE_LABELS[s] || s)}${s === "professor" ? `<small class="hint">This class has no syllabus yet. Pick this only for the syllabus: the class takes its assignments from it, and it ranks above every other file.</small>` : ""}</label>`).join("")}</fieldset>
       ${c.matches.length ? `<fieldset><legend>This looks like a file you already added. Is it a new version?</legend>
         <label><input type="radio" name="up-version" value="" checked> No, it is a new document</label>
         ${c.matches.map(m => `<label><input type="radio" name="up-version" value="${m.id}"> Yes, it replaces ${esc(m.name)} (${Math.round(m.score * 100)}% the same)</label>`).join("")}</fieldset>` : ""}
