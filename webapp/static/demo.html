@@ -93,10 +93,16 @@
           <h1 id="class-title"></h1>
           <span class="who" id="class-sub"></span>
         </div>
+        <div class="head-btns">
+        <button type="button" class="defenses-btn" id="open-setup" title="The persona, AI policy and saved chat of this class">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10h6M9 13.5h6M9 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Class rules</span>
+        </button>
         <button type="button" class="defenses-btn" id="open-defenses" title="What the defenses caught in this class">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.5 5.6v6c0 4.6 3.2 8.4 7.5 9.6 4.3-1.2 7.5-5 7.5-9.6v-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.6 12 2.4 2.4 4.4-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span id="defenses-sum">Defenses</span>
         </button>
+        </div>
       </div>
       <div class="messages" id="messages" aria-live="polite"></div>
       <form class="composer" id="composer">
@@ -166,6 +172,14 @@
     <button type="button" class="ghost" id="try-close">Close</button>
   </div>
   <div class="fv-body" id="try-body"></div>
+</dialog>
+
+<dialog id="dlg-setup" class="wide" aria-labelledby="su-title">
+  <div class="fv-head">
+    <div><h2 id="su-title">How this class's assistant is set up</h2><div class="fv-meta" id="su-meta"></div></div>
+    <button type="button" class="ghost" id="su-close">Close</button>
+  </div>
+  <div class="fv-body" id="su-body"></div>
 </dialog>
 
 <dialog id="dlg-defenses" class="wide" aria-labelledby="df-title">

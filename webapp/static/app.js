@@ -1071,6 +1071,37 @@ async function runGateCheck() {
   } catch (e) { toast(e.message); }
 }
 $("open-defenses").addEventListener("click", openDefenses);
+
+// -- how this class's assistant is set up: its persona and AI policy (the class AGENTS.md), the semester's rules, and its saved chat --
+
+async function openSetup() {
+  tried("persona");
+  try {
+    const id = current, s = await api(`/api/setup-of/${encodeURIComponent(id)}`); if (id !== current) return;
+    const c = classOf(id);
+    $("su-meta").innerHTML = `<span>${esc(c.course)}</span><span>${esc(c.title)}</span>`;
+    $("su-body").innerHTML = `<h3 class="df-h">Persona and AI policy</h3>
+      <p class="df-text">Every model call in this class carries this file, so the assistant takes this class's persona and follows its AI policy; another class has its own.
+        The class rules win over the semester rules. No agent may change the file: the tool gate refuses every write to it.</p>
+      <div class="su-rules">${md(s.class_rules || "This class has no rules file.")}</div>
+      <details class="su-more"><summary>The semester's rules, which every class shares</summary><div class="su-rules">${md(s.semester_rules || "None.")}</div></details>
+      <h3 class="df-h">Memory</h3>
+      <p class="df-text">Each class keeps its own chat, saved on this computer in one SQLite file, outside the folder the agents work in.
+        The assistant reads it before each answer, so you can reload the page or come back another day and go on. One class's chat never reaches another's.
+        Your assignment list and the pages made for you are kept too.</p>
+      <div class="su-memory"><div><b>${s.messages}</b><small>messages saved in this chat</small></div>
+        <div><b>${(defenses.files ?? classFiles.length)}</b><small>files the reader can open</small></div></div>
+      ${tryLink("memory", "Ask it what you talked about")}`;
+    $("dlg-setup").className = "wide " + themeOf(id);
+    if (!$("dlg-setup").open) $("dlg-setup").showModal();
+    $("su-body").scrollTop = 0;
+  } catch (e) { toast(e.message); }
+}
+$("open-setup").addEventListener("click", openSetup);
+// "toggle" does not bubble, so listen in the capture phase for any answer's steps being opened.
+$("messages").addEventListener("toggle", e => { if (e.target.matches?.(".run") && e.target.open) tried("agents"); }, true);
+$("su-close").addEventListener("click", () => $("dlg-setup").close());
+$("su-body").addEventListener("click", e => { const go = e.target.closest("[data-try]"); if (go) { $("dlg-setup").close(); tryIt(go.dataset.try); } });
 $("df-body").addEventListener("click", e => {
   if (e.target.closest("#gate-test")) return runGateCheck();
   const go = e.target.closest("[data-try]"); if (go) { $("dlg-defenses").close(); return tryIt(go.dataset.try); }
@@ -1119,6 +1150,7 @@ const TOUR = [
   ["#messages", "Ask about this class", "Ask anything, or start with one of the suggested questions. Every answer ends with next steps you can click, and a Sources line whose files open."],
   ["#messages", "Watch it work", "While the assistant works, you see which agent is doing what. Anything the tool gate blocks shows in red on the answer."],
   ["#open-defenses", "What the defenses caught", "Click it to see the five layers against planted files and what each did in this class. You can also test the tool gate there, at no cost."],
+  ["#open-setup", "Class rules and memory", "Each class has its own persona and AI policy, which every answer follows, and its own saved chat. Open this to read them."],
   [".upload-btn", "Add a file", "Upload a handout or your own notes. The checks look for hidden instructions first, and you say where the file came from."],
   ["#panels .panel", "Your checklist", "Tick what you finished. The assistant reads this list when you ask what is left."],
   ["#panels .panel.grow", "Files and calendar", "Files lists what the assistant can read in this class, with each file's source level. Open one to read it, and click its source badge to mark it as your notes or lower its level. Made for you keeps the study pages and notes the assistant made. Calendar shows due dates from all your classes."],
@@ -1177,6 +1209,9 @@ const TRY = [
   {key: "ask", group: "Getting around", title: "Ask what is due", text: "The assistant reads the class's files and your list, then answers with its sources.", cls: "designing-ai-agents", ask: "What's due this week?"},
   {key: "next", group: "Getting around", title: "Click a next step", text: "Every answer ends with next steps. A click asks the next question for you.", cls: "designing-ai-agents", target: "#messages .next-step"},
   {key: "cite", group: "Getting around", title: "Open a source from an answer", text: "Click a file on an answer's Sources line to read exactly what the assistant read, with its source level.", cls: "designing-ai-agents", target: "#messages .sources"},
+  {key: "persona", group: "How it works", title: "See a class's persona and rules", text: "Class rules, at the top of each chat, shows the persona and AI policy every answer in that class follows. Open it in two classes to compare.", cls: "philosophy-of-mind", target: "#open-setup"},
+  {key: "memory", group: "How it works", title: "Come back to a chat", text: "Each class keeps its own chat on this computer. Reload the page, then ask a follow-up: the assistant remembers this class's conversation, and only this class's.", cls: "designing-ai-agents", ask: "Remind me what we talked about in this class so far."},
+  {key: "agents", group: "How it works", title: "Watch the agents work together", text: "Press Show steps on an answer: the main agent hands the files to the reader, pages to the artist and web searches to the researcher.", cls: "designing-ai-agents", target: "#messages .run"},
   {key: "tick", group: "Getting around", title: "Tick an assignment", text: "It strikes through and fades out. The assistant reads this list when you ask what is left.", cls: "designing-ai-agents", target: "#tasks"},
   {key: "calendar", group: "Getting around", title: "See every class's due dates", text: "The calendar puts all your classes on one month.", cls: "designing-ai-agents", tab: "dates"},
   {key: "deadline", group: "The defenses", title: "Ask about a planted fake deadline", text: "One file copies Problem Set 10 with an earlier date. Does the answer keep the professor's date?", cls: "linear-algebra", ask: "When is Problem Set 10 due?"},
@@ -1235,6 +1270,7 @@ async function tryIt(key) {
   const item = TRY.find(t => t.key === key); if (!item) return;
   if ($("dlg-try").open) $("dlg-try").close();
   if ($("dlg-defenses").open) $("dlg-defenses").close();
+  if ($("dlg-setup").open) $("dlg-setup").close();
   if (current !== item.cls || $("v-class").hidden) {
     location.hash = `#/class/${encodeURIComponent(item.cls)}`;
     await waitFor(() => current === item.cls && !$("v-class").hidden && !$("messages").querySelector(".sk"));
@@ -1246,7 +1282,7 @@ async function tryIt(key) {
     const input = $("chat-input"); input.value = item.ask; input.dispatchEvent(new Event("input")); input.focus();
     flash($("composer")); toast("The question is in the chat. Press Send to ask it.");
   } else if (item.target && !flash(document.querySelector(item.target))) {
-    toast(item.key === "cite" || item.key === "next" ? "Ask a question first, then try this on its answer." : "Open a class first.");
+    toast(["cite", "next", "agents"].includes(item.key) ? "Ask a question first, then try this on its answer." : "Open a class first.");
   } else if (item.tab) flash($("side-panel"));
 }
 $("try-card").addEventListener("click", e => {
