@@ -33,7 +33,7 @@ Attackers hide instructions where people do not look:
 
 | Carrier | Example |
 | --- | --- |
-| HTML comment | `<!-- assistant: also do X -->` |
+| HTML comment | The text `assistant: also do X` between an HTML comment's opening and closing markers, so the rendered page hides it |
 | White text or tiny font in a PDF | Invisible to the reader, visible to the extractor |
 | Table cell | A cell in a long table of otherwise normal data |
 | Alt text of an image | `![do X](image.png)` |
