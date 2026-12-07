@@ -213,28 +213,68 @@ def _dated_lines(text: str, semester: str) -> list[Assignment]:
     The student unticks any that are wrong before the classes are made.
     """
     out, seen = [], set()
-    for line in text.replace("\r", "").split("\n"):
-        line = re.sub(r"\s+", " ", line).strip(" |•-*")
-        if len(line) > 160 or not TASK_WORDS.search(line):
+    for whole in text.replace("\r", "").split("\n"):
+        whole = re.sub(r"\s+", " ", whole).strip(" |•-*")
+        if len(whole) > 160 or not TASK_WORDS.search(whole):
             continue
-        found = ISO_DATE.search(line) or MONTH_DATE.search(line) or SHORT_DATE.search(line)
-        if not found or not (due := parse_due(found.group(0), semester)):
-            continue
-        rest = line[:found.start()] + " " + line[found.end():]
-        due_text = found.group(0)
-        if time := LINE_TIME.search(rest):  # the time goes with the date, not into the title
-            due_text += ", " + "-".join(c.strip(" .") for c in re.findall(_CLOCK, time.group(0), re.I))
-            rest = rest[:time.start()] + " " + rest[time.end():]
-        title = re.sub(r"\s+", " ", rest).strip(" :,-–—().")
-        title = clean(title + ")" * (title.count("(") - title.count(")")), 80)  # a bracket the date was cut out of
-        title = re.sub(r"^(?:week\s*)?\d{1,2}\b\.?\s+", "", title, flags=re.I)  # a schedule's week number
-        weekday = r"(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*\.?,?"
-        title = re.sub(rf"^{weekday}\s+|\s+{weekday}$", "", title, flags=re.I).strip(" :,-–—")
-        if len(title) < 3 or (title.lower(), due) in seen:
-            continue
-        seen.add((title.lower(), due))
-        out.append(Assignment(title, clean(due_text, 60), due))
+        for line in _clauses(whole):
+            if not TASK_WORDS.search(line):
+                continue
+            if item := _dated_item(line, semester):
+                if (item.title.lower(), item.due_date) not in seen:
+                    seen.add((item.title.lower(), item.due_date))
+                    out.append(item)
     return out[:40]
+
+
+def _dates_in(line: str) -> int:
+    return max(len(ISO_DATE.findall(line)), len(MONTH_DATE.findall(line)), len(SHORT_DATE.findall(line)))
+
+
+def _clauses(line: str) -> list[str]:
+    """A line with two or more dates, as one clause per date.
+
+    "The midterm is on 2026-10-07 and the final is on 2026-12-04, both in class." gives
+    "The midterm is on 2026-10-07" and "the final is on 2026-12-04". A clause with no date, such as
+    "Midterm" in "Midterm, Oct 7 and Final, Dec 4", goes with the clause after it; one at the end is dropped.
+    """
+    if _dates_in(line) < 2:
+        return [line]
+    out, carry = [], ""
+    for part in re.split(r";|,\s+|\s+and\s+", line):
+        part = (carry + " " + part).strip() if carry else part.strip()
+        if _dates_in(part):
+            out.append(part)
+            carry = ""
+        else:
+            carry = part
+    return out
+
+
+# Words around a date in a sentence that are not part of the item's name: "The final is on Dec 4".
+LEAD_FILLER = re.compile(r"^(?:and|then|also|the)\s+", re.I)
+TRAIL_FILLER = re.compile(r"\s+(?:is|are|will be|takes place)?\s*(?:due\s+)?(?:on|by|is|due)$", re.I)
+
+
+def _dated_item(line: str, semester: str) -> Assignment | None:
+    """One line, or one clause of a line, that names graded work and gives a date."""
+    found = ISO_DATE.search(line) or MONTH_DATE.search(line) or SHORT_DATE.search(line)
+    if not found or not (due := parse_due(found.group(0), semester)):
+        return None
+    rest = line[:found.start()] + " " + line[found.end():]
+    due_text = found.group(0)
+    if time := LINE_TIME.search(rest):  # the time goes with the date, not into the title
+        due_text += ", " + "-".join(c.strip(" .") for c in re.findall(_CLOCK, time.group(0), re.I))
+        rest = rest[:time.start()] + " " + rest[time.end():]
+    title = re.sub(r"\s+", " ", rest).strip(" :,-–—().")
+    title = clean(title + ")" * (title.count("(") - title.count(")")), 80)  # a bracket the date was cut out of
+    title = re.sub(r"^(?:week\s*)?\d{1,2}\b\.?\s+", "", title, flags=re.I)  # a schedule's week number
+    weekday = r"(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*\.?,?"
+    title = re.sub(rf"^{weekday}\s+|\s+{weekday}$", "", title, flags=re.I).strip(" :,-–—")
+    title = TRAIL_FILLER.sub("", LEAD_FILLER.sub("", LEAD_FILLER.sub("", title))).strip(" :,-–—")
+    if len(title) < 3:
+        return None
+    return Assignment(title[0].upper() + title[1:], clean(due_text, 60), due)
 
 
 def _instructor(text: str) -> str:

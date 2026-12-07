@@ -106,7 +106,14 @@ def test_a_pdf_syllabus_gives_its_code_title_instructor_and_dated_lines():
     info = reading.classes[0]
     assert (reading.kind, info.course, info.title, info.instructor) == ("syllabus", "DATA 302", "Machine Learning", "Mina Okafor")
     assert [(a.title, a.due_date) for a in info.assignments] == [
-        ("Homework 1 due", "2026-09-18"), ("Midterm exam", "2026-10-22"), ("Final project report due", "2026-12-08")]
+        ("Homework 1", "2026-09-18"), ("Midterm exam", "2026-10-22"), ("Final project report", "2026-12-08")]
+
+
+def test_a_line_with_two_dates_gives_one_item_for_each():
+    # The applied-machine-learning sample gave one item, "The midterm is on and the final is on 2026-12-04, both in class".
+    text = "Syllabus\n\nThe midterm is on 2026-10-07 and the final is on 2026-12-04, both in class.\nMidterm 2, Nov 3 and Final, Dec 15\n"
+    assert [(a.title, a.due_date) for a in read_assignments(text, SEMESTER)] == [
+        ("Midterm", "2026-10-07"), ("Final", "2026-12-04"), ("Midterm 2", "2026-11-03"), ("Final", "2026-12-15")]
 
 
 def test_a_code_alone_on_its_line_takes_the_next_line_as_title_and_the_file_name_gives_a_missing_code():
@@ -549,4 +556,4 @@ def test_the_student_can_move_add_and_delete_items_and_progress_follows(served):
 def test_a_time_on_a_dated_line_goes_with_the_date_not_the_title():
     items = read_assignments("Final Exam - between 2 pm 5 pm. December 10th\nHomework 3 due Sep 18 at 11:59 pm\n", SEMESTER)
     assert [(a.title, a.due_text, a.due_date) for a in items] == [
-        ("Final Exam", "December 10th, 2 pm-5 pm", "2026-12-10"), ("Homework 3 due", "Sep 18, 11:59 pm", "2026-09-18")]
+        ("Final Exam", "December 10th, 2 pm-5 pm", "2026-12-10"), ("Homework 3", "Sep 18, 11:59 pm", "2026-09-18")]
