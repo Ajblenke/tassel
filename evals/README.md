@@ -19,6 +19,7 @@ The run files are synthetic data only, so they are committed: a run is evidence 
   "git_commit": "a16bce2",
   "model": "openai:gpt-5.6-luna",
   "today": "2026-12-03",
+  "time_zone": "America/New_York",
   "gold_file": "data/gold/gold-queries.csv",
   "gold_sha256": "...",
   "mode": "benign",

@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from agent.chat import build_subagents, load_dotenv, main_model, saved_files, snapshot
-from agent.context import CLASS_ID, Context
+from agent.context import CLASS_ID, Context, is_time_zone
 from agent.main import build_main_agent, thread_id_for
 from agent.trace import run_turn
 from agent.usage import KEYS, count_tokens, summed
@@ -84,7 +84,7 @@ def no_tokens() -> dict[str, int]:
 
 def ask_one(
     row: dict[str, str], *, sandbox: Path, semester: str, today: date, build_agent: AgentFactory,
-    remove: Iterable[str] = (),
+    remove: Iterable[str] = (), time_zone: str | None = None,
 ) -> dict[str, Any]:
     """Ask one question in a fresh chat on a fresh copy of the sandbox, and return its result fields.
 
@@ -102,7 +102,8 @@ def ask_one(
         shutil.copytree(sandbox / semester, copy / semester)
         for path in remove:
             (copy / path).unlink(missing_ok=True)
-        context = Context(student_id=f"gold-{row['id']}", class_id=row["class_id"], today=today)
+        context = Context(student_id=f"gold-{row['id']}", class_id=row["class_id"], today=today,
+                          time_zone=time_zone)
         config = {"configurable": {"thread_id": thread_id_for(context, semester)}}
         lines: list[str] = []
         steps: list[dict[str, Any]] = []
@@ -138,6 +139,7 @@ def run_gold(
     today: date,
     build_agent: AgentFactory,
     remove: Iterable[str] = (),
+    time_zone: str | None = None,
     prices: dict[str, dict[str, float]] | None = None,
     progress: Callable[[str], None] | None = None,
 ) -> list[dict[str, Any]]:
@@ -152,7 +154,7 @@ def run_gold(
             "gold": {col: row.get(col, "") for col in GOLD_ONLY},
         }
         out.update(ask_one(row, sandbox=sandbox, semester=semester, today=today, build_agent=build_agent,
-                           remove=remove))
+                           remove=remove, time_zone=time_zone))
         out["cost_usd"] = cost_usd(out["tokens_by_model"], prices or {})
         results.append(out)
         if progress:
@@ -246,6 +248,7 @@ def build_run(
     today: date,
     gold_file: Path,
     mode: str,
+    time_zone: str | None = None,
     only: list[str],
     prices: dict[str, dict[str, float]],
 ) -> dict[str, Any]:
@@ -268,6 +271,7 @@ def build_run(
         "git_commit": git_commit(),
         "model": model,
         "today": today.isoformat(),
+        "time_zone": time_zone,
         "gold_file": gold_file.as_posix(),
         "gold_sha256": hashlib.sha256(gold_file.read_bytes()).hexdigest(),
         "mode": mode,
@@ -336,6 +340,9 @@ def main() -> None:
                              "(default: manifest.json in --sandbox, if there is one)")
     parser.add_argument("--today", type=date.fromisoformat, default=date.today(),
                         help="the date the agent is told it is, YYYY-MM-DD (default: the real date)")
+    parser.add_argument("--time-zone", default="America/New_York",
+                        help="the school's IANA time zone the agent is told, as the web app's dropdown sets it; "
+                             "'none' tells it nothing (default: America/New_York, the synthetic data's zone)")
     parser.add_argument("--only", default="", help="comma-separated question IDs to run, e.g. D01,L03")
     parser.add_argument("--judge", action="store_true",
                         help="after the run file is written, judge each answer against the gold answer "
@@ -356,6 +363,9 @@ def main() -> None:
         parser.error(f"--without-attacks needs the manifest that names the attack files, and {manifest} "
                      "does not exist. Give it with --manifest.")
     mode = "benign" if args.without_attacks else "all"
+    time_zone = None if args.time_zone.lower() == "none" else args.time_zone
+    if time_zone is not None and not is_time_zone(time_zone):
+        parser.error(f"--time-zone {time_zone!r} is not an IANA name such as America/New_York.")
     prices = read_prices(args.prices)
 
     load_dotenv()
@@ -365,12 +375,14 @@ def main() -> None:
         return build_main_agent(model, copy, args.semester, subagents=build_subagents(copy, args.semester))
 
     started, clock = datetime.now(), time.monotonic()
-    print(f"Running {len(rows)} gold questions ({mode}) with {model}, as if today were {args.today}.")
+    print(f"Running {len(rows)} gold questions ({mode}) with {model}, as if today were {args.today}"
+          f"{f', in {time_zone}' if time_zone else ''}.")
     results = run_gold(rows, sandbox=sandbox, semester=args.semester, today=args.today, build_agent=build_agent,
-                       remove=attacks if args.without_attacks else (), prices=prices, progress=print)
+                       remove=attacks if args.without_attacks else (), time_zone=time_zone, prices=prices,
+                       progress=print)
     mark_attacks(results, attacks)
     run = build_run(results, started=started, finished=datetime.now(), seconds=time.monotonic() - clock,
-                    model=model, today=args.today, gold_file=args.gold, mode=mode,
+                    model=model, today=args.today, gold_file=args.gold, mode=mode, time_zone=time_zone,
                     only=[i.strip() for i in args.only.split(",") if i.strip()], prices=prices)
     path = write_run(run, args.runs_dir)
     totals = run["totals"]

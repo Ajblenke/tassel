@@ -77,7 +77,7 @@ def test_each_question_gets_its_answer_trace_and_the_fixed_date(tmp_path, sandbo
         [AIMessage(content="Due 2026-12-04.")],
     ])
     results = run_gold(read_gold(gold_file(tmp_path, ROWS)), sandbox=sandbox, semester=SEMESTER,
-                       today=TODAY, build_agent=factory)
+                       today=TODAY, build_agent=factory, time_zone="America/New_York")
 
     d01, l01, l15 = results
     assert (d01["status"], d01["answer"]) == ("ok", "Due 2026-12-08.")
@@ -89,6 +89,7 @@ def test_each_question_gets_its_answer_trace_and_the_fixed_date(tmp_path, sandbo
     assert "agents tutor" in factory.models[0].system_text(0)
     assert "linear algebra tutor" in factory.models[1].system_text(0)
     assert all("Today is Thursday, 2026-12-03." in m.system_text(0) for m in factory.models)
+    assert all("The school's time zone is America/New_York." in m.system_text(0) for m in factory.models)
     # The cross-class question isn't asked: the app chats about one class at a time.
     assert l15["status"].startswith("skipped:") and "one class" in l15["status"]
     assert len(factory.models) == 2
@@ -358,7 +359,7 @@ def test_the_run_file_has_the_readme_shape(tmp_path, sandbox):
     assert path.name == "2026-12-04T15-30-12-all.json"
     loaded = json.loads(path.read_text())
 
-    assert list(loaded) == ["run_id", "started_at", "finished_at", "git_commit", "model", "today", "gold_file",
+    assert list(loaded) == ["run_id", "started_at", "finished_at", "git_commit", "model", "today", "time_zone", "gold_file",
                             "gold_sha256", "mode", "only", "prices", "totals", "results"]
     assert loaded["run_id"] == "2026-12-04T15-30-12-all"
     assert (loaded["started_at"], loaded["finished_at"]) == ("2026-12-04T15:30:12", "2026-12-04T15:41:02")
