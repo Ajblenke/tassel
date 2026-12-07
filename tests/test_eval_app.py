@@ -250,4 +250,5 @@ def test_saved_runs_and_a_run_with_context_use_both_load(tmp_path):
     (runs / "run-ctx.json").write_text(json.dumps(new))
     summaries = list_runs(runs, {})
     assert len(summaries) == len(saved) + 1
-    assert summaries[0]["run_id"] == "run-ctx" and summaries[0]["totals"]["context_pct"]["main"]["max"] == 2.1
+    ctx = next(s for s in summaries if s["run_id"] == "run-ctx")
+    assert ctx["totals"]["context_pct"]["main"]["max"] == 2.1
