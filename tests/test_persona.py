@@ -150,7 +150,8 @@ def test_ordinary_angle_brackets_are_left_alone(persona_files):
     assert "x < y and <b>bold</b> is HTML." in text
 
 
-def test_every_call_names_the_class_folder_and_its_progress_file():
+def test_every_call_names_the_class_folder_and_its_progress_file_only_if_there_is_one():
     from agent.persona import folder_line
-    line = folder_line("fall-2026", "linear-algebra")
+    line = folder_line("fall-2026", "linear-algebra", has_progress=True)
     assert "/fall-2026/linear-algebra/" in line and "/fall-2026/linear-algebra/progress.json" in line
+    assert "progress.json" not in folder_line("fall-2026", "linear-algebra")
