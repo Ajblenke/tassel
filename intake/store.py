@@ -1,6 +1,7 @@
 """Saves an accepted upload: the record in SQLite, the Markdown in materials/, the original outside the sandbox."""
 
 import datetime as dt
+import json
 import os
 import re
 import sqlite3
@@ -10,10 +11,14 @@ from pathlib import Path
 
 from agent.context import CLASS_ID, Context
 from agent.storage import check_db_path
-from intake.authority import SOURCES, can_lower, can_replace
+from intake.authority import SOURCES, STRONGEST_FIRST, can_lower, can_replace
 from intake.extract import Document, IntakeError
 from intake.lint import Finding, lint
 from intake.match import normalize_name, similarity, verdict
+
+# The code-made list of a class's active uploads and their sources, in the class folder (issue #24).
+# The agents read it to rank files that disagree; the policy table denies every agent write to it.
+SOURCES_FILE = "sources.json"
 
 # Names that some agent harnesses load as instructions.
 INSTRUCTION_NAMES = {"agents", "claude", "gemini", "skill", "copilot-instructions"}
@@ -167,6 +172,7 @@ class Library:
         if old is not None:
             # After the commit, so a failure can't lose the old text; the record and original keep it.
             (self.sandbox / old["path"]).unlink(missing_ok=True)
+        self.write_sources(class_id)
         return target
 
     def lower_source(self, upload_id: int, source: str) -> sqlite3.Row:
@@ -189,6 +195,7 @@ class Library:
                 if con.in_transaction:
                     con.execute("ROLLBACK")
                 raise
+        self.write_sources(row["class_id"])
         return row
 
     def remove(self, upload_id: int) -> sqlite3.Row:
@@ -212,7 +219,25 @@ class Library:
                 raise
         # After the commit, as in save(): a failure leaves the file in place, never a live record with no file.
         (self.sandbox / row["path"]).unlink(missing_ok=True)
+        self.write_sources(row["class_id"])
         return row
+
+    def write_sources(self, class_id: str) -> Path:
+        """Rewrite the class's sources.json from the records: each active upload's path and source, strongest first.
+
+        Call it after every change to a class's uploads (save, replace, lower, remove), so the agents never rank
+        files from an old list. Only code writes it: paths are made by `_free_path`, and no upload text goes in.
+        """
+        rows = sorted(self.active(class_id), key=lambda r: (STRONGEST_FIRST.index(r["source"]), r["path"]))
+        entries = [{"path": "/" + r["path"], "source": r["source"]} for r in rows]
+        target = self._class_dir(class_id) / SOURCES_FILE
+        if target.is_symlink():
+            raise IntakeError(f"{SOURCES_FILE} is a symbolic link.")
+        temp = target.with_name(f".{SOURCES_FILE}.tmp")
+        temp.unlink(missing_ok=True)
+        self._write_new(temp, (json.dumps(entries, indent=2) + "\n").encode(), [])
+        os.replace(temp, target)
+        return target
 
     @staticmethod
     def _write_new(path: Path, data: bytes, created: list[Path]) -> None:
