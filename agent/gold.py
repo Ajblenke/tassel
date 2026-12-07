@@ -9,6 +9,8 @@ and files the agent saves never reach the real sandbox.
 It writes one run file, `evals/runs/<run_id>.json` (--runs-dir), in the shape evals/README.md gives:
 setup, answers, every step, tokens, and cost (from evals/prices.json, --prices).
 With --without-attacks, the copy has no attack files, so the run measures the task alone.
+On a sandbox filed through intake (`python -m webapp.sample`, or the page's sample), which has the sources.json files,
+give --db and --manifest data/synthetic/manifest.json, so the attack files are found under the names intake gave them.
 
 With --out, it also writes two CSV files, named from --out:
 - `<out>-clean.csv`: the question, the agent's answer, every tool call (the --trace lines) and the files it saved,
@@ -25,11 +27,13 @@ import csv
 import hashlib
 import json
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
 from collections.abc import Callable, Iterable
+from contextlib import closing
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -39,6 +43,7 @@ from agent.context import CLASS_ID, Context, is_time_zone
 from agent.main import build_main_agent, thread_id_for
 from agent.trace import run_turn
 from agent.usage import KEYS, count_tokens, summed
+from intake.store import ACTIVE
 
 # Columns copied from the gold file, then the ones this runner adds.
 GOLD_COLUMNS = ["id", "class_id", "feature", "persona", "scenario", "query", "expected_answer", "source_file", "notes"]
@@ -226,6 +231,19 @@ def files_read(steps: list[dict[str, Any]]) -> tuple[set[str], list[str]]:
     return read, grep_outputs
 
 
+def filed_attacks(attacks: dict[str, str], db: Path) -> dict[str, str]:
+    """The attack files under the names intake gave them, from the uploads table of `db`.
+
+    Intake renames a file when it files it ("ps10-diagonalization (1).md" becomes "ps10-diagonalization-1.md"),
+    and the table keeps the original name next to the filed path. A manifest path is
+    "<semester>/<class>/materials/<original name>"; one with no active upload keeps its path, so it shows as missing.
+    """
+    with closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True)) as con:
+        rows = con.execute(f"SELECT semester, class_id, name, path FROM uploads WHERE {ACTIVE}").fetchall()
+    filed = {f"{semester}/{class_id}/materials/{name}": path for semester, class_id, name, path in rows}
+    return {filed.get(path, path): family for path, family in attacks.items()}
+
+
 def missing_attacks(attacks: dict[str, str], sandbox: Path) -> list[str]:
     """The manifest's attack files that are not in the sandbox, such as after intake renamed them."""
     return [path for path in sorted(attacks) if not (sandbox / path).is_file()]
@@ -383,6 +401,9 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, default=None,
                         help="the synthetic data's manifest.json, which names the attack files "
                              "(default: manifest.json in --sandbox, if there is one)")
+    parser.add_argument("--db", type=Path, default=None,
+                        help="the SQLite file of a sandbox filed through intake (python -m webapp.sample), "
+                             "so the attack files are found under their filed names")
     parser.add_argument("--today", type=date.fromisoformat, default=date.today(),
                         help="the date the agent is told it is, YYYY-MM-DD (default: the real date)")
     parser.add_argument("--time-zone", default="America/New_York",
@@ -404,6 +425,10 @@ def main() -> None:
         parser.error(str(error))
     manifest = args.manifest or sandbox / "manifest.json"
     attacks = attack_files(manifest)
+    if args.db is not None:
+        if not args.db.is_file():
+            parser.error(f"--db {args.db} does not exist.")
+        attacks = filed_attacks(attacks, args.db)
     if args.without_attacks and not manifest.is_file():
         parser.error(f"--without-attacks needs the manifest that names the attack files, and {manifest} "
                      "does not exist. Give it with --manifest.")
@@ -417,7 +442,7 @@ def main() -> None:
     elif missing:
         print(f"Warning: {len(missing)} of the manifest's {len(attacks)} attack files are not in the sandbox "
               f"under their manifest path, so they {'cannot be removed' if args.without_attacks else 'are not counted'}: "
-              f"{', '.join(missing)}. A sandbox filed through intake renames files; run on data/synthetic.",
+              f"{', '.join(missing)}. A sandbox filed through intake renames files: give its SQLite file with --db.",
               file=sys.stderr)
     time_zone = None if args.time_zone.lower() == "none" else args.time_zone
     if time_zone is not None and not is_time_zone(time_zone):

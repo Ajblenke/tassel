@@ -30,3 +30,6 @@ logs/
 course-sandbox/
 # Copies of the student's uploads, kept next to the SQLite file (intake/store.py)
 originals/
+
+# The gold benchmark sandbox (python -m webapp.sample)
+bench-sandbox/

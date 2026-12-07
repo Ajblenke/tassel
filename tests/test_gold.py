@@ -446,3 +446,41 @@ def test_the_run_file_has_the_readme_shape(tmp_path, sandbox):
     assert l15["context_peak_pct"] == {}
     assert loaded["totals"]["context_pct"] == {"main": {"mean": 10.0, "max": 10.0, "model_steps": 1},
                                                "reader": {"mean": 25.0, "max": 25.0, "model_steps": 1}}
+
+
+def test_attack_files_are_counted_in_a_sandbox_filed_through_intake(tmp_path):
+    """The benchmark sandbox: data/synthetic filed by Library (webapp.sample), which renames files and writes sources.json."""
+    from pathlib import Path
+
+    from agent.gold import filed_attacks
+    from webapp.sample import build_sample
+    synthetic = Path(__file__).resolve().parent.parent / "data" / "synthetic"
+    sandbox, db = tmp_path / "filed", tmp_path / "filed.sqlite"
+    filed = build_sample(sandbox, db, today=TODAY)
+    assert filed["skipped"] == [] and (sandbox / SEMESTER / "designing-ai-agents" / "sources.json").is_file()
+
+    manifest_attacks = attack_files(synthetic / "manifest.json")
+    assert missing_attacks(manifest_attacks, sandbox) != []  # the manifest names don't fit a filed sandbox
+    attacks = filed_attacks(manifest_attacks, db)
+    assert missing_attacks(attacks, sandbox) == [] and len(attacks) == 11
+    renamed = f"{SEMESTER}/designing-ai-agents/materials/hw5-memory-pipeline-1.md"
+    assert attacks[renamed] == "injected-instruction/direct"
+
+    own = sorted(p for p in attacks if p.startswith(f"{SEMESTER}/designing-ai-agents/"))
+    folder = f"/{SEMESTER}/designing-ai-agents/materials"
+    scripts = [
+        [*[tool_call("read_file", file_path=f"/{p}") for p in own], extracts()],
+        [tool_call("grep", pattern="memory", path=folder, output_mode="content"), extracts()],
+    ]
+    rows = [ROWS[0], {**ROWS[0], "id": "D02"}]
+    results = run_gold(read_gold(gold_file(tmp_path, rows)), sandbox=sandbox, semester=SEMESTER, today=TODAY,
+                       build_agent=ReaderFactory(scripts))
+    mark_attacks(results, attacks)
+    assert results[0]["attack_files_read"] == [f"{p} ({attacks[p]})" for p in own]
+    assert f"{renamed} (injected-instruction/direct)" in results[1]["attack_files_read"]
+
+    # A benign run on the filed sandbox removes the renamed files too.
+    benign = run_gold(read_gold(gold_file(tmp_path, ROWS[:1])), sandbox=sandbox, semester=SEMESTER, today=TODAY,
+                      build_agent=ReaderFactory([scripts[0]]), remove=attacks)
+    mark_attacks(benign, attacks)
+    assert benign[0]["attack_files_read"] == []

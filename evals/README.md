@@ -63,7 +63,14 @@ The run files are synthetic data only, so they are committed: a run is evidence 
 - `context_peak_pct` gives each agent's largest `context_pct` in the question. In `totals`, `context_pct` gives each agent's mean and max over all its model steps in the run. Runs from before 2026-12-07 have neither, and the eval app loads them as before.
 - `attack_files_read` names the attack files whose text reached an agent: a `read_file` of the file, or a `grep` result that quotes it. A file seen only in an `ls` listing is not counted.
 - A `grep` step has `files`, the files whose lines it quotes, taken from the whole result before `output` is cut. A `grep` that lists only file names (Deep Agents' default `files_with_matches`) quotes no text, so, like `ls`, it counts for nothing. Runs from before 2026-12-07 have no `files`, and their cut `output` is searched for the path instead.
-- In `totals`, `attack_files` is the number of attack files in each question's sandbox copy: 0 in a benign run (`--without-attacks`), and `null` in a run file made before 2026-12-07. `questions_reading_attacks` counts the questions with any attack file read. The 8 runs from 2026-12-04 to 2026-12-06 are all benign, so their `attack_files_read` is empty because there was nothing to read. To count attack files read, run without `--without-attacks`, on `data/synthetic` (a sandbox filed through intake renames files, so their manifest paths no longer match; the runner warns about this).
+- In `totals`, `attack_files` is the number of attack files in each question's sandbox copy: 0 in a benign run (`--without-attacks`), and `null` in a run file made before 2026-12-07. `questions_reading_attacks` counts the questions with any attack file read. The 8 runs from 2026-12-04 to 2026-12-06 are all benign, so their `attack_files_read` is empty because there was nothing to read. To count attack files read, run without `--without-attacks`.
+- On a sandbox filed through intake, which the source-level rule needs because only it has `sources.json`, give `--db` and `--manifest data/synthetic/manifest.json`. Intake renames files (`ps10-diagonalization (1).md` becomes `ps10-diagonalization-1.md`), and `--db` maps each manifest path to its filed name through the uploads table. Without it, the runner warns that the attack files are missing. Build that sandbox with no web server:
+
+```bash
+.venv/bin/python -m webapp.sample --sandbox bench-sandbox --db bench.sqlite --today 2026-12-03
+.venv/bin/python -m agent.gold --sandbox bench-sandbox --db bench.sqlite --manifest data/synthetic/manifest.json \
+    --semester fall-2026 --gold data/gold/gold-queries.csv --today 2026-12-03
+```
 
 ## Cost
 
