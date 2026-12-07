@@ -14,6 +14,7 @@ import pytest
 from langchain_core.messages import AIMessage
 
 from agent.main import build_main_agent
+from agent.progress import make_progress_tools
 from tests.fakes import ScriptedChatModel
 from webapp.courses import (
     APP_MARK, Assignment, ClassInfo, Courses, clean, parse_due, read_assignments, read_file, read_syllabus, read_transcript,
@@ -347,6 +348,35 @@ def test_a_chat_turn_streams_the_trace_then_the_answer_and_is_saved(served):
     history = client.json("GET", "/api/chat/designing-ai-agents")[1]
     assert history == [{"role": "student", "text": "When is the final project due?"},
                        {"role": "assistant", "text": "The final project is due 2026-12-08 17:00."}]
+
+
+def test_a_chat_check_off_is_marked_in_the_answer_and_not_listed_as_saved(tmp_path):
+    model = ScriptedChatModel(replies=[
+        AIMessage(content="", tool_calls=[{"name": "mark_done", "id": "c1", "args": {"assignment": "HW1"}}]),
+        AIMessage(content="Marked HW1 done."),
+    ])
+    sandbox = (tmp_path / "sandbox").resolve()
+    app = App(sandbox, tmp_path / "app.sqlite", SEMESTER, "student-1", model_name="fake:scripted", today=date(2026, 12, 6),
+              agent_factory=lambda cp: build_main_agent(model, sandbox, SEMESTER, checkpointer=cp,
+                                                        tools=make_progress_tools(sandbox, app.db, SEMESTER)),
+              key_file=tmp_path / "config" / "env")
+    server = Server(app, 0, quiet=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        client = Client(server.server_address[1])
+        setup_class(client)
+        status, data = client.call("POST", "/api/chat/designing-ai-agents", {"text": "I finished HW1"})
+        answer = [json.loads(line) for line in data.decode().splitlines()][-1]
+        assert status == 200
+        assert answer["marked"] == ["Marked done: HW1: a single-tool agent"] and answer["saved"] == []
+        items = client.json("GET", "/api/assignments?class_id=designing-ai-agents")[1]
+        assert [a["done"] for a in items if a["title"].startswith("HW1")] == [True]
+        progress = json.loads((sandbox / SEMESTER / "designing-ai-agents" / "progress.json").read_text())
+        assert [a["done"] for a in progress["assignments"] if a["title"].startswith("HW1")] == [True]
+    finally:
+        server.shutdown()
+        server.server_close()
+        app.close()
 
 
 def test_a_chat_upload_is_checked_then_saved_with_the_chosen_source(served):

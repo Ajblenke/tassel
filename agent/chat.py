@@ -73,13 +73,18 @@ def snapshot(sandbox: Path) -> dict[Path, int]:
     return {p: p.stat().st_mtime_ns for p in sandbox.rglob("*") if p.is_file()}
 
 
+# Files the app itself rebuilds during a turn, such as progress.json after mark_done. They are not something
+# the agent made for the student, so the chat doesn't list them as saved.
+APP_FILES = frozenset({"progress.json", "sources.json"})
+
+
 def saved_files(before: dict[Path, int], after: dict[Path, int]) -> list[Path]:
-    """Files that are new or changed between two snapshots.
+    """Files that are new or changed between two snapshots, without the app's own files (`APP_FILES`).
 
     The agent sees paths inside the sandbox, such as /fall-2026/<class>/artifacts/quiz.html, and a model
     may print them as links that open nothing. These are the real paths on disk, found without the model.
     """
-    return sorted(p for p, changed in after.items() if before.get(p) != changed)
+    return sorted(p for p, changed in after.items() if before.get(p) != changed and p.name not in APP_FILES)
 
 
 def list_classes(sandbox: Path, semester: str) -> list[str]:

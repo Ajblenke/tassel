@@ -69,3 +69,12 @@ def test_dotenv_values_lose_their_quotes(tmp_path, monkeypatch):
     load_dotenv(env)
     import os
     assert [os.environ[n] for n in ("A_TEST_KEY", "B_TEST_KEY", "C_TEST_KEY")] == ["sk-quoted", "sk-single", "sk-plain"]
+
+
+def test_saved_files_leaves_out_the_files_the_app_rebuilds(tmp_path):
+    folder = tmp_path / "fall-2026" / "designing-ai-agents"
+    folder.mkdir(parents=True)
+    before = snapshot(tmp_path)
+    for name in ("progress.json", "sources.json", "notes.md"):
+        (folder / name).write_text("{}")
+    assert saved_files(before, snapshot(tmp_path)) == [folder / "notes.md"]
