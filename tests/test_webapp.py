@@ -313,6 +313,14 @@ def test_the_student_can_remove_a_file_and_add_it_again(served):
     add()
     assert path.is_file() and [f["name"] for f in client.json("GET", "/api/files")[1]] == ["syllabus.md", "hw5.md"]
 
+
+def test_the_file_viewer_offers_remove_with_a_confirm(served):
+    _, client, _ = served
+    status, script = client.call("GET", "/static/app.js")
+    text = script.decode()
+    assert status == 200 and 'id="fv-remove"' in text
+    assert "confirm(`Remove" in text and "/api/files/${viewed.id}/remove" in text
+
 def test_nothing_is_saved_before_the_student_confirms(served):
     app, client, _ = served
     client.json("POST", "/api/setup/read", SYLLABUS.encode(), headers={"X-Filename": "syllabus.md"})

@@ -452,6 +452,7 @@ dialog label { display: block; margin: .25rem 0; }
 .tour .dlg-actions { margin-top: .8rem; }
 .badge-btn { display: inline-flex; align-items: center; gap: .3rem; background: none; border: 1px dashed var(--line-strong); border-radius: 999px; padding: .05rem .45rem .05rem .1rem; font-size: .74rem; color: var(--c-ink); }
 .badge-btn:hover, .badge-btn[aria-expanded=true] { border-color: var(--c); background: var(--c-soft); }
+#fv-remove { color: var(--bad); padding: .05rem 0; font-size: .8rem; }
 .lower fieldset { border: 1px solid color-mix(in srgb, var(--c) 35%, #fff); background: var(--c-soft); border-radius: 10px; margin: 0 0 .8rem; padding: .6rem .9rem; }
 .lower legend { font-weight: 650; font-size: .9rem; padding: 0 .3rem; }
 .lower label { display: flex; align-items: center; gap: .45rem; margin: .3rem 0; font-size: .9rem; }

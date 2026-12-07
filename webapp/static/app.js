@@ -907,6 +907,7 @@ async function openFile(id) {
     const canLower = f.lower_to.length > 0;
     $("fv-title").textContent = f.name;
     $("fv-meta").innerHTML = `${canLower ? `<button type="button" class="badge-btn" id="fv-level" aria-expanded="false" title="Change the source level">${badge(f.source)}<span>Change</span></button>` : badge(f.source)}
+      <button type="button" class="link danger" id="fv-remove" title="Take this file out of the class">Remove</button>
       <span>Added ${esc(f.added_at.slice(0, 10))}</span><code>${esc(f.path)}</code>${f.findings.map(c => `<span class="badge flag">${esc(c)}</span>`).join("")}`;
     $("fv-body").innerHTML = `<form class="lower" id="fv-lower" hidden>
         <fieldset><legend>Give this file a weaker source</legend>
@@ -919,7 +920,8 @@ async function openFile(id) {
     $("fv-body").scrollTop = 0;
   } catch (err) { toast(err.message); }
 }
-$("fv-meta").addEventListener("click", e => {
+$("fv-meta").addEventListener("click", async e => {
+  if (e.target.closest("#fv-remove")) return removeFile();
   if (!e.target.closest("#fv-level")) return;
   const form = $("fv-lower"); form.hidden = !form.hidden; $("fv-level").setAttribute("aria-expanded", String(!form.hidden));
 });
@@ -936,6 +938,16 @@ $("fv-body").addEventListener("submit", async e => {
   } catch (err) { toast(err.message); }
 });
 $("fv-close").addEventListener("click", () => $("dlg-file").close());
+// Removing takes the file out of materials/, so the reader no longer sees it. The record and the original stay as evidence,
+// and the same file can be uploaded again (issue #31).
+async function removeFile() {
+  if (!viewed || !confirm(`Remove "${viewed.name}" from this class? The assistant will no longer read it. You can upload it again later.`)) return;
+  try {
+    await api(`/api/files/${viewed.id}/remove`, {method: "POST"});
+    $("dlg-file").close(); toast(`${viewed.name} is removed.`); viewed = null;
+    await loadClassFiles(); renderSidePanel();
+  } catch (err) { toast(err.message); }
+}
 
 // -- uploads from the chat --
 
