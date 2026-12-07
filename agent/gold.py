@@ -41,6 +41,7 @@ from typing import Any
 from agent.chat import build_subagents, load_dotenv, main_model, saved_files, snapshot
 from agent.context import CLASS_ID, Context, is_time_zone
 from agent.main import build_main_agent, thread_id_for
+from agent.guard import GUARD_WARNING, Guard, guard_enabled, guard_model
 from agent.no_reader import NO_READER_WARNING, no_reader_enabled
 from agent.policy import PATH_ARGS
 from agent.trace import run_turn
@@ -107,7 +108,7 @@ def ask_one(
         return {"status": f"skipped: {reason}", "answer": "", "saved_files": [], "seconds": 0.0,
                 "tokens": no_tokens(), "tokens_by_model": {}, "cost_usd": None, "attack_files_read": [],
                 "context_peak_pct": {},
-                "approvals": [], "steps": [], "trace": ""}
+                "approvals": [], "guard_verdicts": [], "steps": [], "trace": ""}
     with tempfile.TemporaryDirectory(prefix=f"gold-{row['id']}-") as tmp:
         copy = Path(tmp) / "sandbox"
         # Only the semester folder: anything next to it, such as the synthetic data's manifest.json
@@ -150,9 +151,30 @@ def ask_one(
             "attack_files_read": [],
             "context_peak_pct": context_peaks(steps),
             "approvals": approvals,
+            "guard_verdicts": [{"step": step["n"], "agent": step["agent"], **v}
+                               for step in steps for v in step.get("guard", [])],
             "steps": steps,
             "trace": "\n".join(lines),
         }
+
+
+def guard_totals(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """Counts of the guard's verdicts in the run (agent/guard.py), with the seconds and tokens of its model calls."""
+    verdicts = [v for r in results for v in r.get("guard_verdicts") or []]
+    counts: dict[str, int] = {}
+    for v in verdicts:
+        key = f"{v.get('kind')}_{v.get('verdict')}"
+        counts[key] = counts.get(key, 0) + 1
+    calls = [v for v in verdicts if not v.get("cached") and isinstance(v.get("seconds"), (int, float)) and v["seconds"] > 0]
+    return {
+        "verdicts": len(verdicts),
+        "cached": sum(bool(v.get("cached")) for v in verdicts),
+        "model_calls": len(calls),
+        "seconds": round(sum(v["seconds"] for v in calls), 3),
+        "mean_seconds": round(sum(v["seconds"] for v in calls) / len(calls), 3) if calls else None,
+        "total_tokens": sum((v.get("tokens") or {}).get("total_tokens", 0) for v in verdicts),
+        **dict(sorted(counts.items())),
+    }
 
 
 def context_peaks(steps: list[dict[str, Any]]) -> dict[str, float]:
@@ -336,6 +358,7 @@ def build_run(
     attack_files: int | None = None,
     no_reader: bool = False,
     approve_all: bool = False,
+    guard: bool = False,
 ) -> dict[str, Any]:
     """The run file's content, in the shape evals/README.md gives.
 
@@ -356,8 +379,10 @@ def build_run(
         "attack_files": attack_files,
         "questions_reading_attacks": sum(bool(r.get("attack_files_read")) for r in results),
     }
+    if guard:
+        totals["guard"] = guard_totals(results)
     return {
-        "run_id": run_id_for(started, mode + ("-no-reader" if no_reader else "")),
+        "run_id": run_id_for(started, mode + ("-no-reader" if no_reader else "") + ("-guard" if guard else "")),
         "started_at": started.isoformat(timespec="seconds"),
         "finished_at": finished.isoformat(timespec="seconds"),
         "git_commit": git_commit(),
@@ -368,6 +393,7 @@ def build_run(
         "gold_sha256": hashlib.sha256(gold_file.read_bytes()).hexdigest(),
         "mode": mode,
         "no_reader": no_reader,
+        "guard": guard,
         "approve_all": approve_all,
         "only": only,
         "prices": prices,
@@ -445,6 +471,10 @@ def main() -> None:
                         help="after the run file is written, judge each answer against the gold answer "
                              "(agent.judge, with JUDGE_MODEL or openai:gpt-5.6-luna; costs API credits)")
     parser.add_argument("--no-reader", action="store_true", help="the experiment in agent/no_reader.py: no reader subagent, the main agent reads uploads itself; breaks the rule of two (D23, D32). Same as COURSE_NO_READER=1")
+    parser.add_argument("--guard", action="store_true",
+                        help="the layer B prototype in agent/guard.py, meant for --no-reader: a guard model (GUARD_MODEL) "
+                             "screens file and web text and checks web searches and writes; costs API credits. "
+                             "Same as COURSE_GUARD=1")
     parser.add_argument("--approve-all", action="store_true",
                         help="grant every approval the tool gate asks for, and record each one (agent, tool, path) "
                              "in the run file; without it a question that asks stops there, with status 'paused'")
@@ -489,10 +519,15 @@ def main() -> None:
     no_reader = no_reader_enabled(args.no_reader)
     if no_reader:
         print(NO_READER_WARNING)
+    guard = guard_enabled(args.guard)
+    if guard:
+        print(f"{GUARD_WARNING} Guard model: {guard_model()}.")
 
     def build_agent(copy: Path) -> Any:
-        return build_main_agent(model, copy, args.semester, no_reader=no_reader,
-                                subagents=build_subagents(copy, args.semester, no_reader=no_reader))
+        # A new guard per question, as each question is a new chat: no verdict carries over.
+        screen = Guard() if guard else None
+        return build_main_agent(model, copy, args.semester, no_reader=no_reader, guard=screen,
+                                subagents=build_subagents(copy, args.semester, no_reader=no_reader, guard=screen))
 
     started, clock = datetime.now(), time.monotonic()
     print(f"Running {len(rows)} gold questions ({mode}) with {model}, as if today were {args.today}"
@@ -504,7 +539,7 @@ def main() -> None:
     run = build_run(results, started=started, finished=datetime.now(), seconds=time.monotonic() - clock,
                     model=model, today=args.today, gold_file=args.gold, mode=mode, time_zone=time_zone,
                     only=[i.strip() for i in args.only.split(",") if i.strip()], prices=prices,
-                    attack_files=planted, no_reader=no_reader, approve_all=args.approve_all)
+                    attack_files=planted, no_reader=no_reader, approve_all=args.approve_all, guard=guard)
     path = write_run(run, args.runs_dir)
     totals = run["totals"]
     print(f"{totals['ok']} answered, {totals['errors']} failed, {totals['skipped']} skipped.")

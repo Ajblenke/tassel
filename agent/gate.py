@@ -13,11 +13,16 @@ because a real model can't guess the full paths the table allows.
   Resume with `Command(resume={"type": "approve"})`, or `{"type": "reject", "message": "..."}`.
   Anything other than "approve" counts as a no. Pausing needs a checkpointer.
 
+With a `guard` (agent/guard.py, the layer B prototype), a call the table allows or asks about that sends text out,
+`web_search` or a file write, is also checked by the guard model; a block turns it into a deny.
+The table's denies come first, so the guard never sees a call the table refuses.
+
 On resume LangGraph runs the gate again from the top, and `interrupt()` then returns the answer.
 So nothing with a side effect (such as an audit log line) may happen before the interrupt.
 """
 
 from collections.abc import Awaitable, Callable
+from typing import TYPE_CHECKING
 
 from langchain.agents.middleware import AgentMiddleware, ModelRequest, ModelResponse
 from langchain.agents.middleware.human_in_the_loop import ToolApprovalRequest
@@ -29,15 +34,20 @@ from agent.folders import deny
 from agent.persona import append_to_system_message
 from agent.policy import PATH_ARGS, POLICY, Rule, Verdict, allowed_folders, check
 
+if TYPE_CHECKING:
+    from agent.guard import Guard
+
 
 class ToolGate(AgentMiddleware):
     """Checks each tool call of one agent against the policy table."""
 
-    def __init__(self, agent: str, semester: str, policy: tuple[Rule, ...] | None = None) -> None:
+    def __init__(self, agent: str, semester: str, policy: tuple[Rule, ...] | None = None,
+                 guard: "Guard | None" = None) -> None:
         super().__init__()
         self.agent = agent
         self.semester = semester
         self.policy = policy if policy is not None else POLICY
+        self.guard = guard
 
     @property
     def name(self) -> str:
@@ -63,6 +73,13 @@ class ToolGate(AgentMiddleware):
         if verdict.action == "deny" and call["name"] in PATH_ARGS and (folders := self.folders(class_id)):
             # Name the right folders, so the model can correct the path instead of guessing again.
             return Verdict("deny", f"{verdict.reason}. The {self.agent} may use only: {', '.join(folders)}", verdict.rule)
+        if self.guard is not None and verdict.action != "deny":
+            from agent.guard import CHECKED_TOOLS
+
+            if call["name"] in CHECKED_TOOLS:
+                ok, why = self.guard.check_action(request, self.agent)
+                if not ok:
+                    return Verdict("deny", f"the safety check blocked this call: {why}", verdict.rule)
         return verdict
 
     def _with_folders(self, request: ModelRequest) -> ModelRequest:

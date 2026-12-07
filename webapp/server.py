@@ -41,6 +41,7 @@ from agent.context import CLASS_ID, Context, check_semester
 from agent.gate import ToolGate
 from agent.gold import cost_usd, read_prices
 from agent.main import build_main_agent, thread_id_for
+from agent.guard import GUARD_WARNING, Guard, guard_enabled
 from agent.no_reader import COPY_NOTE_NAME, NO_READER_WARNING, no_reader_enabled
 from agent.progress import make_progress_tools, marked_in_turn
 from agent.reader import MAX_COPIED_RUN, MAX_COPIED_TOTAL
@@ -250,7 +251,7 @@ class App:
     def __init__(self, sandbox: Path, db: Path, semester: str, student_id: str, *,
                  agent_factory: Callable[[Any], Any] | None = None, model_name: str | None = None,
                  token_limit: int | None = None, today: date | None = None, sample: Path = SAMPLE,
-                 key_file: Path | None = None, no_reader: bool = False) -> None:
+                 key_file: Path | None = None, no_reader: bool = False, guard: bool = False) -> None:
         self.sandbox = sandbox.resolve()
         self.sandbox.mkdir(parents=True, exist_ok=True)
         self.semester = check_semester(semester)
@@ -262,6 +263,7 @@ class App:
         self.key_file = key_file or default_key_file()
         self.model_name = model_name or main_model()
         self.no_reader = no_reader  # the experiment in agent/no_reader.py
+        self.guard = Guard() if guard else None  # the layer B prototype in agent/guard.py
         self._agent_factory = agent_factory
         self._agent: Any = None
         self._stack = contextlib.ExitStack()
@@ -331,8 +333,8 @@ class App:
                                        "No OpenAI API key yet. Add it on the setup page (Add classes),"
                                        " or put OPENAI_API_KEY in a .env file in the folder you start the app from.")
                     self._agent = build_main_agent(
-                        self.model_name, self.sandbox, self.semester, no_reader=self.no_reader,
-                        subagents=build_subagents(self.sandbox, self.semester, no_reader=self.no_reader),
+                        self.model_name, self.sandbox, self.semester, no_reader=self.no_reader, guard=self.guard,
+                        subagents=build_subagents(self.sandbox, self.semester, no_reader=self.no_reader, guard=self.guard),
                         tools=make_progress_tools(self.sandbox, self.db, self.semester), checkpointer=self.checkpointer)
             return self._agent
 
@@ -1115,18 +1117,22 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--key-file", type=Path, default=default_key_file(),
                         help="where the API key from the setup page is kept (default: ~/.config/course-assistant/env)")
     parser.add_argument("--no-reader", action="store_true", help="the experiment in agent/no_reader.py: no reader subagent, the main agent reads uploads itself; breaks the rule of two (D23, D32). Same as COURSE_NO_READER=1")
+    parser.add_argument("--guard", action="store_true", help="the layer B prototype in agent/guard.py, meant for --no-reader: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
     args = parser.parse_args(argv)
     if note := load_keys(args.key_file):
         print(note, file=sys.stderr)
     try:
         app = App(args.sandbox, args.db, args.semester, args.student, token_limit=args.token_limit, today=args.today,
-                  key_file=args.key_file, no_reader=no_reader_enabled(args.no_reader))
+                  key_file=args.key_file, no_reader=no_reader_enabled(args.no_reader),
+                  guard=guard_enabled(args.guard))
     except ValueError as error:
         parser.error(str(error))
     server = Server(app, args.port)
     print(f"Course assistant at http://{HOST}:{server.server_address[1]}/ (Ctrl-C to stop)", file=sys.stderr)
     if app.no_reader:
         print(NO_READER_WARNING, file=sys.stderr)
+    if app.guard:
+        print(GUARD_WARNING, file=sys.stderr)
     if not app.has_key():
         print("No OpenAI API key yet: the page asks for it on the setup page.", file=sys.stderr)
     try:

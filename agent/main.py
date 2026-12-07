@@ -108,6 +108,7 @@ def build_main_agent(
     tools: Sequence[BaseTool] = (),
     checkpointer: Checkpointer | None = None,
     no_reader: bool = False,
+    guard: Any = None,
 ) -> Any:
     """Create the main agent.
 
@@ -122,6 +123,9 @@ def build_main_agent(
             the app passes `agent.storage.open_checkpointer` so chats survive a restart (D43).
         no_reader: The experiment in `agent/no_reader.py`: the main agent reads its class's uploads itself.
             It breaks the rule of two (D23, D32); leave it False outside that experiment.
+        guard: The layer B prototype in `agent/guard.py` (an `agent.guard.Guard`), meant for no_reader:
+            a guard model screens file and web text, and checks web searches and writes. Pass the same guard
+            to `agent.chat.build_subagents`. None leaves it off.
     """
     rules, policy, permissions, extra = BASE_RULES, None, [AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS, RUNTIME_PRIVATE], []
     uploads_note = "ask the reader"
@@ -132,11 +136,15 @@ def build_main_agent(
         permissions = [AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, exp.NO_MATERIALS_WRITE, RUNTIME_PRIVATE]
         extra = [exp.CopyLimit(sandbox, semester)]
         uploads_note = "read them yourself"
+    if guard is not None:
+        from agent.guard import ToolResultGuard
+
+        extra = [ToolResultGuard(guard, "main", starts_turns=True), *extra]
     return create_deep_agent(
         model=_without_general_purpose_subagent(model),
         system_prompt=rules + ("\n\n" + PROGRESS_RULES if any(t.name == "mark_done" for t in tools) else ""),
         middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester), uploads_note),
-                    SourcesMiddleware(sandbox, semester), ToolGate("main", semester, policy),
+                    SourcesMiddleware(sandbox, semester), ToolGate("main", semester, policy, guard=guard),
                     ProvenanceHeaders(sandbox, semester), *extra],
         tools=list(tools) or None,
         subagents=[_timed(spec) for spec in subagents] or None,

@@ -10,6 +10,8 @@ up to MAX_STEP_CHARS, each model reply's tokens, the files a grep step quoted (`
 (the model call or the tool run, timed by agent/timing.py; None when it wasn't timed).
 A model step also has `context_tokens` (the prompt's input tokens, cached ones included), `context_limit`
 (the model's context window) and `context_pct`, each None when unknown (agent/context_window.py).
+A tool step screened by the guard (agent/guard.py, the layer B prototype) also has `guard`: its verdicts,
+each with its seconds and tokens; the text trace shows them as "[guard]" lines.
 The gold runner keeps them in its run file.
 """
 
@@ -83,6 +85,17 @@ def only_new_messages(update: dict[str, Any], seen: set[str]) -> dict[str, Any]:
 def _timing(timings: dict[str, dict[str, Any]] | None, key: str) -> dict[str, Any]:
     found = (timings or {}).get(key) or {}
     return {"started_at": found.get("started_at"), "seconds": found.get("seconds")}
+
+
+def guard_verdicts(timings: dict[str, dict[str, Any]] | None, tool_call_id: str | None) -> list[dict[str, Any]]:
+    """The guard's verdicts on one tool call (agent/guard.py), or [] when it wasn't screened."""
+    return list(((timings or {}).get(f"guard:{tool_call_id}") or {}).get("verdicts", []))
+
+
+def guard_line(agent: str, tool: str | None, verdict: dict[str, Any]) -> str:
+    seconds = verdict.get("seconds")
+    took = " [cached]" if verdict.get("cached") else (f" [{seconds:.2f} s]" if isinstance(seconds, (int, float)) else "")
+    return f"[{agent}] [guard] {verdict.get('kind')} {tool} -> {verdict.get('verdict')}: {_short(str(verdict.get('reason') or ''))}{took}"
 
 
 def grep_files(text: str) -> list[str]:
@@ -159,6 +172,8 @@ def trace_steps(
                 if message.name == "grep" and message.status != "error":
                     # From the whole text, as `output` is cut at MAX_STEP_CHARS.
                     steps[-1]["files"] = grep_files(message.text)
+                if verdicts := guard_verdicts(timings, message.tool_call_id):
+                    steps[-1]["guard"] = verdicts
     return steps
 
 
@@ -206,6 +221,7 @@ def trace_lines(
                     lines.append(f"[{agent}] ERROR {message.name}: {_short(text)}{took}")
                 else:
                     lines.append(f"[{agent}] {message.name} returned {len(text)} chars: {_short(text)}{took}")
+                lines += [guard_line(agent, message.name, v) for v in guard_verdicts(timings, message.tool_call_id)]
     return lines
 
 
