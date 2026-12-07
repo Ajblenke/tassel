@@ -286,6 +286,33 @@ def test_the_student_can_lower_a_files_source_but_never_raise_it(served):
     assert client.call("POST", "/api/files/999/source", {"source": "student"})[0] == 400
 
 
+
+def test_the_student_can_remove_a_file_and_add_it_again(served):
+    app, client, _ = served
+    setup_class(client)
+    text = b"# HW5\n\nBuild a memory pipeline.\n"
+
+    def add() -> None:
+        checked = client.json("POST", "/api/upload/check/designing-ai-agents", text, headers={"X-Filename": "hw5.md"})[1]
+        assert client.json("POST", "/api/upload/save", {"token": checked["token"], "class_id": "designing-ai-agents",
+                                                        "source": "student"})[0] == 200
+
+    add()
+    upload = next(f for f in client.json("GET", "/api/files")[1] if f["name"] == "hw5.md")
+    url = f"/api/files/{upload['id']}/remove"
+    path = app.sandbox / upload["path"].lstrip("/")
+    assert path.is_file()
+    assert client.call("POST", url, app_header=False)[0] == 403
+    status, body = client.json("POST", url)
+    assert status == 200 and body["name"] == "hw5.md" and body["removed_at"]
+    assert not path.exists()
+    assert [f["name"] for f in client.json("GET", "/api/files")[1]] == ["syllabus.md"]
+    assert client.call("GET", f"/api/files/{upload['id']}")[0] == 404
+    assert client.json("POST", url)[0] == 400
+    assert client.call("POST", "/api/files/x/remove")[0] == 404
+    add()
+    assert path.is_file() and [f["name"] for f in client.json("GET", "/api/files")[1]] == ["syllabus.md", "hw5.md"]
+
 def test_nothing_is_saved_before_the_student_confirms(served):
     app, client, _ = served
     client.json("POST", "/api/setup/read", SYLLABUS.encode(), headers={"X-Filename": "syllabus.md"})

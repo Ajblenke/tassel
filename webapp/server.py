@@ -380,6 +380,14 @@ class App:
         self.library().lower_source(int(upload_id), source)
         return self.file_text(upload_id)
 
+    def remove_file(self, upload_id: str) -> dict:
+        """The student takes a file out of its class. Its Markdown leaves materials/; the record and the original stay."""
+        if not upload_id.isdigit():
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+        with self.files_lock:
+            row = self.library().remove(int(upload_id))
+        return {"id": row["id"], "class_id": row["class_id"], "name": row["name"], "removed_at": row["removed_at"]}
+
     def profile(self) -> dict:
         day = (self.today or date.today()).isoformat()
         with contextlib.closing(sqlite3.connect(self.db, timeout=30)) as con:
@@ -983,6 +991,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(app.upload_save(self.read_json()))
         elif len(parts) == 4 and parts[:2] == ["api", "files"] and parts[3] == "source":
             self.send_json(app.lower_source(parts[2], self.read_json()))
+        elif len(parts) == 4 and parts[:2] == ["api", "files"] and parts[3] == "remove":
+            self.send_json(app.remove_file(parts[2]))
         elif len(parts) == 3 and parts[:2] == ["api", "chat"]:
             self.chat(parts[2])
         else:
