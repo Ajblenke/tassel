@@ -41,6 +41,7 @@ from agent.context import CLASS_ID, Context, check_semester
 from agent.gate import ToolGate
 from agent.gold import cost_usd, read_prices
 from agent.main import build_main_agent, thread_id_for
+from agent.progress import make_progress_tools, marked_in_turn
 from agent.reader import MAX_COPIED_RUN, MAX_COPIED_TOTAL
 from agent.storage import check_db_path, open_checkpointer
 from agent.trace import run_turn
@@ -310,7 +311,8 @@ class App:
                                        " or put OPENAI_API_KEY in a .env file in the folder you start the app from.")
                     self._agent = build_main_agent(
                         self.model_name, self.sandbox, self.semester,
-                        subagents=build_subagents(self.sandbox, self.semester), checkpointer=self.checkpointer)
+                        subagents=build_subagents(self.sandbox, self.semester),
+                        tools=make_progress_tools(self.sandbox, self.db, self.semester), checkpointer=self.checkpointer)
             return self._agent
 
     def hold(self, doc: Document, findings: list[Finding]) -> str:
@@ -715,6 +717,7 @@ class App:
                 record_usage(self.db, usage, student_id=self.student_id, semester=self.semester, class_id=class_id)
         saved = ["/" + p.relative_to(self.sandbox).as_posix() for p in saved_files(before, snapshot(self.sandbox))]
         send({"type": "answer", "text": result["messages"][-1].text, "saved": saved,
+              "marked": marked_in_turn(result["messages"]),
               "tokens": sum(u.get("total_tokens", 0) for u in usage.values())})
 
     def made(self, class_id: str) -> list[dict]:

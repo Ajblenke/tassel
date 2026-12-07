@@ -679,6 +679,7 @@ async function send(text) {
           answer.classList.add("shown"); answers.set(bubble, ev.text);
           for (const item of TRY) if (item.ask && item.ask.trim() === text.trim()) tried(item.key);
           previewMade(answer);
+          if (ev.marked?.length) renderTasks();  // the chat checked something off (mark_done)
           if (!count) run.classList.add("direct");  // nothing to show under "Show steps"
           finish("finished", `${count ? `${count} step${count === 1 ? "" : "s"}` : "Answered without tools"} · ${ev.tokens.toLocaleString()} tokens`);
         } else if (ev.type === "note") {

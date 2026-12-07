@@ -27,6 +27,7 @@ from pathlib import Path
 from agent.context import CLASS_ID, Context
 from agent.artist import build_artist
 from agent.main import build_main_agent, thread_id_for
+from agent.progress import make_progress_tools, marked_in_turn
 from agent.reader import build_reader
 from agent.researcher import build_researcher
 from agent.search import duckduckgo_search
@@ -167,7 +168,8 @@ def main() -> None:
 
     trace = (lambda line: print(line, file=sys.stderr, flush=True)) if args.trace else None
     with open_checkpointer(args.db, sandbox) as checkpointer:
-        agent = build_main_agent(model, sandbox, args.semester, subagents=subagents, checkpointer=checkpointer)
+        agent = build_main_agent(model, sandbox, args.semester, subagents=subagents,
+                                 tools=make_progress_tools(sandbox, args.db, args.semester), checkpointer=checkpointer)
         context, config = open_class(context.class_id)
         while (text := input("> ").strip()):
             asked = class_command(text)
@@ -193,6 +195,8 @@ def main() -> None:
                 if trace:
                     trace(f"[tokens] {json.dumps(usage)}")
             print(result["messages"][-1].text)
+            for line in marked_in_turn(result["messages"]):
+                print(line)
             for path in saved_files(before, snapshot(sandbox)):
                 print(f"Saved: {path}")
 

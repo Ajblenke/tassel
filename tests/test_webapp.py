@@ -342,7 +342,8 @@ def test_a_chat_turn_streams_the_trace_then_the_answer_and_is_saved(served):
     assert any(e["type"] == "trace" and "DENIED write_file" in e["line"] for e in events)  # the gate keeps progress.json
     # Each streamed trace line ends with its step's seconds (agent/trace.py), which app.js shows.
     assert all(re.search(r" \[\d+\.\d\d s\]$", e["line"]) for e in events if e["type"] == "trace")
-    assert events[-1] == {"type": "answer", "text": "The final project is due 2026-12-08 17:00.", "saved": [], "tokens": 0}
+    assert events[-1] == {"type": "answer", "text": "The final project is due 2026-12-08 17:00.", "saved": [], "marked": [],
+                          "tokens": 0}
     history = client.json("GET", "/api/chat/designing-ai-agents")[1]
     assert history == [{"role": "student", "text": "When is the final project due?"},
                        {"role": "assistant", "text": "The final project is due 2026-12-08 17:00."}]
