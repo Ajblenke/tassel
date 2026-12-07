@@ -409,9 +409,7 @@ function linkSources(p) {
       const f = i % 2 ? fileFor(part) : null;
       if (!f) { frag.append(part); return; }
       const b = document.createElement("button"); b.type = "button"; b.className = "cite"; b.dataset.file = f.id; b.title = "Open this file"; b.textContent = part;
-      const level = document.createElement("span"); level.className = `badge ${f.source}`; level.title = SOURCE_LABELS[f.source] || f.source;
-      level.textContent = SOURCE_SHORT[f.source] || f.source;
-      frag.append(b, level);
+      frag.append(b);
     });
     (node.parentElement.tagName === "CODE" ? node.parentElement : node).replaceWith(frag);
   }
@@ -835,7 +833,7 @@ async function renderSidePanel() {
     if (id !== current) return;
     box.innerHTML = files.length ? `<ul class="files">${files.map(f => `<li><button type="button" class="file" data-file="${f.id}">
         <span class="icon" aria-hidden="true"></span><span><span class="name">${esc(f.name)}</span>
-        <span class="meta">${badge(f.source)}<span>${esc(f.added_at.slice(0, 10))}</span></span></span></button></li>`).join("")}</ul>`
+        <span class="meta"><span>${esc(f.added_at.slice(0, 10))}</span></span></span></button></li>`).join("")}</ul>`
       : `<p class="empty">No files yet. Use Upload under the chat.</p>`;
   } else if (tab === "made") {
     $("tab-note").textContent = "Study pages and notes the assistant made for this class, newest first.";
@@ -892,21 +890,15 @@ $("side-panel").addEventListener("click", async e => {
   renderSidePanel();
 });
 
-const SOURCE_EXPLAIN = {
-  professor: "Source level 1 of 4, the highest: from the professor's own channel, such as the syllabus you confirmed.",
-  course: "Source level 2 of 4: course material, such as slides or a reading.",
-  student: "Source level 3 of 4: your own notes.",
-  unknown: "Source level 4 of 4, the lowest: where it came from is not known.",
-};
+// Source levels stay in the back end: the student never sees them here (Joseph, 2026-12-07). Only the Defenses card shows them, for a grader.
 let viewed = null;
 async function openFile(id) {
   try {
     const f = viewed = await api(`/api/files/${encodeURIComponent(id)}`);
     $("fv-title").textContent = f.name;
-    $("fv-meta").innerHTML = `${badge(f.source)}
-      <button type="button" class="link danger" id="fv-remove" title="Take this file out of the class">Remove</button>
+    $("fv-meta").innerHTML = `<button type="button" class="link danger" id="fv-remove" title="Take this file out of the class">Remove</button>
       <span>Added ${esc(f.added_at.slice(0, 10))}</span><code>${esc(f.path)}</code>${f.findings.map(c => `<span class="badge flag">${esc(c)}</span>`).join("")}`;
-    $("fv-body").innerHTML = `<p class="explain">${esc(SOURCE_EXPLAIN[f.source] || "")}${f.findings.length ? " The checks flagged this file when it was added (red tags)." : ""}</p>${md(f.text)}`;
+    $("fv-body").innerHTML = `${f.findings.length ? `<p class="explain">The checks flagged this file when it was added (red tags).</p>` : ""}${md(f.text)}`;
     $("dlg-file").className = "wide " + themeOf(f.class_id);
     if (!$("dlg-file").open) $("dlg-file").showModal();
     $("fv-body").scrollTop = 0;
@@ -1005,7 +997,7 @@ $("up-form").addEventListener("submit", async e => {
     $("dlg-upload").close();
     const added = res.files.find(f => f.path === res.saved);
     const note = addMessage("system", "");
-    note.innerHTML = `${added ? `<button type="button" class="file-chip" data-file="${added.id}" title="Open it"><span class="icon" aria-hidden="true"></span><span><b>${esc(added.name)}</b>${badge(added.source)}</span></button>` : `<b>${esc(checked.file)}</b>`}
+    note.innerHTML = `${added ? `<button type="button" class="file-chip" data-file="${added.id}" title="Open it"><span class="icon" aria-hidden="true"></span><span><b>${esc(added.name)}</b></span></button>` : `<b>${esc(checked.file)}</b>`}
       <span>Added. The assistant can now read it.${res.dated ? ` Found ${res.dated} dated item${res.dated === 1 ? "" : "s"} for Assignments.` : ""}</span>`;
     if (res.dated) renderTasks();
     loadClassFiles();
@@ -1165,7 +1157,7 @@ const TOUR = [
   ["#open-setup", "Class rules and memory", "Each class has its own persona and AI policy, which every answer follows, and its own saved chat. Open this to read them."],
   [".upload-btn", "Add a file", "Upload a handout or your own notes. The checks look for hidden instructions first, and you say where the file came from."],
   ["#panels .panel", "Your checklist", "Tick what you finished. The assistant reads this list when you ask what is left."],
-  ["#panels .panel.grow", "Files and calendar", "Files lists what the assistant can read in this class, with each file's source level. Open one to read it. Made for you keeps the study pages and notes the assistant made. Calendar shows due dates from all your classes."],
+  ["#panels .panel.grow", "Files and calendar", "Files lists what the assistant can read in this class. Open one to read it. Made for you keeps the study pages and notes the assistant made. Calendar shows due dates from all your classes."],
   ["#side-classes", "Your other classes", "Each class has its own chat. Switch here, or go back to all your courses."],
 ];
 const TOUR_KEY = "course-assistant-tour-seen";
@@ -1223,7 +1215,7 @@ const TRY = [
   {key: "open", group: "Getting around", title: "Open a class", text: "Each class has its own colour, chat, files and assignment list.", cls: "designing-ai-agents"},
   {key: "ask", group: "Getting around", title: "Ask what is due", text: "The assistant reads the class's files and your list, then answers with its sources.", cls: "designing-ai-agents", ask: "What's due this week?"},
   {key: "next", group: "Getting around", title: "Click a next step", text: "Every answer ends with next steps. A click asks the next question for you.", cls: "designing-ai-agents", target: "#messages .next-step"},
-  {key: "cite", group: "Getting around", title: "Open a source from an answer", text: "Click a file on an answer's Sources line to read exactly what the assistant read, with its source level.", cls: "designing-ai-agents", target: "#messages .sources"},
+  {key: "cite", group: "Getting around", title: "Open a source from an answer", text: "Click a file on an answer's Sources line to read exactly what the assistant read.", cls: "designing-ai-agents", target: "#messages .sources"},
   {key: "persona", group: "How it works", title: "See a class's persona and rules", text: "Class rules, at the top of each chat, shows the persona and AI policy every answer in that class follows. Open it in two classes to compare.", cls: "philosophy-of-mind", target: "#open-setup"},
   {key: "memory", group: "How it works", title: "Come back to a chat", text: "Each class keeps its own chat on this computer. Reload the page, then ask a follow-up: the assistant remembers this class's conversation, and only this class's.", cls: "designing-ai-agents", ask: "Remind me what we talked about in this class so far."},
   {key: "agents", group: "How it works", title: "Watch the agents work together", text: "Press Show steps on an answer: the main agent hands the files to the reader, pages to the artist and web searches to the researcher.", cls: "designing-ai-agents", target: "#messages .run"},
