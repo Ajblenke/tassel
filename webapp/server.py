@@ -49,7 +49,7 @@ from intake.lint import Finding, lint
 from intake.match import guess_class
 from intake.store import Library
 from webapp.courses import (
-    Assignment, ClassInfo, Courses, clean, class_folder, parse_due, read_file, read_syllabus, read_transcript,
+    Assignment, ClassInfo, Courses, clean, class_folder, parse_due, read_assignments, read_file, read_syllabus, read_transcript,
     semester_label, slug, write_class_files, write_new_text, write_progress,
 )
 
@@ -483,8 +483,23 @@ class App:
             raise ApiError(HTTPStatus.BAD_REQUEST, "replaces must be an upload ID or null.")
         with self.files_lock:
             target = self.library().save(pending.doc, class_id, source, replaces=replaces)
+            dated = self._dates_from(class_id, pending.doc.text) if source == "professor" else 0
         self.pending.pop(str(body.get("token")), None)
-        return {"saved": "/" + target.relative_to(self.sandbox).as_posix(), "files": self.files()}
+        return {"saved": "/" + target.relative_to(self.sandbox).as_posix(), "files": self.files(), "dated": dated}
+
+    def _dates_from(self, class_id: str, text: str) -> int:
+        """A professor's file added from the chat gives the class its dated items, if it has none yet.
+
+        A class made from a transcript has no syllabus, so its list starts empty. Items the class already has
+        (from setup, maybe ticked) are left alone. Called with files_lock held.
+        """
+        if self.courses.assignments(class_id):
+            return 0
+        items = read_assignments(text, self.semester)
+        if items:
+            self.courses.set_assignments(class_id, items)
+            write_progress(self.sandbox, self.courses, class_id)
+        return len(items)
 
     # -- assignments --
 

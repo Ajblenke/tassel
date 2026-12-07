@@ -464,3 +464,30 @@ def test_a_badly_pasted_key_in_dotenv_gives_way_to_the_pages_key(tmp_path, monke
     (tmp_path / "env").unlink()
     load_keys(tmp_path / "env", tmp_path / ".env")
     assert "OPENAI_API_KEY" not in os.environ  # no good key anywhere, so the page asks for one
+
+
+def test_a_professor_file_added_from_the_chat_fills_an_empty_assignment_list(served):
+    # A class made from a transcript has no syllabus, so its list starts empty; the syllabus can come later from the chat.
+    app, client, _ = served
+    status, made = client.json("POST", "/api/setup/create", {"classes": [
+        {"course": "DATA 302", "title": "Machine Learning", "instructor": ""}]})
+    assert status == 200, made
+    class_id = made["created"][0]
+    assert client.json("GET", f"/api/assignments?class_id={class_id}")[1] == []
+
+    def add(text: str, name: str, source: str) -> dict:
+        checked = client.json("POST", f"/api/upload/check/{class_id}", text.encode(), headers={"X-Filename": name})[1]
+        status, saved = client.json("POST", "/api/upload/save", {"token": checked["token"], "class_id": class_id,
+                                                         "source": source, "replaces": None, "accept": True})
+        assert status == 200, saved
+        return saved
+
+    assert add(PDF_SYLLABUS + "\nMy notes.\n", "notes.txt", "student")["dated"] == 0  # only the professor's files set the dates
+    assert add(PDF_SYLLABUS, "syllabus.txt", "professor")["dated"] == 3
+    items = client.json("GET", f"/api/assignments?class_id={class_id}")[1]
+    assert [a["due_date"] for a in items] == ["2026-09-18", "2026-10-22", "2026-12-08"]
+    progress = json.loads((app.sandbox / SEMESTER / class_id / "progress.json").read_text())
+    assert len(progress["assignments"]) == 3
+    client.json("PUT", f"/api/assignments/{items[0]['id']}", {"done": True})
+    assert add(PDF_SYLLABUS.replace("Machine", "Deep"), "syllabus-v2.txt", "professor")["dated"] == 0  # a list it has stays
+    assert client.json("GET", f"/api/assignments?class_id={class_id}")[1][0]["done"] is True

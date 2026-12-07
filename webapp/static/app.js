@@ -379,7 +379,8 @@ function linkSources(p) {
 }
 
 // A date in an answer, such as "2026-12-08 17:00", becomes a small chip in the class colour, like the assignment tiles.
-const DATE = /(?<![\w\/.-])(\d{4})-(\d{2})-(\d{2})(?:(?:,? |T)(\d{1,2}:\d{2}))?(?![\w-])/g;
+// a date, with any time after it, such as "2026-12-10 2:00 PM" or "2026-12-10 2:00 PM–5:00 PM"
+const DATE = /(?<![\w\/.-])(\d{4})-(\d{2})-(\d{2})(?:(?:,? |T)(\d{1,2}:\d{2}(?:\s?(?:[AaPp][Mm]|[AaPp]\.[Mm]\.))?(?:\s?[–-]\s?\d{1,2}:\d{2}(?:\s?(?:[AaPp][Mm]|[AaPp]\.[Mm]\.))?)?))?(?![\w-])/g;
 function dateChips(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n =>
     n.parentElement.closest("code, pre, button, .sources") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
@@ -895,7 +896,8 @@ $("up-form").addEventListener("submit", async e => {
     const added = res.files.find(f => f.path === res.saved);
     const note = addMessage("system", "");
     note.innerHTML = `${added ? `<button type="button" class="file-chip" data-file="${added.id}" title="Open it"><span class="icon" aria-hidden="true"></span><span><b>${esc(added.name)}</b>${badge(added.source)}</span></button>` : `<b>${esc(checked.file)}</b>`}
-      <span>Added. The assistant can now read it.</span>`;
+      <span>Added. The assistant can now read it.${res.dated ? ` Found ${res.dated} dated item${res.dated === 1 ? "" : "s"} for Assignments.` : ""}</span>`;
+    if (res.dated) renderTasks();
     loadClassFiles();
     renderSidePanel(); refreshDefenses();
   } catch (err) { toast(err.message); }

@@ -30,7 +30,7 @@ FILE_CODE = re.compile(r"(?<![A-Za-z])([A-Za-z]{2,5})[ _-]?(\d{3}[A-Za-z]?)(?!\d
 # Words on a syllabus's title line that are not part of the course title.
 NOT_TITLE = re.compile(r"\((?:section|sec\.?)[^)]*\)|\b(?:section|sec\.?)\s*[\w-]+|\b(?:fall|spring|summer|winter)\s+(?:term\s+)?\d{4}\b"
                        r"|\bcourse\s+syllabus\b|\bsyllabus\b|\b[FS]\d{2}\b", re.I)
-TASK_WORDS = re.compile(r"\b(due|exam|midterm|final|quiz|project|homework|hw\d*|assignment|paper|essay|report|presentation|problem set|lab)\b", re.I)
+TASK_WORDS = re.compile(r"\b(due|exam|midterm|final|quiz|test|project|homework|hw\d*|assignment|paper|essay|report|presentation|problem set|lab)\b", re.I)
 DUE_HEADERS = {"due", "date", "deadline", "due date"}
 MAX_FIELD = 100
 APP_MARK = "<!-- Written by the course assistant web app. -->"
