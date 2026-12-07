@@ -350,3 +350,55 @@ def test_lowering_a_source_changes_the_record_and_raising_is_refused(library, ou
         library.lower_source(upload_id, "unknown")
     with pytest.raises(IntakeError, match="no such upload"):
         Library(library.sandbox, library.db, "someone-else", SEMESTER).lower_source(upload_id, "student")
+
+
+def test_removing_an_upload_takes_it_out_of_materials_and_keeps_the_record(library, outside):
+    doc = extract(make(outside, "hw3.md", HW3))
+    target = library.save(doc, CLASS, "unknown")
+    upload_id = library.active()[0]["id"]
+    row = library.remove(upload_id)
+    assert row["removed_at"] and row["name"] == "hw3.md"
+    assert not target.exists() and library.active() == []
+    assert (library.originals / f"{doc.sha256}.md").is_file()
+    assert library.duplicate(doc, CLASS) is None and library.matches(doc, CLASS) == []
+    with pytest.raises(IntakeError, match="no such upload"):
+        library.remove(upload_id)
+    with pytest.raises(IntakeError, match="no such upload"):
+        library.lower_source(upload_id, "student")
+
+
+def test_a_removed_file_can_be_added_again(library, outside):
+    doc = extract(make(outside, "hw3.md", HW3))
+    library.save(doc, CLASS, "unknown")
+    library.remove(library.active()[0]["id"])
+    target = library.save(doc, CLASS, "unknown")
+    assert target.is_file() and [r["name"] for r in library.active()] == ["hw3.md"]
+
+
+def test_another_students_upload_is_not_removed(library, outside):
+    target = library.save(extract(make(outside, "hw3.md", HW3)), CLASS, "unknown")
+    upload_id = library.active()[0]["id"]
+    with pytest.raises(IntakeError, match="no such upload"):
+        Library(library.sandbox, library.db, "someone-else", SEMESTER).remove(upload_id)
+    with pytest.raises(IntakeError, match="no such upload"):
+        Library(library.sandbox, library.db, "s1", "spring-2027").remove(upload_id)
+    assert target.is_file() and len(library.active()) == 1
+
+
+def test_an_old_sqlite_file_gets_removed_at(library, outside):
+    with sqlite3.connect(library.db) as con:  # the table and index as they were before removed_at
+        con.executescript("""
+            CREATE TABLE uploads (id INTEGER PRIMARY KEY, student_id TEXT NOT NULL, semester TEXT NOT NULL,
+              class_id TEXT NOT NULL, name TEXT NOT NULL, sha256 TEXT NOT NULL, path TEXT NOT NULL, source TEXT NOT NULL,
+              level INTEGER NOT NULL, text TEXT NOT NULL, findings TEXT NOT NULL, added_at TEXT NOT NULL,
+              superseded_by INTEGER REFERENCES uploads(id));
+            CREATE UNIQUE INDEX uploads_active ON uploads (student_id, semester, class_id, sha256) WHERE superseded_by IS NULL;
+        """)
+    con.close()
+    doc = extract(make(outside, "hw3.md", HW3))
+    library.save(doc, CLASS, "unknown")
+    library.remove(library.active()[0]["id"])
+    library.save(doc, CLASS, "unknown")  # the old index would refuse this
+    with sqlite3.connect(library.db) as con:
+        assert [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='uploads'")] == ["uploads_live"]
+    con.close()

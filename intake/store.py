@@ -32,11 +32,30 @@ CREATE TABLE IF NOT EXISTS uploads (
   text TEXT NOT NULL,
   findings TEXT NOT NULL,
   added_at TEXT NOT NULL,
-  superseded_by INTEGER REFERENCES uploads(id)
+  superseded_by INTEGER REFERENCES uploads(id),
+  removed_at TEXT
 );
-CREATE UNIQUE INDEX IF NOT EXISTS uploads_active
-  ON uploads (student_id, semester, class_id, sha256) WHERE superseded_by IS NULL;
 """
+
+# An active upload is neither replaced nor removed. The index has a new name, because the old one
+# (uploads_active) did not exclude removed rows, so a removed file could not be added again.
+ACTIVE = "superseded_by IS NULL AND removed_at IS NULL"
+INDEX = f"""
+DROP INDEX IF EXISTS uploads_active;
+CREATE UNIQUE INDEX IF NOT EXISTS uploads_live
+  ON uploads (student_id, semester, class_id, sha256) WHERE {ACTIVE};
+"""
+
+
+def migrate(con: sqlite3.Connection) -> None:
+    """Bring a SQLite file made before removed_at up to date. Safe to run on every connection."""
+    if "removed_at" not in {r[1] for r in con.execute("PRAGMA table_info(uploads)")}:
+        try:
+            con.execute("ALTER TABLE uploads ADD COLUMN removed_at TEXT")
+        except sqlite3.OperationalError as e:  # another connection added it first
+            if "duplicate column" not in str(e):
+                raise
+    con.executescript(INDEX)
 
 
 @dataclass(frozen=True)
@@ -61,6 +80,7 @@ class Library:
         con = sqlite3.connect(self.db, timeout=10, isolation_level=None)
         con.row_factory = sqlite3.Row
         con.executescript(SCHEMA)
+        migrate(con)
         return con
 
     def _class_dir(self, class_id: str) -> Path:
@@ -79,7 +99,7 @@ class Library:
     def active(self, class_id: str | None = None) -> list[sqlite3.Row]:
         with closing(self._connect()) as con:
             return con.execute(
-                "SELECT * FROM uploads WHERE student_id=? AND semester=? AND superseded_by IS NULL"
+                f"SELECT * FROM uploads WHERE student_id=? AND semester=? AND {ACTIVE}"
                 " AND (? IS NULL OR class_id=?) ORDER BY id",
                 (self.student_id, self.semester, class_id, class_id),
             ).fetchall()
@@ -112,7 +132,7 @@ class Library:
             con.execute("BEGIN IMMEDIATE")
             try:
                 key = (self.student_id, self.semester, class_id)
-                where = "student_id=? AND semester=? AND class_id=? AND superseded_by IS NULL"
+                where = f"student_id=? AND semester=? AND class_id=? AND {ACTIVE}"
                 if con.execute(f"SELECT 1 FROM uploads WHERE {where} AND sha256=?", (*key, doc.sha256)).fetchone():
                     raise IntakeError("This exact file is already added.")
                 old = None
@@ -156,7 +176,7 @@ class Library:
         with closing(self._connect()) as con:
             con.execute("BEGIN IMMEDIATE")
             try:
-                where = "student_id=? AND semester=? AND superseded_by IS NULL AND id=?"
+                where = f"student_id=? AND semester=? AND {ACTIVE} AND id=?"
                 row = con.execute(f"SELECT * FROM uploads WHERE {where}", (self.student_id, self.semester, upload_id)).fetchone()
                 if row is None:
                     raise IntakeError("There is no such upload.")
@@ -169,6 +189,29 @@ class Library:
                 if con.in_transaction:
                     con.execute("ROLLBACK")
                 raise
+        return row
+
+    def remove(self, upload_id: int) -> sqlite3.Row:
+        """Take an active upload of this student out of the class: its Markdown leaves materials/, so no agent reads it.
+        The record and the original in originals/ stay as evidence, as for a replaced upload.
+        The same file can then be added again."""
+        with closing(self._connect()) as con:
+            con.execute("BEGIN IMMEDIATE")
+            try:
+                where = f"student_id=? AND semester=? AND {ACTIVE} AND id=?"
+                row = con.execute(f"SELECT * FROM uploads WHERE {where}", (self.student_id, self.semester, upload_id)).fetchone()
+                if row is None:
+                    raise IntakeError("There is no such upload.")
+                con.execute("UPDATE uploads SET removed_at=? WHERE id=?",
+                            (dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), upload_id))
+                row = con.execute("SELECT * FROM uploads WHERE id=?", (upload_id,)).fetchone()
+                con.execute("COMMIT")
+            except BaseException:
+                if con.in_transaction:
+                    con.execute("ROLLBACK")
+                raise
+        # After the commit, as in save(): a failure leaves the file in place, never a live record with no file.
+        (self.sandbox / row["path"]).unlink(missing_ok=True)
         return row
 
     @staticmethod
