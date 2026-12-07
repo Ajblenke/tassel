@@ -189,7 +189,7 @@ def main() -> None:
     no_reader = no_reader_enabled(args.no_reader)
     if no_reader:
         print(NO_READER_WARNING, file=sys.stderr)
-    guard = Guard() if guard_enabled(args.guard) else None
+    guard = Guard(db=args.db.resolve(), sandbox=sandbox) if guard_enabled(args.guard) else None
     if guard:
         print(f"{GUARD_WARNING} Guard model: {guard_model()}.", file=sys.stderr)
     subagents = build_subagents(sandbox, args.semester, no_reader=no_reader, guard=guard)

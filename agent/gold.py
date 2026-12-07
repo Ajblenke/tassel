@@ -525,7 +525,8 @@ def main() -> None:
 
     def build_agent(copy: Path) -> Any:
         # A new guard per question, as each question is a new chat: no verdict carries over.
-        screen = Guard() if guard else None
+        # With --db, reads of uploads screened at intake (webapp.sample --guard) use the stored verdicts.
+        screen = Guard(db=args.db.resolve() if args.db else None, sandbox=copy) if guard else None
         return build_main_agent(model, copy, args.semester, no_reader=no_reader, guard=screen,
                                 subagents=build_subagents(copy, args.semester, no_reader=no_reader, guard=screen))
 

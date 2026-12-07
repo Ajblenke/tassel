@@ -8,6 +8,7 @@ import sqlite3
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from agent.context import CLASS_ID, Context
 from agent.storage import check_db_path
@@ -73,12 +74,15 @@ class Match:
 
 
 class Library:
-    def __init__(self, sandbox: Path, db: Path, student_id: str, semester: str) -> None:
+    def __init__(self, sandbox: Path, db: Path, student_id: str, semester: str, *, guard: Any = None) -> None:
+        """With `guard` (an `agent.guard.Guard`, the layer B prototype), `save` screens each upload once
+        with the guard model and keeps the verdict in the `guard_screens` table."""
         if not CLASS_ID.fullmatch(semester):
             raise IntakeError("The semester must be like fall-2026.")
         self.sandbox, self.db = sandbox.resolve(), check_db_path(db, sandbox)
         self.student_id, self.semester = student_id, semester
         self.originals = check_db_path(self.db.parent / "originals", sandbox)
+        self.guard = guard
 
     def _connect(self) -> sqlite3.Connection:
         self.db.parent.mkdir(parents=True, exist_ok=True)
@@ -173,6 +177,12 @@ class Library:
             # After the commit, so a failure can't lose the old text; the record and original keep it.
             (self.sandbox / old["path"]).unlink(missing_ok=True)
         self.write_sources(class_id)
+        if self.guard is not None:
+            from agent.guard import screen_and_store
+
+            # After the commit: a slow or failed guard call never loses the upload. An error is stored,
+            # and each read of the file is then screened again (fail closed).
+            screen_and_store(self.guard, self.db, target, upload_id=new_id, name=doc.name)
         return target
 
     def lower_source(self, upload_id: int, source: str) -> sqlite3.Row:

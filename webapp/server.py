@@ -41,7 +41,7 @@ from agent.context import CLASS_ID, Context, check_semester
 from agent.gate import ToolGate
 from agent.gold import cost_usd, read_prices
 from agent.main import build_main_agent, thread_id_for
-from agent.guard import GUARD_WARNING, Guard, guard_enabled
+from agent.guard import GUARD_WARNING, Guard, guard_enabled, screens_by_upload
 from agent.no_reader import COPY_NOTE_NAME, NO_READER_WARNING, no_reader_enabled
 from agent.progress import make_progress_tools, marked_in_turn
 from agent.reader import MAX_COPIED_RUN, MAX_COPIED_TOTAL
@@ -263,7 +263,8 @@ class App:
         self.key_file = key_file or default_key_file()
         self.model_name = model_name or main_model()
         self.no_reader = no_reader  # the experiment in agent/no_reader.py
-        self.guard = Guard() if guard else None  # the layer B prototype in agent/guard.py
+        # The layer B prototype in agent/guard.py: it screens each upload once at intake, and reads by their stored verdict.
+        self.guard = Guard(db=self.db, sandbox=self.sandbox) if guard else None
         self._agent_factory = agent_factory
         self._agent: Any = None
         self._stack = contextlib.ExitStack()
@@ -285,7 +286,7 @@ class App:
     # -- shared pieces --
 
     def library(self) -> Library:
-        return Library(self.sandbox, self.db, self.student_id, self.semester)
+        return Library(self.sandbox, self.db, self.student_id, self.semester, guard=self.guard)
 
     def class_ids(self) -> list[str]:
         """Classes the page shows: in the table, with a folder and an AGENTS.md the persona needs."""
@@ -800,8 +801,18 @@ class App:
         the source levels of the class's files, and the class's AI policy."""
         self.check_class(class_id)
         active = [r for r in self.library().active() if r["class_id"] == class_id]
-        flagged = [{"id": r["id"], "name": r["name"], "source": r["source"], "findings": [f for f in r["findings"].split(",") if f]}
-                   for r in active if r["findings"]]
+        screened = screens_by_upload(self.db, [r["id"] for r in active])
+        flagged = []
+        for r in active:
+            findings = [f for f in r["findings"].split(",") if f]
+            screen = screened.get(r["id"])
+            if screen and screen["verdict"] != "allow":
+                # The guard screen at intake (agent/guard.py), shown like a lint finding: guard-redact, guard-withhold, guard-error.
+                findings.append(f"guard-{screen['verdict']}")
+            if findings:
+                flagged.append({"id": r["id"], "name": r["name"], "source": r["source"], "findings": findings,
+                                **({"guard": {k: screen[k] for k in ("verdict", "reason", "passages", "model")}}
+                                   if screen and screen["verdict"] != "allow" else {})})
         levels = {source: sum(1 for r in active if r["source"] == source) for source in SOURCES}
         return {"flagged": flagged, "blocked": [b for b in self.blocked if b["class_id"] == class_id],
                 "files": len(active), "levels": levels, "policy": self.class_policy(class_id),

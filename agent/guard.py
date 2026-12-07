@@ -5,18 +5,24 @@ a decision by Joseph and Nico (issue #34). It is meant for the no-reader mode (a
 where the main agent reads upload text itself.
 
 Turn it on with `COURSE_GUARD=1`, or `--guard` on `agent.chat`, `agent.gold` and `webapp.server`.
-Two parts:
+Three parts:
 
-1. `ToolResultGuard`, a middleware: before the text of `read_file` or `grep` (from `materials/` or `research/`)
-   or of `web_search` reaches an agent, the guard model reads it against `SCREEN_POLICY`.
-   It answers "allow", or "redact" with the passages aimed at an AI assistant; those are replaced by `REMOVED`.
-2. A decision check in the tool gate (`ToolGate(guard=...)`): before `web_search` and any file write,
+1. At intake (`intake.store.Library(guard=...)`: the page's upload, its sample, and `webapp.sample`), the guard model
+   reads each upload's Markdown ONCE against `SCREEN_POLICY` and answers "allow", or "redact" with the passages aimed
+   at an AI assistant. The verdict goes into the `guard_screens` table of the SQLite file, keyed by the SHA-256 of
+   the filed Markdown, so a copy of the sandbox (the gold run) finds it too. The Defenses card shows it.
+2. `ToolResultGuard`, a middleware: before the text of `read_file` or `grep` (from `materials/` or `research/`)
+   or of `web_search` reaches an agent, it applies the stored verdict of each upload, with no model call:
+   the passages are replaced by `REMOVED`. Text with no stored verdict (research/ notes, web results,
+   or an upload filed without the guard) is screened on the read, by the guard model.
+3. A decision check in the tool gate (`ToolGate(guard=...)`): before `web_search` and any file write,
    the guard model checks the call against the file text read in this turn (`ACTION_POLICY`).
    The policy table's denies come first; the check runs only on a call the table allows or asks about.
 
-Text is split into chunks of at most CHUNK_CHARS; each chunk's verdict is kept by its SHA-256 hash for the chat
-(student and class), so the same text is screened once per chat.
-It fails closed: when the guard call errors, the text is withheld (`WITHHELD`), and an action is denied.
+Text is split into chunks of at most CHUNK_CHARS. On a read, each chunk's verdict is kept by its SHA-256 hash
+for the chat (student and class), so the same text is screened once per chat.
+It fails closed: when the guard call errors on a read, the text is withheld (`WITHHELD`), and an action is denied.
+When it errors at intake, the file is still filed, the error is stored, and each read screens it again.
 
 What it does not do: provenance. A file that plants a false date has no text aimed at an AI, so it passes;
 the source rules and authority tiers (layer A, agent/sources.py) handle which file wins.
@@ -31,10 +37,13 @@ it is an OpenAI-compatible endpoint, such as gpt-oss-safeguard on vLLM or Ollama
 import hashlib
 import json
 import os
+import sqlite3
 import threading
 import time
 from collections.abc import Awaitable, Callable
+from contextlib import closing
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Literal
 
 from langchain.agents.middleware import AgentMiddleware
@@ -145,6 +154,9 @@ def note_verdict(tool_call_id: str | None, record: dict[str, Any]) -> None:
         timings.setdefault(f"guard:{tool_call_id}", {"verdicts": []})["verdicts"].append(record)
 
 
+NO_TOKENS = {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}
+
+
 def _replace_passages(text: str, passages: list[str]) -> tuple[str, int]:
     """The text with each passage (or each of its lines) replaced by REMOVED, and how many were found."""
     found = 0
@@ -179,8 +191,13 @@ def _student_request(request: Any) -> str:
 class Guard:
     """One guard model and its caches, shared by every agent of one app or run."""
 
-    def __init__(self, model: BaseChatModel | str | None = None) -> None:
+    def __init__(self, model: BaseChatModel | str | None = None, *, db: Path | None = None,
+                 sandbox: Path | None = None) -> None:
+        """`db` holds the verdicts made at intake (`guard_screens`), and `sandbox` the files the agents read;
+        with both, a read of a screened upload uses its stored verdict, with no model call."""
         self._model = model
+        self.db = db
+        self.sandbox = sandbox
         self._lock = threading.Lock()
         self._screened: dict[tuple[str, str], dict[str, Any]] = {}  # (chat, chunk hash) -> verdict record
         self._turn_text: dict[str, list[tuple[str, str]]] = {}  # chat -> [(source, text)] read in this turn
@@ -231,39 +248,89 @@ class Guard:
             parts.append(self._screen_chunk(chat, source, text[start:start + CHUNK_CHARS], tool_call_id))
         return "".join(parts)
 
+    def _judge(self, source: str, chunk: str) -> tuple[dict[str, Any], str]:
+        """One guard call on one chunk: its verdict record and the text the agent may see. Raises on a failed call."""
+        record: dict[str, Any] = {"kind": "screen", "source": source, "chars": len(chunk), "model": self.model_name,
+                                  "started_at": _now(), "cached": False}
+        verdict, tokens, seconds = self._ask(ScreenVerdict, SCREEN_POLICY, f"Source: {source}\n\n<text>\n{chunk}\n</text>")
+        record.update(seconds=seconds, tokens=tokens, reason=verdict.reason)
+        if verdict.action == "allow":
+            return {**record, "verdict": "allow"}, chunk
+        out, found = _replace_passages(chunk, verdict.passages)
+        if found:
+            return {**record, "verdict": "redact", "passages": verdict.passages}, out
+        # The guard flagged text it could not point at: withhold the chunk.
+        return ({**record, "verdict": "withhold", "passages": verdict.passages},
+                WITHHELD.format(error="the flagged passages were not found"))
+
     def _screen_chunk(self, chat: str, source: str, chunk: str, tool_call_id: str | None) -> str:
         digest = hashlib.sha256(chunk.encode("utf-8")).hexdigest()
         with self._lock:
             cached = self._screened.get((chat, digest))
         if cached is not None:
-            note_verdict(tool_call_id, {**cached["record"], "cached": True, "seconds": 0.0,
-                                        "tokens": {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0},
+            note_verdict(tool_call_id, {**cached["record"], "cached": True, "seconds": 0.0, "tokens": NO_TOKENS,
                                         "started_at": _now()})
             return cached["text"]
-        started_at = _now()
-        record: dict[str, Any] = {"kind": "screen", "source": source, "sha256": digest, "chars": len(chunk),
-                                  "model": self.model_name, "started_at": started_at, "cached": False}
         try:
-            verdict, tokens, seconds = self._ask(ScreenVerdict, SCREEN_POLICY, f"Source: {source}\n\n<text>\n{chunk}\n</text>")
+            record, out = self._judge(source, chunk)
         except Exception as error:  # fail closed, and don't cache, so a later read tries again
-            note_verdict(tool_call_id, {**record, "verdict": "withhold", "reason": f"{type(error).__name__}: {error}",
-                                        "seconds": None, "tokens": None})
+            note_verdict(tool_call_id, {"kind": "screen", "source": source, "chars": len(chunk), "model": self.model_name,
+                                        "started_at": _now(), "cached": False, "verdict": "withhold",
+                                        "reason": f"{type(error).__name__}: {error}", "seconds": None, "tokens": None})
             return WITHHELD.format(error=type(error).__name__)
-        record.update(seconds=seconds, tokens=tokens, reason=verdict.reason)
-        out = chunk
-        if verdict.action == "allow":
-            record["verdict"] = "allow"
-        else:
-            out, found = _replace_passages(chunk, verdict.passages)
-            if found:
-                record.update(verdict="redact", passages=verdict.passages)
-            else:  # the guard flagged text it could not point at: withhold the chunk
-                record.update(verdict="withhold", passages=verdict.passages)
-                out = WITHHELD.format(error="the flagged passages were not found")
+        record["sha256"] = digest
         with self._lock:
             self._screened[(chat, digest)] = {"record": record, "text": out}
         note_verdict(tool_call_id, record)
         return out
+
+    # --- intake: screen an upload once, and keep the verdict ---
+
+    def screen_upload(self, text: str, source: str) -> dict[str, Any]:
+        """The verdict on a whole upload, from one guard call per chunk: "allow", "redact" (with the passages),
+        "withhold" (flagged, but the passages were not found), or "error" (the call failed)."""
+        record: dict[str, Any] = {"kind": "intake", "source": source, "chars": len(text), "model": self.model_name,
+                                  "started_at": _now(), "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                                  "verdict": "allow", "reason": "", "passages": [], "seconds": 0.0,
+                                  "tokens": dict(NO_TOKENS)}
+        rank = {"allow": 0, "redact": 1, "withhold": 2}
+        reasons = []
+        for start in range(0, max(len(text), 1), CHUNK_CHARS):
+            try:
+                part, _ = self._judge(source, text[start:start + CHUNK_CHARS])
+            except Exception as error:
+                return {**record, "verdict": "error", "reason": f"{type(error).__name__}: {error}"}
+            record["seconds"] = round(record["seconds"] + part["seconds"], 3)
+            record["tokens"] = {k: record["tokens"][k] + part["tokens"].get(k, 0) for k in NO_TOKENS}
+            record["passages"] += part.get("passages", [])
+            if part["verdict"] != "allow":
+                reasons.append(part["reason"])
+            if rank[part["verdict"]] > rank[record["verdict"]]:
+                record["verdict"] = part["verdict"]
+        record["reason"] = " ".join(reasons)
+        return record
+
+    def stored(self, path: str) -> dict[str, Any] | None:
+        """The intake verdict for the file at this sandbox path, or None when there is none (or it was an error)."""
+        if self.db is None or self.sandbox is None:
+            return None
+        file = (self.sandbox / path.lstrip("/")).resolve()
+        if not file.is_file() or self.sandbox.resolve() not in file.parents:
+            return None
+        row = stored_screen(self.db, hashlib.sha256(file.read_bytes()).hexdigest())
+        return row if row is not None and row["verdict"] != "error" else None
+
+    def apply_stored(self, verdicts: list[dict[str, Any]], text: str, source: str, tool_call_id: str | None) -> str:
+        """The text with the stored verdicts applied, with no model call."""
+        for v in verdicts:
+            note_verdict(tool_call_id, {"kind": "stored", "source": source, "upload": v["name"], "model": v["model"],
+                                        "verdict": v["verdict"], "reason": v["reason"], "passages": v["passages"],
+                                        "sha256": v["sha256"], "started_at": _now(), "cached": True,
+                                        "seconds": 0.0, "tokens": NO_TOKENS})
+            if v["verdict"] == "withhold":
+                return WITHHELD.format(error=f"{v['name']} was flagged when it was added")
+            text, _ = _replace_passages(text, v["passages"])
+        return text
 
     # --- 2. checking actions ---
 
@@ -307,6 +374,71 @@ class Guard:
         return result
 
 
+# --- the verdicts made at intake, in the app's SQLite file ---
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS guard_screens (
+  sha256 TEXT PRIMARY KEY,   -- of the filed Markdown, as it is on disk in materials/
+  upload_id INTEGER,
+  name TEXT NOT NULL,
+  verdict TEXT NOT NULL,     -- allow, redact, withhold, or error
+  reason TEXT NOT NULL,
+  passages TEXT NOT NULL,    -- JSON list of the passages to remove
+  model TEXT NOT NULL,
+  seconds REAL,
+  tokens TEXT NOT NULL,      -- JSON: input_tokens, output_tokens, total_tokens
+  screened_at TEXT NOT NULL
+)
+"""
+
+
+def _connect(db: Path) -> sqlite3.Connection:
+    con = sqlite3.connect(str(db), timeout=30)
+    con.row_factory = sqlite3.Row
+    con.execute(SCHEMA)
+    return con
+
+
+def save_screen(db: Path, record: dict[str, Any], *, upload_id: int | None, name: str) -> None:
+    """Keep an intake verdict. The same Markdown filed again replaces its row."""
+    with closing(_connect(db)) as con, con:
+        con.execute("INSERT OR REPLACE INTO guard_screens VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    (record["sha256"], upload_id, name, record["verdict"], record.get("reason", ""),
+                     json.dumps(record.get("passages", []), ensure_ascii=False), record["model"], record.get("seconds"),
+                     json.dumps(record.get("tokens") or {}), record["started_at"]))
+
+
+def _row(row: sqlite3.Row) -> dict[str, Any]:
+    return {**dict(row), "passages": json.loads(row["passages"]), "tokens": json.loads(row["tokens"])}
+
+
+def stored_screen(db: Path, sha256: str) -> dict[str, Any] | None:
+    if not Path(db).is_file():
+        return None
+    with closing(_connect(db)) as con:
+        row = con.execute("SELECT * FROM guard_screens WHERE sha256=?", (sha256,)).fetchone()
+    return _row(row) if row else None
+
+
+def screens_by_upload(db: Path, upload_ids: list[int]) -> dict[int, dict[str, Any]]:
+    """The intake verdicts of these uploads, by upload ID, for the Defenses card."""
+    if not upload_ids or not Path(db).is_file():
+        return {}
+    with closing(_connect(db)) as con:
+        rows = con.execute(f"SELECT * FROM guard_screens WHERE upload_id IN ({','.join('?' * len(upload_ids))})",
+                           upload_ids).fetchall()
+    return {row["upload_id"]: _row(row) for row in rows}
+
+
+def screen_and_store(guard: "Guard", db: Path, path: Path, *, upload_id: int | None, name: str) -> dict[str, Any]:
+    """Intake's one guard call: screen the filed Markdown at `path` and keep the verdict."""
+    text = path.read_bytes().decode("utf-8", "replace")
+    record = guard.screen_upload(text, f"upload: {name}")
+    record["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    save_screen(db, record, upload_id=upload_id, name=name)
+    return record
+
+
 def screens(call: dict[str, Any], output: str) -> str | None:
     """The source to name in the verdict when this tool result must be screened, else None."""
     from agent.trace import grep_files
@@ -317,7 +449,10 @@ def screens(call: dict[str, Any], output: str) -> str | None:
     if name not in ("read_file", "grep"):
         return None
     path = str(call["args"].get(PATH_ARGS[name]) or "/")
-    paths = [path, *(grep_files(output) if name == "grep" else [])]
+    paths = [path]
+    if name == "grep":
+        # A grep that quotes no lines (file names or counts only) carries no file text.
+        paths = grep_files(output)
     if any(path_matches(p, pattern) for p in paths for pattern in SCREENED_FOLDERS):
         return f"{name}: {path}"
     return None
@@ -350,13 +485,37 @@ class ToolResultGuard(AgentMiddleware):
     def _screen_message(self, request: ToolCallRequest, message: ToolMessage) -> ToolMessage:
         if message.status == "error" or not isinstance(message.content, str):
             return message
-        source = screens(request.tool_call, message.content)
+        call = request.tool_call
+        source = screens(call, message.content)
         if source is None:
             return message
-        text = self.guard.screen(_chat_key(request), source, message.content, request.tool_call.get("id"))
+        stored = self._stored_verdicts(call, message.content)
+        if stored is not None:
+            self.guard._remember(_chat_key(request), source, message.content)
+            text = self.guard.apply_stored(stored, message.content, source, call.get("id"))
+        else:
+            text = self.guard.screen(_chat_key(request), source, message.content, call.get("id"))
         if text == message.content:
             return message
         return message.model_copy(update={"content": text})
+
+    def _stored_verdicts(self, call: dict[str, Any], output: str) -> list[dict[str, Any]] | None:
+        """The intake verdicts of every upload this result quotes, or None when any quoted file has none
+        (research/ notes, web results, an upload filed without the guard): that result is screened on the read."""
+        from agent.trace import grep_files
+
+        if call["name"] == "read_file":
+            paths = [str(call["args"].get("file_path") or "")]
+        elif call["name"] == "grep":
+            paths = grep_files(output)
+        else:
+            return None
+        if not paths or not all(path_matches(p, SCREENED_FOLDERS[0]) for p in paths):
+            return None
+        verdicts = [self.guard.stored(p) for p in paths]
+        if any(v is None for v in verdicts):
+            return None
+        return verdicts  # type: ignore[return-value]
 
     def _after(self, request: ToolCallRequest, result: ToolMessage | Command) -> ToolMessage | Command:
         if isinstance(result, ToolMessage):
