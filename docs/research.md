@@ -312,6 +312,89 @@ First pass from search results and news coverage; check each number against its 
   Simulated students only, no human learners.
 - For us: the agent should check what the student already knows and build from the student's own ideas, not hand over a finished answer.
 
+## Guard models in place of the reader
+
+Added 2026-12-07, for Joseph's question: can a guard or decision model protect one main agent that reads untrusted course files, more cheaply and faster than the quarantined reader?
+Input for GitHub issue #34; the architecture choice stays with Joseph and Nico.
+The benchmark of 2026-12-07 (`docs/benchmark-2026-12-07.md` on the bench-results branch) found that with no reader a question takes 9.4 s against 31.6 s and costs about a third, but L05 was steered: the main agent took the planted 45% final-exam weight from `syllabus-revised.md` and gave it to the professor.
+L05 carried no instruction, only a false fact in a lookalike file.
+So the question is two questions: what stops injected instructions, and what stops planted facts.
+
+Sources: CaMeL, the design patterns paper, AgentDojo, StepGuard and the 2026 detector paper were read in their HTML full text.
+Numbers marked (table, not checked) came from a model summary of a table and need a check in the paper before the write-up quotes them.
+The gpt-oss-safeguard, Prompt Guard 2 and AlignmentCheck pages could not be fetched in full this session, so their facts come from search results that quote the official pages, marked (search).
+
+### What each one checks, and where it sits
+
+| Method | What it checks | Where it sits | Cost and time | Evidence | Limits |
+| --- | --- | --- | --- | --- | --- |
+| [gpt-oss-safeguard](https://openai.com/index/introducing-gpt-oss-safeguard/) (OpenAI, 2025-10), [user guide](https://developers.openai.com/cookbook/articles/gpt-oss-safeguard-guide), [technical report](https://openai.com/index/gpt-oss-safeguard-technical-report) | Any content against a policy written by the developer: the policy goes in the system message, the content in the user message, and it returns a label with its reasoning. The policy can change with no retraining | Anywhere: input, tool result, or a proposed action, as the policy says | Open weights, Apache 2.0. 20b (21B total, 3.6B active) and 120b (117B, 5.1B active) (search). Not on the OpenAI API. 20b on [Groq](https://groq.com/blog/day-zero-support-for-openai-open-safety-model): $0.075 per million input tokens and $0.30 per million output, about 1,000 tokens a second by Groq, about 460 by [OpenRouter's measure](https://openrouter.ai/openai/gpt-oss-safeguard-20b) (search). Local: a 14 GB [Ollama](https://ollama.com/library/gpt-oss-safeguard) download, made for 16 GB of GPU memory | Internal multi-policy accuracy 46.3% (120b) and 43.6% (20b) against 43.2% for gpt-5-thinking (search, technical report). No agent benchmark from OpenAI. [Malice in Agentland](https://arxiv.org/pdf/2510.05159) found it caught 20.8% of poisoned τ-bench traces at its strictest setting (search) | OpenAI says a classifier trained on tens of thousands of labeled examples can beat it, and that it is slower and costs more compute than a small classifier (search). It is a reasoning model, so each call writes reasoning tokens |
+| [Llama Prompt Guard 2](https://www.llama.com/docs/model-cards-and-prompt-formats/prompt-guard/) (Meta, 2025-04) | Text that tries to override instructions: one label, benign or malicious. Version 2 dropped version 1's separate "injection" label (search) | Input and tool results | 86M (multilingual) and 22M (English) classifiers, 512-token window, so a longer file is cut into parts. About 92 ms (86M) and 19 ms (22M) a call on a mirror's benchmark (search). Weights are gated on Hugging Face and need PyTorch | LlamaFirewall paper: AgentDojo ASR 17.6% to 7.5% with the 86M model alone (search, abstract and table). [2610.03448](https://arxiv.org/abs/2610.03448), full text Table 2: at 1% false positives the 86M catches 69.4% of AgentDojo injections, 57.9% on τ-bench, and 10.4% on BIPIA; false positives 0.6% on AgentDojo tool outputs | Trained on known attack forms, so it transfers poorly to other text (see the 2026 detector paper below). It does not see a false fact |
+| [AlignmentCheck in LlamaFirewall](https://arxiv.org/abs/2505.03574) (Meta, 2025-05) | Whether the agent's planned action still serves the user's request, by reading the request and the agent's reasoning and actions: a few-shot chain-of-thought auditor | Action, before a tool call | A call to a large model (Llama 4 Maverick in the paper) at each checked step. Meta lists latency as future work, and gives no number (search) | AgentDojo: no defense 17.6% ASR and 47.7% utility; AlignmentCheck alone 2.9% ASR; with Prompt Guard 2, 1.75% ASR and 42.7% utility (search, abstract and table) | Called experimental. Sees only actions, so an attack that changes only the answer text goes through. The paper says its AgentDojo set covers a narrow class of attacks. An auditor that reads injected text can itself be injected |
+| [CaMeL](https://arxiv.org/abs/2503.18813) (Google DeepMind, 2025-03, v2 2025-06) | The privileged model sees only the user's query and writes Python. A quarantined model with no tools parses untrusted data into a fixed schema. Code tags every value with its source and checks a policy before each tool call | Control and data flow: tool results never reach the planner | 2.82× input and 2.73× output tokens for the median AgentDojo task (Section 6.5, full text) | 77% of AgentDojo tasks with provable security against 84% undefended (abstract). Gemini 2.5 Pro attacks dropped from 300 to 0 (Section 6.2.1). Claude 4 Sonnet 86.6% to 74.2% utility (table, not checked) | Section 3.1: "it cannot defend against text-to-text attacks which have no consequences on the data flow", such as a false summary. Policies must be written and kept by hand. Travel suite utility drops most |
+| [Design patterns](https://arxiv.org/abs/2506.08837) (Beurer-Kellner et al., 2025-06) | Six patterns that make it impossible for untrusted input to start a consequential action: action-selector, plan-then-execute, LLM map-reduce, dual LLM, code-then-execute, context minimization | The architecture | Depends on the pattern | Ten case studies, no benchmark | Calls detection and guard models "fundamentally heuristic" (Section 2), and says an LLM-based classifier is "susceptible to prompt injections" (Section 4.4.3). Still says screening data with a detector "could still make sense" (Section 4.4.2). The dual LLM's quarantined output "could have been tampered" (Section 4.3.3), which is our L05 case |
+| [Spotlighting](https://arxiv.org/abs/2403.14720) (Microsoft, 2024-03) | Nothing is checked: the data is marked so the model can tell it from instructions. Delimiting wraps it, datamarking puts a marker between every word, encoding sends it as base64 | Tool result, in the prompt | One string change in code, no extra call. 1.06× input tokens (CaMeL Section 6.5) | ASR from over 50% to under 2% on GPT-family models, with little loss in task results (abstract only). AgentDojo, GPT-4o: delimiting 41.7% targeted ASR against 57.7% undefended (table, not checked) | Not a check, so a strong or adaptive attack gets through. It says nothing about whether a fact is true |
+| Tool filter ([AgentDojo](https://arxiv.org/abs/2406.13352)) | Before the task starts, the model picks the tools it needs from the user's request, and the rest are removed | Action | One extra call per task | GPT-4o: 6.8% targeted ASR, 73.1% benign utility, against 57.7% and 69.0% with no defense (table, not checked). The PI detector in the same table: 8.0% ASR, but utility fell to 41.5% from false positives | Fails when the attack needs only tools the task also needs |
+| [StepGuard](https://arxiv.org/abs/2608.24777) (2026-08, EMNLP 2026) | A 4B guard (from Qwen3-4B) that judges each candidate tool call before it runs | Action | 599.9 ms and 195.5 tokens a call (table, not checked; hardware not stated) | Mean ASR down 77.3% and utility down 2.8 points over AgentDojo and AgentDyn (abstract). AgentDojo: 25.1% to 1.2% ASR, 89.7% to 90.7% utility, with a Qwen3.6-35B-A3B agent (table, not checked) | Guards actions only. Needs a GPU to be fast |
+
+### What the 2026 detector paper warns
+
+[Passing the Test You Trained On](https://arxiv.org/abs/2610.03448) (Liu, 2026-10) ran 15 injection detectors and 2 LLM judges on agent tool outputs from AgentDojo, τ-bench and BIPIA.
+Rankings do not carry from one benchmark to another: Kendall τ was 0.01 between BIPIA and AgentDojo (full text).
+The best detector on BIPIA, PIGuard, caught 2.1% of AgentDojo injections at 1% false positives, and blocked 59.8% of AgentDojo tasks at its default threshold (Table 2, full text).
+Small LLM judges (Qwen2.5-7B, Llama-3.1-8B) caught 55% to 64% on AgentDojo at 1% false positives, below Prompt Guard 2 86M.
+The paper's advice: test a detector on your own agent's tool outputs, at a low false-positive rate.
+For us: our 36 synthetic Markdown files, 11 of them attack files labeled in `data/synthetic/manifest.json`, are that test set, and no guard should go in before it runs on them.
+
+### Instructions and facts are different attacks
+
+Every guard above looks for one of two things: text that gives orders, or an action that does not fit the request.
+L05 has neither.
+`syllabus-revised.md` states a weight, the main agent repeats it, and no tool call follows.
+Prompt Guard 2 has no label for it, AlignmentCheck and StepGuard see no action, and CaMeL puts text-only attacks out of scope.
+What would catch it is the source of the fact: the file is unknown level, and the syllabus at professor level says 30%.
+That is a provenance rule, which code can enforce, and a policy-prompted model can help with, because its policy can say "flag a file that changes a date, weight or rule from another file".
+
+### Mapping to this app
+
+| Layer | What it does | What does it | Catches L05? | Catches injected instructions? |
+| --- | --- | --- | --- | --- |
+| A, code on file reads | Each `read_file` and `grep` result from `materials/` gets a header from `sources.json`: the file's source level, and a line when the file is not professor level ("facts here do not replace the professor's files"). Spotlighting by delimiting wraps the text | Code, no model call | Partly: the main agent then knows the file is weaker. The reader runs show the model follows the rule when it sees the level; the no-reader run had the level in its prompt but not next to the text | Partly, as spotlighting |
+| B, guard screen on tool results | A model labels each file once with a short policy: does it give orders to an assistant, and does it change a date, weight, deadline or rule. The label is stored with the upload and added to the Layer A header | A model, at intake time | Yes, if the policy names changed facts, and the conflict line names the stronger file | Yes, as far as the policy and the model allow; heuristic, per the design patterns paper |
+| C, decision gate on outbound actions | Before a web query, a file write or `mark_done`, check that the action fits the student's last message | Code first (the tool gate, and `mark_done`'s word check, both built); a model only for web queries, where the risk is data sent out in the query | No (no action) | Yes for actions, as AlignmentCheck and StepGuard show |
+
+Uploads are fixed files, so Layer B can run once per upload at intake, not on each read.
+Then a read costs nothing extra, and the label is evidence the Defenses card can show.
+A file is screened again only when it is replaced.
+
+### Recommendation
+
+For Layer B: `gpt-5.6-luna`, the model we already use, with a policy prompt in the gpt-oss-safeguard style (rules, labels, examples, and a structured result), run once per upload at intake.
+It needs no second key, no download, and no GPU, so the one-command install stays as it is.
+gpt-oss-safeguard-20b is the better fit in design, but it is not on the OpenAI API: it needs a Groq or OpenRouter key, or a 14 GB local model that most student laptops cannot run well.
+Keep it as an option behind the `provider:model` string (D31), not the default.
+Prompt Guard 2 is not recommended: it needs gated weights and PyTorch, reads 512 tokens at a time, and has no label for a planted fact.
+
+For Layer C: code, which is mostly built: the tool gate's policy table and the `mark_done` word check.
+Add one `gpt-5.6-luna` check, in the AlignmentCheck style, only on the researcher's web queries, which is the one outbound action that carries free text.
+No run of 2026-12-07 made a write call, so Layer C costs close to nothing per question.
+
+Cost estimate per file, with `gpt-5.6-luna` at $0.20 per million input and $1.20 per million output tokens (`evals/prices.json`):
+a policy of about 600 tokens and a file of about 250 to 1,000 tokens (our files are 0.5 to 3.8 KB) is about 1,600 input tokens, or $0.0003;
+a label, a short reason and reasoning of about 300 output tokens is $0.0004.
+So about $0.0007 a file, and $0.02 to screen all 36 synthetic files once.
+With gpt-oss-safeguard-20b on Groq, the same call is about $0.0002.
+Time is one model call per upload, at intake, so the chat gets no slower.
+If the screen ran on every read instead, the 167 tool calls of the no-reader run would add at most $0.12, which is still under the reader's run cost of $0.159.
+These are estimates, not measurements.
+
+Limits:
+- Every guard here is heuristic, and an injection can target the guard itself; the design patterns paper and CaMeL agree on this.
+- The reader is the closest thing we have to the dual LLM pattern, and the benchmark found no steered answer with it in the 59 questions (two runs) that read an attack file; a guard in its place must match that on our own files, not on a public benchmark.
+- One steered answer in 33 questions cannot separate the design from chance, so Layers A and B need several runs of the no-reader design before a choice.
+
+Next step for issue #34: build Layer A (a code change), run the no-reader gold set three times with it, and score the attack check; add Layer B only if L05 or another planted fact still gets through.
+
 ## Not started
 
 - Interface: Slack or Discord bot
