@@ -18,7 +18,7 @@ from contextlib import closing
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from agent.context import CLASS_ID, Context
+from agent.context import CLASS_ID, Context, is_time_zone
 
 COURSE_CODE = re.compile(r"\b([A-Z]{2,5}) ?(\d{3}[A-Z]?)\b")
 ISO_DATE = re.compile(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b")
@@ -39,6 +39,10 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS students (
   student_id TEXT PRIMARY KEY,
   name TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS time_zones (
+  student_id TEXT PRIMARY KEY,
+  time_zone TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS classes (
   student_id TEXT NOT NULL,
@@ -406,6 +410,19 @@ class Courses:
         with closing(self._connect()) as con:
             con.execute("INSERT INTO students (student_id, name) VALUES (?, ?)"
                         " ON CONFLICT(student_id) DO UPDATE SET name=excluded.name", (self.student_id, name))
+
+    def time_zone(self) -> str:
+        """The school's time zone the student chose, such as "America/New_York", or "" if none yet."""
+        with closing(self._connect()) as con:
+            row = con.execute("SELECT time_zone FROM time_zones WHERE student_id=?", (self.student_id,)).fetchone()
+        return row["time_zone"] if row else ""
+
+    def set_time_zone(self, time_zone: str) -> None:
+        if not is_time_zone(time_zone):
+            raise ValueError(f"Not a time zone: {time_zone!r}. Use a name such as America/New_York.")
+        with closing(self._connect()) as con:
+            con.execute("INSERT INTO time_zones (student_id, time_zone) VALUES (?, ?)"
+                        " ON CONFLICT(student_id) DO UPDATE SET time_zone=excluded.time_zone", (self.student_id, time_zone))
 
     def classes(self) -> list[dict]:
         with closing(self._connect()) as con:

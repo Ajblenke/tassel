@@ -71,6 +71,7 @@ const classOf = id => (state.classes.find(c => c.class_id === id) || {});
 async function route() {
   state = await api("/api/state");
   topNote();
+  if (!state.time_zone && state.classes.length) saveZone(browserZone(), true);
   const hash = location.hash.replace(/^#\/?/, "");
   const [view, id] = hash.split("/");
   for (const v of ["setup", "courses", "class"]) $("v-" + v).hidden = true;
@@ -93,6 +94,22 @@ window.addEventListener("hashchange", () => navigate().catch(e => toast(e.messag
 
 let found = [];      // the classes found so far, merged by course code
 let studentName = "";
+
+// -- the school's time zone: the agent uses it for times the class files give with none --
+
+const browserZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } };
+const ZONE_NAME = /^[A-Za-z][A-Za-z0-9_+-]{0,29}(?:\/[A-Za-z0-9_+-]{1,30}){0,2}$/;  // as agent/context.py
+let schoolZone = "";
+function zoneList() {
+  let zones = []; try { zones = Intl.supportedValuesOf("timeZone"); } catch { /* an older browser: type it */ }
+  return `<datalist id="zones">${zones.map(z => `<option value="${esc(z)}">`).join("")}</datalist>`;
+}
+// Save it; quiet when the page fills in the browser's zone for classes made before the setting existed.
+async function saveZone(zone, quiet = false) {
+  if (!ZONE_NAME.test(zone || "")) { if (!quiet) toast("Pick a time zone from the list, such as America/New_York."); return false; }
+  try { const r = await api("/api/time-zone", {method: "POST", json: {time_zone: zone}}); state.time_zone = r.time_zone; return true; }
+  catch (e) { if (!quiet) toast(e.message); return false; }
+}
 
 function showSetup() {
   $("v-setup").hidden = false;
@@ -166,7 +183,9 @@ function syllabusHtml(c, i) {
 function renderFound() {
   const box = $("setup-found");
   box.innerHTML = (found.length ? `<h2>Check what was found</h2><p class="note">Fix anything that is wrong. These names go into the assistant's instructions for each class.</p>
-    <label class="found-name">Your name <input type="text" id="student-name" maxlength="60" value="${esc(studentName)}"></label>` : "") +
+    <div class="found-who"><label class="found-name">Your name <input type="text" id="student-name" maxlength="60" value="${esc(studentName)}"></label>
+    <label class="found-name">School's time zone <input type="text" id="school-zone" list="zones" maxlength="60" spellcheck="false" value="${esc(schoolZone || state.time_zone || browserZone())}">
+      <small>For deadlines whose syllabus gives no time zone.</small></label>${zoneList()}</div>` : "") +
     found.map((c, i) => `<div class="found">
       <button type="button" class="link remove" data-remove="${i}">Remove</button>
       <div class="found-fields">
@@ -194,6 +213,7 @@ drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("
 $("setup-found").addEventListener("input", e => {
   const t = e.target;
   if (t.id === "student-name") studentName = t.value;
+  else if (t.id === "school-zone") schoolZone = t.value.trim();
   else if (t.dataset.f) found[+t.dataset.i][t.dataset.f] = t.value;
 });
 $("setup-found").addEventListener("change", e => {
@@ -208,7 +228,7 @@ $("setup-create").addEventListener("click", async () => {
   const btn = $("setup-create"); btn.disabled = true;
   try {
     const res = await api("/api/setup/create", {method: "POST", json: {
-      student_name: studentName,
+      student_name: studentName, time_zone: schoolZone || state.time_zone || browserZone(),
       classes: found.map(c => { const s = c.syllabi[c.pick];
         return {class_id: c.existing || "", course: c.course, title: c.title, instructor: c.instructor, syllabus: s ? s.token : null,
           assignments: s ? s.assignments.filter(a => a.keep).map(a => ({title: a.title, due_text: a.due_text})) : []}; }),
@@ -222,6 +242,7 @@ $("setup-sample").addEventListener("click", async () => {
   const btn = $("setup-sample"); btn.disabled = true; btn.classList.add("loading"); btn.textContent = "Adding the synthetic files…";
   try {
     const res = await api("/api/sample", {method: "POST"});
+    if (!state.time_zone) await saveZone(browserZone(), true);
     toast(`Added ${res.added} synthetic files.${res.skipped.length ? ` ${res.skipped.length} were stopped by the checks.` : ""}`);
     location.hash = "#/courses"; await route();
   } catch (e) { toast(e.message); } finally { btn.disabled = false; btn.classList.remove("loading"); btn.textContent = "Try it with synthetic data"; }
@@ -952,6 +973,9 @@ $("open-profile").addEventListener("click", async () => {
           <span>${share >= 1 ? "No new turn until tomorrow." : share >= .8 ? "Close to the limit." : ""}</span></div>`
         : `<p class="note">No daily limit set. Start the app with --token-limit to add one.</p>`}
       </div>
+      <form class="pf-zone" id="pf-zone"><label>School's time zone<input type="text" id="pf-zone-input" list="zones" maxlength="60" spellcheck="false"
+        value="${esc(p.time_zone || browserZone())}"></label><button type="submit" class="ghost">Save</button>${zoneList()}
+        <small>The assistant uses it for deadlines whose files give no time zone.</small></form>
       <div class="tiles"><div><small>Cost today</small><b>${esc(cost)}</b></div><div><small>Model</small><b>${esc(p.model.replace(/^\w+:/, ""))}</b></div></div>
       <p class="note spaced">Your own API key pays for the chat. Uploads, checkboxes and the class grid cost nothing.</p>`;
     $("dlg-profile").className = themeOf(current);
@@ -961,6 +985,11 @@ $("open-profile").addEventListener("click", async () => {
   } catch (e) { toast(e.message); }
 });
 $("pf-close").addEventListener("click", () => $("dlg-profile").close());
+$("pf-body").addEventListener("submit", async e => {
+  if (e.target.id !== "pf-zone") return;
+  e.preventDefault();
+  if (await saveZone($("pf-zone-input").value.trim())) toast(`Time zone saved: ${state.time_zone}.`);
+});
 
 
 // -- the tour of a class page: once on the first visit, and again from "Take the tour" --

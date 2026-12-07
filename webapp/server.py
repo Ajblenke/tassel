@@ -306,6 +306,7 @@ class App:
         return {
             "semester": self.semester, "semester_label": semester_label(self.semester),
             "student_id": self.student_id, "student_name": self.courses.student_name(),
+            "time_zone": self.courses.time_zone(),
             "classes": [c for c in self.courses.classes() if c["class_id"] in ids],
             "model": self.model_name, "has_key": self.has_key(),
             "today": (self.today or date.today()).isoformat(),
@@ -350,7 +351,8 @@ class App:
             except sqlite3.OperationalError:  # no turn yet, so no table
                 rows = []
         by_model = {r[0]: dict(zip(KEYS, r[1:])) for r in rows}
-        return {"student_id": self.student_id, "name": self.courses.student_name(), "model": self.model_name,
+        return {"student_id": self.student_id, "name": self.courses.student_name(), "time_zone": self.courses.time_zone(),
+                "model": self.model_name,
                 "day": day, "tokens": sum(t["total_tokens"] for t in by_model.values()),
                 "tokens_by_model": by_model, "cost_usd": cost_usd(by_model, read_prices(PRICES)),
                 "token_limit": self.token_limit}
@@ -373,6 +375,8 @@ class App:
         """Create the classes the student confirmed, and file each confirmed syllabus as professor level."""
         if name := body.get("student_name"):
             self.courses.set_student_name(str(name))
+        if body.get("time_zone"):
+            self.set_time_zone(body)
         entries = body.get("classes")
         if not isinstance(entries, list) or not entries:
             raise ApiError(HTTPStatus.BAD_REQUEST, "No classes to add.")
@@ -415,6 +419,14 @@ class App:
         self.courses.set_assignments(class_id, items)
         self.pending.pop(token, None)
         return note
+
+    def set_time_zone(self, body: dict) -> dict:
+        """The school's time zone, which the agent uses for times the class files give with none."""
+        try:
+            self.courses.set_time_zone(str(body.get("time_zone") or ""))
+        except ValueError as error:
+            raise ApiError(HTTPStatus.BAD_REQUEST, str(error)) from error
+        return {"time_zone": self.courses.time_zone()}
 
     def load_sample(self) -> dict:
         """The synthetic semester from data/synthetic, filed through intake, attack files included."""
@@ -527,7 +539,8 @@ class App:
     # -- chat --
 
     def thread(self, class_id: str) -> tuple[Context, dict]:
-        context = Context(student_id=self.student_id, class_id=class_id, today=self.today)
+        context = Context(student_id=self.student_id, class_id=class_id, today=self.today,
+                          time_zone=self.courses.time_zone() or None)
         return context, {"configurable": {"thread_id": thread_id_for(context, self.semester)}}
 
     def history(self, class_id: str) -> list[dict]:
@@ -755,6 +768,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(app.setup_create(self.read_json()))
         elif parts == ["api", "sample"]:
             self.send_json(app.load_sample())
+        elif parts == ["api", "time-zone"]:
+            self.send_json(app.set_time_zone(self.read_json()))
         elif parts == ["api", "key"]:
             self.send_json(app.save_key(self.read_json()))
         elif len(parts) == 4 and parts[:3] == ["api", "upload", "check"]:

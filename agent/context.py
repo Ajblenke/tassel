@@ -20,6 +20,10 @@ SEMESTER = CLASS_ID
 # so one student's key can't be read as another's and an ID can't climb out of a folder.
 STUDENT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 
+# IANA time zone names, such as "America/New_York" or "UTC". The name goes into the prompt,
+# so only these characters: no spaces, so it can't carry a sentence.
+TIME_ZONE = re.compile(r"[A-Za-z][A-Za-z0-9_+-]{0,29}(?:/[A-Za-z0-9_+-]{1,30}){0,2}")
+
 
 @dataclass(frozen=True)
 class Context:
@@ -27,11 +31,13 @@ class Context:
 
     `today` is the date the agent is told it is. None means the computer's date;
     the gold-question runner sets it so its answers don't change with the day it runs.
+    `time_zone` is the school's IANA time zone, for times in the class files that give none. None says nothing.
     """
 
     student_id: str
     class_id: str
     today: date | None = None
+    time_zone: str | None = None
 
     def current_date(self) -> date:
         return self.today or date.today()
@@ -45,6 +51,13 @@ class Context:
             raise ValueError(f"Invalid class_id {self.class_id!r}: use lowercase letters, digits, and hyphens.")
         if self.today is not None and not isinstance(self.today, date):
             raise ValueError(f"Invalid today {self.today!r}: use a datetime.date or None.")
+        if self.time_zone is not None and not is_time_zone(self.time_zone):
+            raise ValueError(f"Invalid time_zone {self.time_zone!r}: use an IANA name such as America/New_York.")
+
+
+def is_time_zone(name: object) -> bool:
+    """True for a name shaped like an IANA time zone, such as "America/New_York"."""
+    return isinstance(name, str) and bool(TIME_ZONE.fullmatch(name))
 
 
 def check_semester(semester: str) -> str:

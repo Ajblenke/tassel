@@ -78,6 +78,12 @@ def date_line(today: date) -> str:
     return f"Today is {today:%A}, {today.isoformat()}."
 
 
+def zone_line(time_zone: str) -> str:
+    """The sentence that gives the school's time zone, for times in the class files that name none."""
+    return (f"The school's time zone is {time_zone}. A time in this class's files that names no time zone is in it: "
+            f"write that zone's usual short name after the time (ET for America/New_York), not \"time zone not stated\".")
+
+
 def _tagged(tag: str, path: Path, root: Path) -> str:
     text = neutralize_tags(path.read_text(encoding="utf-8").strip())
     return f'<{tag} file="{path.relative_to(root).as_posix()}">\n{text}\n</{tag}>'
@@ -130,6 +136,8 @@ class PersonaMiddleware(AgentMiddleware):
         persona = build_persona_prompt(self.files, class_id)
         today = context.current_date() if hasattr(context, "current_date") else date.today()
         persona += "\n\n" + date_line(today) + "\n" + folder_line(self.files.semester, class_id)
+        if time_zone := getattr(context, "time_zone", None):
+            persona += "\n" + zone_line(time_zone)
         return request.override(system_message=append_to_system_message(request.system_message, persona))
 
     def wrap_model_call(

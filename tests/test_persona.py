@@ -13,10 +13,10 @@ from tests.fakes import ScriptedChatModel
 AGENTS_CLASS = "designing-ai-agents"
 
 
-def ask(agent, text: str, class_id: str = AGENTS_CLASS, thread: str = "t1", today=None):
+def ask(agent, text: str, class_id: str = AGENTS_CLASS, thread: str = "t1", today=None, time_zone=None):
     return agent.invoke(
         {"messages": [{"role": "user", "content": text}]},
-        context=Context(student_id="s1", class_id=class_id, today=today),
+        context=Context(student_id="s1", class_id=class_id, today=today, time_zone=time_zone),
         config={"configurable": {"thread_id": thread}},
     )
 
@@ -101,6 +101,15 @@ def test_without_a_date_the_model_is_told_the_real_date(persona_files):
     model = ScriptedChatModel()
     ask(make_agent(persona_files, model), "hi")
     assert f"Today is {date.today():%A}, {date.today().isoformat()}." in model.system_text(0)
+
+
+def test_model_is_told_the_school_time_zone_only_when_one_is_set(persona_files):
+    model = ScriptedChatModel()
+    agent = make_agent(persona_files, model)
+    ask(agent, "when is the exam?", time_zone="America/New_York")
+    ask(agent, "and the project?", thread="t2")
+    assert "The school's time zone is America/New_York." in model.system_text(0)
+    assert "time zone is" not in model.system_text(1)
 
 
 def test_missing_context_is_a_clear_error(persona_files):
