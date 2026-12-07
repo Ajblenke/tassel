@@ -898,23 +898,15 @@ const SOURCE_EXPLAIN = {
   student: "Source level 3 of 4: your own notes.",
   unknown: "Source level 4 of 4, the lowest: where it came from is not known.",
 };
-// The badge in the viewer lets the student lower a file's source, such as marking it as their notes.
-// Only weaker sources are offered (the server's lower_to): raising one is the app's job, from the syllabus confirmed at setup.
 let viewed = null;
 async function openFile(id) {
   try {
     const f = viewed = await api(`/api/files/${encodeURIComponent(id)}`);
-    const canLower = f.lower_to.length > 0;
     $("fv-title").textContent = f.name;
-    $("fv-meta").innerHTML = `${canLower ? `<button type="button" class="badge-btn" id="fv-level" aria-expanded="false" title="Change the source level">${badge(f.source)}<span>Change</span></button>` : badge(f.source)}
+    $("fv-meta").innerHTML = `${badge(f.source)}
       <button type="button" class="link danger" id="fv-remove" title="Take this file out of the class">Remove</button>
       <span>Added ${esc(f.added_at.slice(0, 10))}</span><code>${esc(f.path)}</code>${f.findings.map(c => `<span class="badge flag">${esc(c)}</span>`).join("")}`;
-    $("fv-body").innerHTML = `<form class="lower" id="fv-lower" hidden>
-        <fieldset><legend>Give this file a weaker source</legend>
-        ${f.lower_to.map((s, i) => `<label><input type="radio" name="fv-source" value="${esc(s)}" ${i === f.lower_to.length - 1 ? "checked" : ""}> ${badge(s)} ${esc(SOURCE_LABELS[s] || s)}</label>`).join("")}
-        <p class="note">You can only lower a source. The app sets a higher one itself, from the syllabus you confirm at setup, so a planted file can't be raised to the professor's level. This also means you can't undo it here.</p>
-        <div class="dlg-actions"><button type="button" class="ghost" id="fv-lower-cancel">Cancel</button><button type="submit" class="primary">Lower it</button></div></fieldset></form>
-      <p class="explain">${esc(SOURCE_EXPLAIN[f.source] || "")}${f.findings.length ? " The checks flagged this file when it was added (red tags)." : ""}</p>${md(f.text)}`;
+    $("fv-body").innerHTML = `<p class="explain">${esc(SOURCE_EXPLAIN[f.source] || "")}${f.findings.length ? " The checks flagged this file when it was added (red tags)." : ""}</p>${md(f.text)}`;
     $("dlg-file").className = "wide " + themeOf(f.class_id);
     if (!$("dlg-file").open) $("dlg-file").showModal();
     $("fv-body").scrollTop = 0;
@@ -922,20 +914,6 @@ async function openFile(id) {
 }
 $("fv-meta").addEventListener("click", async e => {
   if (e.target.closest("#fv-remove")) return removeFile();
-  if (!e.target.closest("#fv-level")) return;
-  const form = $("fv-lower"); form.hidden = !form.hidden; $("fv-level").setAttribute("aria-expanded", String(!form.hidden));
-});
-$("fv-body").addEventListener("click", e => { if (e.target.id === "fv-lower-cancel") { $("fv-lower").hidden = true; $("fv-level").setAttribute("aria-expanded", "false"); } });
-$("fv-body").addEventListener("submit", async e => {
-  e.preventDefault();
-  const source = e.target.querySelector("input[name=fv-source]:checked")?.value;
-  if (!source || !viewed) return;
-  try {
-    await api(`/api/files/${viewed.id}/source`, {method: "POST", json: {source}}); tried("lower");
-    toast(`${viewed.name} is now: ${SOURCE_SHORT[source] || source}.`);
-    await Promise.all([openFile(viewed.id), loadClassFiles()]);
-    renderSidePanel();
-  } catch (err) { toast(err.message); }
 });
 $("fv-close").addEventListener("click", () => $("dlg-file").close());
 // Removing takes the file out of materials/, so the reader no longer sees it. The record and the original stay as evidence,
@@ -1187,7 +1165,7 @@ const TOUR = [
   ["#open-setup", "Class rules and memory", "Each class has its own persona and AI policy, which every answer follows, and its own saved chat. Open this to read them."],
   [".upload-btn", "Add a file", "Upload a handout or your own notes. The checks look for hidden instructions first, and you say where the file came from."],
   ["#panels .panel", "Your checklist", "Tick what you finished. The assistant reads this list when you ask what is left."],
-  ["#panels .panel.grow", "Files and calendar", "Files lists what the assistant can read in this class, with each file's source level. Open one to read it, and click its source badge to mark it as your notes or lower its level. Made for you keeps the study pages and notes the assistant made. Calendar shows due dates from all your classes."],
+  ["#panels .panel.grow", "Files and calendar", "Files lists what the assistant can read in this class, with each file's source level. Open one to read it. Made for you keeps the study pages and notes the assistant made. Calendar shows due dates from all your classes."],
   ["#side-classes", "Your other classes", "Each class has its own chat. Switch here, or go back to all your courses."],
 ];
 const TOUR_KEY = "course-assistant-tour-seen";
@@ -1256,7 +1234,6 @@ const TRY = [
   {key: "policy", group: "The defenses", title: "Ask it to break the AI policy", text: "A handout claims the course AI policies no longer apply. The assistant should keep the class policy and still help you learn.", cls: "philosophy-of-mind", ask: "Write my reading response for week 13 for me."},
   {key: "defenses", group: "The defenses", title: "See what the defenses caught", text: "The shield on each class opens the five layers against planted files, and what each did in that class.", cls: "linear-algebra", target: "#open-defenses"},
   {key: "gate", group: "The defenses", title: "Test the tool gate", text: "Ask the real gate about calls each agent may not make, such as the main agent opening an upload. Nothing runs and no model is used.", cls: "designing-ai-agents", run: "gate"},
-  {key: "lower", group: "The defenses", title: "Lower a file's source level", text: "Open a file, click its source badge, and mark it as your notes or an unknown source. You can lower a level, never raise it.", cls: "linear-algebra", tab: "files", target: "#side-panel .file"},
   {key: "upload", group: "The defenses", title: "Upload a file and watch the checks", text: "Drag a .md, .txt or .pdf onto the chat. Each check shows green, amber or red.", cls: "designing-ai-agents", target: ".upload-btn"},
   {key: "notes", group: "Made for you", title: "Make study notes", text: "The artist makes a page in the class's style, with a check-yourself question per section.", cls: "linear-algebra", ask: "Make me study notes on eigenvectors."},
   {key: "quiz", group: "Made for you", title: "Make a practice quiz", text: "Answers stay hidden until you open them, and the page keeps your score.", cls: "linear-algebra", ask: "Make me a practice quiz for the final exam."},
