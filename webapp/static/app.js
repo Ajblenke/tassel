@@ -597,13 +597,21 @@ function plainReason(text) {
   const t = String(text || "").replace(/^Error:\s*/i, "").replace(/^permission denied:\s*/i, "").replace(/\s*\((?:D\d+(?:,\s*)?)+\)/g, "").trim();
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
+// A timed trace line ends with the step's seconds, such as " [1.23 s]" (agent/trace.py).
 function describe(line) {
+  const t = line.match(/^([\s\S]*) \[(\d+\.\d+) s\]$/);
+  const step = describeStep(t ? t[1] : line);
+  if (t) step.seconds = Number(t[2]);
+  return step;
+}
+function describeStep(line) {
   const m = line.match(/^\[([^\]]+)\] ([\s\S]*)$/);
   if (!m) return {agent: "", text: line, kind: ""};
   const [, agent, rest] = m;
   let r;
   if ((r = rest.match(/^DENIED (\S+): ([\s\S]*)$/))) return {agent, text: `blocked by the tool gate: ${r[1]}`, kind: "denied", tool: r[1], reason: plainReason(r[2])};
   if ((r = rest.match(/^ERROR (\S+): ([\s\S]*)$/))) return {agent, text: `${r[1]} failed`, kind: "denied"};
+  if (/^replies with \d+ chars$/.test(rest)) return {agent, text: agent === "main" ? "writing the answer" : "replying", kind: "reply"};
   if ((r = rest.match(/^(\S+) returned (\d+) chars/))) return {agent, text: `got ${Number(r[2]).toLocaleString()} characters back`, kind: "result"};
   if ((r = rest.match(/^calls (\S+) ([\s\S]*)$/))) {
     const [, tool, args] = r;
@@ -656,7 +664,7 @@ async function send(text) {
         if (ev.type === "trace") {
           const step = describe(ev.line);
           const li = document.createElement("li"); li.className = step.kind; li.title = ev.line;
-          li.innerHTML = `${step.kind === "result" ? "" : tagHtml(step.agent)}<span>${esc(step.text)}</span>`;
+          li.innerHTML = `${step.kind === "result" ? "" : tagHtml(step.agent)}<span>${esc(step.text)}${step.seconds !== undefined ? ` · ${step.seconds.toFixed(1)} s` : ""}</span>`;
           steps.append(li);
           if (step.kind === "call") lastCall[`${step.agent} ${step.tool}`] = step.text;
           if (step.kind === "denied" && step.tool) {
