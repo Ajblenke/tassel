@@ -72,6 +72,12 @@ The run files are synthetic data only, so they are committed: a run is evidence 
     --semester fall-2026 --gold data/gold/gold-queries.csv --today 2026-12-03
 ```
 
+## Scenario runs
+
+`python -m agent.scenarios` writes a run file with `kind: "scenario"`: one result per multi-turn scenario, in the shape above, so the app lists it.
+Its `answer` is the whole transcript, each step has its `turn`, and each result has `turns` and the scenario metrics.
+`docs/scenario-evals.md` gives the checks, the metrics and the judge hook.
+
 ## Cost
 
 `evals/prices.json` holds US dollars per 1 million tokens for each model name, with `input`, `cached_input` and `output`.
