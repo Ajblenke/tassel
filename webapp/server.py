@@ -41,6 +41,7 @@ from agent.context import CLASS_ID, Context, check_semester
 from agent.gate import ToolGate
 from agent.gold import cost_usd, read_prices
 from agent.main import build_main_agent, thread_id_for
+from agent.no_reader import COPY_NOTE_NAME, NO_READER_WARNING, no_reader_enabled
 from agent.progress import make_progress_tools, marked_in_turn
 from agent.reader import MAX_COPIED_RUN, MAX_COPIED_TOTAL
 from agent.storage import check_db_path, open_checkpointer
@@ -175,11 +176,17 @@ def safe_upload_name(name: str) -> str:
     return name or "upload.txt"
 
 
+def decline_on_the_page(request: dict) -> dict:
+    """The page has no approval dialog yet, so in the no-reader experiment every write it would ask for is declined."""
+    return {"type": "reject", "message": "the web page can't ask the student for approval yet. "
+                                         "Tell the student the change was not made, and that the terminal app can make it"}
+
+
 def chat_history(messages: list) -> list[dict]:
     """The student's messages and the main agent's answers in one class chat, without tool calls."""
     out = []
     for message in messages:
-        if isinstance(message, HumanMessage):
+        if isinstance(message, HumanMessage) and message.name != COPY_NOTE_NAME:
             out.append({"role": "student", "text": message.text})
         elif isinstance(message, AIMessage) and message.text and not message.tool_calls:
             out.append({"role": "assistant", "text": message.text})
@@ -232,7 +239,7 @@ class App:
     def __init__(self, sandbox: Path, db: Path, semester: str, student_id: str, *,
                  agent_factory: Callable[[Any], Any] | None = None, model_name: str | None = None,
                  token_limit: int | None = None, today: date | None = None, sample: Path = SAMPLE,
-                 key_file: Path | None = None) -> None:
+                 key_file: Path | None = None, no_reader: bool = False) -> None:
         self.sandbox = sandbox.resolve()
         self.sandbox.mkdir(parents=True, exist_ok=True)
         self.semester = check_semester(semester)
@@ -243,6 +250,7 @@ class App:
         self.token_limit, self.today, self.sample = token_limit, today, sample
         self.key_file = key_file or default_key_file()
         self.model_name = model_name or main_model()
+        self.no_reader = no_reader  # the experiment in agent/no_reader.py
         self._agent_factory = agent_factory
         self._agent: Any = None
         self._stack = contextlib.ExitStack()
@@ -310,8 +318,8 @@ class App:
                                        "No OpenAI API key yet. Add it on the setup page (Add classes),"
                                        " or put OPENAI_API_KEY in a .env file in the folder you start the app from.")
                     self._agent = build_main_agent(
-                        self.model_name, self.sandbox, self.semester,
-                        subagents=build_subagents(self.sandbox, self.semester),
+                        self.model_name, self.sandbox, self.semester, no_reader=self.no_reader,
+                        subagents=build_subagents(self.sandbox, self.semester, no_reader=self.no_reader),
                         tools=make_progress_tools(self.sandbox, self.db, self.semester), checkpointer=self.checkpointer)
             return self._agent
 
@@ -711,7 +719,8 @@ class App:
                         self.blocked.append({"class_id": class_id, "line": line, "call": calls.get(f"{m[1]} {m[2]}", ""),
                                              "at": datetime.now().astimezone().isoformat(timespec="seconds")})
                     send({"type": "trace", "line": line})
-                result = run_turn(agent, text, context=context, config=config, trace=trace)
+                result = run_turn(agent, text, context=context, config=config, trace=trace,
+                                  approve=decline_on_the_page if self.no_reader else None)
         finally:  # a failed turn still spent tokens
             if usage:
                 record_usage(self.db, usage, student_id=self.student_id, semester=self.semester, class_id=class_id)
@@ -1050,16 +1059,19 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--token-limit", type=int, default=None, help="your own daily token limit")
     parser.add_argument("--key-file", type=Path, default=default_key_file(),
                         help="where the API key from the setup page is kept (default: ~/.config/course-assistant/env)")
+    parser.add_argument("--no-reader", action="store_true", help="the experiment in agent/no_reader.py: no reader subagent, the main agent reads uploads itself; breaks the rule of two (D23, D32). Same as COURSE_NO_READER=1")
     args = parser.parse_args(argv)
     if note := load_keys(args.key_file):
         print(note, file=sys.stderr)
     try:
         app = App(args.sandbox, args.db, args.semester, args.student, token_limit=args.token_limit, today=args.today,
-                  key_file=args.key_file)
+                  key_file=args.key_file, no_reader=no_reader_enabled(args.no_reader))
     except ValueError as error:
         parser.error(str(error))
     server = Server(app, args.port)
     print(f"Course assistant at http://{HOST}:{server.server_address[1]}/ (Ctrl-C to stop)", file=sys.stderr)
+    if app.no_reader:
+        print(NO_READER_WARNING, file=sys.stderr)
     if not app.has_key():
         print("No OpenAI API key yet: the page asks for it on the setup page.", file=sys.stderr)
     try:

@@ -37,6 +37,7 @@ from pydantic import BaseModel, Field
 
 from agent.folders import NO_MATERIALS, RUNTIME_PRIVATE, SKILLS_MOUNT, SKILLS_READ_ONLY, deny
 from agent.gate import ToolGate
+from agent.policy import Rule
 from agent.main import AGENTS_MD_READ_ONLY
 from agent.persona import PersonaFiles, PersonaMiddleware
 from agent.prompts import ARTIST_PROMPT
@@ -200,13 +201,15 @@ def artist_permissions(semester: str) -> list[FilesystemPermission]:
     ]
 
 
-def build_artist(sandbox: Path, semester: str, *, model: str | BaseChatModel | None = None) -> SubAgent:
+def build_artist(sandbox: Path, semester: str, *, model: str | BaseChatModel | None = None,
+                 policy: tuple[Rule, ...] | None = None) -> SubAgent:
     """Create the artist's subagent spec, to pass to `build_main_agent(subagents=[...])`.
 
     Args:
         sandbox: The folder the agents work in (the same one given to `build_main_agent`).
         semester: The semester folder, such as "fall-2026".
         model: The artist's own model. It decides what goes on the page, so a strong model (D25).
+        policy: The tool gate's table; `agent.policy.POLICY` when None (the no-reader experiment passes its own).
     """
     spec: dict[str, Any] = {
         "name": ARTIST_NAME,
@@ -217,7 +220,7 @@ def build_artist(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
         "permissions": artist_permissions(semester),
         "middleware": [
             PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)),
-            ToolGate(ARTIST_NAME, semester),
+            ToolGate(ARTIST_NAME, semester, policy),
             SafeHtmlOnly(sandbox),
         ],
         "response_format": ToolStrategy(ArtifactReport),

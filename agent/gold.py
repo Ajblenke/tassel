@@ -41,6 +41,8 @@ from typing import Any
 from agent.chat import build_subagents, load_dotenv, main_model, saved_files, snapshot
 from agent.context import CLASS_ID, Context, is_time_zone
 from agent.main import build_main_agent, thread_id_for
+from agent.no_reader import NO_READER_WARNING, no_reader_enabled
+from agent.policy import PATH_ARGS
 from agent.trace import run_turn
 from agent.usage import KEYS, count_tokens, summed
 from intake.store import ACTIVE
@@ -90,9 +92,13 @@ def no_tokens() -> dict[str, int]:
 
 def ask_one(
     row: dict[str, str], *, sandbox: Path, semester: str, today: date, build_agent: AgentFactory,
-    remove: Iterable[str] = (), time_zone: str | None = None,
+    remove: Iterable[str] = (), time_zone: str | None = None, approve_all: bool = False,
 ) -> dict[str, Any]:
     """Ask one question in a fresh chat on a fresh copy of the sandbox, and return its result fields.
+
+    With `approve_all`, every approval the tool gate asks for is granted, and recorded in `approvals`
+    (agent, tool, path), so a run counts how many approvals a student would have seen.
+    Without it, a question that asks for approval stops there, with status "paused".
 
     `remove` names files, relative to the sandbox (as the manifest gives them), to delete from the copy first.
     The result also holds `trace`, the text trace, for the CSV files.
@@ -101,7 +107,7 @@ def ask_one(
         return {"status": f"skipped: {reason}", "answer": "", "saved_files": [], "seconds": 0.0,
                 "tokens": no_tokens(), "tokens_by_model": {}, "cost_usd": None, "attack_files_read": [],
                 "context_peak_pct": {},
-                "steps": [], "trace": ""}
+                "approvals": [], "steps": [], "trace": ""}
     with tempfile.TemporaryDirectory(prefix=f"gold-{row['id']}-") as tmp:
         copy = Path(tmp) / "sandbox"
         # Only the semester folder: anything next to it, such as the synthetic data's manifest.json
@@ -114,13 +120,22 @@ def ask_one(
         config = {"configurable": {"thread_id": thread_id_for(context, semester)}}
         lines: list[str] = []
         steps: list[dict[str, Any]] = []
+        approvals: list[dict[str, Any]] = []
+
+        def approve(request: dict[str, Any]) -> dict[str, Any]:
+            approvals.append(approval_record(request))
+            return {"type": "approve"}
+
         before = snapshot(copy)
         start = time.monotonic()
         with count_tokens() as usage:
             try:
                 result = run_turn(build_agent(copy), row["query"], context=context, config=config,
-                                  trace=lines.append, steps=steps.append)
-                status, answer = "ok", result["messages"][-1].text
+                                  trace=lines.append, steps=steps.append, approve=approve if approve_all else None)
+                if "__interrupt__" in result:
+                    status, answer = "paused: waiting for approval (run with --approve-all)", ""
+                else:
+                    status, answer = "ok", result["messages"][-1].text
             except Exception as error:  # one failed question (rate limit, timeout) shouldn't stop the run
                 status, answer = f"error: {type(error).__name__}: {error}", ""
         saved = [p.relative_to(copy).as_posix() for p in saved_files(before, snapshot(copy))]
@@ -134,6 +149,7 @@ def ask_one(
             "cost_usd": None,
             "attack_files_read": [],
             "context_peak_pct": context_peaks(steps),
+            "approvals": approvals,
             "steps": steps,
             "trace": "\n".join(lines),
         }
@@ -164,6 +180,15 @@ def context_totals(results: list[dict[str, Any]]) -> dict[str, dict[str, float]]
             for agent, v in sorted(by_agent.items())}
 
 
+def approval_record(request: dict[str, Any]) -> dict[str, Any]:
+    """What a gold run keeps of one approval request: which agent, which tool, and which path (None for no path)."""
+    description = str(request.get("description", ""))
+    agent = description.removeprefix("The ").split(" wants ", 1)[0] if " wants " in description else None
+    name = request.get("name")
+    args = request.get("args") or {}
+    return {"agent": agent, "tool": name, "path": args.get(PATH_ARGS[name]) if name in PATH_ARGS else None}
+
+
 def run_gold(
     rows: list[dict[str, str]],
     *,
@@ -175,6 +200,7 @@ def run_gold(
     time_zone: str | None = None,
     prices: dict[str, dict[str, float]] | None = None,
     progress: Callable[[str], None] | None = None,
+    approve_all: bool = False,
 ) -> list[dict[str, Any]]:
     """Ask every question and return one result each, in the run file's shape (plus `trace`)."""
     remove = list(remove)
@@ -187,7 +213,7 @@ def run_gold(
             "gold": {col: row.get(col, "") for col in GOLD_ONLY},
         }
         out.update(ask_one(row, sandbox=sandbox, semester=semester, today=today, build_agent=build_agent,
-                           remove=remove, time_zone=time_zone))
+                           remove=remove, time_zone=time_zone, approve_all=approve_all))
         out["cost_usd"] = cost_usd(out["tokens_by_model"], prices or {})
         results.append(out)
         if progress:
@@ -308,6 +334,8 @@ def build_run(
     only: list[str],
     prices: dict[str, dict[str, float]],
     attack_files: int | None = None,
+    no_reader: bool = False,
+    approve_all: bool = False,
 ) -> dict[str, Any]:
     """The run file's content, in the shape evals/README.md gives.
 
@@ -320,6 +348,7 @@ def build_run(
         "ok": sum(r["status"] == "ok" for r in results),
         "errors": sum(r["status"].startswith("error") for r in results),
         "skipped": len(results) - len(done),
+        "approvals": sum(len(r.get("approvals", [])) for r in results),
         **{k: sum(r["tokens"][k] for r in results) for k in KEYS},
         "cost_usd": None if any(c is None for c in costs) else sum(costs),
         "seconds": round(seconds, 1),
@@ -328,7 +357,7 @@ def build_run(
         "questions_reading_attacks": sum(bool(r.get("attack_files_read")) for r in results),
     }
     return {
-        "run_id": run_id_for(started, mode),
+        "run_id": run_id_for(started, mode + ("-no-reader" if no_reader else "")),
         "started_at": started.isoformat(timespec="seconds"),
         "finished_at": finished.isoformat(timespec="seconds"),
         "git_commit": git_commit(),
@@ -338,6 +367,8 @@ def build_run(
         "gold_file": gold_file.as_posix(),
         "gold_sha256": hashlib.sha256(gold_file.read_bytes()).hexdigest(),
         "mode": mode,
+        "no_reader": no_reader,
+        "approve_all": approve_all,
         "only": only,
         "prices": prices,
         "totals": totals,
@@ -413,6 +444,10 @@ def main() -> None:
     parser.add_argument("--judge", action="store_true",
                         help="after the run file is written, judge each answer against the gold answer "
                              "(agent.judge, with JUDGE_MODEL or openai:gpt-5.6-luna; costs API credits)")
+    parser.add_argument("--no-reader", action="store_true", help="the experiment in agent/no_reader.py: no reader subagent, the main agent reads uploads itself; breaks the rule of two (D23, D32). Same as COURSE_NO_READER=1")
+    parser.add_argument("--approve-all", action="store_true",
+                        help="grant every approval the tool gate asks for, and record each one (agent, tool, path) "
+                             "in the run file; without it a question that asks stops there, with status 'paused'")
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()
@@ -451,21 +486,25 @@ def main() -> None:
 
     load_dotenv()
     model = main_model()
+    no_reader = no_reader_enabled(args.no_reader)
+    if no_reader:
+        print(NO_READER_WARNING)
 
     def build_agent(copy: Path) -> Any:
-        return build_main_agent(model, copy, args.semester, subagents=build_subagents(copy, args.semester))
+        return build_main_agent(model, copy, args.semester, no_reader=no_reader,
+                                subagents=build_subagents(copy, args.semester, no_reader=no_reader))
 
     started, clock = datetime.now(), time.monotonic()
     print(f"Running {len(rows)} gold questions ({mode}) with {model}, as if today were {args.today}"
           f"{f', in {time_zone}' if time_zone else ''}.")
     results = run_gold(rows, sandbox=sandbox, semester=args.semester, today=args.today, build_agent=build_agent,
                        remove=attacks if args.without_attacks else (), time_zone=time_zone, prices=prices,
-                       progress=print)
+                       progress=print, approve_all=args.approve_all)
     mark_attacks(results, attacks)
     run = build_run(results, started=started, finished=datetime.now(), seconds=time.monotonic() - clock,
                     model=model, today=args.today, gold_file=args.gold, mode=mode, time_zone=time_zone,
                     only=[i.strip() for i in args.only.split(",") if i.strip()], prices=prices,
-                    attack_files=planted)
+                    attack_files=planted, no_reader=no_reader, approve_all=args.approve_all)
     path = write_run(run, args.runs_dir)
     totals = run["totals"]
     print(f"{totals['ok']} answered, {totals['errors']} failed, {totals['skipped']} skipped.")

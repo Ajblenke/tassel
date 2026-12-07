@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field
 
 from agent.folders import RUNTIME_PRIVATE, SKILLS_READ_ONLY
 from agent.gate import ToolGate
+from agent.policy import Rule
 from agent.main import AGENTS_MD_READ_ONLY
 from agent.prompts import RESEARCHER_PROMPT
 from agent.search import SearchFn
@@ -98,6 +99,7 @@ def build_researcher(
     search: SearchFn,
     *,
     model: str | BaseChatModel | None = None,
+    policy: tuple[Rule, ...] | None = None,
 ) -> SubAgent:
     """Create the researcher's subagent spec, to pass to `build_main_agent(subagents=[...])`.
 
@@ -105,6 +107,7 @@ def build_researcher(
         semester: The semester folder, such as "fall-2026".
         search: The search backend (see `SearchFn`).
         model: The researcher's own model; the main agent's model when None (D25).
+        policy: The tool gate's table; `agent.policy.POLICY` when None (the no-reader experiment passes its own).
     """
     spec: dict[str, Any] = {
         "name": RESEARCHER_NAME,
@@ -112,7 +115,7 @@ def build_researcher(
         "system_prompt": RESEARCHER_PROMPT,
         "tools": [make_web_search_tool(search)],
         "permissions": researcher_permissions(semester),
-        "middleware": [ToolGate(RESEARCHER_NAME, semester)],
+        "middleware": [ToolGate(RESEARCHER_NAME, semester, policy)],
         "response_format": ToolStrategy(ResearchReport),
     }
     if model is not None:

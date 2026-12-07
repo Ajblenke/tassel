@@ -209,6 +209,11 @@ def trace_lines(
     return lines
 
 
+# Answers one approval request (a ToolApprovalRequest dict from agent/gate.py) with
+# {"type": "approve"} or {"type": "reject", "message": "..."}.
+Approver = Callable[[dict[str, Any]], dict[str, Any]]
+
+
 def run_turn(
     agent: Any,
     text: str,
@@ -217,17 +222,22 @@ def run_turn(
     config: dict[str, Any],
     trace: Callable[[str], None] | None = None,
     steps: Callable[[dict[str, Any]], None] | None = None,
+    approve: Approver | None = None,
 ) -> dict[str, Any]:
     """Send one student message and return the final state, as `agent.invoke` would.
 
     With `trace`, call it with one line per tool call and per tool result, in order.
     With `steps`, call it with one step per model reply and per tool result, in order, numbered `n` from 1.
     With either, each model call and tool run is timed (agent/timing.py), and the times go into the steps and lines.
+    When the tool gate pauses the turn for approval, `approve` answers each request and the turn goes on;
+    without `approve`, the paused state comes back with its requests under "__interrupt__".
     """
     if trace is None and steps is None:
-        return _stream_turn(agent, text, context=context, config=config, trace=None, steps=None, timings=None)
+        return _stream_turn(agent, text, context=context, config=config, trace=None, steps=None, timings=None,
+                            approve=approve)
     with collect_timings() as timings:
-        return _stream_turn(agent, text, context=context, config=config, trace=trace, steps=steps, timings=timings)
+        return _stream_turn(agent, text, context=context, config=config, trace=trace, steps=steps, timings=timings,
+                            approve=approve)
 
 
 def _stream_turn(
@@ -239,28 +249,46 @@ def _stream_turn(
     trace: Callable[[str], None] | None,
     steps: Callable[[dict[str, Any]], None] | None,
     timings: dict[str, dict[str, Any]] | None,
+    approve: Approver | None = None,
 ) -> dict[str, Any]:
+    from langgraph.types import Command
+
     final: dict[str, Any] = {}
     names: dict[tuple[str, ...], str] = {}
     seen: set[str] = set()
     count = 0
-    for namespace, mode, chunk in agent.stream(
-        {"messages": [{"role": "user", "content": text}]},
-        context=context,
-        config=config,
-        stream_mode=["updates", "values"],
-        subgraphs=True,
-    ):
-        if mode == "values":
-            if namespace == ():
-                final = chunk
-        elif isinstance(chunk, dict):
-            chunk = only_new_messages(chunk, seen)
-            if steps is not None:
-                for step in trace_steps(namespace, chunk, names, timings):
-                    count += 1
-                    steps({"n": count, **step})
+    payload: Any = {"messages": [{"role": "user", "content": text}]}
+    while True:
+        pending: dict[str, Any] = {}
+        for namespace, mode, chunk in agent.stream(
+            payload,
+            context=context,
+            config=config,
+            stream_mode=["updates", "values"],
+            subgraphs=True,
+        ):
+            if mode == "values":
+                if namespace == ():
+                    final = chunk
+            elif isinstance(chunk, dict):
+                for request in chunk.get("__interrupt__", ()):
+                    pending[request.id] = request
+                chunk = only_new_messages(chunk, seen)
+                if steps is not None:
+                    for step in trace_steps(namespace, chunk, names, timings):
+                        count += 1
+                        steps({"n": count, **step})
+                if trace is not None:
+                    for line in trace_lines(namespace, chunk, names, timings):
+                        trace(line)
+        if not pending:
+            return final
+        if approve is None:
+            return {**final, "__interrupt__": list(pending.values())}
+        answers = {}
+        for request_id, request in pending.items():
+            answers[request_id] = approve(request.value)
             if trace is not None:
-                for line in trace_lines(namespace, chunk, names, timings):
-                    trace(line)
-    return final
+                trace(f"[approval] {request.value.get('name')} {json.dumps(request.value.get('args'))[:MAX_TRACE_CHARS]}"
+                      f" -> {answers[request_id].get('type')}")
+        payload = Command(resume=answers)

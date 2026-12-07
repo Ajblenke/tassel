@@ -106,6 +106,7 @@ def build_main_agent(
     subagents: Sequence[SubAgent] = (),
     tools: Sequence[BaseTool] = (),
     checkpointer: Checkpointer | None = None,
+    no_reader: bool = False,
 ) -> Any:
     """Create the main agent.
 
@@ -118,18 +119,29 @@ def build_main_agent(
             With `mark_done`, the prompt also gets `PROGRESS_RULES`.
         checkpointer: Where threads are saved. In memory by default (tests);
             the app passes `agent.storage.open_checkpointer` so chats survive a restart (D43).
+        no_reader: The experiment in `agent/no_reader.py`: the main agent reads its class's uploads itself.
+            It breaks the rule of two (D23, D32); leave it False outside that experiment.
     """
+    rules, policy, permissions, extra = BASE_RULES, None, [AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS, RUNTIME_PRIVATE], []
+    uploads_note = "ask the reader"
+    if no_reader:
+        from agent import no_reader as exp
+
+        rules, policy = exp.NO_READER_RULES, exp.NO_READER_POLICY
+        permissions = [AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, exp.NO_MATERIALS_WRITE, RUNTIME_PRIVATE]
+        extra = [exp.CopyLimit(sandbox, semester)]
+        uploads_note = "read them yourself"
     return create_deep_agent(
         model=_without_general_purpose_subagent(model),
-        system_prompt=BASE_RULES + ("\n\n" + PROGRESS_RULES if any(t.name == "mark_done" for t in tools) else ""),
-        middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)),
-                    SourcesMiddleware(sandbox, semester), ToolGate("main", semester)],
+        system_prompt=rules + ("\n\n" + PROGRESS_RULES if any(t.name == "mark_done" for t in tools) else ""),
+        middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester), uploads_note),
+                    SourcesMiddleware(sandbox, semester), ToolGate("main", semester, policy), *extra],
         tools=list(tools) or None,
         subagents=[_timed(spec) for spec in subagents] or None,
         backend=build_backend(sandbox),
         # A second layer under the tool gate: Deep Agents' static path rules, which also filter
-        # what ls, glob and grep return. The main agent can't read uploads (D23, D32).
-        permissions=[AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS, RUNTIME_PRIVATE],
+        # what ls, glob and grep return. The main agent can't read uploads (D23, D32), except with no_reader.
+        permissions=permissions,
         context_schema=Context,
         checkpointer=checkpointer if checkpointer is not None else InMemorySaver(),
     )

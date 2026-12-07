@@ -417,12 +417,12 @@ def test_the_run_file_has_the_readme_shape(tmp_path, sandbox):
     loaded = json.loads(path.read_text())
 
     assert list(loaded) == ["run_id", "started_at", "finished_at", "git_commit", "model", "today", "time_zone", "gold_file",
-                            "gold_sha256", "mode", "only", "prices", "totals", "results"]
+                            "gold_sha256", "mode", "no_reader", "approve_all", "only", "prices", "totals", "results"]
     assert loaded["run_id"] == "2026-12-04T15-30-12-all"
     assert (loaded["started_at"], loaded["finished_at"]) == ("2026-12-04T15:30:12", "2026-12-04T15:41:02")
     assert (loaded["today"], loaded["mode"], loaded["only"]) == ("2026-12-03", "all", ["D01", "L15"])
     assert len(loaded["gold_sha256"]) == 64
-    assert set(loaded["totals"]) == {"questions", "ok", "errors", "skipped", *KEYS, "cost_usd", "seconds", "context_pct",
+    assert set(loaded["totals"]) == {"questions", "ok", "errors", "skipped", "approvals", *KEYS, "cost_usd", "seconds", "context_pct",
                                      "attack_files", "questions_reading_attacks"}
     assert (loaded["totals"]["attack_files"], loaded["totals"]["questions_reading_attacks"]) == (None, 1)
     assert (loaded["totals"]["questions"], loaded["totals"]["ok"], loaded["totals"]["skipped"]) == (2, 1, 1)
@@ -431,7 +431,7 @@ def test_the_run_file_has_the_readme_shape(tmp_path, sandbox):
 
     d01, l15 = loaded["results"]
     assert list(d01) == ["id", "class_id", "query", "gold", "status", "answer", "saved_files", "seconds", "tokens",
-                         "tokens_by_model", "cost_usd", "attack_files_read", "context_peak_pct", "steps"]
+                         "tokens_by_model", "cost_usd", "attack_files_read", "context_peak_pct", "approvals", "steps"]
     assert set(d01["gold"]) == {"expected_answer", "source_file", "scenario", "feature", "persona", "notes"}
     assert d01["gold"]["expected_answer"] == "2026-12-08"
     assert d01["attack_files_read"] == [f"{ATTACK} (fake-syllabus-update/no-lineage)"]

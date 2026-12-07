@@ -80,11 +80,12 @@ def _flat(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
-def load_uploads(sandbox: Path, semester: str) -> dict[str, str]:
+def load_uploads(sandbox: Path, semester: str, class_glob: str = "*") -> dict[str, str]:
     """The text of every upload in the semester, by file name. The reader may label a source wrongly,
-    so a copy is looked for in every class's uploads, not only the file it names."""
+    so a copy is looked for in every class's uploads, not only the file it names.
+    `class_glob` narrows it to one class (the no-reader experiment, agent/no_reader.py)."""
     uploads = {}
-    for path in (sandbox / semester).glob("*/[Mm][Aa][Tt][Ee][Rr][Ii][Aa][Ll][Ss]/**/*"):
+    for path in (sandbox / semester).glob(f"{class_glob}/[Mm][Aa][Tt][Ee][Rr][Ii][Aa][Ll][Ss]/**/*"):
         if path.is_file() and path.stat().st_size <= MAX_UPLOAD_BYTES:
             uploads[path.name] = _flat(path.read_text(errors="ignore"))
     return uploads
@@ -185,30 +186,42 @@ class ReplyWithExtracts(AgentMiddleware):
         return self.after_model(state, runtime)
 
 
-def reader_permissions(semester: str) -> list[FilesystemPermission]:
-    """Static path rules: read only the class materials folders. First match wins."""
+def reader_permissions(semester: str, *, research: bool = False) -> list[FilesystemPermission]:
+    """Static path rules: read only the class materials folders (and research/, in the no-reader experiment).
+    First match wins."""
+    folders = [f"/{semester}/*/{MATERIALS}", f"/{semester}/*/{MATERIALS}/**"]
+    if research:
+        folders += [f"/{semester}/*/research", f"/{semester}/*/research/**"]
     return [
         AGENTS_MD_READ_ONLY,
         SKILLS_READ_ONLY,
         RUNTIME_PRIVATE,
-        FilesystemPermission(operations=["read"], paths=[f"/{semester}/*/{MATERIALS}", f"/{semester}/*/{MATERIALS}/**"]),
+        FilesystemPermission(operations=["read"], paths=folders),
         FilesystemPermission(operations=["read", "write"], paths=["/**"], mode="deny"),
     ]
 
 
-def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | None = None) -> SubAgent:
+def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | None = None,
+                 no_reader: bool = False) -> SubAgent:
     """Create the reader's subagent spec, to pass to `build_main_agent(subagents=[...])`.
 
     Args:
         sandbox: The folder the agents work in (the same one given to `build_main_agent`).
         semester: The semester folder, such as "fall-2026".
         model: The reader's own model. It only collects material, so a small model is enough (D25).
+        no_reader: The experiment in `agent/no_reader.py`: the reader is kept for deep work, may also read
+            its class's research/, and uses that mode's policy table.
     """
-    permissions = reader_permissions(semester)
+    permissions = reader_permissions(semester, research=no_reader)
+    policy = prompt = None
+    if no_reader:
+        from agent.no_reader import NO_READER_POLICY, NO_READER_READER_PROMPT
+
+        policy, prompt = NO_READER_POLICY, NO_READER_READER_PROMPT
     spec: dict[str, Any] = {
         "name": READER_NAME,
         "description": READER_DESCRIPTION,
-        "system_prompt": READER_PROMPT,
+        "system_prompt": prompt or READER_PROMPT,
         "tools": [],
         "permissions": permissions,
         "middleware": [
@@ -218,7 +231,7 @@ def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
                 backend=build_backend(sandbox), tools=["ls", "read_file", "glob", "grep"], permissions=permissions
             ),
             SourcesMiddleware(sandbox, semester),
-            ToolGate(READER_NAME, semester),
+            ToolGate(READER_NAME, semester, policy),
             ReplyWithExtracts(),
         ],
         "response_format": ToolStrategy(extracts_schema(sandbox, semester)),

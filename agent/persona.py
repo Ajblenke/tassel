@@ -110,13 +110,13 @@ def append_to_system_message(system_message: SystemMessage | None, text: str) ->
     return SystemMessage(content_blocks=blocks)
 
 
-def folder_line(semester: str, class_id: str, has_progress: bool = False) -> str:
+def folder_line(semester: str, class_id: str, has_progress: bool = False, uploads_note: str = "ask the reader") -> str:
     """Where this class's files are. Without it the main agent only knows "/", and guesses paths.
 
     progress.json is named only when it exists: named always, the agent tried to read a missing file (gold runs, 2026-12-06).
     """
     folder = f"/{semester}/{class_id}"
-    line = f"This class's folder is {folder}/. Its uploads are in {folder}/materials/ (ask the reader)."
+    line = f"This class's folder is {folder}/. Its uploads are in {folder}/materials/ ({uploads_note})."
     if has_progress:
         line += (f" The student's assignment checklist is {folder}/progress.json: the dated items from the syllabus,"
                  " and which ones the student marked done. Read it when the student asks what is due or what is left."
@@ -132,9 +132,10 @@ class PersonaMiddleware(AgentMiddleware):
     The same middleware runs on the main agent and on the artist subagent (D16).
     """
 
-    def __init__(self, files: PersonaFiles) -> None:
+    def __init__(self, files: PersonaFiles, uploads_note: str = "ask the reader") -> None:
         super().__init__()
         self.files = files
+        self.uploads_note = uploads_note  # "read them yourself" in the no-reader experiment (agent/no_reader.py)
 
     def _with_persona(self, request: ModelRequest) -> ModelRequest:
         context = request.runtime.context if request.runtime else None
@@ -144,7 +145,8 @@ class PersonaMiddleware(AgentMiddleware):
         persona = build_persona_prompt(self.files, class_id)
         today = context.current_date() if hasattr(context, "current_date") else date.today()
         persona += "\n\n" + date_line(today) + "\n" + folder_line(self.files.semester, class_id,
-                                                                 (self.files.root / self.files.semester / class_id / "progress.json").is_file())
+                                                                 (self.files.root / self.files.semester / class_id / "progress.json").is_file(),
+                                                                 self.uploads_note)
         if time_zone := getattr(context, "time_zone", None):
             persona += "\n" + zone_line(time_zone)
         return request.override(system_message=append_to_system_message(request.system_message, persona))
