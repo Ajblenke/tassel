@@ -607,6 +607,7 @@
     <ul class="fw">
       <li>Fact memory, with the student approving each memory write, was put off until after the gold work and is not built. <span class="fw-src"><code>docs/decisions.md</code>, rows Write approval and Fact memory</span></li>
       <li>No-reader mode, the default, breaks the rule of two: the agent that reads upload text can also write, so more safety layers come next, starting with the guard screen, which is built but off. <span class="fw-src"><code>docs/decisions.md</code>, rows No-reader mode and Guard screen</span></li>
+      <li>Each class is set up from its syllabus and <code>AGENTS.md</code> the same way for every student. A next step is a meta-harness that learns from how each student uses the assistant and adapts the class setup to that student. <span class="fw-src">Joseph, 2026-12-08</span></li>
       <li>The Sources line is written by the model, and code does not check it against the files the agent read; one answer named a file it never opened. <span class="fw-src">issue #35</span></li>
       <li>The tool gate's refusals on the Defenses card are kept in memory, so they reset when the server restarts. <span class="fw-src">issue #27</span></li>
     </ul>
