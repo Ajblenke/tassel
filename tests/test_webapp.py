@@ -754,6 +754,17 @@ def test_an_approved_write_goes_ahead_and_the_page_saw_the_request(served_no_rea
     assert client.call("POST", f"/api/approval/{key}", {"type": "approve"})[0] == 404  # answered once only
 
 
+def test_the_dialog_rejects_on_enter_and_focuses_the_change(served_no_reader):
+    _, client, _, _ = served_no_reader
+    script = client.call("GET", "/static/app.js")[1].decode()
+    page = client.call("GET", "/demo")[1].decode()
+    assert 'answerApproval("approve")' in script and script.count('answerApproval("approve")') == 1
+    assert '$("ap-approve").addEventListener("click", () => answerApproval("approve"))' in script
+    assert '$("ap-form").addEventListener("submit", e => { e.preventDefault(); answerApproval("reject"); })' in script
+    assert '$("ap-approve").focus()' not in script and '$("ap-body").focus()' in script
+    assert 'type="submit"' not in page[page.index('id="dlg-approve"'):page.index('id="dlg-file"')]
+
+
 def test_a_rejected_write_is_not_made_and_the_reason_reaches_the_agent(served_no_reader):
     app, client, model, notes = served_no_reader
     thread, out, key = chat_waiting_for_approval(app, client)

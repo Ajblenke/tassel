@@ -648,7 +648,7 @@ function showApproval(ev) {
   $("ap-message").value = "";
   $("dlg-approve").className = "wide " + themeOf(current);
   if (!$("dlg-approve").open) $("dlg-approve").showModal();
-  $("ap-approve").focus();
+  $("ap-body").focus();  // not Approve: a reflex Enter or Space must not approve a change the student did not read
 }
 async function answerApproval(type) {
   const id = approving; if (!id) return;
@@ -660,7 +660,10 @@ async function answerApproval(type) {
     toast(type === "approve" ? "Approved. The assistant goes on." : "Rejected. Nothing was changed.");
   } catch (e) { addMessage("error", e.message); }
 }
-$("ap-form").addEventListener("submit", e => { e.preventDefault(); answerApproval("approve"); });
+// Enter in the "Why not?" field submits the form: that rejects with the typed reason, never approves.
+$("ap-form").addEventListener("submit", e => { e.preventDefault(); answerApproval("reject"); });
+$("ap-approve").addEventListener("click", () => answerApproval("approve"));
+$("ap-message").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); answerApproval("reject"); } });
 $("ap-reject").addEventListener("click", () => answerApproval("reject"));
 $("dlg-approve").addEventListener("cancel", e => { e.preventDefault(); answerApproval("reject"); });  // Escape counts as no
 
