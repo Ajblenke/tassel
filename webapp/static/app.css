@@ -426,9 +426,11 @@ dialog label { display: block; margin: .25rem 0; }
 }
 
 @media (max-width: 980px) {
-  .class-page { grid-template-columns: 1fr; height: auto; }
-  .side { flex-direction: row; overflow-x: auto; align-items: stretch; }
-  .side #side-classes { flex-direction: row; }
+  .class-page { grid-template-columns: minmax(0, 1fr); height: auto; }
+  /* Only the class list scrolls sideways; the back link sits above it and the three buttons wrap onto a row below, so none is off screen. */
+  .side { flex-direction: row; flex-wrap: wrap; overflow: visible; align-items: stretch; }
+  .side #side-classes { flex-direction: row; flex: 1 1 100%; overflow-x: auto; padding: 3px; }
+  .side .side-profile { flex: 1 1 0; white-space: nowrap; }
   .side-item { min-width: 190px; }
   .chat { min-height: 70vh; }
   .panel { max-height: none; }
