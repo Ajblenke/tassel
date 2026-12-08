@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 411.6889 512" role="img" aria-labelledby="title">
   <title id="title">Tassel seated griffin — Chalk white</title>
+  <defs>
+    <mask id="eye-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="411.6889" height="512">
+      <rect width="411.6889" height="512" fill="#fff"/>
+      <circle cx="304.9" cy="133.6" r="6.4" fill="#000"/>
+      <circle cx="302.6" cy="131.3" r="2.1" fill="#fff"/>
+    </mask>
+  </defs>
+  <g mask="url(#eye-mask)">
   <g transform="translate(-105.25555556 -91.02222222) scale(0.67777778)">
     <path fill="#faf7ed" fill-rule="evenodd"
       transform="translate(0.000000,1024.000000) scale(0.100000,-0.100000)"
@@ -94,5 +102,6 @@
         117 13 132 55 22 64 -5 177 -58 243 -35 43 -28 47 23 12 54 -37 88 -112 88 -197 0 -76 4 -79 64 -54 63 26 67 120 11
         232 -66 134 -141 174 -323 174 -125 0 -155 13 -194 87 -51 95 -65 235 -48 493 12 206 38 419 76 644 13 82 23 150 21
         152 -2 2 -25 -19 -53 -47z"/>
+  </g>
   </g>
 </svg>
