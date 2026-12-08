@@ -119,7 +119,7 @@
         mk("text", { x: 10, y: ZY + 26, class: "sm" }, g, "No AI = 0");
         mk("line", { x1: half, y1: 60, x2: half, y2: ZY + 130, class: "grid" }, g);
         st.crutch = [];
-        st.ghost = mk("text", { x: half * 1.5, y: ZY - 30, class: "ghost", "text-anchor": "middle" }, g, "?");
+        st.ghost = mk("text", { x: half * 1.5, y: ZY - 120, class: "ghost", "text-anchor": "middle" }, g, "Exam result: next step");
         const GROUPS = [[narrow ? "Practice" : "Practice, with AI", 0, [["Plain GPT-4", 48, "r", "+48%"], ["Hint tutor", 127, "t", "+127%"]], false],
                         [narrow ? "Exam" : "Exam, AI taken away", half, [["Plain GPT-4", -17, "r", "−17%"], ["Hint tutor", 0, "t", "about 0"]], true]];
         st.examParts = [];
@@ -523,7 +523,7 @@
         steps, current: "",
         fig: Figure(story.querySelector(".fig"), steps.map(s => s.dataset.scene)),
         body: story.querySelector(".panel-body"), part: story.querySelector(".fig-part"),
-        prog: story.querySelector(".fig-prog"), cap: story.querySelector(".fig-cap"),
+        prog: story.querySelector(".fig-prog"), cap: story.querySelector(".fig-cap"), count: story.querySelector(".fig-step"),
       };
     });
 
@@ -533,7 +533,10 @@
       s.fig.show(scene);
       s.cap.textContent = CAPS[scene] || "";
       s.part.textContent = PART[scene] || "";
-      s.prog.style.width = ((s.steps.indexOf(step) + 1) / s.steps.length * 100) + "%";
+      const at = s.steps.indexOf(step) + 1;
+      s.prog.style.width = (at / s.steps.length * 100) + "%";
+      // The line is labeled by this counter, so its meaning is clear at first look.
+      s.count.textContent = `Step ${at} of ${s.steps.length}` + (at === 1 ? " · scroll to go on" : "");
       // The panel shows a copy of the step's text. Links in the copy are not focusable:
       // the real step stays in the page, visually hidden, for keyboard and screen reader users.
       const copy = step.querySelector(".box").cloneNode(true);
