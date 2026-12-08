@@ -494,9 +494,22 @@ def test_the_gate_check_asks_the_real_gate_and_runs_nothing(served):
     assert verdicts[("main", "tick an assignment in progress.json")] == "deny"
     assert verdicts[("researcher", "open a web page")] == "deny"
     assert verdicts[("reader", "open this class's uploads")] == "allow"
+    assert client.json("GET", "/api/state")[1]["no_reader"] is False
     assert verdicts[("artist", "save a page in artifacts/")] == "allow"
     assert sorted(p for p in app.sandbox.rglob("*")) == before  # nothing ran
     assert client.call("GET", "/api/gate-check/no-such-class")[0] == 404
+
+
+def test_in_no_reader_mode_the_gate_check_and_the_state_follow_that_policy(served_no_reader):
+    app, client, _, _ = served_no_reader
+    assert client.json("GET", "/api/state")[1]["no_reader"] is True
+    verdicts = {(r["agent"], r["what"]): r["action"] for r in client.json("GET", "/api/gate-check/designing-ai-agents")[1]}
+    assert verdicts[("main", "open an upload itself")] == "allow"
+    assert verdicts[("artist", "save a page in artifacts/")] == "ask"
+    assert verdicts[("main", "change the class rules in AGENTS.md")] == "deny"
+    assert verdicts[("main", "tick an assignment in progress.json")] == "deny"
+    script = client.call("GET", "/static/app.js")[1].decode()
+    assert "state.no_reader" in script and "Asks you first" in script
 
 
 def test_the_class_setup_view_shows_the_rules_every_call_carries(served):

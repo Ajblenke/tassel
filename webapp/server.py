@@ -406,6 +406,7 @@ class App:
             "today": (self.today or date.today()).isoformat(),
             "sample": (self.sample / self.semester).is_dir(),
             "sources": list(SOURCES),
+            "no_reader": self.no_reader,  # the Defenses card describes the design that runs
         }
 
     def files(self) -> list[dict]:
@@ -912,10 +913,17 @@ class App:
         for agent, tool, args, what in calls:
             request = _GateRequest(tool_call={"name": tool, "args": args, "id": "gate-check"},
                                    runtime=_GateRuntime(Context(self.student_id, class_id)))
-            verdict = ToolGate(agent, self.semester).verdict(request)
+            verdict = ToolGate(agent, self.semester, policy=self.policy()).verdict(request)
             out.append({"agent": agent, "tool": tool, "what": what, "path": str(next(iter(args.values()))),
                         "action": verdict.action, "reason": verdict.reason})
         return out
+
+    def policy(self) -> tuple | None:
+        """The policy table the agents run with: no-reader mode's, or None for the default table."""
+        if not self.no_reader:
+            return None
+        from agent.no_reader import NO_READER_POLICY
+        return NO_READER_POLICY
 
     def theme_css(self, class_id: str) -> str:
         """The class's colours, as the page gives them: theme-N by the class's place in the list (themeOf in app.js)."""

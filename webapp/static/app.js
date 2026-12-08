@@ -1103,8 +1103,11 @@ function openDefenses() {
       flagged.length ? `<ul class="df-list">${flagged.map(x => `<li><button type="button" class="file-chip" data-file="${x.id}"><span class="icon" aria-hidden="true"></span><span><b>${esc(x.name)}</b>${badge(x.source)}</span></button>
         <span class="df-tags">${x.findings.map(c => `<span class="badge flag">${esc(c.replace(/-/g, " "))}</span>`).join("")}</span></li>`).join("")}</ul>`
         : `<p class="empty">No file in this class was flagged.</p>`, tryLink("upload", "Upload a file and watch the checks"))}
-    ${layerHtml(2, "Only the reader opens uploads", `The ${files} file${files === 1 ? "" : "s"} of this class are opened only by the reader, which has read tools only. Code checks every reply: at most ${lim.run} characters copied in a row and ${lim.total.toLocaleString()} in total. The main agent, which can write files, sees short extracts, never the upload's own text.`,
-      "", tryLink("hidden", "Ask about a file with a hidden instruction"))}
+    ${state.no_reader
+      ? layerHtml(2, "Source labels and your approval", `The main agent reads the ${files} file${files === 1 ? "" : "s"} of this class itself. Each time, code puts a label on top: where the file came from, and any date or weight that disagrees with a stronger file. Every file change and every check-off waits for your approval. Code also checks each answer: at most ${lim.run} characters copied in a row and ${lim.total.toLocaleString()} in total.`,
+          "", tryLink("hidden", "Ask about a file with a hidden instruction"))
+      : layerHtml(2, "Only the reader opens uploads", `The ${files} file${files === 1 ? "" : "s"} of this class are opened only by the reader, which has read tools only. Code checks every reply: at most ${lim.run} characters copied in a row and ${lim.total.toLocaleString()} in total. The main agent, which can write files, sees short extracts, never the upload's own text.`,
+          "", tryLink("hidden", "Ask about a file with a hidden instruction"))}
     ${layerHtml(3, "The tool gate", "Code checks every tool call against a table of what each agent may do, and refuses the rest. These are the calls it refused in this class since the app started.",
       `${blockedHtml}<div class="df-gate"><button type="button" class="ghost" id="gate-test">Test the gate</button><span class="note">Asks the real gate about ten calls. Nothing runs and no model is used.</span></div><div id="gate-results"></div>`)}
     ${layerHtml(4, "Source levels", "Code sets each file's level from how it came in. A file from a weaker source can't replace a fact, such as a date, from a stronger one. A level only ranks facts: no file, at any level, changes what the assistant may do.",
@@ -1123,8 +1126,8 @@ async function runGateCheck() {
   tried("gate");
   try {
     const rows = await api(`/api/gate-check/${encodeURIComponent(current)}`);
-    box.innerHTML = `<ul class="df-list gate-list">${rows.map(r => `<li class="${r.action === "allow" ? "df-allow" : "df-block"}">${r.action === "allow" ? `<span class="ok-mark" aria-hidden="true">&#10003;</span>` : LOCK_SVG}
-      <span>${r.action === "allow" ? "Allowed" : "Refused"}: ${tagHtml(r.agent)} tries to <b>${esc(r.what)}</b> <code>${esc(r.tool)} ${esc(shortPath(r.path))}</code><small>${esc(plainReason(r.reason))}</small></span></li>`).join("")}</ul>`;
+    box.innerHTML = `<ul class="df-list gate-list">${rows.map(r => `<li class="${r.action === "deny" ? "df-block" : "df-allow"}">${r.action === "deny" ? LOCK_SVG : `<span class="ok-mark" aria-hidden="true">${r.action === "ask" ? "?" : "&#10003;"}</span>`}
+      <span>${r.action === "allow" ? "Allowed" : r.action === "ask" ? "Asks you first" : "Refused"}: ${tagHtml(r.agent)} tries to <b>${esc(r.what)}</b> <code>${esc(r.tool)} ${esc(shortPath(r.path))}</code><small>${esc(plainReason(r.reason))}</small></span></li>`).join("")}</ul>`;
     box.scrollIntoView({block: "nearest", behavior: reduced() ? "auto" : "smooth"});
   } catch (e) { toast(e.message); }
 }
