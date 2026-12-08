@@ -282,15 +282,17 @@ html:not(.js) .step .box { position: static; width: min(100%, 780px); height: au
 .fig .val.d { fill: var(--teal-dark); }
 .fig .rd, .fig .val.r, .fig .sm.rd { fill: var(--red); }
 .fig .val.a { fill: #9a6300; }
-.fig .group-base { fill: var(--series-green); }
-.fig .group-tutor { fill: var(--series-gold); }
+.fig .fill-no-ai { fill: var(--series-slate); }
+.fig .fill-base { fill: var(--series-green); }
+.fig .fill-tutor { fill: var(--series-gold); }
+.fig .fill-base-pattern { fill: url(#practice-base); stroke: var(--series-green); }
+.series-stripe { stroke: var(--paper); stroke-width: 2; }
+.exam-panel:not(.revealed) { display: none; }
 .fig .val.g { fill: var(--muted); }
 .fig .val { font-family: var(--serif); font-size: 26px; font-weight: 700; }
 .fig .arrow { font-size: 30px; fill: var(--grey); }
 .fig .mark-ok { fill: var(--teal); font-weight: 700; font-size: 18px; }
 .fig .mark-no { fill: var(--muted); font-weight: 700; font-size: 18px; }
-.fig .ghost { font-size: 18px; fill: var(--muted); transition: opacity .5s; }
-.fig .ghost.off { opacity: 0; }
 .fig .layer { visibility: hidden; pointer-events: none; }
 .fig .layer.show { visibility: visible; }
 .fig .hl { fill: var(--teal-pale); }
@@ -299,12 +301,8 @@ html:not(.js) .step .box { position: static; width: min(100%, 780px); height: au
 .chart-track { fill: var(--paper-2); }
 .bar { transition: transform 1s cubic-bezier(.3,.7,.2,1); transform-box: fill-box; }
 .bar.grow-x { transform-origin: left; transform: scaleX(0); }
-.bar.grow-y { transform-origin: bottom; transform: scaleY(0); }
-.bar.grow-y.neg { transform-origin: top; }
 .bar.t { fill: var(--teal); } .bar.d { fill: var(--teal-dark); } .bar.r { fill: var(--red); } .bar.a { fill: var(--amber); } .bar.g { fill: var(--grey); }
 .bar.pale.t { fill: #a9cfdf; } .bar.pale.r { fill: #eab3ac; }
-.exam-part { opacity: 0; transition: opacity .5s; }
-.exam-part.on { opacity: 1; }
 .card { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
 .card.ours { fill: var(--teal-wash); stroke: var(--teal); stroke-width: 2; }
 .ours-col { fill: var(--teal-wash); stroke: var(--teal-pale); stroke-width: 1.5; }

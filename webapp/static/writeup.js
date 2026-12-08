@@ -102,29 +102,48 @@
     const B = {
       crutch() {
         const g = layer("crutch");
-        const ZY = narrow ? 260 : 330, K = narrow ? 0.95 : 1.35, bw = narrow ? 72 : 100, step = narrow ? 92 : 150, half = VW / 2;
-        mk("text", { x: half, y: 34, class: "ttl", "text-anchor": "middle" }, g, narrow ? "Score change against no AI" : "Score change against students with no AI");
-        mk("line", { x1: 10, y1: ZY, x2: VW - 10, y2: ZY, class: "axis" }, g);
-        mk("text", { x: 10, y: ZY + 26, class: "sm" }, g, "No AI = 0");
-        mk("line", { x1: half, y1: 60, x2: half, y2: ZY + 130, class: "grid" }, g);
-        st.crutch = [];
-        st.ghost = mk("text", { x: half * 1.5, y: ZY - 120, class: "ghost", "text-anchor": "middle" }, g, "Exam result: next step");
-        const GROUPS = [[narrow ? "Practice" : "Practice, with AI", 0, [["Plain GPT-4", 48, "group-base", "+48%"], ["Hint tutor", 127, "group-tutor", "+127%"]], false],
-                        [narrow ? "Exam" : "Exam, AI taken away", half, [["Plain GPT-4", -17, "group-base", "−17%"], ["Hint tutor", 0, "group-tutor", "about 0"]], true]];
-        st.examParts = [];
-        for (const [title, gx, pair, examOnly] of GROUPS) {
-          mk("text", { x: gx + half / 2, y: 78, class: "lab strong", "text-anchor": "middle" }, g, title);
-          const p = mk("g", { class: examOnly ? "exam-part" : "practice" }, g);
-          if (examOnly) st.examParts.push(p);
-          pair.forEach(([name, v, c, label], i) => {
-            const cx = gx + half / 2 + (i - .5) * step, h = Math.max(Math.abs(v) * K, 4);
-            const b = mk("rect", { x: cx - bw / 2, y: v >= 0 ? ZY - h : ZY, width: bw, height: h, class: "bar grow-y " + c + (v < 0 ? " neg" : "") }, p);
-            mk("text", { x: cx, y: v >= 0 ? ZY - h - 12 : ZY + h + 30, class: "val " + c, "text-anchor": "middle" }, p, label);
-            mk("text", { x: cx, y: ZY + 120, class: narrow ? "sm" : "lab", "text-anchor": "middle" }, p, name);
-            st.crutch.push({ b, examOnly });
+        mk("text", { x: VW / 2, y: 30, class: "ttl", "text-anchor": "middle" }, g,
+          narrow ? "Score change against no AI" : "Score change against students with no AI");
+        const groups = [
+          ["No AI", "no-ai"], ["Plain GPT-4", "base"], ["Hint tutor", "tutor"],
+        ];
+        const panels = [
+          ["Practice, with AI", [0, 48, 127], ["0", "+48%", "+127%"]],
+          ["Exam, AI taken away", [0, -17, 0], ["0", "−17%", "about 0"]],
+        ];
+        const panelWidth = narrow ? VW : VW / 2;
+        const zero = 172;
+        const scale = 0.95;
+        const defs = mk("defs", {}, g);
+        const pattern = mk("pattern", { id: "practice-base", width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(35)" }, defs);
+        mk("rect", { width: 7, height: 7, class: "fill-base" }, pattern);
+        mk("path", { d: "M0 0v7", class: "series-stripe" }, pattern);
+        panels.forEach(([title, values, labels], panel) => {
+          const x = narrow ? 0 : panel * panelWidth;
+          const y = 50 + (narrow ? panel * 249 : 0);
+          const part = mk("g", { transform: `translate(${x} ${y})`, class: panel ? "exam-panel" : "" }, g);
+          if (panel) st.examPanel = part;
+          mk("rect", { x: 8, y: 0, width: panelWidth - 16, height: 238, rx: 7, class: "card" }, part);
+          mk("text", { x: panelWidth / 2, y: 25, class: "lab strong", "text-anchor": "middle" }, part, title);
+          mk("line", { x1: 19, x2: panelWidth - 19, y1: zero, y2: zero, class: "axis" }, part);
+          groups.forEach(([label, series], i) => {
+            const cx = panelWidth / 6 * (i * 2 + 1);
+            const height = Math.abs(values[i]) * scale;
+            const barY = values[i] < 0 ? zero : zero - height;
+            const color = `fill-${series}`;
+            if (height) {
+              mk("rect", { x: cx - 28, y: barY, width: 56, height, rx: 1, class: series === "base" ? "fill-base-pattern" : color }, part);
+            } else if (series === "tutor") {
+              mk("path", { d: `M${cx} ${zero - 6}l6 6-6 6-6-6z`, class: color }, part);
+            } else {
+              mk("circle", { cx, cy: zero, r: 5, class: color }, part);
+            }
+            const valueY = values[i] < 0 ? zero + height + 22 : barY - 10;
+            mk("text", { x: cx, y: valueY, class: `val ${color}`, "text-anchor": "middle" }, part, labels[i]);
+            mk("text", { x: cx, y: 225, class: "sm strong", "text-anchor": "middle" }, part, label);
           });
-        }
-        VH.crutch = narrow ? ZY + 140 : 500;
+        });
+        VH.crutch = 300;
       },
       tom() {
         const g = layer("tom");
@@ -430,12 +449,7 @@
       const layers = [...svg.querySelectorAll("[data-layer]")];
       const active = layers.find(g => g.dataset.layer === name);
       for (const g of layers) g.classList.toggle("show", g === active);
-      if (st.crutch) {
-        const exam = scene === "exam";
-        st.crutch.forEach(({ b, examOnly }) => { b.style.transform = name === "crutch" && (!examOnly || exam) ? "scaleY(1)" : "scaleY(0)"; });
-        st.examParts.forEach(g => g.classList.toggle("on", exam));
-        st.ghost.classList.toggle("off", exam);
-      }
+      if (st.examPanel) st.examPanel.classList.toggle("revealed", scene === "exam");
       if (st.tomBars) st.tomBars.forEach(b => { b.style.transform = scene === "tom" ? "scaleX(1)" : "scaleX(0)"; });
       if (st.tiles) {
         st.tally.textContent = TALLY[scene] || "";
