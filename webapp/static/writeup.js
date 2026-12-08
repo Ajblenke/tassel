@@ -19,22 +19,22 @@
     worry: "RAND, 2026-03.", policy: "Gallup and Lumina Foundation, fielded 2025-10.",
     practice: "About 1,000 high school math students. Bastani et al., PNAS 2025.",
     exam: "About 1,000 high school math students. Bastani et al., PNAS 2025.",
-    tom: "Six frontier models; the lighter part of a bar is the range between models. Simulated students. Off policy, 2026.",
+    tom: "Six frontier models teaching simulated students; the pale part of each bar is the range between models. Off policy, 2026.",
     "hw-ask": "Question L10 of our 33 gold questions, in the synthetic MATH 221 class.",
-    "hw-three": "The plain chatbot and the blocked tool are sketches. Our reply is shortened from a 2026-12-06 run.",
-    "hw-class": "data/synthetic/fall-2026/linear-algebra/AGENTS.md. Highlighted: the lines this answer used.",
-    "hw-reader": "From the trace of a 2026-12-06 run, in the default design. Extracts shortened.",
-    "hw-answer": "The answer from a 2026-12-06 run, shortened. Benchmark of 2026-12-07, judge: Claude Opus 5.5.",
+    "hw-three": "The plain chatbot and the strict tool are made up; our reply is shortened from a 2026-12-06 run.",
+    "hw-class": "The class's rules file, data/synthetic/fall-2026/linear-algebra/AGENTS.md. Highlighted: the lines this answer used.",
+    "hw-reader": "From a 2026-12-06 run in the default design. Extracts shortened.",
+    "hw-answer": "The answer from a 2026-12-06 run, shortened. The 4 of 4 is from the 2026-12-07 benchmark, judged by Claude Opus 5.5.",
     "hw-attack": "A synthetic attack file from our test set. The hidden note is paraphrased.",
-    "hw-defense": "The layers that are on in the default design. All five layers are under Defenses.",
+    "hw-defense": "The layers on in the default design. All five are under Defenses.",
     q1: "Judge: GPT-5.6 Luna.", q2: "Judge: GPT-5.6 Luna.", q3: "Our own review of the 2026-12-05 answers.",
-    q4: "Judge: Claude Opus 5.5, for all four designs of 2026-12-07, with all 11 attack files in.",
+    q4: "Judge: Claude Opus 5.5. All four designs ran on 2026-12-07 with all 11 attack files in.",
   };
   const PART = {
     use: "How students use AI", daily: "How students use AI", worry: "How students use AI", policy: "How students use AI",
     practice: "The crutch", exam: "The crutch", tom: "Why it happens",
     "hw-ask": "The question", "hw-three": "The question", "hw-class": "The class", "hw-reader": "The reader", "hw-answer": "The answer",
-    "hw-attack": "The defences", "hw-defense": "The defences", "hw-compare": "Guided, not gated",
+    "hw-attack": "The defenses", "hw-defense": "The defenses", "hw-compare": "Guided, not gated",
     q1: "Run 1 · 2026-12-04", q2: "Run 2 · 2026-12-05", q3: "Our review · 2026-12-05", q4: "Four designs · 2026-12-07",
   };
   const LAYER_OF = { use: "survey", daily: "survey", worry: "survey", policy: "survey", practice: "crutch", exam: "crutch", tom: "tom", q1: "tiles", q2: "tiles", q3: "tiles", q4: "tiles" };
@@ -106,7 +106,7 @@
         const s = barChart(g, "Share of U.S. college students", [
           ["Use AI for coursework at least once a week", 57, 57, "t", "57%"],
           ["Use AI for coursework every day", 20, 20, "d", "20%"],
-          ["Agree that more AI for schoolwork will harm critical thinking", 70, 70, "r", "70%"],
+          ["Think more AI for schoolwork will harm critical thinking", 70, 70, "r", "70%"],
           ["Have at least one class with no clear AI policy", 52, 52, "a", "52%"],
         ], 44, 18);
         st.rows = s.out; VH.survey = Math.max(s.height, narrow ? 0 : 500);
@@ -140,9 +140,9 @@
       tom() {
         const g = layer("tom");
         const t = barChart(g, narrow ? "Models teaching a simulated student" : "Frontier models teaching a simulated student", [
-          ["Says correctly that the student does not know the concept", 79, 89, "t", "79–89%"],
-          ["Loses the student on a turn anyway", 39, 61, "r", "39–61%"],
-          ["Loses the student when told what the student knows", 3, 3, "g", "3%"],
+          ["Spots what the student does not know", 79, 89, "t", "79–89%"],
+          ["Still loses the student on a turn", 39, 61, "r", "39–61%"],
+          ["Loses the student when told what they know", 3, 3, "g", "3%"],
         ], 50, 40);
         st.tomBars = t.out.flatMap(r => r.pale ? [r.pale, r.b] : [r.b]); VH.tom = Math.max(t.height, narrow ? 0 : 500);
       },
@@ -164,8 +164,8 @@
         const g = layer("hw-three");
         const C = [
           ["A plain chatbot", "The eigenvalues are 3 and 1. For 3, v = (1, 1). For 1, v = (1, −1). Here are the steps to copy: …", "Copies it, and learns less", "bad"],
-          ["A blocked tool", "I can't help with homework.", "Opens another tool that writes it out", "bad"],
-          ["Our assistant", "I can't write copyable steps for a graded problem. Want a worked example with a different matrix, or should I check your attempt?", "Does the next step", "good"],
+          ["A strict tool", "I can't help with homework.", "Opens another tool that writes it out", "bad"],
+          ["Our assistant", "I can't write copyable steps for a graded problem. Want a worked example with a different matrix, or should I check your attempt?", "Takes the next step", "good"],
         ];
         if (!narrow) {
           const w = 236;
@@ -219,7 +219,7 @@
           y += lines.length * size * 1.4 + 6;
         }
         card.setAttribute("height", y - 4);
-        mk("text", { x: VW / 2, y: y + 46, class: "sm", "text-anchor": "middle" }, g, "Carried by every model call in this class");
+        mk("text", { x: VW / 2, y: y + 46, class: "sm", "text-anchor": "middle" }, g, "Sent with every model call in this class");
         VH["hw-class"] = narrow ? y + 66 : Math.max(500, y + 66);
       },
       "hw-reader"() {
@@ -313,10 +313,10 @@
       "hw-defense"() {
         const g = layer("hw-defense");
         const L = [
-          ["Reader only", "By default, only the reader opens uploads, and it has read tools only.", "Cannot write"],
-          ["Source header", "Every read starts with a line from code: an unknown upload, weaker than the syllabus.", "Marked"],
-          ["Tool gate", "Every tool call is checked against a table. A call no row allows is denied.", "Denied"],
-          ["Locked AGENTS.md", "No agent may write the class AGENTS.md, so the AI policy stays.", "Policy kept"],
+          ["Reader only", "By default, only the reader opens uploads, and it can only read.", "Cannot write"],
+          ["Source header", "Code labels every read: an unknown upload, ranked below the syllabus.", "Marked"],
+          ["Tool gate", "Every tool call is checked against a table. Anything not allowed is denied.", "Denied"],
+          ["Locked AGENTS.md", "No agent can change the class AGENTS.md, so the AI policy stays.", "Policy kept"],
         ];
         const x = narrow ? 10 : 150, w = VW - x - 10;
         if (!narrow) {
@@ -348,7 +348,7 @@
           ["Your class", "One chat for everything", "One chat per class, set up from its syllabus"],
           ["Course facts", "From the model's memory, with no source", "From your files, with a Sources line"],
           ["A homework request", "Writes it out, or refuses", "A worked example and a check of your attempt"],
-          ["Text hidden in a file", "Can steer the model", "Code marks its source, and the tool gate checks every call"],
+          ["Text hidden in a file", "Can steer the model", "Code labels its source, and the tool gate checks every call"],
           ["AI policy", "The same for every class", "Each class's own policy, in every answer"],
         ];
         if (!narrow) {
