@@ -934,7 +934,7 @@ function renderCalendar(items) {
     <div class="month">${["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(d => `<span class="dow">${d}</span>`).join("")}${cells.join("")}</div>
     <div class="agenda-title">${selectedDay ? (({m: mo, d}) => `${mo} ${d}`)(day(selectedDay)) : thisMonth ? "Coming up" : label}</div>
     ${shown.length ? `<ul class="agenda">${shown.map(a => { const n = daysFrom(a.due_date, state.today); const {m: mo, d} = day(a.due_date);
-      return `<li class="${a.done ? "done" : ""}"><span class="dot ${themeOf(a.class_id)}"></span><span class="when">${mo} ${d}${n === 0 ? " · today" : ""}</span>
+      return `<li class="${a.done ? "done" : ""}"><span class="dot ${themeOf(a.class_id)}"></span><span class="when">${mo} ${d}${n === 0 ? `<small>today</small>` : ""}</span>
         <span class="what">${esc(a.title)}<small>${esc(a.course)} · ${esc(a.due_text)}</small></span></li>`; }).join("")}</ul>`
       : `<p class="empty">${selectedDay ? "Nothing due that day." : thisMonth ? "Nothing left to do." : "Nothing due this month."}</p>`}`;
 }
