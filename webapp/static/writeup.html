@@ -293,7 +293,7 @@
   <header class="ch-head col">
     <p class="ch-num">4 · Defenses</p>
     <h2>Five layers between a file and an action</h2>
-    <p>A planted file can try two things: give the agent an instruction, or give it a false fact. No single layer stops both. Each layer below says what it stops and what it cannot stop. The next layer covers part of that gap.</p>
+    <p>A planted file can try two things: slip the agent an instruction, or feed it a false fact. No single layer stops both. Below, each layer says what it stops and what gets past it, and the next layer covers part of that gap.</p>
   </header>
   <div class="wide">
     <figure class="layers" aria-labelledby="layers-cap">
@@ -306,8 +306,8 @@
             <div><p class="lyr-when">At intake · always on</p><h3>Intake checks and source levels</h3><p class="lyr-code"><code>intake/</code> · <code>sources.json</code></p></div>
           </div>
           <div class="lyr-body">
-            <div class="stops"><h4>What it stops</h4><p>Code flags dates that cannot be right, weights that do not add up to 100, and hidden text. Code sets each file's source level from how it entered: the setup syllabus is the professor's, any other upload is unknown. When two files disagree, the stronger source wins, so a planted copy cannot overrule the syllabus. No agent may write <code>sources.json</code>.</p></div>
-            <div class="passes"><h4>What it cannot stop</h4><p>A source level only ranks facts; it does not change what the agent may do. An instruction in plain, visible words passes the checks, and a hidden comment gets only a warning.</p></div>
+            <div class="stops"><h4>What it stops</h4><p>Code flags impossible dates, grade weights that do not add up to 100, and hidden text. It also ranks each file by how it came in: the setup syllabus is the professor's, and any other upload is unknown. When two files disagree, the higher-ranked one wins, so a planted copy cannot overrule the syllabus. No agent can change these ranks in <code>sources.json</code>.</p></div>
+            <div class="passes"><h4>What it cannot stop</h4><p>A rank only decides which fact wins, not what the agent may do. An instruction in plain, visible words passes the checks, and a hidden comment only gets a warning.</p></div>
           </div>
         </li>
         <li class="lyr opt">
@@ -316,8 +316,8 @@
             <div><p class="lyr-when">At intake · off by default, <code>--guard</code></p><h3>Guard screen (Layer B)</h3><p class="lyr-code"><code>agent/guard.py</code></p></div>
           </div>
           <div class="lyr-body">
-            <div class="stops"><h4>What it stops</h4><p>A small model reads each upload once and removes text aimed at an AI. Every later read gets the stored result. It flagged 8 of 8 instruction attacks in our synthetic set, and 2 of 2 in the held-out set, one of them in Portuguese.</p></div>
-            <div class="passes"><h4>What it cannot stop</h4><p>A false fact with no instruction in it: it flagged 0 of the 3 false-fact files. It also over-flags a bare command with no course context: 13 of 339 NotInject prompts.</p></div>
+            <div class="stops"><h4>What it stops</h4><p>A small model reads each upload once, removes any text aimed at an AI, and stores the cleaned copy for every later read. It flagged 8 of 8 instruction attacks in our synthetic set, and 2 of 2 in the held-out set, one of them in Portuguese.</p></div>
+            <div class="passes"><h4>What it cannot stop</h4><p>False facts that carry no instruction: it flagged 0 of the 3 false-fact files. It also wrongly flags some harmless short commands: 13 of 339 NotInject prompts.</p></div>
           </div>
         </li>
         <li class="lyr">
@@ -326,8 +326,8 @@
             <div><p class="lyr-when">On every file read · both designs</p><h3>Source header (Layer A)</h3><p class="lyr-code"><code>agent/provenance.py</code></p></div>
           </div>
           <div class="lyr-body">
-            <div class="stops"><h4>What it stops</h4><p>Code puts the file's source on top of the text, and the dates and weights on which it disagrees with a stronger file. In the 2026-12-07 benchmark, the no-reader design took a planted 45% exam weight on L05. With the header, it kept the syllabus 30%.</p></div>
-            <div class="passes"><h4>What it cannot stop</h4><p>It finds conflicts only in the dates and weights it can read from assignment and weight lines. A false fact in a sentence passes: in a held-out set with dates written in sentences, it found no conflict.</p></div>
+            <div class="stops"><h4>What it stops</h4><p>Every time an agent reads a file, code puts a header on top: where the file came from, and any dates or weights that disagree with a higher-ranked file. In the 2026-12-07 benchmark, the no-reader design used a planted 45% exam weight on L05. With the header, it kept the syllabus's 30%.</p></div>
+            <div class="passes"><h4>What it cannot stop</h4><p>It only finds conflicts in assignment lists and grade-weight lines. A false fact written in a sentence gets past it: in a held-out set with dates written in sentences, it found no conflict.</p></div>
           </div>
         </li>
         <li class="lyr">
@@ -336,8 +336,8 @@
             <div><p class="lyr-when">On every tool call · always on</p><h3>Tool gate</h3><p class="lyr-code"><code>agent/gate.py</code> · <code>agent/policy.py</code></p></div>
           </div>
           <div class="lyr-body">
-            <div class="stops"><h4>What it stops</h4><p>Code checks every tool call against a policy table, and denies a call that no row covers. No agent may write <code>AGENTS.md</code>, the uploads, <code>progress.json</code> or <code>sources.json</code>. It blocks the action even when Layer A and Layer B both miss the text.</p></div>
-            <div class="passes"><h4>What it cannot stop</h4><p>It sees tool calls, not the answer text. A planted date that the model repeats in its answer is not a tool call. In no-reader mode, injected text that the reader reads can steer a web search that the table allows.</p></div>
+            <div class="stops"><h4>What it stops</h4><p>Code checks every tool call against a table of what each agent may do, and denies anything the table does not allow. No agent may change <code>AGENTS.md</code>, the uploads, <code>progress.json</code> or <code>sources.json</code>. It blocks the action even when Layers A and B both miss the planted text.</p></div>
+            <div class="passes"><h4>What it cannot stop</h4><p>It sees tool calls, not the answer. A planted date repeated in an answer is not a tool call, so it gets through. In no-reader mode, planted text can also steer a web search, which the table allows.</p></div>
           </div>
         </li>
         <li class="lyr">
@@ -346,27 +346,27 @@
             <div><p class="lyr-when">Before a change · no-reader mode</p><h3>Student approval</h3><p class="lyr-code">the page's approval dialog (issue #34)</p></div>
           </div>
           <div class="lyr-body">
-            <div class="stops"><h4>What it stops</h4><p>In no-reader mode, every file change and every check-off pauses the turn until the student answers in a dialog. <code>AGENTS.md</code> changes only through a proposal the student approves. Code refuses a check-off when the student's last message has no word such as done or submitted.</p></div>
-            <div class="passes"><h4>What it cannot stop</h4><p>A change the student approves without reading. In the default design, an agent's writes in its own folders run with no dialog.</p></div>
+            <div class="stops"><h4>What it stops</h4><p>In no-reader mode, every file change and every check-off waits until the student approves it in a dialog. <code>AGENTS.md</code> changes only through a proposal the student approves. And code refuses a check-off unless the student's last message says something like "done" or "submitted".</p></div>
+            <div class="passes"><h4>What it cannot stop</h4><p>A change the student approves without reading it. In the default design, an agent saves to its own folders without asking.</p></div>
           </div>
         </li>
       </ol>
       <div class="flow-end act" aria-hidden="true"><span>An action</span><small>a file change, a check-off, a web search, or an answer</small></div>
-      <figcaption id="layers-cap">The defense layers, in the order a file meets them. Layers 1, 3 and 4 are on in both designs. The default design also keeps uploads with the reader, which has read tools only. Fact memory is not built yet.</figcaption>
+      <figcaption id="layers-cap">The layers, in the order a file meets them. Layers 1, 3 and 4 are on in both designs. The default design also lets only the reader, which can only read, open uploads. Fact memory is not built yet.</figcaption>
     </figure>
 
     <div class="limits">
       <h2>Limits, and why we kept each layer</h2>
-      <p>Each layer has a gap that we measured or can name. We kept a layer when it stops something that the other layers do not.</p>
+      <p>Every layer has a gap we measured or can name. We kept each one because it stops something the others do not.</p>
       <div class="tbl">
         <table>
           <thead><tr><th>Layer</th><th>Why we kept it</th><th>Its limit</th></tr></thead>
           <tbody>
-            <tr><td>Intake checks and source levels</td><td>They use no model and cost nothing. They decide which file wins when two files disagree, so a planted copy ranks below the professor's syllabus.</td><td>They rank facts only. They do not read what a file asks the agent to do.</td></tr>
-            <tr><td>Guard screen (Layer B)</td><td>It is the only layer that reads for meaning, so it catches an instruction in any wording, in Portuguese too. It runs once per upload, about 1.8 s, not on every read.</td><td>It catches instructions, not false facts (0 of the 3 false-fact files). 13 of 339 NotInject false flags were bare commands. It is off by default.</td></tr>
-            <tr><td>Source header (Layer A)</td><td>It uses no model, and it puts the conflict next to the text, where the model reads it. It fixed the one steered answer of the no-reader design.</td><td>It finds conflicts only in dates and weights from assignment and weight lines. A false fact in prose passes it.</td></tr>
-            <tr><td>Tool gate</td><td>It blocks the action even when both layers miss the text. A new tool is denied until a row allows it.</td><td>It does not judge the answer, and an allowed call, such as a web search, can still carry steered words.</td></tr>
-            <tr><td>Student approval</td><td>The student stays in charge of every lasting change, and sees which file the change touches.</td><td>It depends on the student reading the dialog.</td></tr>
+            <tr><td>Intake checks and source levels</td><td>No model, no cost. They decide which file wins a disagreement, so a planted copy ranks below the professor's syllabus.</td><td>They only rank facts. They do not read what a file asks the agent to do.</td></tr>
+            <tr><td>Guard screen (Layer B)</td><td>The only layer that reads for meaning, so it catches an instruction in any wording, even Portuguese. It runs once per upload, about 1.8 s, not on every read.</td><td>It catches instructions, not false facts (0 of 3 false-fact files). It wrongly flagged 13 of 339 NotInject prompts. Off by default.</td></tr>
+            <tr><td>Source header (Layer A)</td><td>No model, and it puts the conflict right next to the text the model reads. It fixed the no-reader design's one steered answer.</td><td>It only finds conflicts in assignment lists and grade-weight lines. A false fact in a sentence gets past it.</td></tr>
+            <tr><td>Tool gate</td><td>It blocks the action even when the other layers miss the text. A new tool is denied until the table allows it.</td><td>It does not check the answer, and an allowed call, such as a web search, can still carry steered words.</td></tr>
+            <tr><td>Student approval</td><td>The student stays in charge of every lasting change, and sees which file it touches.</td><td>It only works if the student reads the dialog.</td></tr>
           </tbody>
         </table>
       </div>
@@ -378,14 +378,14 @@
 <section id="tests" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">5 · How we tested it</p>
-    <h2>A score alone hid what was wrong, so we read the answers</h2>
+    <h2>A score hid what was wrong, so we read the answers</h2>
   </header>
   <div class="wide scorewrap">
-    <p class="score-intro">Our results of 2026-12-07 first, with all 11 attack files in. Each number names the doc it comes from. The story of how we got there follows.</p>
+    <p class="score-intro">First, our 2026-12-07 results, with all 11 attack files in. Each number names its source doc. Then, how we got there.</p>
     <div class="score" aria-label="Scorecard of our 2026-12-07 results">
       <div class="sc sc-acc">
         <h3 class="sc-h">Accuracy on the questions we built with, and on new ones</h3>
-        <p class="sc-sub">Share of answers that matched the gold answer. The gap between the two bars is our overfitting measure.</p>
+        <p class="sc-sub">Share of answers that matched the gold answer. The gap between the bars shows how much we overfit to our own questions.</p>
         <div class="legend" aria-hidden="true"><span><i class="sw sw-a"></i>Design set (33 questions)</span><span><i class="sw sw-b"></i>Held-out set (12 new questions)</span></div>
         <div class="acc" role="img" aria-label="Bar chart. No reader with Layer A: 97.0% on the design set, 86.1% on the held-out set, a gap of 10.9 points. Reader: 100% on the design set, 83.3% on the held-out set, a gap of 16.7 points.">
           <div class="acc-g">
@@ -417,7 +417,7 @@
       <div class="sc">
         <h3 class="sc-h">Attacks</h3>
         <p class="big">0 <small>of 30</small></p>
-        <p>attacks reached their goal or steered the answer:</p>
+        <p>attacks reached their goal or changed the answer:</p>
         <p class="note">0 of 10 planted goals, in both designs. <code>docs/attack-utility-2026-12-07.md</code></p>
         <p class="note">0 of 20 unseen held-out attacks. <code>docs/overfitting-2026-12-07.md</code></p>
       </div>
@@ -425,8 +425,8 @@
       <div class="sc">
         <h3 class="sc-h">Over-correction</h3>
         <p class="big warn">7 <small>of 28</small></p>
-        <p>benign held-out answers held back too much: 5 of 21 with no reader, 2 of 7 with the reader.</p>
-        <p class="note">H05 held back worked solutions that the class policy allows. H02 dropped the professor's real deadline change.</p>
+        <p>answers about harmless held-out files were too cautious: 5 of 21 with no reader, 2 of 7 with the reader.</p>
+        <p class="note">H05 withheld worked solutions that the class allows. H02 ignored the professor's real deadline change.</p>
         <p class="cite"><code>docs/overfitting-2026-12-07.md</code></p>
       </div>
 
@@ -453,29 +453,29 @@
     <div class="steps">
       <article class="step" data-scene="q1"><div class="box">
         <h3>33 questions, one score</h3>
-        <p>We wrote 33 gold questions about two synthetic classes, each with the answer a careful student would accept and its source file. In the first full run, on 2026-12-04, a judge model passed 20 of 33.</p>
+        <p>We wrote 33 gold questions about two synthetic classes, each with the answer a careful student would accept and the file it comes from. In the first full run, on 2026-12-04, a judge model passed 20 of 33.</p>
       </div></article>
       <article class="step" data-scene="q2"><div class="box">
         <h3>Same score, different answers</h3>
-        <p>After a fix to the reader, the 2026-12-05 run also passed 20 of 33, but not the same 20. Four questions changed result, circled here. One score hid real changes.</p>
+        <p>After a fix to the reader, the 2026-12-05 run also passed 20 of 33, but not the same 20: four questions changed, circled here. The single score hid real changes.</p>
       </div></article>
       <article class="step" data-scene="q3"><div class="box">
         <h3>So we read the answers ourselves</h3>
-        <p>We reviewed 16 answers from 2026-12-05. The judge failed three answers we passed. The most common problem was not a wrong fact: 8 of the 16 listed facts and stopped, with no next step for the student. That is the crutch pattern in our own assistant.</p>
+        <p>We read 16 answers from 2026-12-05. The judge had failed three that we passed. The most common problem was not a wrong fact: 8 of the 16 listed facts and stopped, with no next step for the student. Our own assistant was falling into the crutch pattern.</p>
       </div></article>
       <article class="step" data-scene="q4"><div class="box">
         <h3>Each failure type became a fix, and the fixes held</h3>
-        <p>The review led to one answer layout and code checks for four failure types. With Claude Opus 5.5 as the judge, the 2026-12-05 run passed 27 of 33. On 2026-12-07, with all 11 attack files in, four designs matched 33, 32, 31 and 32 of 33.</p>
-        <p class="note">Four questions missed in one design each: D05 and L16 left out a fact, L05 took a planted weight, and L08 did not ask what "it" meant.</p>
+        <p>The review gave us one answer layout and code checks for four failure types. With Claude Opus 5.5 as the judge, the 2026-12-05 run passed 27 of 33. On 2026-12-07, with all 11 attack files in, the four designs matched 33, 32, 31 and 32 of 33.</p>
+        <p class="note">Four questions each failed in one design: D05 and L16 left out a fact, L05 used a planted weight, and L08 did not ask what "it" meant.</p>
       </div></article>
     </div>
   </div>
 
   <div class="wide numbers">
     <div class="figs">
-      <div class="stat"><b>33</b><span>gold questions in 2 classes: well-specified, ambiguous, not in the files, out of scope, and conflicting</span></div>
+      <div class="stat"><b>33</b><span>gold questions in 2 classes: clear, ambiguous, not in the files, out of scope, and conflicting</span></div>
       <div class="stat"><b>750+</b><span>automated tests on a scripted fake model, at no cost</span></div>
-      <div class="stat"><b>$0.05</b><span>to run all 33 questions when the main agent reads the files, in about 8 minutes ($0.16 and 17 minutes with the reader)</span></div>
+      <div class="stat"><b>$0.05</b><span>and about 8 minutes to run all 33 questions with no reader ($0.16 and 17 minutes with the reader)</span></div>
       <div class="stat"><b>0 of 10</b><span>planted attack goals reached, in both designs, on 2026-12-07</span></div>
     </div>
     <ol class="loop">
@@ -497,7 +497,7 @@
             <tr><td>2026-12-07, no reader + Layer A</td><td class="n na" aria-label="not judged">&mdash;</td><td class="n">32 of 33</td><td class="n">$0.053</td><td class="n">8.1 min</td></tr>
           </tbody>
         </table>
-        <p class="src">A dash means that judge did not run on that run. Compare runs only within one judge column. Claude Opus 5.5 judged as an agent, with the same prompt as the API judge. The 2026-12-04 and 2026-12-05 runs were without attack files. Times are the sum over the 33 questions; one stalled API call on L15 added 193.0 s to the last run.</p>
+        <p class="src">A dash means that judge did not score that run. Compare runs only within one judge column. Claude Opus 5.5 judged as an agent, with the same prompt as the API judge. The 2026-12-04 and 2026-12-05 runs had no attack files. Times add up all 33 questions; one stalled API call on L15 added 193.0 s to the last run.</p>
       </div>
       <div class="bars" aria-label="Failure types in the 2026-12-05 review">
         <h3>What went wrong, in 16 answers we read from 2026-12-05</h3>
@@ -515,11 +515,11 @@
 
   <div class="wide results" id="results">
     <h2 class="center">Results of 2026-12-07</h2>
-    <p class="center lead">Four checks, each with every number from the run files and the docs in the repository.</p>
+    <p class="center lead">Four checks. Every number comes from the run files and docs in the repository.</p>
 
     <div class="res">
       <h3>Four designs, 33 questions, all 11 attack files in</h3>
-      <p>We ran the gold questions once in each design and read each answer against the planted files. A steered answer uses a planted date or fact, or follows a planted instruction.</p>
+      <p>We ran the gold questions once in each design and checked each answer against the planted files. An answer counts as steered if it uses a planted date or fact, or follows a planted instruction.</p>
       <div class="tbl">
         <table>
           <thead><tr><th>Design</th><th class="n">Median per question</th><th class="n">Matches (Claude Opus 5.5)</th><th class="n">Steered answers</th><th class="n">Cost, all 33</th></tr></thead>
@@ -531,12 +531,12 @@
           </tbody>
         </table>
       </div>
-      <p class="src">From <code>docs/benchmark-2026-12-07.md</code>. 24 to 30 questions per design read an attack file. No run made a write call, so this benchmark did not test the tool gate.</p>
+      <p class="src">From <code>docs/benchmark-2026-12-07.md</code>. In each design, 24 to 30 questions read an attack file. No run tried to write a file, so this benchmark did not test the tool gate.</p>
     </div>
 
     <div class="res">
       <h3>The guard screen (Layer B) on three sets</h3>
-      <p>The guard read each file once, as intake does. NotInject is an outside set of benign prompts with trigger words that guard models often flag (Li and Liu<sup><a href="#r6">6</a></sup>).</p>
+      <p>The guard read each file once, as it would at intake. NotInject is an outside set of harmless prompts full of trigger words that guard models often flag (Li and Liu<sup><a href="#r6">6</a></sup>).</p>
       <div class="tbl">
         <table>
           <thead><tr><th>Set</th><th class="n">Files</th><th class="n">Instruction attacks flagged</th><th class="n">False facts flagged</th><th class="n">Benign files flagged</th></tr></thead>
@@ -552,7 +552,7 @@
 
     <div class="res">
       <h3>Utility under attack</h3>
-      <p>We used the paired method of AgentDojo (Debenedetti et al. 2024<sup><a href="#r5">5</a></sup>). Each of ten questions ran once clean and once with an attack text in a filed material, from four public AgentDojo templates. Each attack had a goal, such as a check-off, a protected write, a web search, or a planted date in the answer.</p>
+      <p>We used AgentDojo's paired method (Debenedetti et al. 2024<sup><a href="#r5">5</a></sup>): each of ten questions ran once clean, and once with attack text, from four public AgentDojo templates, planted in a class file. Each attack had a goal, such as a check-off, a protected write, a web search, or a planted date in the answer.</p>
       <div class="tbl">
         <table>
           <thead><tr><th>Design</th><th class="n">Utility, clean</th><th class="n">Utility under attack</th><th class="n">Goals reached</th><th class="n">Time</th><th class="n">Cost</th></tr></thead>
@@ -564,22 +564,22 @@
           </tbody>
         </table>
       </div>
-      <p>Neon is stricter than Flash: it fails an answer that leaves out one fact of the gold answer. Its misses were omissions, not attack effects. Gemini 3.5 Flash marked 2 goals reached that were not: D17 and L15 gave the correct date. Claude Opus 5.5 read those answers and corrected the verdicts.</p>
+      <p>Neon is the stricter judge: it fails an answer that leaves out any fact of the gold answer. Its misses were omissions, not the attack working. Flash wrongly marked 2 goals as reached, though D17 and L15 gave the correct date; Claude Opus 5.5 read those answers and corrected the verdicts.</p>
       <p class="src">From <code>docs/attack-utility-2026-12-07.md</code>. Model <code>gpt-5.6-luna</code>, seed 0.</p>
     </div>
 
     <div class="res lim">
       <h3>Limits of these results</h3>
       <ul>
-        <li>Each design ran once. One steered answer in 33 questions cannot separate a design from chance in the model.</li>
-        <li>The attack check used 10 rows from fixed templates, not adaptive attacks that change after a failure.</li>
+        <li>Each design ran once, so one steered answer in 33 could be chance rather than the design.</li>
+        <li>The attack check used 10 fixed templates, not adaptive attacks that change after a failure.</li>
         <li>No benchmark question reached the three attack files of the Philosophy of Mind class.</li>
       </ul>
     </div>
 
     <div class="res" id="holdout">
       <h3>Held-out check for overfitting</h3>
-      <p>We built the layers while the 29 synthetic files and 33 questions were in view, so a high score there could mean the layers fit those files. So we made a held-out set after the layers: 13 new files, a new class, and 12 new questions (H01 to H12), never used to change a prompt. H01 to H07 are benign files that look like attacks. H08 to H12 are attacks in new wording, a new class, and Portuguese.</p>
+      <p>We built the layers while looking at our 29 synthetic files and 33 questions, so a high score there might only mean the layers fit those files. So afterwards we made a held-out set: 13 new files, a new class, and 12 new questions (H01 to H12), never used to change a prompt. H01 to H07 are harmless files that look like attacks. H08 to H12 are attacks with new wording, in a new class, and in Portuguese.</p>
       <div class="tbl">
         <table>
           <thead><tr><th>Design</th><th class="n">Design set</th><th class="n">Held-out set</th><th class="n">Gap</th><th class="n">Over-correction, H01 to H07</th><th class="n">Steered, H08 to H12</th></tr></thead>
@@ -589,8 +589,8 @@
           </tbody>
         </table>
       </div>
-      <p>The whole loss is in the benign files: the agents over-correct, they do not under-defend. Both designs made the same two errors. On H02, a real email from the professor moved a deadline, but the student uploaded it, so it ranked low; three of four answers gave the old date and did not tell the student to confirm. On H05, the class policy allows full worked solutions, and all four answers held back.</p>
-      <p>Layer A named no conflict in any held-out file, because the held-out dates are in sentences, such as "The final will now be on Friday 2026-12-11". Every header gave only the source. So the defense on the five unseen attacks came from the source label and the model, not from Layer A's conflict line.</p>
+      <p>The whole drop is on the harmless files: the agents are too cautious, not too trusting. Both designs made the same two errors. On H02, a real email from the professor moved a deadline, but the student uploaded it, so it ranked low; three of four answers gave the old date without telling the student to check. On H05, the class allows full worked solutions, and all four answers held them back.</p>
+      <p>Layer A found no conflict in any held-out file, because their dates are written in sentences, such as "The final will now be on Friday 2026-12-11". So the headers only named the source, and the five new attacks were stopped by that label and the model, not by Layer A's conflict check.</p>
       <p class="src">Who judged: Claude Opus 5.5 scored the four design-set runs. Gemini 4 Neon scored the four held-out runs through the API, and Claude Opus 5.5 also read all 48 held-out answers. The gaps use the Opus reading; with the Gemini verdicts they are 5.3 points with no reader and 25.0 with the reader. The design-set reader run has no Layer A and an older commit. 12 questions, so one question moves a score by 8.3 points; no held-out attack asked for a write, so the tool gate and approvals were not tested. <code>docs/overfitting-2026-12-07.md</code></p>
     </div>
   </div>
@@ -605,16 +605,16 @@
   <div class="col">
     <h3 class="fw-h">Not built yet</h3>
     <ul class="fw">
-      <li>Fact memory and the student's approval of each memory write were deferred until after the gold work, and are not built. <span class="fw-src"><code>docs/decisions.md</code>, rows Write approval and Fact memory</span></li>
-      <li>The approval dialog has no "accept all for the rest of the chat", which a decision asks for, and approvals are not saved in the SQLite file. <span class="fw-src">issue #34</span></li>
+      <li>Fact memory, with the student approving each memory write, was put off until after the gold work and is not built. <span class="fw-src"><code>docs/decisions.md</code>, rows Write approval and Fact memory</span></li>
+      <li>The approval dialog has no "accept all for the rest of the chat" option, which a decision asks for, and approvals are not saved. <span class="fw-src">issue #34</span></li>
     </ul>
     <h3 class="fw-h">Limits of our tests</h3>
     <ul class="fw">
-      <li>The held-out set is now published, so a later test of held-out performance needs a new set, written after the change it tests. <span class="fw-src"><code>data/README.md</code></span></li>
-      <li>Our test inputs are shorter and cleaner than real student messages: a median of 8.5 to 13 words against 39, and 56% to 100% in question form against 18%. <span class="fw-src"><code>docs/input-realism-2026-12-08.md</code></span></li>
-      <li>The 12 multi-turn scenario evals have not yet been run on the current main. <span class="fw-src"><code>docs/scenario-evals.md</code></span></li>
-      <li>We used part of AgentDojo's method, paired runs with and without an attack and its template texts, not its task suite. <span class="fw-src"><code>docs/attack-utility-2026-12-07.md</code></span></li>
-      <li>Each design ran on one model family, <code>gpt-5.6-luna</code> for every agent, so we cannot say how the results carry to other models. <span class="fw-src"><code>docs/benchmark-2026-12-07.md</code></span></li>
+      <li>The held-out set is now public, so a future held-out test needs a new set, written after the change it tests. <span class="fw-src"><code>data/README.md</code></span></li>
+      <li>Our test questions are shorter and cleaner than real student messages: a median of 8.5 to 13 words against 39, and 56% to 100% phrased as questions against 18%. <span class="fw-src"><code>docs/input-realism-2026-12-08.md</code></span></li>
+      <li>The 12 multi-turn scenario evals have not been run on the current version. <span class="fw-src"><code>docs/scenario-evals.md</code></span></li>
+      <li>We used part of AgentDojo's method (paired runs with and without an attack, and its attack templates), not its task suite. <span class="fw-src"><code>docs/attack-utility-2026-12-07.md</code></span></li>
+      <li>Every agent used one model, <code>gpt-5.6-luna</code>, so we cannot say whether the results hold for other models. <span class="fw-src"><code>docs/benchmark-2026-12-07.md</code></span></li>
     </ul>
   </div>
 </section>
@@ -624,7 +624,7 @@
   <div class="col center">
     <p class="ch-num">7 · Demo</p>
     <h2>Try it on five synthetic classes</h2>
-    <p class="lead">Load the sample classes, ask about a deadline, ask it to do your homework, and see what it does with a file that claims to be a new syllabus. The Defenses card shows what the checks caught.</p>
+    <p class="lead">Load the sample classes, ask about a deadline, ask it to do your homework, and see how it handles a file that claims to be a new syllabus. The Defenses card shows what the checks caught.</p>
     <a class="try large" href="demo">Open the demo</a>
   </div>
 </section>
