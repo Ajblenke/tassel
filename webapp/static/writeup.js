@@ -519,20 +519,13 @@
           const fill = document.createElement("span");
           fill.style.width = `${share}%`;
           bar.append(fill);
-          const copy = step.querySelector(".box").cloneNode(true);
-          const number = copy.querySelector(".num");
-          const reading = copy.querySelector("p");
-          const citation = reading.querySelector("sup");
           const description = document.createElement("p");
-          description.append(label, citation);
-          if (scene === "daily") {
-            // The step's copy gives the reason for daily use. Keep it with the chart label.
-            const detail = document.createElement("span");
-            detail.className = "survey-detail";
-            detail.textContent = `${share}% ${reading.textContent.trim()}`;
-            description.insertBefore(detail, citation);
-          }
-          row.append(number, description, bar);
+          description.textContent = label;
+          const value = document.createElement("b");
+          value.className = "survey-value";
+          value.textContent = `${share}%`;
+          row.hidden = true;
+          row.append(description, bar, value);
           rows.append(row);
           surveyRows.set(scene, row);
         }
@@ -551,7 +544,12 @@
       const surveyScene = s.surveyRows.has(scene);
       s.card.hidden = surveyScene;
       if (s.survey) s.survey.hidden = !surveyScene;
-      for (const [id, row] of s.surveyRows) row.classList.toggle("current", id === scene);
+      let revealed = surveyScene;
+      for (const [id, row] of s.surveyRows) {
+        row.hidden = !revealed;
+        row.classList.toggle("current", id === scene);
+        if (id === scene) revealed = false;
+      }
       s.fig.show(scene);
       s.cap.textContent = CAPS[scene] || "";
       s.part.textContent = PART[scene] || "";
@@ -559,12 +557,21 @@
       s.prog.style.width = (at / s.steps.length * 100) + "%";
       // The line is labeled by this counter, so its meaning is clear at first look.
       s.count.textContent = `Step ${at} of ${s.steps.length}` + (at === 1 ? " · scroll to go on" : "");
-      // The panel shows a copy of the step's text. Links in the copy are not focusable:
-      // the real step stays in the page, visually hidden, for keyboard and screen reader users.
-      const copy = step.querySelector(".box").cloneNode(true);
-      copy.querySelectorAll("a").forEach(a => a.setAttribute("tabindex", "-1"));
-      s.body.replaceChildren(...copy.childNodes);
-      s.body.classList.remove("in"); void s.body.offsetWidth; s.body.classList.add("in");
+      // These copies reuse the non-tabbable citations from the original story steps.
+      if (surveyScene) {
+        const readings = s.steps.slice(0, at).map(stat => {
+          const reading = stat.querySelector(".box").cloneNode(true);
+          reading.className = "survey-reading";
+          reading.classList.toggle("current", stat === step);
+          return reading;
+        });
+        s.body.replaceChildren(...readings);
+        s.body.classList.remove("in");
+      } else {
+        const copy = step.querySelector(".box").cloneNode(true);
+        s.body.replaceChildren(...copy.childNodes);
+        s.body.classList.remove("in"); void s.body.offsetWidth; s.body.classList.add("in");
+      }
     };
 
     // A step is active once its top passes the middle of the screen.

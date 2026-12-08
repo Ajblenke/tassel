@@ -236,24 +236,36 @@ mark { color: inherit; background: none; padding: 0; }
 .survey-fig ol { list-style: none; padding: 0; margin: 0; }
 .survey-fig li {
   display: grid;
-  grid-template-columns: clamp(52px, 9vw, 94px) minmax(0, 1fr);
-  gap: 5px 10px;
-  align-items: baseline;
-  padding: 8px 6px;
-  border-inline-start: 3px solid transparent;
+  grid-template-columns: minmax(0, 1fr) 3.25rem;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 7px 0 9px;
 }
+.survey-fig li[hidden] { display: none; }
 .survey-fig li + li { border-top: 1px solid var(--line); }
-.survey-fig li.current { border-inline-start-color: var(--teal); background: var(--teal-wash); }
-.survey-fig .current p { font-weight: 650; }
-.survey-fig .num { margin: 0; font: 700 clamp(17px, 2.8vw, 29px)/1.15 var(--serif); }
-.survey-fig p { margin: 0; font-size: var(--t-sm); line-height: 1.35; }
-.survey-detail { display: inline; }
-.survey-detail::before { content: " · "; }
-.survey-fig sup { margin-left: .2em; }
-.survey-fig sup a::before { content: "["; }
-.survey-fig sup a::after { content: "]"; }
-.survey-track { grid-column: 2; height: 5px; background: var(--teal-pale); border-radius: 2px; }
+.survey-fig li.current p { font-weight: 700; }
+.survey-fig p { grid-column: 1 / -1; margin: 0; font-size: var(--t-sm); line-height: 1.35; }
+.survey-value { font-size: var(--t-sm); font-variant-numeric: tabular-nums; text-align: right; }
+.survey-track { height: 10px; background: var(--teal-pale); border-radius: 2px; }
 .survey-track span { display: block; height: 100%; background: var(--teal); border-radius: inherit; }
+.current .survey-track span { background: var(--teal-dark); }
+@media (prefers-reduced-motion: no-preference) {
+  .current .survey-track span { animation: survey-grow .45s ease-out both; transform-origin: left; }
+}
+@keyframes survey-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.survey-reading {
+  border-inline-start: 3px solid transparent;
+  padding: 2px 8px;
+  line-height: 1.35;
+}
+.survey-reading + .survey-reading { margin-top: 3px; }
+.survey-reading.current { border-inline-start-color: var(--teal); background: var(--teal-wash); }
+.survey-reading.current p { font-weight: 650; }
+.panel-body .survey-reading .num { font-size: 1.2em; white-space: nowrap; }
+.survey-reading sup { margin-left: .2em; }
+.survey-reading sup a::before { content: "["; }
+.survey-reading sup a::after { content: "]"; }
 .survey-fig[hidden], .card-fig[hidden], .fig-cap:empty { display: none; }
 .fig-cap { flex: none; width: min(100%, 860px); margin: 0 auto; font-size: 13px; color: var(--muted); text-align: center; min-height: 1.4em; }
 .steps { position: relative; z-index: 2; margin-top: calc(-100vh + var(--top)); margin-top: calc(-100svh + var(--top)); padding-bottom: 25vh; pointer-events: none; }
