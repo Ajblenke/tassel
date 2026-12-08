@@ -120,13 +120,13 @@
         <div id="tasks"></div>
       </section>
       <section class="panel grow">
-        <div class="tabs" role="tablist">
-          <button type="button" role="tab" data-tab="files" aria-selected="true">Files</button>
-          <button type="button" role="tab" data-tab="made" aria-selected="false">Made for you</button>
-          <button type="button" role="tab" data-tab="dates" aria-selected="false">Calendar</button>
+        <div class="tabs" role="tablist" aria-label="Files and dates">
+          <button type="button" role="tab" id="tab-files" data-tab="files" aria-selected="true" aria-controls="side-panel">Files</button>
+          <button type="button" role="tab" id="tab-made" data-tab="made" aria-selected="false" aria-controls="side-panel" tabindex="-1">Made for you</button>
+          <button type="button" role="tab" id="tab-dates" data-tab="dates" aria-selected="false" aria-controls="side-panel" tabindex="-1">Calendar</button>
         </div>
         <p class="note" id="tab-note"></p>
-        <div id="side-panel"></div>
+        <div id="side-panel" role="tabpanel" aria-labelledby="tab-files" aria-describedby="tab-note"></div>
       </section>
     </aside>
   </div>

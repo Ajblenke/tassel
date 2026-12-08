@@ -873,7 +873,11 @@ let calMonth = "", selectedDay = null;
 
 async function renderSidePanel() {
   const box = $("side-panel"), id = current;
-  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+  for (const b of document.querySelectorAll(".tabs button")) {
+    const on = b.dataset.tab === tab;
+    b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;  // roving tabindex: Tab reaches only the chosen tab
+  }
+  $("side-panel").setAttribute("aria-labelledby", "tab-" + tab);
   if (tab === "files") {
     $("tab-note").textContent = "This class's files. Open one to read what the assistant reads.";
     const files = (await api("/api/files")).filter(f => f.class_id === id);
@@ -897,6 +901,15 @@ async function renderSidePanel() {
   }
 }
 document.querySelector(".tabs").addEventListener("click", e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; renderSidePanel(); } });
+// Left and Right move between the tabs (wrapping), Home and End go to the first and last; the tab moved to opens.
+document.querySelector(".tabs").addEventListener("keydown", e => {
+  const tabs = [...document.querySelectorAll(".tabs button")], i = tabs.indexOf(e.target);
+  const to = {ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1}[e.key];
+  if (i < 0 || to === undefined) return;
+  e.preventDefault();
+  const next = tabs[(to + tabs.length) % tabs.length];
+  next.focus(); tab = next.dataset.tab; renderSidePanel();
+});
 
 function renderCalendar(items) {
   const [y, m] = calMonth.split("-").map(Number);
