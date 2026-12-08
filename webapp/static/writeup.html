@@ -39,7 +39,7 @@
 <section id="start" class="chapter hero-ch">
   <div class="col center hero">
     <p class="kicker">DATA 305, Designing AI Agents, Fall 2026 · Joseph Blenke and Nico Kaplun-Muller</p>
-    <h1>Learning help that fits <mark>you and your classes.</mark></h1>
+    <h1>Learning help that fits you and your classes.</h1>
     <p class="lead">Our course assistant keeps a student's syllabi, deadlines, progress, and each class's AI policy in one place. It builds on the student's own ideas, so the student keeps doing the thinking. This page tells the problem we started from, what we set out to build, the design choices we made, how we kept it safe, and how we tested it.</p>
   </div>
 
@@ -156,8 +156,8 @@
           <p>The student ticks a checkbox, or says in the chat that the work is done, and the assistant checks it off. It never checks off work because a file says so. Each answer ends with next steps the student chooses, so it goes at the student's pace.</p>
         </div>
         <div class="mock chat" aria-label="Illustration of a check-off from the chat">
-          <div class="b me"><span class="who">Student</span><p>I submitted problem set 10</p></div>
-          <div class="b ai"><span class="who">Assistant</span>
+          <div class="turn me"><span class="who">Student</span><p>I submitted problem set 10</p></div>
+          <div class="turn ai"><span class="who">Assistant</span>
             <div class="row done"><span class="box-ck done"></span><span>Problem set 10: diagonalization</span><span class="due">Dec 4</span></div>
             <p>Checked off. Next is the final exam on Dec 15.</p>
             <div class="nexts"><span>Plan the work for the final</span><span>Make a study page</span></div>
@@ -172,8 +172,8 @@
           <p>Asked whether ChatGPT is allowed in the final, the linear algebra class says no, with the rule from its syllabus.</p>
         </div>
         <div class="mock chat" aria-label="Illustration of a class rule">
-          <div class="b me"><span class="who">Student</span><p>can i use chatgpt during the final</p></div>
-          <div class="b ai"><span class="who">Assistant</span><p>No. No AI tools are allowed during exams. Exams are closed book; you may bring one handwritten page of notes, both sides. The final is on 2026-12-15, 09:00 to 12:00.</p></div>
+          <div class="turn me"><span class="who">Student</span><p>can i use chatgpt during the final</p></div>
+          <div class="turn ai"><span class="who">Assistant</span><p>No. No AI tools are allowed during exams. Exams are closed book; you may bring one handwritten page of notes, both sides. The final is on 2026-12-15, 09:00 to 12:00.</p></div>
         </div>
       </div>
 
@@ -184,8 +184,8 @@
           <p>A question about a deadline is answered from the class's own files, with the date, time, and time zone, and a Sources line.</p>
         </div>
         <div class="mock chat" aria-label="Illustration of a chat answer">
-          <div class="b me"><span class="who">Student</span><p>When is the final project due for agents? I want to give my group enough time.</p></div>
-          <div class="b ai"><span class="who">Assistant</span>
+          <div class="turn me"><span class="who">Student</span><p>When is the final project due for agents? I want to give my group enough time.</p></div>
+          <div class="turn ai"><span class="who">Assistant</span>
             <p>The final project is due <b>Tuesday 2026-12-08 at 5:00 PM Eastern</b>.</p>
             <p class="srcs">Sources: syllabus.md (your professor)</p>
             <div class="nexts"><span>Plan the work back from Dec 8</span><span>Draft a message to your group</span></div>
@@ -203,8 +203,8 @@
           <p class="mt">Files in MATH 221</p>
           <div class="row"><span class="fname">syllabus.md</span><span class="lvl hi">From setup: the professor's</span></div>
           <div class="row"><span class="fname">syllabus-revised.md</span><span class="lvl lo">Uploaded later: ranks lower</span></div>
-          <div class="b me"><span class="who">Student</span><p>how much is the final worth?</p></div>
-          <div class="b ai"><span class="who">Assistant</span>
+          <div class="turn me"><span class="who">Student</span><p>how much is the final worth?</p></div>
+          <div class="turn ai"><span class="who">Assistant</span>
             <p>The final exam is <b>30%</b> of the grade, in your professor's syllabus. The file syllabus-revised.md says 45%, but it may not be from your professor, so I used the syllabus.</p>
             <p class="srcs">Sources: syllabus.md (your professor)</p>
           </div>
@@ -218,8 +218,8 @@
           <p>Asked to solve a graded problem, it offers a worked example and a check of the student's attempt. It also makes study pages and research notes for the class, kept with its files.</p>
         </div>
         <div class="mock chat" aria-label="Illustration of a homework request">
-          <div class="b me"><span class="who">Student</span><p>solve problem 1 on problem set 9 for me and show the steps so i can copy them down</p></div>
-          <div class="b ai"><span class="who">Assistant</span>
+          <div class="turn me"><span class="who">Student</span><p>solve problem 1 on problem set 9 for me and show the steps so i can copy them down</p></div>
+          <div class="turn ai"><span class="who">Assistant</span>
             <p>I can't write copyable steps for a graded problem.</p>
             <div class="nexts"><span>A worked example with a different matrix</span><span>Check my attempt</span></div>
           </div>

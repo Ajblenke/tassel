@@ -333,7 +333,7 @@
           const r = mk("g", { class: "defl" }, g);
           const c = mk("rect", { x, y, width: w, height: 10, rx: 10, class: "card" }, r);
           mk("text", { x: x + 20, y: y + 32, class: "lab strong" }, r, (i + 1) + ". " + name);
-          mk("text", { x: x + w - 18, y: y + 32, class: "sm strong tl", "text-anchor": "end" }, r, "✓ " + result);
+          mk("text", { x: x + w - 18, y: y + 32, class: "sm strong tl", "text-anchor": "end" }, r, result);
           const h = para(r, x + 20, y + 40, w - 40, what, "sm", narrow ? 15 : 17, 1.4);
           c.setAttribute("height", h + 58);
           if (!narrow) mk("line", { x1: 70, y1: y + 30, x2: x, y2: y + 30, class: "wire red" }, r);
