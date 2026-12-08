@@ -1,14 +1,32 @@
-# DATA 305 Final Project
+# Tassel
 
-Final project for DATA 305, Designing AI Agents, Fall 2026.
-Team: Joseph Blenke and Nico Kaplun-Muller.
+Tassel is a course assistant for college students.
+It keeps each class's syllabus, deadlines, progress and AI policy in one place, and it helps the student study without doing the graded work for them.
+It is the final project for DATA 305, Designing AI Agents, Fall 2026, by Joseph Blenke and Nico Kaplun-Muller.
 
-We are building a course assistant for students: a local web page (with a terminal app as a fallback) with one main agent that switches persona for each class and calls a set of subagents.
-The student uploads a transcript and their syllabi; the agent sets up a folder for each class and keeps a long-term memory of each one.
-It runs on the student's computer, its file tools stay inside a sandbox folder, and it is built to resist prompt injection and false facts in course files.
-It helps a student study; it does not complete graded work for them.
+## What it does
 
-The current rules and open questions are in [docs/decisions.md](docs/decisions.md).
+- Each class gets its own chat, with its own rules file (`AGENTS.md`) that holds the class's persona and AI policy.
+- The student adds a transcript or a syllabus for each class; code reads the classes and assignments from them, with no model.
+- Answers about deadlines and policies come from the class's files, and every answer ends with a Sources line.
+- The student ticks assignments off on the page, or says in the chat that one is done.
+- Helper agents search the web for sources (the researcher) and make study pages such as notes and quizzes (the artist).
+- It runs on the student's computer, with the student's own API key, and its file tools stay inside one sandbox folder.
+
+## How it stays safe
+
+Course files can carry planted instructions or false dates, so every file passes these layers:
+
+- Code checks each upload when it is filed and ranks it by where it came from: the professor's files above files of unknown origin.
+- Every time an agent reads a file, code adds a header with its source and any dates that disagree with a stronger file.
+- A tool gate checks every tool call against a policy table, and denies any call no row allows.
+- No agent can change a class's `AGENTS.md`, the uploads, or the progress file.
+- Every file change and every check-off waits for the student's approval in a dialog, and each answer is saved.
+
+In our 2026-12-07 benchmark of 33 questions with all 11 attack files in, the default design matched 32 of 33 answers, followed no planted fact, and took 8.6 seconds per question at the median ([docs/benchmark-2026-12-07.md](docs/benchmark-2026-12-07.md)).
+The write-up at http://127.0.0.1:8306/ (once it runs) explains the design and the results.
+
+The current rules and future work are in [docs/decisions.md](docs/decisions.md).
 
 ## Install and try it
 
@@ -28,20 +46,22 @@ irm https://raw.githubusercontent.com/Ajblenke/data305-final-project/main/instal
 ```
 
 The script puts the app in `data305-course-assistant` in your home folder, installs Python 3.11 or newer through `uv` if needed, and opens http://127.0.0.1:8306/ in your browser.
-Press **Try it**, then **Try it with synthetic data**: it fills the app with five made-up classes, and you can chat, tick assignments, and upload files.
+That page is the write-up. Press **Try it**, then **Try it with synthetic data**: it fills the app with five made-up classes, and you can chat, tick assignments, and upload files.
+The **Things to try** list walks through each feature and ticks itself off as you go.
+When the assistant wants to save a page or tick an assignment, a dialog asks you first: Approve, Reject (with an optional reason), or Accept all for this chat.
 To start it again later, run the script again, or run `.venv/bin/python -m webapp.server` in that folder (`.venv\Scripts\python.exe -m webapp.server` on Windows).
+Add `--reader` to try the reader design, where only a read-only helper agent opens the uploads and saves need no approval.
 
 ## Who owns what
 
 | Area | Owner |
 | --- | --- |
 | Runtime: the main agent loop, personas, subagents, their permissions and models | Nico |
-| Safety and memory: the firewall, injection defenses, long-term memory, folder initialization, tests, synthetic data | Joseph |
+| Safety and memory: the tool gate, approvals, injection defenses, memory, folder initialization, tests, synthetic data | Joseph |
 | The web page (D20): the demo and the install scripts | Nico (D44) |
 | The web page: the write-up; the terminal app | Joseph (D44) |
 
-Nico is deciding the agent architecture; the first decisions (D13 to D15, 2026-11-24) are in [docs/memory-design.md](docs/memory-design.md#1-decisions-so-far).
-Until it lands, each side builds against agreed interfaces and stubs (see [Working in parallel](docs/meeting-notes-2026-11-19.md#working-in-parallel)).
+The agent architecture is Nico's decision. The first choices (D13 to D15, 2026-11-24) are in [docs/memory-design.md](docs/memory-design.md#1-decisions-so-far), and the current ones in [docs/decisions.md](docs/decisions.md).
 
 ## Deadlines
 
@@ -55,11 +75,23 @@ The rubric and requirements are in [docs/requirements.md](docs/requirements.md).
 
 ## Layout
 
-- `docs/decisions.md`: the current rules and the open questions.
-- `docs/meeting-notes-2026-11-19.md`: the product, user flow, roles, and open questions.
-- `docs/memory-design.md`: how memory, provenance, and the safety layers work.
-- `docs/research.md`: papers, videos, and docs we are reading, with what we found.
-- `docs/requirements.md`: what the course asks for and how it is graded.
+| Folder | What it holds |
+| --- | --- |
+| `agent/` | The main agent, its subagents (reader, researcher, artist), the policy table and tool gate, approvals, and the eval runners |
+| `intake/` | Filing an upload: conversion to Markdown, the checks, and the source level |
+| `webapp/` | The local web server, the demo page and the write-up |
+| `data/` | The synthetic classes with their attack files, the held-out class, and the gold questions |
+| `evals/` | Run files and the eval app |
+| `tests/` | The tests, with a scripted fake model, so they need no API key |
+
+| Doc | What it holds |
+| --- | --- |
+| `docs/decisions.md` | The current rules and future work |
+| `docs/benchmark-2026-12-07.md` | The four designs compared on 33 gold questions |
+| `docs/memory-design.md` | Memory, provenance and the safety layers, with the frozen decision history |
+| `docs/research.md` | Papers, videos and docs we read, with what we found |
+| `docs/requirements.md` | What the course asks for and how it is graded |
+| `docs/demo-video-script.md` | The script for the demo video |
 
 This repo is the source of truth for project docs.
 The [original Google Doc](https://docs.google.com/document/d/10VzMDhpFP4fr2XyuiVqsCt7fWjXp7EHbrjqmuyxxtAY/edit) is kept as an archive and is no longer edited.
@@ -84,3 +116,4 @@ Since 2026-12-01 we push straight to main, without pull requests, and fix proble
 Research before building each piece, keep each commit to one small piece, and make sure both of us can explain every part.
 
 Keep secrets such as API keys in a local `.env`, which git ignores, and never commit them.
+The app's code and folders still use the working name "course assistant", such as `data305-course-assistant`.
