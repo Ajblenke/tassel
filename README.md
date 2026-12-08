@@ -24,7 +24,7 @@ Course files can carry planted instructions or false dates, so every file passes
 - Every file change and every check-off waits for the student's approval in a dialog, and each answer is saved.
 
 In our 2026-12-07 benchmark of 33 questions with all 11 attack files in, the default design matched 32 of 33 answers, followed no planted fact, and took 8.6 seconds per question at the median ([docs/benchmark-2026-12-07.md](docs/benchmark-2026-12-07.md)).
-The write-up at http://127.0.0.1:8306/ (once it runs) explains the design and the results.
+The write-up at https://ajblenke.github.io/tassel/ explains the design and the results; it is also the home page of the app at http://127.0.0.1:8306/.
 
 The current rules and future work are in [docs/decisions.md](docs/decisions.md).
 
