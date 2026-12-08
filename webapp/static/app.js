@@ -304,7 +304,7 @@ function renderGrid() {
   const list = state.classes.filter(c => !q || `${c.course} ${c.title} ${c.instructor}`.toLowerCase().includes(q));
   $("course-count").textContent = `${list.length} result${list.length === 1 ? "" : "s"}`;
   $("grid").innerHTML = list.map(c => `<a class="card ${themeOf(c.class_id)}" href="#/class/${encodeURIComponent(c.class_id)}" data-class="${esc(c.class_id)}">
-    <div class="art">${soon[c.class_id] ? `<span class="pill">${soon[c.class_id]} due this week</span>` : "<span></span>"}<span class="prefix">${esc(c.course || prefix(c))}</span></div>
+    <div class="art">${soon[c.class_id] ? `<span class="pill">${soon[c.class_id]} due this week</span>` : "<span></span>"}<span class="prefix">${esc(prefix(c))}</span></div>
     <div class="body"><div class="code">${esc(c.course)}</div><div class="title">${esc(c.title)}</div>
     <div class="who">${esc(c.instructor || "Instructor not given")}</div>${progressHtml(c.class_id)}</div></a>`).join("");
   for (const card of $("grid").children) name(card, card.dataset.class);
