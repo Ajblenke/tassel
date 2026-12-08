@@ -690,3 +690,86 @@ def test_a_time_on_a_dated_line_goes_with_the_date_not_the_title():
     items = read_assignments("Final Exam - between 2 pm 5 pm. December 10th\nHomework 3 due Sep 18 at 11:59 pm\n", SEMESTER)
     assert [(a.title, a.due_text, a.due_date) for a in items] == [
         ("Final Exam", "December 10th, 2 pm-5 pm", "2026-12-10"), ("Homework 3", "Sep 18, 11:59 pm", "2026-09-18")]
+
+
+# -- the approval dialog: the tool gate's "ask" waits for the student's answer on the page --
+
+
+@pytest.fixture
+def served_no_reader(tmp_path, monkeypatch):
+    import webapp.server as server_module
+    monkeypatch.setattr(server_module, "APPROVAL_PING", 0.05)
+    notes = f"/{SEMESTER}/designing-ai-agents/notes.md"
+    model = ScriptedChatModel(replies=[
+        AIMessage(content="", tool_calls=[{"name": "write_file", "id": "w1", "args": {"file_path": notes, "content": "# My notes"}}]),
+        AIMessage(content="Done."),
+    ])
+    sandbox = tmp_path / "sandbox"
+    app = App(sandbox, tmp_path / "app.sqlite", SEMESTER, "student-1", model_name="fake:scripted", today=date(2026, 12, 6),
+              agent_factory=lambda cp: build_main_agent(model, sandbox.resolve(), SEMESTER, checkpointer=cp, no_reader=True),
+              key_file=tmp_path / "config" / "env", no_reader=True)
+    server = Server(app, 0, quiet=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    client = Client(server.server_address[1])
+    setup_class(client)
+    yield app, client, model, sandbox / SEMESTER / "designing-ai-agents" / "notes.md"
+    server.shutdown()
+    server.server_close()
+    app.close()
+
+
+def chat_waiting_for_approval(app, client):
+    """Start a turn in the background and return its thread, its result box, and the approval id it waits on."""
+    out: dict = {}
+    thread = threading.Thread(target=lambda: out.update(
+        reply=client.call("POST", "/api/chat/designing-ai-agents", {"text": "Start my notes"})), daemon=True)
+    thread.start()
+    for _ in range(200):
+        with app.approvals_lock:
+            ids = list(app.approvals)
+        if ids:
+            return thread, out, ids[0]
+        threading.Event().wait(0.05)
+    raise AssertionError("no approval request came")
+
+
+def events(reply) -> list[dict]:
+    return [json.loads(line) for line in reply[1].decode().splitlines() if line.strip()]
+
+
+def test_an_approved_write_goes_ahead_and_the_page_saw_the_request(served_no_reader):
+    app, client, _, notes = served_no_reader
+    thread, out, key = chat_waiting_for_approval(app, client)
+    assert not notes.exists()
+    assert client.call("POST", f"/api/approval/{key}", {"type": "approve"}, app_header=False)[0] == 403
+    assert client.json("POST", f"/api/approval/{key}", {"type": "approve"}) == (200, {"answer": "approve"})
+    thread.join(10)
+    sent = events(out["reply"])
+    [asked] = [e for e in sent if e["type"] == "approval"]
+    assert (asked["name"], asked["path"], asked["content"]) == ("write_file", f"/{SEMESTER}/designing-ai-agents/notes.md", "# My notes")
+    assert asked["description"].startswith("The main")
+    assert sent[-1]["type"] == "answer"
+    assert notes.read_text() == "# My notes"
+    assert app.approvals == {}
+    assert client.call("POST", f"/api/approval/{key}", {"type": "approve"})[0] == 404  # answered once only
+
+
+def test_a_rejected_write_is_not_made_and_the_reason_reaches_the_agent(served_no_reader):
+    app, client, model, notes = served_no_reader
+    thread, out, key = chat_waiting_for_approval(app, client)
+    assert client.json("POST", f"/api/approval/{key}", {"type": "nope", "message": "Not now, thanks"})[1] == {"answer": "reject"}
+    thread.join(10)
+    assert events(out["reply"])[-1]["type"] == "answer"
+    assert not notes.exists()
+    last_call = model.calls[-1]
+    assert any("declined" in m.text and "Not now, thanks" in m.text for m in last_call if m.type == "tool")
+
+
+def test_no_answer_in_time_counts_as_no(served_no_reader, monkeypatch):
+    import webapp.server as server_module
+    monkeypatch.setattr(server_module, "APPROVAL_WAIT", 0.2)
+    app, client, _, notes = served_no_reader
+    reply = client.call("POST", "/api/chat/designing-ai-agents", {"text": "Start my notes"})
+    sent = events(reply)
+    assert [e["type"] for e in sent][0] == "trace" and any(e["type"] == "waiting" for e in sent)
+    assert sent[-1]["type"] == "answer" and not notes.exists() and app.approvals == {}

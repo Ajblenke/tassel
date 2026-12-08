@@ -632,6 +632,38 @@ function describeStep(line) {
 }
 const tagHtml = agent => agent ? `<span class="tag ${["main", "reader", "researcher", "artist"].includes(agent) ? agent : ""}">${esc(agent)}</span>` : "";
 
+// -- the tool gate asks the student before a file change (the no-reader mode asks for every one) --
+
+let approving = null;  // the id of the request the dialog shows
+const diffHtml = (old, now) => [...(old ? old.split("\n").map(l => `<span class="del">- ${esc(l)}</span>`) : []),
+  ...(now ? now.split("\n").map(l => `<span class="add">+ ${esc(l)}</span>`) : [])].join("\n");
+function showApproval(ev) {
+  approving = ev.id;
+  $("ap-meta").textContent = ev.description.replace(/^The main wants/, "The main agent wants");
+  $("ap-body").innerHTML = `<p class="df-text">Tool <b>${esc(ev.name)}</b>${ev.path ? ` on <code>${esc(shortPath(ev.path))}</code>` : ""}</p>`
+    + (ev.content ? `<h3 class="df-h">What it would write</h3><pre class="ap-text">${esc(ev.content)}</pre>` : "")
+    + (ev.old || ev.new ? `<h3 class="df-h">The change</h3><pre class="ap-diff">${diffHtml(ev.old, ev.new)}</pre>` : "")
+    + (ev.args ? `<h3 class="df-h">Details</h3><pre class="ap-text">${esc(ev.args)}</pre>` : "")
+    + `<p class="note">Nothing changes unless you press Approve. The answer waits for you.</p>`;
+  $("ap-message").value = "";
+  $("dlg-approve").className = "wide " + themeOf(current);
+  if (!$("dlg-approve").open) $("dlg-approve").showModal();
+  $("ap-approve").focus();
+}
+async function answerApproval(type) {
+  const id = approving; if (!id) return;
+  approving = null;
+  const message = $("ap-message").value.trim();
+  $("dlg-approve").close();
+  try {
+    await api(`/api/approval/${encodeURIComponent(id)}`, {method: "POST", json: type === "approve" ? {type} : {type, message}});
+    toast(type === "approve" ? "Approved. The assistant goes on." : "Rejected. Nothing was changed.");
+  } catch (e) { addMessage("error", e.message); }
+}
+$("ap-form").addEventListener("submit", e => { e.preventDefault(); answerApproval("approve"); });
+$("ap-reject").addEventListener("click", () => answerApproval("reject"));
+$("dlg-approve").addEventListener("cancel", e => { e.preventDefault(); answerApproval("reject"); });  // Escape counts as no
+
 async function send(text) {
   if (busy) return;
   busy = true; $("send").disabled = true;
@@ -684,6 +716,9 @@ async function send(text) {
           if (ev.marked?.length) renderTasks();  // the chat checked something off (mark_done)
           if (!count) run.classList.add("direct");  // nothing to show under "Show steps"
           finish("finished", `${count ? `${count} step${count === 1 ? "" : "s"}` : "Answered without tools"} · ${ev.tokens.toLocaleString()} tokens`);
+        } else if (ev.type === "approval") {
+          now.innerHTML = `${esc("Waiting for your answer")}…`;
+          showApproval(ev);
         } else if (ev.type === "note") {
           addMessage("system", ev.text);
         } else if (ev.type === "error") {
@@ -696,6 +731,7 @@ async function send(text) {
     if (keyProblem(e.message)) keyCard(e.message, text, count ? null : asked);
     else addMessage("error", e.message);
   } finally {
+    if (approving) { approving = null; $("dlg-approve").close(); }  // the turn ended without the answer, which counts as no
     busy = false; $("send").disabled = false;
     $("messages").scrollTop = $("messages").scrollHeight;
     renderSidePanel(); refreshDefenses();

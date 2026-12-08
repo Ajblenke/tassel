@@ -176,10 +176,21 @@ def safe_upload_name(name: str) -> str:
     return name or "upload.txt"
 
 
-def decline_on_the_page(request: dict) -> dict:
-    """The page has no approval dialog yet, so in the no-reader experiment every write it would ask for is declined."""
-    return {"type": "reject", "message": "the web page can't ask the student for approval yet. "
-                                         "Tell the student the change was not made, and that the terminal app can make it"}
+APPROVAL_WAIT = 600  # seconds the turn waits for the student's answer before it counts as a no
+APPROVAL_PING = 15  # seconds between keep-alive lines while it waits, which also find a closed page
+NO_ANSWER = {"type": "reject", "message": "the student did not answer. Tell the student the change was not made"}
+
+
+def approval_view(request: dict) -> dict:
+    """What the page shows for one approval request from the tool gate: who wants what, on which file, and the text."""
+    args = request.get("args") if isinstance(request.get("args"), dict) else {}
+    path = args.get("file_path") or args.get("path") or ""
+    shown = {"file_path", "path", "content", "old_string", "new_string"}
+    rest = {k: v for k, v in args.items() if k not in shown}
+    return {"name": str(request.get("name") or ""), "description": str(request.get("description") or ""),
+            "path": str(path), "content": str(args.get("content") or "")[:20000],
+            "old": str(args.get("old_string") or "")[:20000], "new": str(args.get("new_string") or "")[:20000],
+            "args": json.dumps(rest, ensure_ascii=False, indent=2)[:4000] if rest else ""}
 
 
 def chat_history(messages: list) -> list[dict]:
@@ -260,6 +271,8 @@ class App:
         self.files_lock = threading.Lock()
         self.pending: dict[str, Pending] = {}
         self.blocked: list[dict] = []  # the tool gate's refusals since the server started, for the defenses card
+        self.approvals: dict[str, dict] = {}  # approval requests waiting for the student's answer, by id
+        self.approvals_lock = threading.Lock()
         self.fill_missing_dates()
         for class_id in self.class_ids():  # classes made before write_class_files made artifacts/
             (class_folder(self.sandbox, self.semester, class_id) / "artifacts").mkdir(exist_ok=True)
@@ -696,7 +709,47 @@ class App:
             return []  # no key, so no chat could have run with this app
         return chat_history(self.agent().get_state(config).values.get("messages", []))
 
-    def turn(self, class_id: str, text: str, send: Callable[[dict], None]) -> None:
+    def approver(self, class_id: str, send: Callable[[dict], None], gone: Callable[[], bool]) -> Callable[[dict], dict]:
+        """Answers the tool gate's approval requests in a turn by asking the student on the page.
+
+        Each request goes to the page as an "approval" line; the turn waits until the page posts the answer
+        to /api/approval/<id>. No answer within APPROVAL_WAIT, or a closed page, counts as no.
+        """
+        def ask(request: dict) -> dict:
+            key = secrets.token_urlsafe(12)
+            box = {"class_id": class_id, "answer": None, "done": threading.Event()}
+            with self.approvals_lock:
+                self.approvals[key] = box
+            try:
+                send({"type": "approval", "id": key, **approval_view(request)})
+                waited = 0
+                while not box["done"].wait(APPROVAL_PING):
+                    waited += APPROVAL_PING
+                    send({"type": "waiting"})  # a closed page shows up as a failed write here
+                    if gone() or waited >= APPROVAL_WAIT:
+                        return dict(NO_ANSWER)
+                return box["answer"]
+            finally:
+                with self.approvals_lock:
+                    self.approvals.pop(key, None)
+        return ask
+
+    def answer_approval(self, key: str, body: dict) -> dict:
+        """The student's answer to one waiting approval request: approve, or reject with an optional message."""
+        with self.approvals_lock:
+            box = self.approvals.get(key)
+        if box is None:
+            raise ApiError(HTTPStatus.NOT_FOUND, "This request is no longer waiting for an answer.")
+        if body.get("type") == "approve":
+            answer: dict = {"type": "approve"}
+        else:  # anything other than approve counts as no
+            message = clean(body.get("message") or "", 500)
+            answer = {"type": "reject", **({"message": message} if message else {})}
+        box["answer"] = answer
+        box["done"].set()
+        return {"answer": answer["type"]}
+
+    def turn(self, class_id: str, text: str, send: Callable[[dict], None], gone: Callable[[], bool] = lambda: False) -> None:
         """Run one turn, sending each trace line as it happens, then the answer."""
         context, config = self.thread(self.check_class(class_id))
         allowed, note = limit_message(tokens_on(self.db, self.student_id, self.today or date.today()), self.token_limit)
@@ -720,7 +773,7 @@ class App:
                                              "at": datetime.now().astimezone().isoformat(timespec="seconds")})
                     send({"type": "trace", "line": line})
                 result = run_turn(agent, text, context=context, config=config, trace=trace,
-                                  approve=decline_on_the_page if self.no_reader else None)
+                                  approve=self.approver(class_id, send, gone))
         finally:  # a failed turn still spent tokens
             if usage:
                 record_usage(self.db, usage, student_id=self.student_id, semester=self.semester, class_id=class_id)
@@ -992,6 +1045,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(app.upload_save(self.read_json()))
         elif len(parts) == 4 and parts[:2] == ["api", "files"] and parts[3] == "remove":
             self.send_json(app.remove_file(parts[2]))
+        elif len(parts) == 3 and parts[:2] == ["api", "approval"]:
+            self.send_json(app.answer_approval(parts[2], self.read_json()))
         elif len(parts) == 3 and parts[:2] == ["api", "chat"]:
             self.chat(parts[2])
         else:
@@ -1037,7 +1092,7 @@ class Handler(BaseHTTPRequestHandler):
                     gone = True
 
             try:
-                app.turn(class_id, text, send)
+                app.turn(class_id, text, send, lambda: gone)
             except ApiError as e:
                 send({"type": "error", "text": e.message})
             except Exception as e:

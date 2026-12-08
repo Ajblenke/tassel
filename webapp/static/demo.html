@@ -190,6 +190,22 @@
   <div class="fv-body" id="df-body"></div>
 </dialog>
 
+<dialog id="dlg-approve" class="wide" aria-labelledby="ap-title">
+  <form method="dialog" id="ap-form">
+    <div class="fv-head">
+      <div><h2 id="ap-title">Approve this change?</h2><div class="fv-meta" id="ap-meta"></div></div>
+    </div>
+    <div class="fv-body" id="ap-body" tabindex="0" aria-label="The change the assistant asks for"></div>
+    <div class="ap-foot">
+      <label>Why not? <small>(optional, sent to the assistant if you reject)</small><input type="text" id="ap-message" maxlength="500"></label>
+      <div class="dlg-actions">
+        <button type="button" class="ghost" id="ap-reject">Reject</button>
+        <button type="submit" class="primary" id="ap-approve">Approve</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="dlg-file" class="wide" aria-labelledby="fv-title">
   <div class="fv-head">
     <div><h2 id="fv-title"></h2><div class="fv-meta" id="fv-meta"></div></div>
