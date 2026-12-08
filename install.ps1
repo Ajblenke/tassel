@@ -1,6 +1,6 @@
 # Install and start the DATA 305 course assistant on Windows (PowerShell).
 #
-#   irm https://raw.githubusercontent.com/Ajblenke/data305-final-project/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/Ajblenke/tassel/main/install.ps1 | iex
 #
 # or, inside a copy of the repository:  powershell -ExecutionPolicy Bypass -File install.ps1
 #
@@ -17,8 +17,8 @@
 $ErrorActionPreference = "Continue"
 & {
 
-  $Repo = if ($env:COURSE_APP_REPO) { $env:COURSE_APP_REPO } else { "https://github.com/Ajblenke/data305-final-project.git" }
-  $Zip = "https://github.com/Ajblenke/data305-final-project/archive/refs/heads/main.zip"
+  $Repo = if ($env:COURSE_APP_REPO) { $env:COURSE_APP_REPO } else { "https://github.com/Ajblenke/tassel.git" }
+  $Zip = "https://github.com/Ajblenke/tassel/archive/refs/heads/main.zip"
   $Dir = if ($env:COURSE_APP_DIR) { $env:COURSE_APP_DIR } else { Join-Path $HOME "data305-course-assistant" }
   $Port = if ($env:COURSE_APP_PORT) { $env:COURSE_APP_PORT } else { "8306" }
 

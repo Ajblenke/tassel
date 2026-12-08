@@ -1,7 +1,7 @@
 #!/bin/sh
 # Install and start the DATA 305 course assistant on macOS or Linux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Ajblenke/data305-final-project/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/Ajblenke/tassel/main/install.sh | sh
 #
 # or, inside a copy of the repository:  sh install.sh
 #
@@ -18,8 +18,8 @@
 
 set -eu
 
-REPO="${COURSE_APP_REPO:-https://github.com/Ajblenke/data305-final-project.git}"
-TARBALL="https://github.com/Ajblenke/data305-final-project/archive/refs/heads/main.tar.gz"
+REPO="${COURSE_APP_REPO:-https://github.com/Ajblenke/tassel.git}"
+TARBALL="https://github.com/Ajblenke/tassel/archive/refs/heads/main.tar.gz"
 DIR="${COURSE_APP_DIR:-$HOME/data305-course-assistant}"
 PORT="${COURSE_APP_PORT:-8306}"
 

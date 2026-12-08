@@ -36,13 +36,13 @@ The chat costs a few cents of API credits per question; setup, checkboxes and up
 On macOS or Linux, in a terminal:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Ajblenke/data305-final-project/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Ajblenke/tassel/main/install.sh | sh
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/Ajblenke/data305-final-project/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/Ajblenke/tassel/main/install.ps1 | iex
 ```
 
 The script puts the app in `data305-course-assistant` in your home folder, installs Python 3.11 or newer through `uv` if needed, and opens http://127.0.0.1:8306/ in your browser.
@@ -98,7 +98,7 @@ The [original Google Doc](https://docs.google.com/document/d/10VzMDhpFP4fr2XyuiV
 
 ## How we work
 
-First time: `git clone https://github.com/Ajblenke/data305-final-project.git`.
+First time: `git clone https://github.com/Ajblenke/tassel.git`.
 Then install [uv](https://docs.astral.sh/uv/), set up Python (3.11 or newer) and run the tests:
 
 ```bash
