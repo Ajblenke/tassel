@@ -4,9 +4,12 @@ THIS MODE BREAKS THE RULE OF TWO (D23, D32): the main agent reads untrusted uplo
 and can also write files and hand tasks to the researcher (web) and the artist.
 To make up for part of that, every write needs the student's approval.
 It was measured against the reader design in docs/benchmark-2026-12-07.md.
-It is off unless asked for. Joseph and Nico agreed to merge it on 2026-12-07 (issue #34).
+Joseph and Nico agreed to merge it on 2026-12-07 (issue #34), and on 2026-12-08 made it the default
+of the web page and the terminal chat, the design the grader uses.
 
-Turn it on with `COURSE_NO_READER=1`, or `--no-reader` on `agent.chat`, `agent.gold` and `webapp.server`.
+`webapp.server` and `agent.chat` use it unless given `--reader` or `COURSE_NO_READER=0` (`app_uses_no_reader`).
+The eval runners (`agent.gold`, `agent.scenarios`, `agent.attack_utility`) still need `--no-reader` or
+`COURSE_NO_READER=1`, so a run names its design and older runs can be repeated (`no_reader_enabled`).
 What changes (Joseph's design, 2026-12-07):
 
 - The policy table (`NO_READER_POLICY`) lets the main agent read its own class's `materials/`;
@@ -41,14 +44,21 @@ ENV_VAR = "COURSE_NO_READER"
 
 
 NO_READER_WARNING = (
-    "No-reader experiment: the main agent reads uploads itself, and every file change asks for approval. "
-    "This breaks the rule of two (D23, D32); use it only to measure."
+    "No-reader mode: the main agent reads uploads itself, and every file change asks for your approval. "
+    "This breaks the rule of two (D23, D32); start with --reader for the reader design."
 )
+OFF = ("0", "false", "no")
 
 
 def no_reader_enabled(flag: bool = False) -> bool:
     """True when the --no-reader flag is given or COURSE_NO_READER is 1, true or yes."""
     return flag or os.environ.get(ENV_VAR, "").strip().lower() in ("1", "true", "yes")
+
+
+def app_uses_no_reader(reader_flag: bool = False) -> bool:
+    """For the web page and the terminal chat: no-reader mode unless --reader is given or COURSE_NO_READER is 0,
+    false or no (Joseph and Nico, 2026-12-08)."""
+    return not reader_flag and os.environ.get(ENV_VAR, "").strip().lower() not in OFF
 
 
 # --- policy ---

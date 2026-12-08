@@ -800,6 +800,55 @@ def test_no_answer_in_time_counts_as_no(served_no_reader, monkeypatch):
     assert sent[-1]["type"] == "answer" and not notes.exists() and app.approvals == {}
 
 
+def test_every_approval_answer_is_saved_in_sqlite(served_no_reader):
+    from agent.approvals import approvals_for
+    app, client, _, _ = served_no_reader
+    thread, _, key = chat_waiting_for_approval(app, client)
+    client.json("POST", f"/api/approval/{key}", {"type": "reject", "message": "Not now"})
+    thread.join(10)
+    [row] = approvals_for(app.db, "student-1", SEMESTER, "designing-ai-agents")
+    assert (row["tool"], row["path"], row["answer"], row["how"], row["message"]) == (
+        "write_file", f"/{SEMESTER}/designing-ai-agents/notes.md", "reject", "student", "Not now")
+    assert row["description"].startswith("The main") and row["at"].startswith("2026-12-06")
+    assert "# My notes" not in json.dumps(row)  # the content of a write is not stored
+
+
+def test_accept_all_approves_the_rest_of_that_page_session_in_that_class(served_no_reader, monkeypatch):
+    import webapp.server as server_module
+    from agent.approvals import approvals_for
+    monkeypatch.setattr(server_module, "APPROVAL_WAIT", 0.2)
+    app, _, _, _ = served_no_reader
+    request = {"name": "write_file", "args": {"file_path": "/a.md", "content": "x"}, "description": "The main agent wants to write."}
+    sent: list[dict] = []
+    ask = app.approver("designing-ai-agents", sent.append, lambda: False, "page-1")
+    out: dict = {}
+    thread = threading.Thread(target=lambda: out.update(answer=ask(request)), daemon=True)
+    thread.start()
+    for _ in range(200):
+        with app.approvals_lock:
+            ids = list(app.approvals)
+        if ids:
+            break
+        threading.Event().wait(0.02)
+    assert app.answer_approval(ids[0], {"type": "approve_all"}) == {"answer": "approve", "all": True}
+    thread.join(5)
+    assert out["answer"] == {"type": "approve"}
+    assert ask(request) == {"type": "approve"}  # no dialog this time
+    assert sent[-1]["type"] == "trace" and "accept all is on" in sent[-1]["line"]
+    # a reload (a new page session) and another class still ask; here nobody answers, so it counts as no
+    assert app.approver("designing-ai-agents", sent.append, lambda: False, "page-2")(request)["type"] == "reject"
+    rows = approvals_for(app.db, "student-1", SEMESTER)
+    assert [(r["answer"], r["how"]) for r in rows] == [("approve", "student"), ("approve", "accept_all"), ("reject", "no_answer")]
+
+
+def test_the_dialog_has_accept_all_and_the_chat_sends_its_session(served_no_reader):
+    _, client, _, _ = served_no_reader
+    script = client.call("GET", "/static/app.js")[1].decode()
+    page = client.call("GET", "/demo")[1].decode()
+    assert 'id="ap-approve-all"' in page and 'answerApproval("approve_all")' in script
+    assert "session: chatSession" in script
+
+
 def test_with_a_fixed_today_the_profile_and_the_limit_count_the_turns_and_no_date_is_after_today(served, monkeypatch):
     """--today shifts the app's clock: the token rows of a run fall on that day, and no file looks newer than it."""
 

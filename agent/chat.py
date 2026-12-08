@@ -23,13 +23,14 @@ import os
 import sys
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
+from agent.approvals import record_approval, request_path
 from agent.context import CLASS_ID, Context
 from agent.artist import build_artist
 from agent.guard import GUARD_WARNING, Guard, guard_enabled, guard_model
 from agent.main import build_main_agent, thread_id_for
-from agent.no_reader import NO_READER_WARNING, no_reader_enabled
+from agent.no_reader import NO_READER_WARNING, app_uses_no_reader
 from agent.progress import make_progress_tools, marked_in_turn
 from agent.reader import build_reader
 from agent.researcher import build_researcher
@@ -84,12 +85,42 @@ def build_subagents(sandbox: Path, semester: str, *, no_reader: bool = False, gu
 
 
 def ask_student(request: dict) -> dict:
-    """Show one approval request from the tool gate and ask the student yes or no."""
+    """Show one approval request from the tool gate and ask the student yes, no, or all.
+
+    "all" approves this change and every later one in this chat session ("Approval batches" rule);
+    the answer has "all": True so the caller can remember it.
+    """
     print(request.get("description", "An agent wants to change a file."))
     print(json.dumps(request.get("args", {}), indent=2)[:2000])
-    if input("Approve? [y/N] ").strip().lower() in ("y", "yes"):
+    reply = input("Approve? [y/N/a = yes to all for the rest of this chat] ").strip().lower()
+    if reply in ("a", "all"):
+        return {"type": "approve", "all": True}
+    if reply in ("y", "yes"):
         return {"type": "approve"}
     return {"type": "reject", "message": input("Why not? (optional) ").strip()}
+
+
+def session_approver(db: Path, student_id: str, semester: str, class_id: Callable[[], str],
+                     ask: Callable[[dict], dict] = ask_student) -> Callable[[dict], dict]:
+    """Answers approval requests for one terminal chat session, and saves every answer (agent/approvals.py).
+
+    After the student answers "all" in a class, later requests in that class are approved without asking,
+    until the chat ends.
+    """
+    accept_all: set[str] = set()
+
+    def approve(request: dict) -> dict:
+        current = class_id()
+        if current in accept_all:
+            print(f"Accepted (yes to all is on): {request.get('name', '')} {request_path(request)}".rstrip())
+            answer, how = {"type": "approve"}, "accept_all"
+        else:
+            answer, how = ask(request), "student"
+            if answer.pop("all", False) and answer.get("type") == "approve":
+                accept_all.add(current)
+        record_approval(db, request, answer, how=how, student_id=student_id, semester=semester, class_id=current)
+        return answer
+    return approve
 
 
 def snapshot(sandbox: Path) -> dict[Path, int]:
@@ -165,8 +196,9 @@ def main() -> None:
     parser.add_argument("--token-limit", type=positive_int, default=None,
                         help="your own daily token limit, for your own API key: a warning at 80%%, no new turn at"
                              " 100%%; it is checked before each turn, so one long turn can go past it")
-    parser.add_argument("--no-reader", action="store_true", help="the experiment in agent/no_reader.py: no reader subagent, the main agent reads uploads itself; breaks the rule of two (D23, D32). Same as COURSE_NO_READER=1")
-    parser.add_argument("--guard", action="store_true", help="the layer B prototype in agent/guard.py, meant for --no-reader: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
+    parser.add_argument("--reader", action="store_true", help="the reader design: only the reader subagent opens uploads, and writes need no approval. Same as COURSE_NO_READER=0. Without it, no-reader mode (agent/no_reader.py) is on: the main agent reads uploads itself and asks before each file change")
+    parser.add_argument("--no-reader", action="store_true", help="no-reader mode, the default; kept so older commands still run")
+    parser.add_argument("--guard", action="store_true", help="the layer B prototype in agent/guard.py, meant for no-reader mode: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()
@@ -186,7 +218,7 @@ def main() -> None:
 
     load_dotenv()
     model = main_model()
-    no_reader = no_reader_enabled(args.no_reader)
+    no_reader = app_uses_no_reader(args.reader)
     if no_reader:
         print(NO_READER_WARNING, file=sys.stderr)
     guard = Guard(db=args.db.resolve(), sandbox=sandbox) if guard_enabled(args.guard) else None
@@ -208,6 +240,7 @@ def main() -> None:
         agent = build_main_agent(model, sandbox, args.semester, subagents=subagents, no_reader=no_reader, guard=guard,
                                  tools=make_progress_tools(sandbox, args.db, args.semester), checkpointer=checkpointer)
         context, config = open_class(context.class_id)
+        approve = session_approver(args.db, args.student, args.semester, lambda: context.class_id)
         while (text := input("> ").strip()):
             asked = class_command(text)
             if asked is not None:
@@ -225,7 +258,7 @@ def main() -> None:
             before = snapshot(sandbox)
             try:
                 with count_tokens() as usage:
-                    result = run_turn(agent, text, context=context, config=config, trace=trace, approve=ask_student)
+                    result = run_turn(agent, text, context=context, config=config, trace=trace, approve=approve)
             finally:  # a failed or stopped turn still spent tokens, so it counts toward the limit
                 record_usage(args.db, usage, student_id=args.student, semester=args.semester,
                              class_id=context.class_id)

@@ -639,6 +639,8 @@ const tagHtml = agent => agent ? `<span class="tag ${["main", "reader", "researc
 // -- the tool gate asks the student before a file change (the no-reader mode asks for every one) --
 
 let approving = null;  // the id of the request the dialog shows
+// This page load's chat session: "Accept all for this chat" lasts until a reload ("Approval batches" rule)
+const chatSession = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2);
 const diffHtml = (old, now) => [...(old ? old.split("\n").map(l => `<span class="del">- ${esc(l)}</span>`) : []),
   ...(now ? now.split("\n").map(l => `<span class="add">+ ${esc(l)}</span>`) : [])].join("\n");
 function showApproval(ev) {
@@ -661,13 +663,16 @@ async function answerApproval(type) {
   const message = $("ap-message").value.trim();
   $("dlg-approve").close();
   try {
-    await api(`/api/approval/${encodeURIComponent(id)}`, {method: "POST", json: type === "approve" ? {type} : {type, message}});
-    toast(type === "approve" ? "Approved. The assistant goes on." : "Rejected. Nothing was changed.");
+    await api(`/api/approval/${encodeURIComponent(id)}`, {method: "POST", json: type === "reject" ? {type, message} : {type}});
+    toast(type === "approve" ? "Approved. The assistant goes on."
+      : type === "approve_all" ? "Approved. Later changes in this class are accepted until you reload the page."
+      : "Rejected. Nothing was changed.");
   } catch (e) { addMessage("error", e.message); }
 }
 // Enter in the "Why not?" field submits the form: that rejects with the typed reason, never approves.
 $("ap-form").addEventListener("submit", e => { e.preventDefault(); answerApproval("reject"); });
 $("ap-approve").addEventListener("click", () => answerApproval("approve"));
+$("ap-approve-all").addEventListener("click", () => answerApproval("approve_all"));
 $("ap-message").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); answerApproval("reject"); } });
 $("ap-reject").addEventListener("click", () => answerApproval("reject"));
 $("dlg-approve").addEventListener("cancel", e => { e.preventDefault(); answerApproval("reject"); });  // Escape counts as no
@@ -689,7 +694,7 @@ async function send(text) {
   const lastCall = {}, blocked = [];  // what each agent last tried with each tool, so a denial can say what was stopped
   const finish = (cls, html) => { run.classList.add(cls); now.innerHTML = html; bubble.querySelector(".thinking")?.remove(); };
   try {
-    const res = await fetch(`/api/chat/${encodeURIComponent(current)}`, {method: "POST", headers: {"X-Course-App": "1", "Content-Type": "application/json"}, body: JSON.stringify({text})});
+    const res = await fetch(`/api/chat/${encodeURIComponent(current)}`, {method: "POST", headers: {"X-Course-App": "1", "Content-Type": "application/json"}, body: JSON.stringify({text, session: chatSession})});
     if (!res.ok) { const data = await res.json().catch(() => ({})); throw new Error(data.error || res.statusText); }
     const reader = res.body.getReader(); const decoder = new TextDecoder(); let buf = "";
     for (;;) {

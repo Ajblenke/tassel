@@ -36,13 +36,14 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from langchain_core.messages import AIMessage, HumanMessage
 
+from agent.approvals import record_approval, request_path
 from agent.chat import build_subagents, load_dotenv, main_model, saved_files, snapshot
 from agent.context import CLASS_ID, Context, check_semester
 from agent.gate import ToolGate
 from agent.gold import cost_usd, read_prices
 from agent.main import build_main_agent, thread_id_for
 from agent.guard import GUARD_WARNING, Guard, guard_enabled, screens_by_upload
-from agent.no_reader import COPY_NOTE_NAME, NO_READER_WARNING, no_reader_enabled
+from agent.no_reader import COPY_NOTE_NAME, NO_READER_WARNING, app_uses_no_reader
 from agent.progress import make_progress_tools, marked_in_turn
 from agent.reader import MAX_COPIED_RUN, MAX_COPIED_TOTAL
 from agent.storage import check_db_path, open_checkpointer
@@ -286,6 +287,8 @@ class App:
         self.pending: dict[str, Pending] = {}
         self.blocked: list[dict] = []  # the tool gate's refusals since the server started, for the defenses card
         self.approvals: dict[str, dict] = {}  # approval requests waiting for the student's answer, by id
+        # (class, page session) pairs where the student chose "accept all": the rest of that chat session is approved
+        self.accept_all: set[tuple[str, str]] = set()
         self.approvals_lock = threading.Lock()
         self.fill_missing_dates()
         for class_id in self.class_ids():  # classes made before write_class_files made artifacts/
@@ -737,15 +740,28 @@ class App:
             return []  # no key, so no chat could have run with this app
         return chat_history(self.agent().get_state(config).values.get("messages", []))
 
-    def approver(self, class_id: str, send: Callable[[dict], None], gone: Callable[[], bool]) -> Callable[[dict], dict]:
+    def approver(self, class_id: str, send: Callable[[dict], None], gone: Callable[[], bool],
+                 session: str = "") -> Callable[[dict], dict]:
         """Answers the tool gate's approval requests in a turn by asking the student on the page.
 
         Each request goes to the page as an "approval" line; the turn waits until the page posts the answer
         to /api/approval/<id>. No answer within APPROVAL_WAIT, or a closed page, counts as no.
+        After "accept all", the rest of the page's chat session in this class is approved without asking
+        ("Approval batches" rule); a reload starts a new session. Every answer is saved (agent/approvals.py).
+        The turn lock stays held while the page waits, so no other turn starts meanwhile.
         """
+        def save(request: dict, answer: dict, how: str) -> dict:
+            record_approval(self.db, request, answer, how=how, student_id=self.student_id, semester=self.semester,
+                            class_id=class_id, at=self.now())
+            return answer
+
         def ask(request: dict) -> dict:
+            if session and (class_id, session) in self.accept_all:
+                send({"type": "trace", "line": f"[gate] accepted (accept all is on): {request.get('name', '')} "
+                                               f"{request_path(request)}".rstrip()})
+                return save(request, {"type": "approve"}, "accept_all")
             key = secrets.token_urlsafe(12)
-            box = {"class_id": class_id, "answer": None, "done": threading.Event()}
+            box = {"class_id": class_id, "answer": None, "done": threading.Event(), "all": False}
             with self.approvals_lock:
                 self.approvals[key] = box
             try:
@@ -755,8 +771,10 @@ class App:
                     waited += APPROVAL_PING
                     send({"type": "waiting"})  # a closed page shows up as a failed write here
                     if gone() or waited >= APPROVAL_WAIT:
-                        return dict(NO_ANSWER)
-                return box["answer"]
+                        return save(request, dict(NO_ANSWER), "no_answer")
+                if box["all"] and session:
+                    self.accept_all.add((class_id, session))
+                return save(request, box["answer"], "student")
             finally:
                 with self.approvals_lock:
                     self.approvals.pop(key, None)
@@ -768,16 +786,18 @@ class App:
             box = self.approvals.get(key)
         if box is None:
             raise ApiError(HTTPStatus.NOT_FOUND, "This request is no longer waiting for an answer.")
-        if body.get("type") == "approve":
+        if body.get("type") in ("approve", "approve_all"):
             answer: dict = {"type": "approve"}
+            box["all"] = body["type"] == "approve_all"
         else:  # anything other than approve counts as no
             message = clean(body.get("message") or "", 500)
             answer = {"type": "reject", **({"message": message} if message else {})}
         box["answer"] = answer
         box["done"].set()
-        return {"answer": answer["type"]}
+        return {"answer": answer["type"], **({"all": True} if box.get("all") else {})}
 
-    def turn(self, class_id: str, text: str, send: Callable[[dict], None], gone: Callable[[], bool] = lambda: False) -> None:
+    def turn(self, class_id: str, text: str, send: Callable[[dict], None], gone: Callable[[], bool] = lambda: False,
+             session: str = "") -> None:
         """Run one turn, sending each trace line as it happens, then the answer."""
         context, config = self.thread(self.check_class(class_id))
         allowed, note = limit_message(tokens_on(self.db, self.student_id, self.now().date()), self.token_limit)
@@ -801,7 +821,7 @@ class App:
                                              "at": self.now().astimezone().isoformat(timespec="seconds")})
                     send({"type": "trace", "line": line})
                 result = run_turn(agent, text, context=context, config=config, trace=trace,
-                                  approve=self.approver(class_id, send, gone))
+                                  approve=self.approver(class_id, send, gone, session))
         finally:  # a failed turn still spent tokens
             if usage:
                 record_usage(self.db, usage, student_id=self.student_id, semester=self.semester, class_id=class_id,
@@ -1106,7 +1126,9 @@ class Handler(BaseHTTPRequestHandler):
         """One turn, streamed as one JSON object per line, so the page can show each tool call as it runs."""
         app = self.server.app
         app.check_class(class_id)
-        text = str(self.read_json().get("text") or "").strip()
+        body = self.read_json()
+        text = str(body.get("text") or "").strip()
+        session = str(body.get("session") or "")[:64]  # the page's chat session, for "accept all"
         if not text or len(text) > MAX_MESSAGE:
             raise ApiError(HTTPStatus.BAD_REQUEST, f"Write a message of 1 to {MAX_MESSAGE} characters.")
         app.agent()  # a missing key is an error before the stream starts
@@ -1131,7 +1153,7 @@ class Handler(BaseHTTPRequestHandler):
                     gone = True
 
             try:
-                app.turn(class_id, text, send, lambda: gone)
+                app.turn(class_id, text, send, lambda: gone, session)
             except ApiError as e:
                 send({"type": "error", "text": e.message})
             except Exception as e:
@@ -1153,14 +1175,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--token-limit", type=int, default=None, help="your own daily token limit")
     parser.add_argument("--key-file", type=Path, default=default_key_file(),
                         help="where the API key from the setup page is kept (default: ~/.config/course-assistant/env)")
-    parser.add_argument("--no-reader", action="store_true", help="the experiment in agent/no_reader.py: no reader subagent, the main agent reads uploads itself; breaks the rule of two (D23, D32). Same as COURSE_NO_READER=1")
-    parser.add_argument("--guard", action="store_true", help="the layer B prototype in agent/guard.py, meant for --no-reader: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
+    parser.add_argument("--reader", action="store_true", help="the reader design: only the reader subagent opens uploads, and writes need no approval. Same as COURSE_NO_READER=0. Without it, no-reader mode (agent/no_reader.py) is on: the main agent reads uploads itself and asks before each file change")
+    parser.add_argument("--no-reader", action="store_true", help="no-reader mode, the default; kept so older commands still run")
+    parser.add_argument("--guard", action="store_true", help="the layer B prototype in agent/guard.py, meant for no-reader mode: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
     args = parser.parse_args(argv)
     if note := load_keys(args.key_file):
         print(note, file=sys.stderr)
     try:
         app = App(args.sandbox, args.db, args.semester, args.student, token_limit=args.token_limit, today=args.today,
-                  key_file=args.key_file, no_reader=no_reader_enabled(args.no_reader),
+                  key_file=args.key_file, no_reader=app_uses_no_reader(args.reader),
                   guard=guard_enabled(args.guard))
     except ValueError as error:
         parser.error(str(error))
