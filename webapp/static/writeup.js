@@ -245,13 +245,9 @@
   }));
 
   const updatePolicyStories = () => {
-    for (const { story, tracks, scenes } of policyStories) {
+    for (const { story, view, tracks, scenes } of policyStories) {
       if (!story.getClientRects().length) continue;
-      // The reading line is where a marker lands when its link is followed (scroll-padding plus the
-      // marker's scroll-margin, which differ on narrow screens), and never above the scroll stories' line.
-      // So the scene changes as the marker reaches that line, not a screen later.
-      const landing = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + parseFloat(getComputedStyle(tracks[0]).scrollMarginTop);
-      const line = Math.max(innerHeight * .55, (landing || 0) + 24);
+      const line = Math.max(innerHeight * .47, Math.min(view.getBoundingClientRect().bottom + 18, innerHeight * .85));
       let active = 0;
       tracks.forEach((track, i) => { if (track.getBoundingClientRect().top <= line) active = i; });
       scenes.forEach((scene, i) => {
