@@ -116,3 +116,4 @@ Decided on 2026-12-08: these wait until after the hand-in, and none is a rule ye
 | Foreign keys to `classes` | `uploads` and `token_usage` reference classes by the same keys, with no foreign keys | Both |
 | More safety for no-reader mode | The guard screen (Layer B), a code check of the Sources line, saving the tool gate's refusals | Both |
 | Cleaner UI | Research for the write-up and the demo (issue #33) | Both |
+| Fewer, better approvals | Asking before every change invites the student to approve without reading, and "Accept all for this chat" makes that one click (Nico, 2026-12-08). Options to research: ask only when the content came from an upload of unknown origin, the web, or `AGENTS.md`; show in the dialog which files the content came from; make code carry the safety (the guard screen, CaMeL-style data tracking, or the reader for unknown uploads only); and narrow accept all to one turn or one folder | Both |
