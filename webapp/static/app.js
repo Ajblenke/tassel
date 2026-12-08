@@ -1308,7 +1308,7 @@ function tried(key) {
 function tryItemHtml(item, done) {
   return `<li class="${done.has(item.key) ? "done" : ""}"><span class="tick" aria-hidden="true">${done.has(item.key) ? "&#10003;" : ""}</span>
     <span class="try-text"><b>${esc(item.title)}</b><small>${esc(item.text)}</small>${item.ask ? `<q>${esc(item.ask.split("\n")[0])}</q>` : ""}</span>
-    <button type="button" class="ghost try-go" data-try="${item.key}">${item.ask ? "Ask it" : item.run ? "Run it" : "Show me"}</button></li>`;
+    <button type="button" class="ghost try-go" data-try="${item.key}">${item.ask ? "Put it in the chat" : item.run ? "Run it" : "Show me"}</button></li>`;
 }
 function renderTry() {
   const ready = tryReady(), done = triedSet(), n = TRY.filter(t => done.has(t.key)).length;
