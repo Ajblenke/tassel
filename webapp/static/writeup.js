@@ -515,6 +515,10 @@
 
     const S = stories.map(story => {
       const steps = [...story.querySelectorAll(".step")];
+      // The real step text is visually hidden (1px), so its links must not take keyboard focus:
+      // Tab would move to an invisible link. Screen readers still read them, and the sources list
+      // in the footer keeps every source reachable by keyboard.
+      steps.forEach(st => st.querySelectorAll(".box a").forEach(a => a.setAttribute("tabindex", "-1")));
       return {
         steps, current: "",
         fig: Figure(story.querySelector(".fig"), steps.map(s => s.dataset.scene)),
