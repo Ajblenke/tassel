@@ -233,26 +233,10 @@ mark { color: inherit; background: none; padding: 0; }
 .card-fig svg { width: 100%; height: 100%; display: block; }
 .survey-fig { margin: 0; padding: 12px clamp(10px, 2vw, 24px); overflow-y: auto; }
 .survey-fig figcaption { font: 700 clamp(19px, 2.6vw, 25px)/1.2 var(--serif); color: var(--pencil); margin-bottom: 3px; }
-.survey-fig ol { list-style: none; padding: 0; margin: 0; }
-.survey-fig li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 3.25rem;
-  gap: 4px 10px;
-  align-items: center;
-  padding: 7px 0 9px;
-}
-.survey-fig li[hidden] { display: none; }
-.survey-fig li + li { border-top: 1px solid var(--line); }
-.survey-fig li.current p { font-weight: 700; }
-.survey-fig p { grid-column: 1 / -1; margin: 0; font-size: var(--t-sm); line-height: 1.35; }
-.survey-value { font-size: var(--t-sm); font-variant-numeric: tabular-nums; text-align: right; }
-.survey-track { height: 10px; background: var(--teal-pale); border-radius: 2px; }
-.survey-track span { display: block; height: 100%; background: var(--teal); border-radius: inherit; }
-.current .survey-track span { background: var(--teal-dark); }
-@media (prefers-reduced-motion: no-preference) {
-  .current .survey-track span { animation: survey-grow .45s ease-out both; transform-origin: left; }
-}
-@keyframes survey-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.survey-people { display: block; width: min(100%, 250px); height: auto; margin: 8px auto; }
+.survey-people use { fill: #d5d9ce; }
+.survey-people use.on { fill: var(--series-green); }
+.survey-key { text-align: center; margin: 0; font-size: var(--t-xs); color: var(--muted); }
 
 .survey-reading {
   border-inline-start: 3px solid transparent;

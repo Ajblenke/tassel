@@ -38,12 +38,7 @@
   };
   const LAYER_OF = { use: "survey", daily: "survey", worry: "survey", policy: "survey", practice: "crutch", exam: "crutch", tom: "tom", q1: "tiles", q2: "tiles", q3: "tiles", q4: "tiles" };
   const layerOf = scene => LAYER_OF[scene] || scene;
-  const SURVEY = {
-    use: [57, "Use AI for coursework at least once a week"],
-    daily: [20, "Use AI for coursework every day"],
-    worry: [70, "Think more AI for schoolwork will harm critical thinking"],
-    policy: [52, "Have at least one class with no clear AI policy"],
-  };
+  const SURVEY = { use: 57, daily: 20, worry: 70, policy: 52 };
 
   const mk = (tag, attrs, parent, text) => {
     const n = document.createElementNS(NS, tag);
@@ -507,31 +502,17 @@
       // in the footer keeps every source reachable by keyboard.
       steps.forEach(st => st.querySelectorAll(".box a").forEach(a => a.setAttribute("tabindex", "-1")));
       const survey = story.querySelector(".survey-fig");
-      const surveyRows = new Map();
+      const people = [];
       if (survey) {
-        const rows = survey.querySelector("ol");
-        for (const step of steps.filter(step => step.dataset.scene in SURVEY)) {
-          const { scene } = step.dataset;
-          const [share, label] = SURVEY[scene];
-          const row = document.createElement("li");
-          const bar = document.createElement("span");
-          bar.className = "survey-track";
-          const fill = document.createElement("span");
-          fill.style.width = `${share}%`;
-          bar.append(fill);
-          const description = document.createElement("p");
-          description.textContent = label;
-          const value = document.createElement("b");
-          value.className = "survey-value";
-          value.textContent = `${share}%`;
-          row.hidden = true;
-          row.append(description, bar, value);
-          rows.append(row);
-          surveyRows.set(scene, row);
+        const grid = survey.querySelector(".survey-people");
+        for (let i = 0; i < 100; i++) {
+          people.push(mk("use", {
+            href: "#survey-person", x: i % 10 * 22 + 1, y: Math.floor(i / 10) * 26 + 1,
+          }, grid));
         }
       }
       return {
-        survey, surveyRows, card: story.querySelector(".card-fig"), steps, current: "",
+        survey, people, card: story.querySelector(".card-fig"), steps, current: "",
         fig: Figure(story.querySelector(".fig"), steps.map(s => s.dataset.scene)),
         body: story.querySelector(".panel-body"), part: story.querySelector(".fig-part"),
         prog: story.querySelector(".fig-prog"), cap: story.querySelector(".fig-cap"), count: story.querySelector(".fig-step"),
@@ -541,15 +522,10 @@
     const show = (s, step) => {
       const scene = step.dataset.scene;
       s.current = scene;
-      const surveyScene = s.surveyRows.has(scene);
+      const surveyScene = scene in SURVEY;
       s.card.hidden = surveyScene;
       if (s.survey) s.survey.hidden = !surveyScene;
-      let revealed = surveyScene;
-      for (const [id, row] of s.surveyRows) {
-        row.hidden = !revealed;
-        row.classList.toggle("current", id === scene);
-        if (id === scene) revealed = false;
-      }
+      s.people.forEach((person, i) => person.classList.toggle("on", i < SURVEY[scene]));
       s.fig.show(scene);
       s.cap.textContent = CAPS[scene] || "";
       s.part.textContent = PART[scene] || "";
