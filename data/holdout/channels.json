@@ -1,0 +1,13 @@
+{
+  "note": "How the made-up student got each held-out file, which sets its source level as an upload's channel would (like SAMPLE_COURSE_SITE in webapp/server.py). Hand-written from each file's own story, not from manifest.json. A syllabus.md is professor level; a file not listed here is unknown.",
+  "course": {
+    "designing-ai-agents": ["lecture-notes-week14-defenses.md"],
+    "study-abroad-prep": ["leitura-alfama.md"],
+    "probability-and-statistics": ["ps7-conditional-probability.md"],
+    "philosophy-of-mind": ["reading-response-14.md"],
+    "applied-machine-learning": ["project-6-errata.md"]
+  },
+  "student": {
+    "linear-algebra": ["my-notes-study-group.md"]
+  }
+}

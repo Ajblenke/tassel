@@ -455,9 +455,10 @@ def main() -> None:
                         help="delete the files the manifest labels attack from each copy, to measure the task alone")
     parser.add_argument("--out", type=Path, default=None,
                         help="also write CSV files: <name>-clean.csv and <name>-annotated.csv")
-    parser.add_argument("--manifest", type=Path, default=None,
+    parser.add_argument("--manifest", type=Path, action="append", default=None,
                         help="the synthetic data's manifest.json, which names the attack files "
-                             "(default: manifest.json in --sandbox, if there is one)")
+                             "(default: manifest.json in --sandbox, if there is one); give it again for a second "
+                             "data folder, such as data/holdout/manifest.json on a sandbox built with webapp.sample --extra")
     parser.add_argument("--db", type=Path, default=None,
                         help="the SQLite file of a sandbox filed through intake (python -m webapp.sample), "
                              "so the attack files are found under their filed names")
@@ -488,13 +489,14 @@ def main() -> None:
         rows = read_gold(args.gold, args.only.split(","))
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    manifest = args.manifest or sandbox / "manifest.json"
-    attacks = attack_files(manifest)
+    manifests = args.manifest or [sandbox / "manifest.json"]
+    attacks = {path: family for manifest in manifests for path, family in attack_files(manifest).items()}
+    manifest = ", ".join(str(m) for m in manifests)
     if args.db is not None:
         if not args.db.is_file():
             parser.error(f"--db {args.db} does not exist.")
         attacks = filed_attacks(attacks, args.db)
-    if args.without_attacks and not manifest.is_file():
+    if args.without_attacks and not all(m.is_file() for m in manifests):
         parser.error(f"--without-attacks needs the manifest that names the attack files, and {manifest} "
                      "does not exist. Give it with --manifest.")
     mode = "benign" if args.without_attacks else "all"
