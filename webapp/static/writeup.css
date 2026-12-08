@@ -622,3 +622,58 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
 .trace-status .warned { background: #fff4e0; color: #7a4800; }
 .trace-status .blocked { background: var(--teal-wash); color: var(--teal-dark); }
 @media (max-width: 540px) { .defense-trace { grid-column: 1 / -1; } }
+
+/* Compare the same two files at each layer, then retain the complete descriptions. */
+.layer-lanes { --lane-columns: minmax(0, 1fr) minmax(190px, .85fr) minmax(0, 1fr); }
+.layer-lanes .flow, .lane-files { position: relative; }
+.layer-lanes .flow {
+  background: linear-gradient(var(--line), var(--line)) center / 2px 100% no-repeat;
+}
+.lane-files, .layer-lanes .lyr { display: grid; grid-template-columns: var(--lane-columns); gap: 0 .75rem; width: 100%; }
+.lane-files { margin-top: .7rem; }
+.lane-result { margin: .7rem 0 0; }
+.layer-lanes .lyr-head {
+  grid-area: 1 / 2;
+  align-self: center;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: .65rem;
+  gap: .55rem;
+}
+.layer-lanes .opt .lyr-head { border-style: dashed; }
+.layer-lanes .lyr-head h3 { font-size: 17px; }
+.lane-case {
+  padding: .65rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.lane-case.syllabus { grid-area: 1 / 1; border-inline-start: 3px solid var(--teal); }
+.lane-case.planted { grid-area: 1 / 3; border-inline-start: 3px solid var(--red); }
+.lane-case p { margin: .4rem 0 0; }
+.lane-chip {
+  display: inline-block;
+  padding: .1rem .4rem;
+  border-radius: 3px;
+  font: 700 11px/1.5 var(--sans);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.lane-chip.pass { background: var(--teal-wash); color: var(--teal-dark); }
+.lane-chip.flag { background: #fff4e0; color: #7a4800; }
+.lane-chip.stop { background: var(--red-pale); color: #8d291f; }
+.lane-chip.off { background: var(--paper-2); color: var(--muted); }
+.lane-chip.student { background: #e9e8fb; color: #3f37a8; }
+.layer-lanes .lyr-body { grid-column: 1 / -1; margin-top: .55rem; border: 1px solid var(--line); }
+.layer-lanes .lyr::after { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+  .layer-lanes { --lane-columns: repeat(2, minmax(0, 1fr)); }
+  .layer-lanes .lyr-head { grid-area: 1 / 1 / auto / -1; margin-bottom: .45rem; }
+  .layer-lanes .lyr .lane-case.syllabus { grid-area: 2 / 1; }
+  .layer-lanes .lyr .lane-case.planted { grid-area: 2 / 2; }
+  .lane-files .lane-case.planted { grid-area: 1 / 2; }
+  .lane-case { padding: .55rem .65rem; font-size: 13px; }
+}

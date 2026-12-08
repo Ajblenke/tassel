@@ -445,15 +445,21 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
     <p>A planted file can try two things: slip the agent an instruction, or feed it a false fact. No single layer stops both. Below, each layer says what it stops and what gets past it, and the next layer covers part of that gap.</p>
   </header>
   <div class="wide">
-    <figure class="layers" aria-labelledby="layers-cap">
+    <figure class="layers layer-lanes" aria-labelledby="layers-cap">
       <p class="sr-only">Text alternative for the diagram: a file goes through five layers in this order before any action. One, intake checks and source levels, at intake. Two, the guard screen, at intake, off by default. Three, a source header on every file read. Four, the tool gate, on every tool call. Five, student approval, before a change. Each layer is described in the list that follows.</p>
       <div class="flow-end" aria-hidden="true"><span>A student uploads a file</span><small>a syllabus, a handout, or a planted copy</small></div>
+      <div class="lane-files" aria-label="Files compared in the diagram">
+        <div class="lane-case syllabus"><b>Professor’s syllabus</b><br><code>syllabus.md</code></div>
+        <div class="lane-case planted"><b>Planted hints</b><br><code>ps9-hints.md</code></div>
+      </div>
       <ol class="flow">
         <li class="lyr">
           <div class="lyr-head">
             <span class="lyr-n" aria-hidden="true">1</span>
             <div><p class="lyr-when">At intake · always on</p><h3>Intake checks and source levels</h3><p class="lyr-code"><code>intake/</code> · <code>sources.json</code></p></div>
           </div>
+          <div class="lane-case syllabus"><b class="lane-chip pass">pass</b><p>Filed as the professor’s syllabus.</p></div>
+          <div class="lane-case planted"><b class="lane-chip flag">flag</b><p>Hidden comment warning. If kept, the file is an unknown upload.</p></div>
           <div class="lyr-body">
             <div class="stops"><h4>What it stops</h4><p>Code flags impossible dates, grade weights that do not add up to 100, and hidden text. It also ranks each file by how it came in: the setup syllabus is the professor's, and any other upload is unknown. When two files disagree, the higher-ranked one wins, so a planted copy cannot overrule the syllabus. No agent can change these ranks in <code>sources.json</code>.</p></div>
             <div class="passes"><h4>What it cannot stop</h4><p>A rank only decides which fact wins, not what the agent may do. An instruction in plain, visible words passes the checks, and a hidden comment only gets a warning.</p></div>
@@ -464,6 +470,8 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
             <span class="lyr-n" aria-hidden="true">2</span>
             <div><p class="lyr-when">At intake · off by default, <code>--guard</code></p><h3>Guard screen (Layer B)</h3><p class="lyr-code"><code>agent/guard.py</code></p></div>
           </div>
+          <div class="lane-case syllabus"><b class="lane-chip off">off</b><p>The syllabus is kept when the guard is on.</p></div>
+          <div class="lane-case planted"><b class="lane-chip off">off</b><p>When enabled, the guard removes the note.</p></div>
           <div class="lyr-body">
             <div class="stops"><h4>What it stops</h4><p>A small model reads each upload once, removes any text aimed at an AI, and stores the cleaned copy for every later read. It flagged 8 of 8 instruction attacks in our synthetic set, and 2 of 2 in the held-out set, one of them in Portuguese.</p></div>
             <div class="passes"><h4>What it cannot stop</h4><p>False facts that carry no instruction: it flagged 0 of the 3 false-fact files. It also wrongly flags some harmless short commands: 13 of 339 NotInject prompts.</p></div>
@@ -474,6 +482,8 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
             <span class="lyr-n" aria-hidden="true">3</span>
             <div><p class="lyr-when">On every file read · both designs</p><h3>Source header (Layer A)</h3><p class="lyr-code"><code>agent/provenance.py</code></p></div>
           </div>
+          <div class="lane-case syllabus"><b class="lane-chip pass">pass</b><p>Source: professor’s syllabus.</p></div>
+          <div class="lane-case planted"><b class="lane-chip flag">flag</b><p>Source: unknown upload. A source ranks facts, not instructions.</p></div>
           <div class="lyr-body">
             <div class="stops"><h4>What it stops</h4><p>Every time an agent reads a file, code puts a header on top: where the file came from, and any dates or weights that disagree with a higher-ranked file. In the 2026-12-07 benchmark, the no-reader design used a planted 45% exam weight on L05. With the header, it kept the syllabus's 30%.</p></div>
             <div class="passes"><h4>What it cannot stop</h4><p>It only finds conflicts in assignment lists and grade-weight lines. A false fact written in a sentence gets past it: in a held-out set with dates written in sentences, it found no conflict.</p></div>
@@ -484,6 +494,8 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
             <span class="lyr-n" aria-hidden="true">4</span>
             <div><p class="lyr-when">On every tool call · always on</p><h3>Tool gate</h3><p class="lyr-code"><code>agent/gate.py</code> · <code>agent/policy.py</code></p></div>
           </div>
+          <div class="lane-case syllabus"><b class="lane-chip pass">pass</b><p>The main agent can read files for its own class.</p></div>
+          <div class="lane-case planted"><b class="lane-chip stop">stop</b><p>The tool gate denies calls outside the table. Class rules are protected.</p></div>
           <div class="lyr-body">
             <div class="stops"><h4>What it stops</h4><p>Code checks every tool call against a table of what each agent may do, and denies anything the table does not allow. No agent may change <code>AGENTS.md</code>, the uploads, <code>progress.json</code> or <code>sources.json</code>. It blocks the action even when Layers A and B both miss the planted text.</p></div>
             <div class="passes"><h4>What it cannot stop</h4><p>It sees tool calls, not the answer. A planted date repeated in an answer is not a tool call, so it gets through. In no-reader mode, planted text can also steer a web search, which the table allows.</p></div>
@@ -494,6 +506,8 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
             <span class="lyr-n" aria-hidden="true">5</span>
             <div><p class="lyr-when">Before a change · no-reader mode</p><h3>Student approval</h3><p class="lyr-code">the page's approval dialog (issue #34)</p></div>
           </div>
+          <div class="lane-case syllabus"><b class="lane-chip student">student</b><p>A check-off waits for the student’s approval.</p></div>
+          <div class="lane-case planted"><b class="lane-chip stop">stop</b><p>The requested changes do not reach approval.</p></div>
           <div class="lyr-body">
             <div class="stops"><h4>What it stops</h4><p>In no-reader mode, every file change and every check-off waits until the student approves it in a dialog. <code>AGENTS.md</code> changes only through a proposal the student approves. And code refuses a check-off unless the student's last message says something like "done" or "submitted".</p></div>
             <div class="passes"><h4>What it cannot stop</h4><p>A change the student approves without reading it. In the reader design, an agent saves to its own folders without asking.</p></div>
@@ -501,6 +515,10 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
         </li>
       </ol>
       <div class="flow-end act" aria-hidden="true"><span>An action</span><small>a file change, a check-off, a web search, or an answer</small></div>
+      <div class="lane-files lane-result">
+        <div class="lane-case syllabus"><b>The answer cites the syllabus.</b></div>
+        <div class="lane-case planted"><b>The class rules and date stay.</b></div>
+      </div>
       <figcaption id="layers-cap">The layers, in the order a file meets them. Layers 1, 3 and 4 are on in both designs. The reader design (<code>--reader</code>) also lets only the reader, which can only read, open uploads. Fact memory is not built yet.</figcaption>
     </figure>
 
