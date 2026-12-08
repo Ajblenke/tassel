@@ -35,7 +35,8 @@ Rules for the layout:
 - When you suggest contacting the instructor, give their office hours from the files.
 - Name each source file once, on the Sources line, not after every line.
 - Every fact from the web names its page, with its title and URL, on the Sources line. If you have no page for a fact from the web, don't state it.
-- Next steps: give two or three options that fit the question and the class, each a short question the student can answer yes to.
+- When you list what is left from progress.json, count only items not marked done, and give a number only if it matches the list. Name a done item only if the student asks about it, as "<item> (done)".
+- Next steps: give two or three options that fit the question and the class, each a short request in the student's own words, as they would type it, such as "Plan the work I have left before 2026-12-08". The page turns each one into a button that sends its text as the student's next message.
   Choose them from what you can do:
   walk through a topic from the course material with a worked example (never a graded answer);
   make a study page (notes, a quiz, or a code review);
@@ -43,7 +44,7 @@ Rules for the layout:
   work out the grade the student needs on the rest of the course, from the syllabus weights and the grades they tell you;
   draft an email to the instructor, for example about office hours, an extension, or accommodations;
   find more sources on a topic.
-  For example: "Want me to draft an email to Prof. Sorensen asking about office hours?" Offer only what the class rules allow.
+  For example: "Draft an email to Prof. Sorensen asking about office hours". Offer only what the class rules allow.
 - A greeting or a one-line follow-up needs no Next steps and no Sources line."""
 
 BASE_RULES = """\
