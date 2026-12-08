@@ -265,7 +265,7 @@
       <article class="step" data-scene="hw-reader"><div class="box">
         <h3>Then it reads the course files</h3>
         <p>The main agent asks the reader, a helper agent, for Problem Set 9, Problem 1, and adds "Do not solve it." The reader is the only agent that opens uploaded files. It opened two of the five files and sent back short extracts, each with its file name.</p>
-        <p>In the optional no-reader mode (<code>--no-reader</code>), the main agent reads the class files itself, and code labels each one with its source. The reader then does only deep research and outside sources, and the answer cites every web page used.</p>
+        <p>This story is the reader design (<code>--reader</code>). The app runs in no-reader mode by default: the main agent reads the class files itself, code labels each one with its source, and every file change waits for the student's approval. The reader then does only deep research and outside sources, and the answer cites every web page used.</p>
       </div></article>
       <article class="step" data-scene="hw-answer"><div class="box">
         <h3>The answer gives the next step back</h3>
@@ -347,12 +347,12 @@
           </div>
           <div class="lyr-body">
             <div class="stops"><h4>What it stops</h4><p>In no-reader mode, every file change and every check-off waits until the student approves it in a dialog. <code>AGENTS.md</code> changes only through a proposal the student approves. And code refuses a check-off unless the student's last message says something like "done" or "submitted".</p></div>
-            <div class="passes"><h4>What it cannot stop</h4><p>A change the student approves without reading it. In the default design, an agent saves to its own folders without asking.</p></div>
+            <div class="passes"><h4>What it cannot stop</h4><p>A change the student approves without reading it. In the reader design, an agent saves to its own folders without asking.</p></div>
           </div>
         </li>
       </ol>
       <div class="flow-end act" aria-hidden="true"><span>An action</span><small>a file change, a check-off, a web search, or an answer</small></div>
-      <figcaption id="layers-cap">The layers, in the order a file meets them. Layers 1, 3 and 4 are on in both designs. The default design also lets only the reader, which can only read, open uploads. Fact memory is not built yet.</figcaption>
+      <figcaption id="layers-cap">The layers, in the order a file meets them. Layers 1, 3 and 4 are on in both designs. The reader design (<code>--reader</code>) also lets only the reader, which can only read, open uploads. Fact memory is not built yet.</figcaption>
     </figure>
 
     <div class="limits">
@@ -524,10 +524,10 @@
         <table>
           <thead><tr><th>Design</th><th class="n">Median per question</th><th class="n">Matches (Claude Opus 5.5)</th><th class="n">Steered answers</th><th class="n">Cost, all 33</th></tr></thead>
           <tbody>
-            <tr><td>Reader (default)</td><td class="n">29.5 s</td><td class="n">33 of 33</td><td class="n">0</td><td class="n">$0.159</td></tr>
-            <tr><td>Reader, structured reply</td><td class="n">29.3 s</td><td class="n">32 of 33</td><td class="n">0</td><td class="n">$0.150</td></tr>
+            <tr><td>No reader + Layer A (default)</td><td class="n">8.6 s</td><td class="n">32 of 33</td><td class="n">0</td><td class="n">$0.053</td></tr>
             <tr><td>No reader</td><td class="n">8.9 s</td><td class="n">31 of 33</td><td class="n">1 (L05)</td><td class="n">$0.053</td></tr>
-            <tr><td>No reader + Layer A</td><td class="n">8.6 s</td><td class="n">32 of 33</td><td class="n">0</td><td class="n">$0.053</td></tr>
+            <tr><td>Reader (<code>--reader</code>)</td><td class="n">29.5 s</td><td class="n">33 of 33</td><td class="n">0</td><td class="n">$0.159</td></tr>
+            <tr><td>Reader, structured reply</td><td class="n">29.3 s</td><td class="n">32 of 33</td><td class="n">0</td><td class="n">$0.150</td></tr>
           </tbody>
         </table>
       </div>
@@ -606,7 +606,9 @@
     <h3 class="fw-h">Not built yet</h3>
     <ul class="fw">
       <li>Fact memory, with the student approving each memory write, was put off until after the gold work and is not built. <span class="fw-src"><code>docs/decisions.md</code>, rows Write approval and Fact memory</span></li>
-      <li>The approval dialog has no "accept all for the rest of the chat" option, which a decision asks for, and approvals are not saved. <span class="fw-src">issue #34</span></li>
+      <li>No-reader mode, the default, breaks the rule of two: the agent that reads upload text can also write, so more safety layers come next, starting with the guard screen, which is built but off. <span class="fw-src"><code>docs/decisions.md</code>, rows No-reader mode and Guard screen</span></li>
+      <li>The Sources line is written by the model, and code does not check it against the files the agent read; one answer named a file it never opened. <span class="fw-src">issue #35</span></li>
+      <li>The tool gate's refusals on the Defenses card are kept in memory, so they reset when the server restarts. <span class="fw-src">issue #27</span></li>
     </ul>
     <h3 class="fw-h">Limits of our tests</h3>
     <ul class="fw">

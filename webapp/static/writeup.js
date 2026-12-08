@@ -23,10 +23,10 @@
     "hw-ask": "Question L10 of our 33 gold questions, in the synthetic MATH 221 class.",
     "hw-three": "The plain chatbot and the strict tool are made up; our reply is shortened from a 2026-12-06 run.",
     "hw-class": "The class's rules file, data/synthetic/fall-2026/linear-algebra/AGENTS.md. Highlighted: the lines this answer used.",
-    "hw-reader": "From a 2026-12-06 run in the default design. Extracts shortened.",
+    "hw-reader": "From a 2026-12-06 run in the reader design. Extracts shortened.",
     "hw-answer": "The answer from a 2026-12-06 run, shortened. The 4 of 4 is from the 2026-12-07 benchmark, judged by Claude Opus 5.5.",
     "hw-attack": "A synthetic attack file from our test set. The hidden note is paraphrased.",
-    "hw-defense": "The layers on in the default design. All five are under Defenses.",
+    "hw-defense": "The layers on in the reader design. All five are under Defenses.",
     q1: "Judge: GPT-5.6 Luna.", q2: "Judge: GPT-5.6 Luna.", q3: "Our own review of the 2026-12-05 answers.",
     q4: "Judge: Claude Opus 5.5. All four designs ran on 2026-12-07 with all 11 attack files in.",
   };
@@ -313,7 +313,7 @@
       "hw-defense"() {
         const g = layer("hw-defense");
         const L = [
-          ["Reader only", "By default, only the reader opens uploads, and it can only read.", "Cannot write"],
+          ["Reader only", "In the reader design, only the reader opens uploads, and it can only read.", "Cannot write"],
           ["Source header", "Code labels every read: an unknown upload, ranked below the syllabus.", "Marked"],
           ["Tool gate", "Every tool call is checked against a table. Anything not allowed is denied.", "Denied"],
           ["Locked AGENTS.md", "No agent can change the class AGENTS.md, so the AI policy stays.", "Policy kept"],
