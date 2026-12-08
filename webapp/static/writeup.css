@@ -349,6 +349,10 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   .ex-p { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
   .top .name { display: none; }
   .tabs { justify-content: flex-start; }
+  /* The tabs scroll sideways here: fade the edge that has more tabs past it. */
+  .tabs.more-r { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+  .tabs.more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent, #000 18%); }
+  .tabs.more-l.more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
 }
 @media (max-width: 760px) {
   .lyr-body { grid-template-columns: minmax(0, 1fr); }

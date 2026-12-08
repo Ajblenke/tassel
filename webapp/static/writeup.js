@@ -553,6 +553,13 @@
     const tabs = [...document.querySelectorAll(".tabs a[data-tab]")];
     const chapters = tabs.map(a => document.getElementById(a.dataset.tab)).filter(Boolean);
     let tabNow = "";
+    // When the tabs scroll sideways (narrow screens), the CSS fades each edge that has more tabs past it.
+    const fadeTabs = () => {
+      const max = nav.scrollWidth - nav.clientWidth;
+      nav.classList.toggle("more-l", max > 1 && nav.scrollLeft > 1);
+      nav.classList.toggle("more-r", max > 1 && nav.scrollLeft < max - 1);
+    };
+    nav.addEventListener("scroll", fadeTabs, { passive: true });
     const markTab = () => {
       if (!chapters.length) return;
       let now = chapters[0];
@@ -576,9 +583,11 @@
     addEventListener("resize", () => {
       for (const s of S) if ((innerWidth < 640) !== s.fig.isNarrow()) { s.fig.build(); if (s.current) s.fig.show(s.current); }
       onScroll();
+      fadeTabs();
     });
     S.forEach(s => s.fig.build());
     pick();
     markTab();
+    fadeTabs();
   }
 }
