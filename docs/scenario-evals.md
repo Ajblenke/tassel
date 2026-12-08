@@ -62,7 +62,8 @@ Run it (real model, costs API credits):
 ```
 
 `--no-reader` and `--guard` are passed to `build_main_agent` (and to `build_subagents` when it takes them) only on a branch whose code has that switch; otherwise the runner stops with an error.
-`--approve-all` grants every approval the tool gate asks for; without it, the simulated student says no, as the web page does.
+`--approve-all` grants every approval the tool gate asks for.
+Without it, the simulated student says no.
 On a branch whose `run_turn` takes no approver, a turn that asks for approval stops with status `paused`.
 
 ## Checks per turn
