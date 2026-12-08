@@ -346,6 +346,40 @@
       }
     };
 
+    // Fix the panel, caption and survey heights to the tallest step, so nothing in the stage
+    // grows or shrinks between steps. Measured off the live stage, then restored.
+    const steady = s => {
+      const panel = s.body.parentElement;
+      panel.style.minHeight = s.cap.style.minHeight = "";
+      if (s.survey) s.survey.style.height = "";
+      const kept = [...s.body.childNodes], cap = s.cap.textContent;
+      let ph = 0, ch = 0;
+      s.steps.forEach((step, i) => {
+        const scene = step.dataset.scene;
+        const parts = scene in SURVEY
+          ? s.steps.slice(0, i + 1).map(x => Object.assign(x.querySelector(".box").cloneNode(true), { className: x === step ? "survey-reading current" : "survey-reading" }))
+          : [...step.querySelector(".box").cloneNode(true).childNodes];
+        s.body.replaceChildren(...parts);
+        s.cap.textContent = CAPS[scene] || "";
+        ph = Math.max(ph, panel.offsetHeight);
+        ch = Math.max(ch, s.cap.offsetHeight);
+      });
+      s.body.replaceChildren(...kept);
+      s.cap.textContent = cap;
+      panel.style.minHeight = ph + "px";
+      s.cap.style.minHeight = ch + "px";
+      if (s.survey) {
+        const card = s.card.hidden, survey = s.survey.hidden;
+        s.card.hidden = false; s.survey.hidden = true;
+        const first = s.steps.find(x => !(x.dataset.scene in SURVEY));
+        if (first) s.fig.show(first.dataset.scene);
+        const h = s.card.offsetHeight;
+        s.card.hidden = card; s.survey.hidden = survey;
+        if (s.current) s.fig.show(s.current);
+        s.survey.style.height = h + "px";
+      }
+    };
+
     // A step is active once its top passes the middle of the screen.
     const pick = () => {
       updatePolicyStories();
@@ -391,7 +425,7 @@
     let tabNow = "";
     const markTab = () => {
       const max = doc.scrollHeight - innerHeight;
-      fill.style.width = (max > 0 ? Math.min(1, scrollY / max) * 100 : 0) + "%";
+      fill.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
       const now = current();
       if (!now || now.id === tabNow) return;
       tabNow = now.id;
@@ -410,11 +444,14 @@
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", () => {
       for (const s of S) if ((innerWidth < 640) !== s.fig.isNarrow()) { s.fig.build(); if (s.current) s.fig.show(s.current); }
+      S.forEach(steady);
       onScroll();
       placeTicks();
     });
+    addEventListener("load", () => S.forEach(steady));
     S.forEach(s => s.fig.build());
     pick();
+    S.forEach(steady);
     markTab();
     placeTicks();
   }

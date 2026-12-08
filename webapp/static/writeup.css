@@ -65,7 +65,7 @@ mark { color: inherit; background: none; padding: 0; }
 .hd-jump a.on { background: var(--paper-2); box-shadow: inset 2px 0 0 var(--teal); }
 .hd-b .try { justify-self: end; padding: .35rem 1rem; font-size: 14px; }
 .hd-line { position: relative; height: 2px; background: var(--line); }
-.hd-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--wood-2); }
+.hd-fill { position: absolute; inset: 0 auto 0 0; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--wood-2); }
 .hd-line i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--paper); }
 @media (max-width: 640px) {
   :root { --top: 56px; }
