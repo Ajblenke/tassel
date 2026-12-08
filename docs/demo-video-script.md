@@ -28,7 +28,8 @@ Two narrators: Nico takes the scenes on the agents and the page, Joseph the scen
 
 7. Rehearse the whole script once with the real model, and note how long each answer takes.
    In the 2026-12-07 benchmark, answers took 29.5 seconds at the median and up to 89 seconds, so cut the waits in editing or talk over them.
-8. Leave out `--no-reader` and `COURSE_NO_READER`: this script shows the reader design.
+8. This script shows the reader design, so start the server with `--reader`.
+   Since 2026-12-08 the app runs in no-reader mode by default, which asks before every file change; without `--reader`, scenes that save a page show the approval dialog.
 
 ## Scene 1. The problem (0:00 to 0:40), Nico
 

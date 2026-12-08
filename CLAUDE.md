@@ -35,6 +35,7 @@ To use the course assistant as a web page (the chat uses the real model and cost
 
 `/` is the write-up and `/demo` the app: press "Try it with synthetic data" (what the grader does), or upload syllabi or a transcript, then pick a class to chat, tick assignments, and add files.
 It listens on 127.0.0.1 only; `--today 2026-12-03` fixes the date, and `--db`, `--student` and `--token-limit` work as in the terminal chat.
+The page and the terminal chat run in no-reader mode by default (since 2026-12-08, `agent/no_reader.py`): the main agent reads uploads itself and asks the student before every file change, and each answer is saved in the `approvals` table (`agent/approvals.py`). `--reader` (or `COURSE_NO_READER=0`) switches back to the reader design; the eval runners still need `--no-reader`.
 
 To file a course document (no model call): `.venv/bin/course add --sandbox path/to/sandbox --semester fall-2026`; `course check <file>` runs the checks only.
 `intake/` holds it: `extract.py`, `lint.py`, `match.py`, `authority.py`, `store.py`, and `cli.py`.
