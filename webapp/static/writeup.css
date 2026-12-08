@@ -468,6 +468,7 @@ tbody tr:last-child td { border-bottom: 0; }
 
 .demo-ch { padding-bottom: clamp(56px, 9vh, 110px); }
 .demo-ch .lead { margin-bottom: 1.4rem; }
+.demo-ch .links { margin-top: 1.4rem; color: var(--muted); font-size: 15px; line-height: 1.7; overflow-wrap: break-word; }
 footer { background: var(--paper-2); border-top: 1px solid var(--line); padding-block: 2rem 3rem; color: var(--muted); font-size: 14px; }
 footer ol { padding-left: 1.2rem; }
 footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
