@@ -1,0 +1,108 @@
+.ex .ex-tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 .2rem;
+  margin: 0 0 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.ex .ex-tabs a {
+  padding: .48rem .7rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font: 600 var(--t-sm) var(--sans);
+  text-decoration: none;
+}
+
+.ex .ex-tabs a:is(:hover, [aria-current]) { color: var(--ink); }
+.ex .ex-tabs a[aria-current] { border-bottom-color: var(--teal); }
+.ex .policy-track[hidden] { display: none; }
+.ex .examples-policy-story { margin: 0; }
+
+.ex .policy-view {
+  position: static;
+  z-index: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ex .policy-scene {
+  grid-area: auto;
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: none;
+  font-size: var(--t-sm);
+  padding: .8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  box-shadow: var(--paper-shadow);
+}
+
+.ex.examples-scroll {
+  --examples-top: var(--top);
+  --examples-step: clamp(140px, 28svh, 240px);
+  overflow-anchor: none;
+}
+
+/* The spacer gives every scene a scroll interval in the same document. */
+.ex.examples-scroll::after {
+  content: "";
+  display: block;
+  height: calc(var(--examples-step) * var(--examples-count));
+}
+
+.ex.examples-scroll .ex-tabs {
+  position: sticky;
+  top: var(--examples-top);
+  z-index: 3;
+}
+
+.ex.examples-scroll .examples-stage {
+  position: sticky;
+  top: calc(var(--examples-top) + var(--examples-nav-height) + 16px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A shared grid row reserves space for the tallest panel during fades. */
+.ex.examples-scroll .ex-p {
+  display: grid;
+  grid-area: 1 / 1;
+  align-items: start;
+  min-height: 0;
+  margin: 0;
+}
+
+.ex.examples-scroll .policy-view { gap: 0; }
+
+.ex.examples-scroll :is(.ex-p, .policy-scene) {
+  grid-area: 1 / 1;
+  align-self: start;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s ease-out, visibility 0s .25s;
+}
+
+.ex.examples-scroll :is(.ex-p, .policy-scene).examples-current {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .25s ease-out, visibility 0s;
+}
+
+@media (max-width: 660px) {
+  .ex .ex-tabs a { padding: .4rem .58rem; }
+  .ex.examples-scroll .ex-p { gap: .65rem; }
+  .ex.examples-scroll .ex-text p:last-child { margin-bottom: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex.examples-scroll :is(.ex-p, .policy-scene),
+  .ex.examples-scroll :is(.ex-p, .policy-scene).examples-current {
+    transition: none;
+  }
+}

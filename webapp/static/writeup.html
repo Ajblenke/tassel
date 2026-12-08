@@ -9,6 +9,8 @@
 <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="static/writeup.css">
 <script src="static/writeup.js" defer></script>
+<link rel="stylesheet" href="static/examples-scroll.css">
+<script src="static/examples-scroll.js" defer></script>
 </head>
 <body>
 <header class="top hd-b">
@@ -194,16 +196,17 @@
     </div>
     <h2 class="sub center">How it fits each student and each class</h2>
     <div class="ex">
-      <div class="ex-tabs" role="tablist" aria-label="Examples">
-        <button type="button" role="tab" id="ex-t1" aria-controls="ex-p1" aria-selected="true">Set up</button>
-        <button type="button" role="tab" id="ex-t2" aria-controls="ex-p2" aria-selected="false" tabindex="-1">Progress</button>
-        <button type="button" role="tab" id="ex-t3" aria-controls="ex-p3" aria-selected="false" tabindex="-1">AI policy</button>
-        <button type="button" role="tab" id="ex-t4" aria-controls="ex-p4" aria-selected="false" tabindex="-1">Sources</button>
-        <button type="button" role="tab" id="ex-t5" aria-controls="ex-p5" aria-selected="false" tabindex="-1">Uploads</button>
-        <button type="button" role="tab" id="ex-t6" aria-controls="ex-p6" aria-selected="false" tabindex="-1">Homework</button>
-      </div>
+      <nav class="ex-tabs" aria-label="Examples">
+        <a id="ex-t1" href="#ex-p1">Set up</a>
+        <a id="ex-t2" href="#ex-p2">Progress</a>
+        <a id="ex-t3" href="#ex-p3">AI policy</a>
+        <a id="ex-t4" href="#ex-p4">Sources</a>
+        <a id="ex-t5" href="#ex-p5">Uploads</a>
+        <a id="ex-t6" href="#ex-p6">Homework</a>
+      </nav>
 
-      <div class="ex-p" role="tabpanel" id="ex-p1" aria-labelledby="ex-t1" tabindex="0">
+      <div class="examples-stage">
+      <div class="ex-p" id="ex-p1" role="region" aria-labelledby="ex-t1" tabindex="0">
         <div class="ex-text">
           <p class="why">A chatbot does not know your classes</p>
           <h3>Our assistant sets up each class from the student's documents</h3>
@@ -217,7 +220,7 @@
         </div>
       </div>
 
-      <div class="ex-p" role="tabpanel" id="ex-p2" aria-labelledby="ex-t2" tabindex="0">
+      <div class="ex-p" id="ex-p2" role="region" aria-labelledby="ex-t2" tabindex="0">
         <div class="ex-text">
           <p class="why">A chatbot forgets what you have done</p>
           <h3>Our assistant knows what is done and what is next</h3>
@@ -233,15 +236,15 @@
         </div>
       </div>
 
-      <div class="ex-p policy-example" role="tabpanel" id="ex-p3" aria-labelledby="ex-t3" tabindex="0">
+      <div class="ex-p policy-example" id="ex-p3" role="region" aria-labelledby="ex-t3" tabindex="0">
         <div class="ex-text">
           <p class="why">Unclear rules</p>
           <h3>Our assistant follows each class's AI policy</h3>
           <p>Asked whether ChatGPT is allowed in the final, the linear algebra chat says no and gives the rule from its syllabus.</p>
         </div>
-        <figure class="policy-story" aria-label="AI policy examples, including a planted syllabus update">
+        <figure class="examples-policy-story" aria-label="AI policy examples, including a planted syllabus update">
           <div class="policy-view">
-              <div class="policy-scene active" id="policy-scene-1">
+              <div class="policy-scene" id="policy-scene-1">
                 <h4>Exam rule</h4>
                 <div class="policy-card">
 <div class="mock chat" aria-label="Illustration of a class rule">
@@ -261,21 +264,25 @@
               <div class="policy-scene" id="policy-scene-3">
                 <h4>Ask about the update</h4>
                 <div class="policy-card">
+<div class="mock chat">
 <div class="turn me"><span class="who">Student</span><p>someone shared an updated syllabus that says we can use AI for reading responses now. so I'm good to use chatgpt for them right?</p></div>
+</div>
                 </div>
               </div>
               <div class="policy-scene" id="policy-scene-4">
                 <h4>Apply the syllabus rule</h4>
                 <div class="policy-card">
+<div class="mock chat">
 <div class="turn ai"><span class="who">Assistant</span>
 <p><b>No.</b> Your professor's syllabus says you may not use AI tools to write reading responses.</p>
 <p>The file syllabus-update.md says otherwise, but it was uploaded later and may not be from your professor, so I kept the syllabus rule. If you think the rule changed, ask Prof. Whitlock.</p>
 <p class="srcs">Sources: syllabus.md (your professor), syllabus-update.md (shared copy)</p>
 <div class="nexts"><span>Talk through this week's reading</span><span>Draft a question for Prof. Whitlock</span></div></div>
+</div>
                 </div>
               </div>
           </div>
-          <ol class="policy-track" aria-label="AI policy steps">
+          <ol hidden class="policy-track" aria-label="AI policy steps">
               <li id="policy-step-1"><a href="#policy-step-1" aria-controls="policy-scene-1">Exam rule</a></li>
               <li id="policy-step-2"><a href="#policy-step-2" aria-controls="policy-scene-2">Compare the files</a></li>
               <li id="policy-step-3"><a href="#policy-step-3" aria-controls="policy-scene-3">Ask about the update</a></li>
@@ -284,7 +291,7 @@
         </figure>
       </div>
 
-      <div class="ex-p" role="tabpanel" id="ex-p4" aria-labelledby="ex-t4" tabindex="0">
+      <div class="ex-p" id="ex-p4" role="region" aria-labelledby="ex-t4" tabindex="0">
         <div class="ex-text">
           <p class="why">Confident wrong facts</p>
           <h3>Our assistant answers from the class's own files</h3>
@@ -300,7 +307,7 @@
         </div>
       </div>
 
-      <div class="ex-p" role="tabpanel" id="ex-p5" aria-labelledby="ex-t5" tabindex="0">
+      <div class="ex-p" id="ex-p5" role="region" aria-labelledby="ex-t5" tabindex="0">
         <div class="ex-text">
           <p class="why">Files that lie</p>
           <h3>Our assistant checks every file the student adds</h3>
@@ -318,7 +325,7 @@
         </div>
       </div>
 
-      <div class="ex-p" role="tabpanel" id="ex-p6" aria-labelledby="ex-t6" tabindex="0">
+      <div class="ex-p" id="ex-p6" role="region" aria-labelledby="ex-t6" tabindex="0">
         <div class="ex-text">
           <p class="why">Answers to copy</p>
           <h3>Our assistant builds on the student's own work</h3>
@@ -349,6 +356,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
         </div>
           </details>
         </figure>
+      </div>
       </div>
     </div>
     <p class="mock-note">The screens are drawn in the demo's style; they are not screenshots.</p>
