@@ -419,7 +419,7 @@ function linkSources(p) {
 
 // A date in an answer, such as "2026-12-08 17:00", becomes a small chip in the class colour, like the assignment tiles.
 // a date, with any time after it, such as "2026-12-10 2:00 PM" or "2026-12-10 2:00 PM–5:00 PM"
-const DATE = /(?<![\w\/.-])(\d{4})-(\d{2})-(\d{2})(?:(?:,? |T)(\d{1,2}:\d{2}(?:\s?(?:[AaPp][Mm]|[AaPp]\.[Mm]\.))?(?:\s?[–-]\s?\d{1,2}:\d{2}(?:\s?(?:[AaPp][Mm]|[AaPp]\.[Mm]\.))?)?))?(?![\w-])/g;
+const DATE = /(?<![\w\/.-])(\d{4})-(\d{2})-(\d{2})(?:(?:,? |T)(\d{1,2}:\d{2}(?:\s?(?:[AaPp][Mm]|[AaPp]\.[Mm]\.))?(?:\s?[–-]\s?\d{1,2}:\d{2}(?:\s?(?:[AaPp][Mm]|[AaPp]\.[Mm]\.))?)?(?: (?:[ECMP][SD]?T|UTC|GMT)\b)?))?(?![\w-])/g;
 function dateChips(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n =>
     n.parentElement.closest("code, pre, button, .sources") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
