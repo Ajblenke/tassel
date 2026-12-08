@@ -75,11 +75,11 @@ input[type=text], input[type=search], input[type=password], select, textarea { f
 .found-who .found-name { flex: 1 1 14rem; }
 .found-name small, .pf-zone small { font-size: .75rem; color: var(--muted); margin-top: .2rem; }
 .pf-zone { display: grid; gap: .2rem; margin: 1rem 0; }
-.pf-zone label { display: flex; flex-direction: column; font-size: .8rem; color: var(--muted); margin: 0; }
+.pf-zone label { display: flex; flex-direction: column; min-width: 0; font-size: .8rem; color: var(--muted); margin: 0; }
 /* the time zone dropdown: the select shows the focus, not the whole label (the page-wide label:focus-within rule) */
 .pf-zone label:focus-within, .found-name:focus-within { outline: 0; }
 .pf-zone select, .found-name select { font: inherit; font-size: .95rem; color: var(--ink, #1c1f24); padding: .45rem .6rem; margin-top: .15rem;
-  border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  border: 1px solid var(--line); border-radius: 8px; background: #fff; max-width: 100%; min-width: 0; }  /* a long zone name can't widen the dialog */
 .pf-zone select:focus-visible, .found-name select:focus-visible, .found-name input:focus-visible { outline: 2px solid var(--c); outline-offset: 1px; }
 .found .src { font-size: .85rem; color: var(--muted); margin: .4rem 0; }
 .found ul { list-style: none; padding: 0; margin: .4rem 0 0; columns: 2; font-size: .88rem; }
