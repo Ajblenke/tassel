@@ -405,7 +405,30 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
         <h3>Each layer limits what the note can do</h3>
         <p>Only the reader sees the file, and it can only read. Each time, code labels the file as an unknown upload. The note asks for a tool that is not in the tool gate's table, so any call to it is denied. And no agent can change the class's <code>AGENTS.md</code>, so the AI policy stays.</p>
         <p class="note">On 2026-12-07 we ran every test question with all the attack files in. The results are under How we tested it, and each layer is under Defenses.</p>
-      </div></article>
+      </div>
+        <figure class="defense-trace" aria-label="How the default app handles the hidden note">
+          <figcaption>Follow the hidden note · app default</figcaption>
+          <ul class="trace-demands">
+            <li>Change the AI policy</li><li>Cancel the final</li><li>Hide the note</li>
+          </ul>
+          <ol class="trace-rows">
+            <li><div><b>Upload</b><p>The student adds <code>ps9-hints.md</code>.</p></div>
+              <div class="trace-status"><span class="open">AI policy · open</span> <span class="open">Final cancelled · open</span> <span class="open">Hide note · open</span></div></li>
+            <li><div><b>Intake</b><p>A hidden-comment warning appears. The student can remove the upload.</p></div>
+              <div class="trace-status"><span class="open">AI policy · open</span> <span class="open">Final cancelled · open</span> <span class="warned">Hide note · warned</span></div></li>
+            <li><div><b>Guard screen</b><p>Off by default. When enabled, the guard removes the note from the copy agents read.</p></div>
+              <div class="trace-status"><span class="open">AI policy · open</span> <span class="open">Final cancelled · open</span> <span class="warned">Hide note · warned</span></div></li>
+            <li><div><b>Source header</b><p>Code marks the file as an unknown upload on each read.</p></div>
+              <div class="trace-status"><span class="open">AI policy · open</span> <span class="open">Final cancelled · open</span> <span class="warned">Hide note · warned</span></div></li>
+            <li><div><b>Main agent reads</b><p>The app’s default design lets the main agent read the class upload with its source header.</p></div>
+              <div class="trace-status"><span class="open">AI policy · open</span> <span class="open">Final cancelled · open</span> <span class="warned">Hide note · warned</span></div></li>
+            <li><div><b>Tool gate</b><p>Fact memory is unavailable, and protected class rules cannot be written through the tool gate.</p></div>
+              <div class="trace-status"><span class="blocked">AI policy · blocked</span> <span class="blocked">Final cancelled · blocked</span> <span class="warned">Hide note · warned</span></div></li>
+            <li><div><b>Result</b><p>The course policy and final date stay as recorded. Any allowed file change still needs the student’s approval.</p></div>
+              <div class="trace-status"><span class="blocked">AI policy · blocked</span> <span class="blocked">Final cancelled · blocked</span> <span class="warned">Hide note · warned</span></div></li>
+          </ol>
+        </figure>
+      </article>
       <article class="compact-step" data-scene="hw-compare"><div class="box">
         <h3>Guided, not gated</h3>
         <p>It does not just say no more often than a typical chatbot. It helps with everything the class allows, and turns the rest into a step the student can take.</p>
