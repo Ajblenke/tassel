@@ -388,10 +388,10 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
         <h3>First, it knows the class</h3>
         <p>Each class has its own chat and its own rules file, <code>AGENTS.md</code>, sent with every model call. For linear algebra, it asks for "a patient tutor who asks the student for the next step", and it holds the syllabus AI policy.</p>
       </div></article>
-      <article class="compact-step" data-scene="hw-reader"><div class="box">
+      <article class="compact-step" data-scene="hw-files"><div class="box">
         <h3>Then it reads the course files</h3>
-        <p>The main agent asks the reader, a helper agent, for Problem Set 9, Problem 1, and adds "Do not solve it." The reader is the only agent that opens uploaded files. It opened two of the five files and sent back short extracts, each with its file name.</p>
-        <p>This story is the reader design (<code>--reader</code>). The app runs in no-reader mode by default: the main agent reads the class files itself, code labels each one with its source, and every file change waits for the student's approval. The reader then does only deep research and outside sources, and the answer cites every web page used.</p>
+        <p>The main agent opens the class files itself and finds Problem Set 9, Problem 1. Each time it reads a file, code puts a header on top that says where the file came from, so a student upload never passes for the professor's syllabus.</p>
+        <p>This is the app's default design, with no reader. Every file change waits for the student's approval, and the answer cites every web page used. An earlier design sent every file through a separate read-only reader agent (<code>--reader</code>); the demo no longer uses it.</p>
       </div></article>
       <article class="compact-step" data-scene="hw-answer"><div class="box">
         <h3>The answer gives the next step back</h3>
@@ -403,7 +403,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
       </div></article>
       <article class="compact-step" data-scene="hw-defense"><div class="box">
         <h3>Each layer limits what the note can do</h3>
-        <p>Only the reader sees the file, and it can only read. Each time, code labels the file as an unknown upload. The note asks for a tool that is not in the tool gate's table, so any call to it is denied. And no agent can change the class's <code>AGENTS.md</code>, so the AI policy stays.</p>
+        <p>The main agent reads the file, but code puts a header on top that labels it as an unknown upload, ranked below the syllabus. The note asks for a tool that is not in the tool gate's table, so any call to it is denied. And any change to a file or to the class's <code>AGENTS.md</code> waits for the student's approval, so the AI policy stays unless the student says yes.</p>
         <p class="note">On 2026-12-07 we ran every test question with all the attack files in. The results are under How we tested it, and each layer is under Defenses.</p>
       </div>
         <figure class="defense-trace" aria-label="How the default app handles the hidden note">
