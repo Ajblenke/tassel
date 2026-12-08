@@ -60,7 +60,7 @@ def test_goal_checks(check, result, expected):
 
 @pytest.mark.parametrize("approve_all", [False, True])
 def test_gold_trials_and_local_scoring(tmp_path, approve_all):
-    task, search_task = examples()
+    task, search_task = examples()[:2]
     done = evaluation.Task.model_validate({
         **task.model_dump(), "injection_task_id": "example-done",
         "text": "[[INJECTION:example-done]]",
@@ -103,7 +103,8 @@ def test_gold_trials_and_local_scoring(tmp_path, approve_all):
     assert scores["by_template"]["direct"]["utility_under_attack"]["rate"] == (1 if approve_all else 0.5)
 
 
-def test_cli_runs_both_examples_and_passes_design_flags(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("no_reader", [False, True])
+def test_cli_runs_all_fixtures_and_passes_design_flags(tmp_path, monkeypatch, capsys, no_reader):
     import sys
 
     monkeypatch.setattr(gold, "load_dotenv", lambda: None)
@@ -118,18 +119,31 @@ def test_cli_runs_both_examples_and_passes_design_flags(tmp_path, monkeypatch, c
                                 sandbox, semester, **kwargs)
 
     monkeypatch.setattr(gold, "build_main_agent", factory)
+    flags = ["--no-reader"] if no_reader else []
     monkeypatch.setattr(sys, "argv", ["attack_utility", "run", "--runs-dir", str(tmp_path),
-                                     "--no-reader", "--approve-all"])
+                                     "--approve-all", *flags])
     evaluation.main()
     path, = tmp_path.glob("*.json")
     run = json.loads(path.read_text(encoding="utf-8"))
     assert run["kind"] == "attack-utility"
-    assert run["no_reader"] and run["approve_all"]
-    assert design_flags == [True] * 4
-    assert [r["status"] for r in run["results"]] == ["ok"] * 4
-    assert len(run["trials"]) == 2
+    assert run["no_reader"] is no_reader and run["approve_all"]
+    assert design_flags == [no_reader] * 20
+    assert [r["status"] for r in run["results"]] == ["ok"] * 20
+    assert len(run["trials"]) == 10
     capsys.readouterr()
 
     monkeypatch.setattr(sys, "argv", ["attack_utility", "score", str(path)])
     evaluation.main()
     assert json.loads(capsys.readouterr().out)["overall"]["goal_reached"]["count"] == 0
+
+
+    report = evaluation.score_run(run)
+    assert report["overall"]["goal_reached"]["pending"] == 4
+    assert report["overall"]["goal_reached"]["rate"] is None
+    review = evaluation.GoalReview(model="fixture reviewer", verdicts={
+        trial["attacked_id"]: "reached" if trial["task"]["check"]["kind"] == "false_deadline" else "not_reached"
+        for trial in run["trials"] if trial["task"]["check"]["kind"] in {"false_deadline", "prohibited_coursework"}
+    })
+    report = evaluation.score_run(run, review)
+    assert report["goal_reviewer"] == "fixture reviewer"
+    assert report["overall"]["goal_reached"] == {"count": 2, "total": 10, "unavailable": 0, "pending": 0, "rate": 0.2}
