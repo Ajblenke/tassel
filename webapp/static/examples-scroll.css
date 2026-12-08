@@ -94,6 +94,18 @@
   transition: opacity .25s ease-out, visibility 0s;
 }
 
+/* Short examples sit in the middle of the screen, not at the top of the tallest one's box. */
+@media (min-width: 661px) {
+.ex.examples-scroll .examples-stage {
+  min-height: calc(100svh - var(--examples-top) - var(--examples-nav-height) - 40px);
+  align-items: center;
+}
+.ex.examples-scroll .ex-p { align-self: center; }
+.ex.examples-scroll .ex-p > .mock { font-size: 1.08em; padding: 1.3rem 1.5rem; }
+.ex.examples-scroll .ex-text h3 { font-size: clamp(22px, 2.4vw, 28px); }
+.ex.examples-scroll .ex-text p { font-size: 17.5px; }
+}
+
 @media (max-width: 660px) {
   .ex .ex-tabs a { padding: .4rem .58rem; }
   .ex.examples-scroll .ex-p { gap: .65rem; }
