@@ -8,6 +8,8 @@ Every "ask" from the tool gate gets one row: which agent wanted which tool on wh
 - `no_answer`: no answer in time, or the page closed; it counts as a reject.
 
 The content of a write is not stored, only its path: the file itself is in the sandbox if it was approved.
+For `mark_done` and `mark_not_done`, which change no file, the `path` column holds the assignment
+as the agent named it, such as "HW4".
 """
 
 import sqlite3
@@ -39,9 +41,9 @@ def _connect(db: Path) -> sqlite3.Connection:
 
 
 def request_path(request: dict) -> str:
-    """The file a request is about, if it names one."""
+    """The file a request is about, or the assignment for mark_done and mark_not_done; empty if it names neither."""
     args = request.get("args") if isinstance(request.get("args"), dict) else {}
-    return str(args.get("file_path") or args.get("path") or "")
+    return str(args.get("file_path") or args.get("path") or args.get("assignment") or "")
 
 
 def record_approval(db: Path, request: dict, answer: dict, *, how: str, student_id: str, semester: str,

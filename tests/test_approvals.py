@@ -30,6 +30,14 @@ def test_yes_to_all_asks_once_per_class_and_saves_every_answer(tmp_path):
     assert approvals_for(db, "s1", "fall-2026", "other")[0]["message"] == "no"
 
 
+def test_a_check_off_is_saved_with_its_assignment(tmp_path):
+    db = tmp_path / "a.sqlite"
+    record_approval(db, {"name": "mark_done", "args": {"assignment": "HW4"}}, {"type": "reject"}, how="student",
+                    student_id="s1", semester="fall-2026", class_id="c")
+    row = approvals_for(db, "s1", "fall-2026")[0]
+    assert (row["tool"], row["path"], row["answer"]) == ("mark_done", "HW4", "reject")
+
+
 def test_any_answer_but_approve_is_saved_as_reject(tmp_path):
     db = tmp_path / "a.sqlite"
     record_approval(db, {"name": "write_file", "args": {}}, {"type": "edit"}, how="student",
