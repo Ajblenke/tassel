@@ -1,18 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" color="#172921" role="img" aria-label="Tassel logo">
-  <g fill="currentColor" stroke="#f3e9d2" stroke-width="2" stroke-linejoin="round">
-    <path d="M12 29q-3-8-2-15 7 2 12 8 10-4 20 0 5-6 12-8 1 7-2 15 8 8 8 19c0 8-12 13-28 13S4 56 4 48q0-11 8-19Z"/>
-    <path d="M21 12h22v9q-11 6-22 0Z"/>
-    <path d="m32 3 22 8-22 8-22-8Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" color="#12382a" role="img" aria-label="Tassel griffin">
+  <!-- Head-only silhouette with stronger edges for 16–24 px. -->
+  <g fill="currentColor" stroke="#f8f1de" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 41c2-5 3-9 3-13 0-8 7-14 16-14 9 0 15 4 17 11 6 1 10 6 9 12-.2 2-1 4-3 6-1-5-5-8-12-8h-3c-3 4-3 11 2 18-9 3-22 5-34 3 2-4 3-7 5-10l-5 1Z"/>
+    <path d="M24 11h24v8q-12 5-24 0Z"/>
+    <path d="m35 3 22 8-22 8-22-8Z"/>
   </g>
-  <g fill="none" stroke="#f3e9d2" stroke-width="4">
-    <circle cx="21" cy="33" r="8.5"/>
-    <circle cx="43" cy="33" r="8.5"/>
-    <path d="M29.5 32q2.5-2 5 0"/>
-  </g>
-  <g fill="#f3e9d2">
-    <path d="M28 40q4-2 8 0l-4 6Z"/>
-    <path d="M16 47q9 1 16 5 7-4 16-5c-2 7-8 10-16 10s-14-3-16-10Z"/>
-  </g>
-  <path d="M34 10.5 55 12q3 .3 3 4v9" fill="none" stroke="#dda53b" stroke-linecap="round" stroke-width="3"/>
-  <path d="M55.5 24q2.5-2 5 0l1 8q-3.5 2-7 0Z" fill="#dda53b"/>
+  <path d="M52 26c5 1 9 5 9 10 0 2-.5 3-1 4-2-4-6-6-12-6 2-2 3-5 4-8Z" fill="#e5b44a"/>
+  <circle cx="42" cy="26" r="3" fill="#f8f1de"/>
+  <path d="M35 10 14 12q-4 1-4 5v13" fill="none" stroke="#e5b44a" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M7 29q3-2 6 0l2 9q-5 2-10 0Z" fill="#e5b44a"/>
 </svg>
