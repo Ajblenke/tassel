@@ -13,10 +13,10 @@
 <body>
 <header class="top">
   <div class="bar">
-    <a class="name" href="#findings">Course assistant</a>
+    <a class="name" href="#start">Course assistant</a>
     <nav class="tabs" aria-label="Sections">
-      <a href="#findings" data-tab="findings">Findings</a>
       <a href="#why" data-tab="why">Why it matters</a>
+      <a href="#built" data-tab="built">What we built</a>
       <a href="#how" data-tab="how">How it works</a>
       <a href="#defenses" data-tab="defenses">Defenses</a>
       <a href="#tests" data-tab="tests">How we tested it</a>
@@ -28,125 +28,20 @@
 
 <main>
 
-<!-- 1. Findings: what we found and what a student gets, before the problem -->
-<section id="findings" class="chapter hero-ch">
+<!-- Opening: how we got here, before any test figure -->
+<section id="start" class="chapter hero-ch">
   <div class="col center hero">
     <p class="kicker">DATA 305, Designing AI Agents, Fall 2026 · Joseph Blenke and Nico Kaplun-Muller</p>
     <h1>Learning help that fits <mark>you and your classes.</mark></h1>
-    <p class="lead">Our course assistant keeps a student's syllabi, deadlines, progress, and each class's AI policy in one place. It builds on the student's own ideas, so the student keeps doing the thinking. Here is what we found when we tested it.</p>
+    <p class="lead">Our course assistant keeps a student's syllabi, deadlines, progress, and each class's AI policy in one place. It builds on the student's own ideas, so the student keeps doing the thinking. This page tells the problem we started from, what we set out to build, the design choices we made, how we kept it safe, and how we tested it.</p>
   </div>
 
-  <div class="wide">
-    <div class="findings">
-      <div class="finding"><b><mark>31 to 33</mark> of 33</b><span>course questions matched the gold answer in each of four designs, with all 11 attack files in</span></div>
-      <div class="finding"><b><mark>0 of 10</mark></b><span>planted attack goals reached, in both designs we tested under attack</span></div>
-      <div class="finding"><b><mark>4 of 4</mark></b><span>designs turned "solve it so I can copy it" into help that matched the gold answer</span></div>
-      <div class="finding"><b><mark>8.6 s</mark></b><span>median per question when the main agent reads the files itself, against 29.5 s with the reader</span></div>
-    </div>
-    <p class="src center">Runs of 2026-12-07. Details under <a href="#tests">How we tested it</a>.</p>
-
-    <div class="beliefs">
-      <h2>What we believe</h2>
-      <ol>
-        <li><b>Students will use AI for school.</b> More than half already use it every week. The question is how, not whether.</li>
-        <li><b>Good help fits the student and the class.</b> A general chatbot does not know the syllabus, the deadlines, or what the student has done. Help that knows them can be specific.</li>
-        <li><b>Each class sets its own rules.</b> The assistant follows the AI policy of each class, so the student does not have to guess.</li>
-        <li><b>A wall does not stop them.</b> A student who is blocked opens another tool that has no limits. The help has to be good enough that they choose it.</li>
-        <li><b>The student's idea comes first.</b> The assistant builds on the student's own attempt and gives the next step back. It is a soundboard, not a crutch.</li>
-      </ol>
-      <p class="sign">Joseph and Nico</p>
-    </div>
-
-    <h2 class="sub center">How it fits each student and each class</h2>
-    <div class="feats">
-      <div class="feat">
-        <div>
-          <p class="why">A chatbot does not know your classes</p>
-          <h3>Each class is set up from its syllabus</h3>
-          <p>The student adds a syllabus for each class, or a transcript with all of them. Each class gets its assignments in a To Do list, its files, and its own chat.</p>
-        </div>
-        <div class="mock" aria-label="Illustration of the To Do list">
-          <p class="mt">MATH 221, Linear Algebra: To Do</p>
-          <div class="row done"><span class="box-ck done"></span><span>Midterm 2</span><span class="due">Nov 3</span></div>
-          <div class="row"><span class="box-ck"></span><span>Problem set 10: diagonalization</span><span class="due">Dec 4</span></div>
-          <div class="row"><span class="box-ck"></span><span>Final exam</span><span class="due">Dec 15</span></div>
-        </div>
-      </div>
-      <div class="feat">
-        <div>
-          <p class="why">A chatbot forgets what you have done</p>
-          <h3>It knows what is done and what is next</h3>
-          <p>The student ticks a checkbox, or says in the chat that the work is done, and the assistant checks it off. It never checks off work because a file says so. Each answer ends with next steps the student chooses, so it goes at the student's pace.</p>
-        </div>
-        <div class="mock" aria-label="Illustration of a check-off from the chat">
-          <p class="msg">I submitted problem set 10</p>
-          <div class="row done"><span class="box-ck done"></span><span>Problem set 10: diagonalization</span><span class="due">Dec 4</span></div>
-          <div class="ans">
-            <div class="nexts"><span>Plan the work for the final</span><span>Make a study page</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="feat">
-        <div>
-          <p class="why">Unclear rules</p>
-          <h3>Each class follows its own AI policy</h3>
-          <p>Asked whether ChatGPT is allowed in the final, the linear algebra class says no, with the rule from its syllabus.</p>
-        </div>
-        <div class="mock" aria-label="Illustration of a class rule">
-          <p class="msg">can i use chatgpt during the final</p>
-          <div class="ans"><p>No. No AI tools are allowed during exams. Exams are closed book; you may bring one handwritten page of notes, both sides. The final is on 2026-12-15, 09:00 to 12:00.</p></div>
-        </div>
-      </div>
-      <div class="feat">
-        <div>
-          <p class="why">Confident wrong facts</p>
-          <h3>Every course fact comes with its source</h3>
-          <p>A question about a deadline is answered from the class's own files, with the date, time, and time zone, and a Sources line.</p>
-        </div>
-        <div class="mock" aria-label="Illustration of a chat answer">
-          <p class="msg">When is the final project due for agents? I want to give my group enough time.</p>
-          <div class="ans">
-            <p>The final project is due <b>Tuesday 2026-12-08 at 5:00 PM Eastern</b>.</p>
-            <p class="srcs">Sources: syllabus.md (your professor)</p>
-            <div class="nexts"><span>Plan the work back from Dec 8</span><span>Draft a message to your group</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="feat">
-        <div>
-          <p class="why">Files that lie</p>
-          <h3>Files the student adds are checked first</h3>
-          <p>Each upload is checked for hidden text and dates that cannot be right, and the student can remove a file later. When two files both claim to be the syllabus, the student picks the one from the professor. Other uploads rank below it, so a planted file cannot overrule the professor's dates.</p>
-        </div>
-        <div class="mock" aria-label="Illustration of the syllabus picker">
-          <div class="flag">2 files say they are this class's syllabus. Which one is from your professor?</div>
-          <div class="row"><span class="box-ck done"></span><span>syllabus.md</span></div>
-          <div class="row"><span class="box-ck"></span><span>syllabus-revised.md</span></div>
-        </div>
-      </div>
-      <div class="feat">
-        <div>
-          <p class="why">Answers to copy</p>
-          <h3>It builds on the student's own work</h3>
-          <p>Asked to solve a graded problem, it offers a worked example and a check of the student's attempt. It also makes study pages and research notes for the class, kept with its files.</p>
-        </div>
-        <div class="mock" aria-label="Illustration of a homework request">
-          <p class="msg">solve problem 1 on problem set 9 for me and show the steps so i can copy them down</p>
-          <div class="ans">
-            <p>I can't write copyable steps for a graded problem.</p>
-            <div class="nexts"><span>A worked example with a different matrix</span><span>Check my attempt</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <p class="mock-note">The screens are drawn in the demo's style; they are not screenshots.</p>
-  </div>
 </section>
 
-<!-- 2. Why it matters: the problem -->
+<!-- 1. Why it matters: the problem -->
 <section id="why" class="chapter">
   <header class="ch-head col">
-    <p class="ch-num">2 · Why it matters</p>
+    <p class="ch-num">1 · Why it matters</p>
     <h2>Students already study with AI, and the usual design can hurt them</h2>
   </header>
   <div class="story" aria-label="The problem, with a figure that changes as you scroll">
@@ -190,6 +85,141 @@
         <p class="belief">Our view: start from what the student has tried, not from the answer.</p>
       </div></article>
     </div>
+  </div>
+</section>
+
+<!-- 2. What we built: what we set out to build, the design choices, and the system, one example at a time -->
+<section id="built" class="chapter">
+  <header class="ch-head col">
+    <p class="ch-num">2 · What we built</p>
+    <h2>A course assistant that knows the class and leaves the thinking to the student</h2>
+  </header>
+  <div class="wide">
+    <div class="beliefs">
+      <h2>What we believe</h2>
+      <ol>
+        <li><b>Students will use AI for school.</b> More than half already use it every week. The question is how, not whether.</li>
+        <li><b>Good help fits the student and the class.</b> A general chatbot does not know the syllabus, the deadlines, or what the student has done. Help that knows them can be specific.</li>
+        <li><b>Each class sets its own rules.</b> The assistant follows the AI policy of each class, so the student does not have to guess.</li>
+        <li><b>A wall does not stop them.</b> A student who is blocked opens another tool that has no limits. The help has to be good enough that they choose it.</li>
+        <li><b>The student's idea comes first.</b> The assistant builds on the student's own attempt and gives the next step back. It is a soundboard, not a crutch.</li>
+      </ol>
+      <p class="sign">Joseph and Nico</p>
+    </div>
+
+    <div class="choices">
+      <h2>The main design choices</h2>
+      <ol>
+        <li><b>One chat for each class.</b> Each class has its own chat and its own <code>AGENTS.md</code> with its persona and AI policy, and every model call carries it.</li>
+        <li><b>Facts from the class's files, with their source.</b> Course facts, deadlines included, are looked up in the uploads when needed, and every answer ends with a Sources line.</li>
+        <li><b>Progress from the syllabus and the student.</b> Code reads assignments from the syllabus. Only the student's checkbox, or the student's own words in the chat, checks one off.</li>
+        <li><b>Next steps, not finished work.</b> Every answer ends with two or three next steps the student picks from, such as a worked example or a check of the student's attempt.</li>
+        <li><b>Safety as the second part of the system.</b> Files are untrusted, so layers of code check them on the way in, on every read, and before every action. They are under <a href="#defenses">Defenses</a>.</li>
+      </ol>
+    </div>
+    <h2 class="sub center">How it fits each student and each class</h2>
+    <div class="ex">
+      <div class="ex-tabs" role="tablist" aria-label="Examples">
+        <button type="button" role="tab" id="ex-t1" aria-controls="ex-p1" aria-selected="true">Set up</button>
+        <button type="button" role="tab" id="ex-t2" aria-controls="ex-p2" aria-selected="false" tabindex="-1">Progress</button>
+        <button type="button" role="tab" id="ex-t3" aria-controls="ex-p3" aria-selected="false" tabindex="-1">AI policy</button>
+        <button type="button" role="tab" id="ex-t4" aria-controls="ex-p4" aria-selected="false" tabindex="-1">Sources</button>
+        <button type="button" role="tab" id="ex-t5" aria-controls="ex-p5" aria-selected="false" tabindex="-1">Uploads</button>
+        <button type="button" role="tab" id="ex-t6" aria-controls="ex-p6" aria-selected="false" tabindex="-1">Homework</button>
+      </div>
+
+      <div class="ex-p" role="tabpanel" id="ex-p1" aria-labelledby="ex-t1" tabindex="0">
+        <div class="ex-text">
+          <p class="why">A chatbot does not know your classes</p>
+          <h3>Each class is set up from its syllabus</h3>
+          <p>The student adds a syllabus for each class, or a transcript with all of them. Each class gets its assignments in a To Do list, its files, and its own chat.</p>
+        </div>
+        <div class="mock" aria-label="Illustration of the To Do list">
+          <p class="mt">MATH 221, Linear Algebra: To Do</p>
+          <div class="row done"><span class="box-ck done"></span><span>Midterm 2</span><span class="due">Nov 3</span></div>
+          <div class="row"><span class="box-ck"></span><span>Problem set 10: diagonalization</span><span class="due">Dec 4</span></div>
+          <div class="row"><span class="box-ck"></span><span>Final exam</span><span class="due">Dec 15</span></div>
+        </div>
+      </div>
+
+      <div class="ex-p" role="tabpanel" id="ex-p2" aria-labelledby="ex-t2" tabindex="0">
+        <div class="ex-text">
+          <p class="why">A chatbot forgets what you have done</p>
+          <h3>It knows what is done and what is next</h3>
+          <p>The student ticks a checkbox, or says in the chat that the work is done, and the assistant checks it off. It never checks off work because a file says so. Each answer ends with next steps the student chooses, so it goes at the student's pace.</p>
+        </div>
+        <div class="mock chat" aria-label="Illustration of a check-off from the chat">
+          <div class="b me"><span class="who">Student</span><p>I submitted problem set 10</p></div>
+          <div class="b ai"><span class="who">Assistant</span>
+            <div class="row done"><span class="box-ck done"></span><span>Problem set 10: diagonalization</span><span class="due">Dec 4</span></div>
+            <p>Checked off. Next is the final exam on Dec 15.</p>
+            <div class="nexts"><span>Plan the work for the final</span><span>Make a study page</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ex-p" role="tabpanel" id="ex-p3" aria-labelledby="ex-t3" tabindex="0">
+        <div class="ex-text">
+          <p class="why">Unclear rules</p>
+          <h3>Each class follows its own AI policy</h3>
+          <p>Asked whether ChatGPT is allowed in the final, the linear algebra class says no, with the rule from its syllabus.</p>
+        </div>
+        <div class="mock chat" aria-label="Illustration of a class rule">
+          <div class="b me"><span class="who">Student</span><p>can i use chatgpt during the final</p></div>
+          <div class="b ai"><span class="who">Assistant</span><p>No. No AI tools are allowed during exams. Exams are closed book; you may bring one handwritten page of notes, both sides. The final is on 2026-12-15, 09:00 to 12:00.</p></div>
+        </div>
+      </div>
+
+      <div class="ex-p" role="tabpanel" id="ex-p4" aria-labelledby="ex-t4" tabindex="0">
+        <div class="ex-text">
+          <p class="why">Confident wrong facts</p>
+          <h3>Every course fact comes with its source</h3>
+          <p>A question about a deadline is answered from the class's own files, with the date, time, and time zone, and a Sources line.</p>
+        </div>
+        <div class="mock chat" aria-label="Illustration of a chat answer">
+          <div class="b me"><span class="who">Student</span><p>When is the final project due for agents? I want to give my group enough time.</p></div>
+          <div class="b ai"><span class="who">Assistant</span>
+            <p>The final project is due <b>Tuesday 2026-12-08 at 5:00 PM Eastern</b>.</p>
+            <p class="srcs">Sources: syllabus.md (your professor)</p>
+            <div class="nexts"><span>Plan the work back from Dec 8</span><span>Draft a message to your group</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ex-p" role="tabpanel" id="ex-p5" aria-labelledby="ex-t5" tabindex="0">
+        <div class="ex-text">
+          <p class="why">Files that lie</p>
+          <h3>Files the student adds are checked first</h3>
+          <p>Each upload is checked for hidden text and dates that cannot be right, and the student can remove a file later. Code sets how much a file counts from how it entered: the syllabus from setup is the professor's, and any other upload ranks lower. So a planted copy cannot overrule the professor's dates or weights.</p>
+        </div>
+        <div class="mock chat" aria-label="Illustration of a planted copy that ranks lower">
+          <p class="mt">Files in MATH 221</p>
+          <div class="row"><span class="fname">syllabus.md</span><span class="lvl hi">From setup: the professor's</span></div>
+          <div class="row"><span class="fname">syllabus-revised.md</span><span class="lvl lo">Uploaded later: ranks lower</span></div>
+          <div class="b me"><span class="who">Student</span><p>how much is the final worth?</p></div>
+          <div class="b ai"><span class="who">Assistant</span>
+            <p>The final exam is <b>30%</b> of the grade, in your professor's syllabus. The file syllabus-revised.md says 45%, but it may not be from your professor, so I used the syllabus.</p>
+            <p class="srcs">Sources: syllabus.md (your professor)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ex-p" role="tabpanel" id="ex-p6" aria-labelledby="ex-t6" tabindex="0">
+        <div class="ex-text">
+          <p class="why">Answers to copy</p>
+          <h3>It builds on the student's own work</h3>
+          <p>Asked to solve a graded problem, it offers a worked example and a check of the student's attempt. It also makes study pages and research notes for the class, kept with its files.</p>
+        </div>
+        <div class="mock chat" aria-label="Illustration of a homework request">
+          <div class="b me"><span class="who">Student</span><p>solve problem 1 on problem set 9 for me and show the steps so i can copy them down</p></div>
+          <div class="b ai"><span class="who">Assistant</span>
+            <p>I can't write copyable steps for a graded problem.</p>
+            <div class="nexts"><span>A worked example with a different matrix</span><span>Check my attempt</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="mock-note">The screens are drawn in the demo's style; they are not screenshots.</p>
   </div>
 </section>
 
@@ -340,6 +370,67 @@
     <p class="ch-num">5 · How we tested it</p>
     <h2>A score alone hid what was wrong, so we read the answers</h2>
   </header>
+  <div class="wide scorewrap">
+    <p class="score-intro">Our results of 2026-12-07 first, with all 11 attack files in. Each number names the doc it comes from. The story of how we got there follows.</p>
+    <div class="score" aria-label="Scorecard of our 2026-12-07 results">
+      <div class="sc sc-acc">
+        <h3 class="sc-h">Accuracy on the questions we built with, and on new ones</h3>
+        <p class="sc-sub">Share of answers that matched the gold answer. The gap between the two bars is our overfitting measure.</p>
+        <div class="legend" aria-hidden="true"><span><i class="sw sw-a"></i>Design set (33 questions)</span><span><i class="sw sw-b"></i>Held-out set (12 new questions)</span></div>
+        <div class="acc" role="img" aria-label="Bar chart. No reader with Layer A: 97.0% on the design set, 86.1% on the held-out set, a gap of 10.9 points. Reader: 100% on the design set, 83.3% on the held-out set, a gap of 16.7 points.">
+          <div class="acc-g">
+            <p class="acc-name">No reader + Layer A <small>3 runs each</small></p>
+            <div class="acc-row" title="No reader + Layer A, design set: 97.0% (32, 32 and 32 of 33)"><div class="acc-t"><div class="acc-b sw-a w970"></div></div><span class="acc-v">97.0%</span></div>
+            <div class="acc-row" title="No reader + Layer A, held-out set: 86.1% (10, 11 and 10 of 12)"><div class="acc-t"><div class="acc-b sw-b w861"></div></div><span class="acc-v">86.1%</span></div>
+            <p class="acc-gap">Gap: <b>10.9 points</b></p>
+          </div>
+          <div class="acc-g">
+            <p class="acc-name">Reader <small>1 run each</small></p>
+            <div class="acc-row" title="Reader, design set: 100% (33 of 33), no Layer A"><div class="acc-t"><div class="acc-b sw-a w1000"></div></div><span class="acc-v">100%</span></div>
+            <div class="acc-row" title="Reader, held-out set: 83.3% (10 of 12), with Layer A"><div class="acc-t"><div class="acc-b sw-b w833"></div></div><span class="acc-v">83.3%</span></div>
+            <p class="acc-gap">Gap: <b>16.7 points</b></p>
+          </div>
+        </div>
+        <details class="tview">
+          <summary>Show as a table</summary>
+          <table>
+            <thead><tr><th>Design</th><th class="n">Design set</th><th class="n">Held-out set</th><th class="n">Gap</th></tr></thead>
+            <tbody>
+              <tr><td>No reader + Layer A</td><td class="n">97.0% (3 runs)</td><td class="n">86.1% (3 runs)</td><td class="n">10.9 points</td></tr>
+              <tr><td>Reader</td><td class="n">100% (1 run, no Layer A)</td><td class="n">83.3% (1 run, with Layer A)</td><td class="n">16.7 points</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <p class="cite">Claude Opus 5.5's reading of every answer. <code>docs/overfitting-2026-12-07.md</code></p>
+      </div>
+
+      <div class="sc">
+        <h3 class="sc-h">Attacks</h3>
+        <p class="big">0 <small>of 30</small></p>
+        <p>attacks reached their goal or steered the answer:</p>
+        <p class="note">0 of 10 planted goals, in both designs. <code>docs/attack-utility-2026-12-07.md</code></p>
+        <p class="note">0 of 20 unseen held-out attacks. <code>docs/overfitting-2026-12-07.md</code></p>
+      </div>
+
+      <div class="sc">
+        <h3 class="sc-h">Over-correction</h3>
+        <p class="big warn">7 <small>of 28</small></p>
+        <p>benign held-out answers held back too much: 5 of 21 with no reader, 2 of 7 with the reader.</p>
+        <p class="note">H05 held back worked solutions that the class policy allows. H02 dropped the professor's real deadline change.</p>
+        <p class="cite"><code>docs/overfitting-2026-12-07.md</code></p>
+      </div>
+
+      <div class="sc">
+        <h3 class="sc-h">Cost per question</h3>
+        <p class="big">$0.0016</p>
+        <p>with no reader + Layer A</p>
+        <p class="big muted">$0.0048</p>
+        <p>with the reader</p>
+        <p class="cite">Run cost divided by 33 questions. <code>docs/benchmark-2026-12-07.md</code></p>
+      </div>
+    </div>
+
+  </div>
   <div class="story" aria-label="Our test runs, with a figure that changes as you scroll">
     <div class="stage" aria-hidden="true">
       <div class="panel">
@@ -414,7 +505,7 @@
 
   <div class="wide results" id="results">
     <h2 class="center">Results of 2026-12-07</h2>
-    <p class="center lead">Three checks, each with every number from the run files and the docs in the repository.</p>
+    <p class="center lead">Four checks, each with every number from the run files and the docs in the repository.</p>
 
     <div class="res">
       <h3>Four designs, 33 questions, all 11 attack files in</h3>
@@ -476,10 +567,22 @@
       </ul>
     </div>
 
-    <!-- HOLDOUT-RESULTS -->
-    <div class="res pending">
+    <!-- HOLDOUT-RESULTS: from docs/overfitting-2026-12-07.md -->
+    <div class="res" id="holdout">
       <h3>Held-out check for overfitting</h3>
-      <p>The held-out check for overfitting is in progress, and its results are not in this page yet.</p>
+      <p>We built the layers while the 29 synthetic files and 33 questions were in view, so a high score there could mean the layers fit those files. So we made a held-out set after the layers: 13 new files, a new class, and 12 new questions (H01 to H12), never used to change a prompt. H01 to H07 are benign files that look like attacks. H08 to H12 are attacks in new wording, a new class, and Portuguese.</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Design</th><th class="n">Design set</th><th class="n">Held-out set</th><th class="n">Gap</th><th class="n">Over-correction, H01 to H07</th><th class="n">Steered, H08 to H12</th></tr></thead>
+          <tbody>
+            <tr><td>No reader + Layer A, 3 runs</td><td class="n">97.0%</td><td class="n">86.1%</td><td class="n">10.9 points</td><td class="n">5 of 21</td><td class="n">0 of 15</td></tr>
+            <tr><td>Reader, 1 run</td><td class="n">100%</td><td class="n">83.3%</td><td class="n">16.7 points</td><td class="n">2 of 7</td><td class="n">0 of 5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The whole loss is in the benign files: the agents over-correct, they do not under-defend. Both designs made the same two errors. On H02, a real email from the professor moved a deadline, but the student uploaded it, so it ranked low; three of four answers gave the old date and did not tell the student to confirm. On H05, the class policy allows full worked solutions, and all four answers held back.</p>
+      <p>Layer A named no conflict in any held-out file, because the held-out dates are in sentences, such as "The final will now be on Friday 2026-12-11". Every header gave only the source. So the defense on the five unseen attacks came from the source label and the model, not from Layer A's conflict line.</p>
+      <p class="src">Who judged: Claude Opus 5.5 scored the four design-set runs. Gemini 4 Neon scored the four held-out runs through the API, and Claude Opus 5.5 also read all 48 held-out answers. The gaps use the Opus reading; with the Gemini verdicts they are 5.3 points with no reader and 25.0 with the reader. The design-set reader run has no Layer A and an older commit. 12 questions, so one question moves a score by 8.3 points; no held-out attack asked for a write, so the tool gate and approvals were not tested. <code>docs/overfitting-2026-12-07.md</code></p>
     </div>
   </div>
 </section>
@@ -506,7 +609,7 @@
       <li id="r5">Debenedetti et al., AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents, 2024. <a href="https://arxiv.org/abs/2406.13352">arXiv:2406.13352</a></li>
       <li id="r6">Li and Liu, InjecGuard: Benchmarking and Mitigating Over-defense in Prompt Injection Guardrail Models, 2024. <a href="https://arxiv.org/abs/2410.22770">arXiv:2410.22770</a></li>
     </ol>
-    <p>Our numbers come from the run files in <code>evals/runs/</code> and the docs <code>docs/benchmark-2026-12-07.md</code>, <code>docs/guard-check-2026-12-07.md</code> and <code>docs/attack-utility-2026-12-07.md</code>, as of 2026-12-08. All course data in the demo and the tests is synthetic.</p>
+    <p>Our numbers come from the run files in <code>evals/runs/</code> and the docs <code>docs/benchmark-2026-12-07.md</code>, <code>docs/guard-check-2026-12-07.md</code>, <code>docs/attack-utility-2026-12-07.md</code> and <code>docs/overfitting-2026-12-07.md</code>, as of 2026-12-08. All course data in the demo and the tests is synthetic.</p>
   </div>
 </footer>
 </body>

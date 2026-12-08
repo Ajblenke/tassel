@@ -482,6 +482,34 @@
     return { build, show, isNarrow: () => narrow };
   };
 
+  // The examples under "How it fits": one panel at a time, as ARIA tabs.
+  // Without this script every panel shows, one under the other.
+  for (const ex of document.querySelectorAll(".ex")) {
+    const tabs = [...ex.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map(t => document.getElementById(t.getAttribute("aria-controls")));
+    const pick = (i, focus) => {
+      tabs.forEach((t, j) => {
+        const on = i === j;
+        t.setAttribute("aria-selected", on);
+        t.tabIndex = on ? 0 : -1;
+        panels[j].hidden = !on;
+      });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => pick(i, false));
+      t.addEventListener("keydown", e => {
+        const n = tabs.length;
+        const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+        if (to == null) return;
+        e.preventDefault();
+        pick(to, true);
+      });
+    });
+    ex.classList.add("on");
+    pick(0, false);
+  }
+
   if (stories.length) {
     document.documentElement.classList.add("js");
 
