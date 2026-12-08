@@ -3,9 +3,8 @@
 THIS MODE BREAKS THE RULE OF TWO (D23, D32): the main agent reads untrusted upload text
 and can also write files and hand tasks to the researcher (web) and the artist.
 To make up for part of that, every write needs the student's approval.
-It exists to measure speed, tool calls and context use against the reader design,
-on the `no-reader-exp` branch. It is off unless asked for, and it is not merged without
-a decision by Joseph and Nico.
+It was measured against the reader design in docs/benchmark-2026-12-07.md.
+It is off unless asked for. Joseph and Nico agreed to merge it on 2026-12-07 (issue #34).
 
 Turn it on with `COURSE_NO_READER=1`, or `--no-reader` on `agent.chat`, `agent.gold` and `webapp.server`.
 What changes (Joseph's design, 2026-12-07):
