@@ -16,7 +16,7 @@
     <a class="hd-name" href="#start"><img src="static/favicon.svg" alt="" width="20" height="20">Course assistant</a>
     <div class="hd-where">
       <button class="hd-now" type="button" aria-expanded="false" aria-controls="hd-jump" aria-label="Current section, open the list of sections">
-        <span class="hd-step">1/6</span><span class="hd-title">Why it matters</span>
+        <span class="hd-step">1/7</span><span class="hd-title">Why it matters</span>
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <nav id="hd-jump" class="hd-jump" aria-label="Sections" hidden>
@@ -25,7 +25,8 @@
         <a href="#how" data-tab="how"><b>3</b>How it works</a>
         <a href="#defenses" data-tab="defenses"><b>4</b>Defenses</a>
         <a href="#tests" data-tab="tests"><b>5</b>How we tested it</a>
-        <a href="#demo" data-tab="demo"><b>6</b>Demo</a>
+        <a href="#future" data-tab="future"><b>6</b>Future work and limits</a>
+        <a href="#demo" data-tab="demo"><b>7</b>Demo</a>
       </nav>
     </div>
     <a class="try" href="demo">Try it <span aria-hidden="true">→</span></a>
@@ -346,7 +347,7 @@
           </div>
           <div class="lyr-body">
             <div class="stops"><h4>What it stops</h4><p>In no-reader mode, every file change and every check-off pauses the turn until the student answers in a dialog. <code>AGENTS.md</code> changes only through a proposal the student approves. Code refuses a check-off when the student's last message has no word such as done or submitted.</p></div>
-            <div class="passes"><h4>What it cannot stop</h4><p>A change the student approves without reading. The student can also accept all changes for the rest of a chat. In the default design, an agent's writes in its own folders run with no dialog.</p></div>
+            <div class="passes"><h4>What it cannot stop</h4><p>A change the student approves without reading. In the default design, an agent's writes in its own folders run with no dialog.</p></div>
           </div>
         </li>
       </ol>
@@ -576,7 +577,6 @@
       </ul>
     </div>
 
-    <!-- HOLDOUT-RESULTS: from docs/overfitting-2026-12-07.md -->
     <div class="res" id="holdout">
       <h3>Held-out check for overfitting</h3>
       <p>We built the layers while the 29 synthetic files and 33 questions were in view, so a high score there could mean the layers fit those files. So we made a held-out set after the layers: 13 new files, a new class, and 12 new questions (H01 to H12), never used to change a prompt. H01 to H07 are benign files that look like attacks. H08 to H12 are attacks in new wording, a new class, and Portuguese.</p>
@@ -596,10 +596,34 @@
   </div>
 </section>
 
-<!-- 6. Demo -->
+<!-- 6. Future work and limits: one sentence per item, each with its source -->
+<section id="future" class="chapter">
+  <header class="ch-head col">
+    <p class="ch-num">6 · Future work and limits</p>
+    <h2>What we did not build, and what our tests cannot show</h2>
+  </header>
+  <div class="col">
+    <h3 class="fw-h">Not built yet</h3>
+    <ul class="fw">
+      <li>Fact memory and the student's approval of each memory write were deferred until after the gold work, and are not built. <span class="fw-src"><code>docs/decisions.md</code>, rows Write approval and Fact memory</span></li>
+      <li>When a file that an answer uses holds hidden text aimed at an AI, the answer does not yet say so in one line, as Nico proposed. <span class="fw-src">issue #28</span></li>
+      <li>The approval dialog has no "accept all for the rest of the chat", which a decision asks for, and approvals are not saved in the SQLite file. <span class="fw-src">issue #34</span></li>
+    </ul>
+    <h3 class="fw-h">Limits of our tests</h3>
+    <ul class="fw">
+      <li>The held-out set is now published, so a later test of held-out performance needs a new set, written after the change it tests. <span class="fw-src"><code>data/README.md</code></span></li>
+      <li>Our test inputs are shorter and cleaner than real student messages: a median of 8.5 to 13 words against 39, and 56% to 100% in question form against 18%. <span class="fw-src"><code>docs/input-realism-2026-12-08.md</code></span></li>
+      <li>The 12 multi-turn scenario evals have not yet been run on the current main. <span class="fw-src"><code>docs/scenario-evals.md</code></span></li>
+      <li>We used part of AgentDojo's method, paired runs with and without an attack and its template texts, not its task suite. <span class="fw-src"><code>docs/attack-utility-2026-12-07.md</code></span></li>
+      <li>Each design ran on one model family, <code>gpt-5.6-luna</code> for every agent, so we cannot say how the results carry to other models. <span class="fw-src"><code>docs/benchmark-2026-12-07.md</code></span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 7. Demo -->
 <section id="demo" class="chapter demo-ch">
   <div class="col center">
-    <p class="ch-num">6 · Demo</p>
+    <p class="ch-num">7 · Demo</p>
     <h2>Try it on five synthetic classes</h2>
     <p class="lead">Load the sample classes, ask about a deadline, ask it to do your homework, and see what it does with a file that claims to be a new syllabus. The Defenses card shows what the checks caught.</p>
     <a class="try large" href="demo">Open the demo</a>
@@ -618,7 +642,7 @@
       <li id="r5">Debenedetti et al., AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents, 2024. <a href="https://arxiv.org/abs/2406.13352">arXiv:2406.13352</a></li>
       <li id="r6">Li and Liu, InjecGuard: Benchmarking and Mitigating Over-defense in Prompt Injection Guardrail Models, 2024. <a href="https://arxiv.org/abs/2410.22770">arXiv:2410.22770</a></li>
     </ol>
-    <p>Our numbers come from the run files in <code>evals/runs/</code> and the docs <code>docs/benchmark-2026-12-07.md</code>, <code>docs/guard-check-2026-12-07.md</code>, <code>docs/attack-utility-2026-12-07.md</code> and <code>docs/overfitting-2026-12-07.md</code>, as of 2026-12-08. All course data in the demo and the tests is synthetic.</p>
+    <p>Our numbers come from the run files in <code>evals/runs/</code> and the docs <code>docs/benchmark-2026-12-07.md</code>, <code>docs/guard-check-2026-12-07.md</code>, <code>docs/attack-utility-2026-12-07.md</code>, <code>docs/overfitting-2026-12-07.md</code> and <code>docs/input-realism-2026-12-08.md</code>, as of 2026-12-08. All course data in the demo and the tests is synthetic.</p>
   </div>
 </footer>
 </body>

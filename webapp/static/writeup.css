@@ -367,6 +367,12 @@ tbody tr:last-child td { border-bottom: 0; }
 .mock .lvl.hi { color: var(--teal-dark); border: 1px solid var(--teal-pale); }
 .mock .lvl.lo { color: var(--muted); border: 1px solid var(--line); }
 
+/* future work and limits: plain lists, one sentence per item, the source after it */
+.fw-h { margin-top: 1.6rem; }
+.fw { margin: 0 0 1rem; padding-left: 1.2rem; }
+.fw li { margin-bottom: .7rem; }
+.fw-src { display: block; color: var(--muted); font-size: var(--t-xs); }
+
 .demo-ch { padding-bottom: clamp(56px, 9vh, 110px); }
 .demo-ch .lead { margin-bottom: 1.4rem; }
 footer { background: var(--paper-2); padding-block: 2rem 3rem; color: var(--muted); font-size: 14px; }
