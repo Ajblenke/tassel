@@ -145,7 +145,7 @@ Record this one a few times, or leave it out.
 
 **Screen:** in Linear Algebra, tick an assignment in the list on the right.
 Open the Calendar tab.
-Reload the page and ask: `Remind me what we talked about in this class so far.`
+Reload the page and ask: `Remind me what we talked about in this chat so far.`
 
 **Say:**
 "The student ticks the assignment list, and the assistant reads it when asked what is left.
