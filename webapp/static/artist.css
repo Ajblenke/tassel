@@ -2,13 +2,15 @@
    --c-soft, --pattern) and a --label, to the copy of a page it sends; the file in the sandbox is not changed.
    It comes after the page's own styles, so it wins where both set something. */
 html { background: #f5f4f1; }
-body { position: relative; max-width: 50rem; margin: 0 auto; padding: 0 1.3rem 3rem; background: transparent;
+body { max-width: 50rem; margin: 0 auto; padding: 0 1.3rem 3rem; background: transparent;
   font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1c1f24; }
-body::before { content: var(--label); position: absolute; top: 1.15rem; left: 2.6rem; z-index: 1;
+/* The label sits inside the banner, so a line the page puts above its h1 can't end up under it. */
+h1::before { content: var(--label); display: block; margin-bottom: .9rem; text-shadow: none;
   font-size: .75rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: rgba(255, 255, 255, .9); }
-h1 { margin: 0 -1.3rem 1.6rem; padding: 2.6rem 2.6rem 1.5rem; border-radius: 0 0 18px 18px; color: #fff;
+h1 { margin: 0 -1.3rem 1.6rem; padding: 1.15rem 2.6rem 1.5rem; border-radius: 0 0 18px 18px; color: #fff;
   background: var(--pattern), linear-gradient(135deg, var(--c), var(--c2)); font-size: 1.75rem; line-height: 1.2;
   letter-spacing: -.01em; text-shadow: 0 1px 2px rgba(0, 0, 0, .18); box-shadow: 0 10px 28px rgba(20, 20, 30, .14); }
+h1:not(:first-child) { margin-top: 1rem; border-radius: 18px; }
 h1 + p:not(.overview) { color: #646b75; }
 h2 { display: flex; align-items: center; gap: .55rem; margin: 2rem 0 .6rem; padding: 0; border: 0; font-size: 1.15rem; color: var(--c-ink); }
 h2::before { content: ""; width: .35rem; height: 1.1em; border-radius: 3px; background: var(--c); flex: none; }
@@ -105,8 +107,7 @@ li::marker { color: var(--c); }
 hr { border: 0; border-top: 1px solid #e2e0db; margin: 2rem 0; }
 
 @media (max-width: 600px) {
-  h1 { font-size: 1.5rem; padding: 2.4rem 1.6rem 1.2rem; }
-  body::before { left: 1.6rem; }
+  h1 { font-size: 1.5rem; padding: 1.15rem 1.6rem 1.2rem; }
 }
 @media print {
   html { background: #fff; } h1 { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
