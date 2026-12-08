@@ -677,3 +677,11 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   .lane-files .lane-case.planted { grid-area: 1 / 2; }
   .lane-case { padding: .55rem .65rem; font-size: 13px; }
 }
+
+.limit-cell { display: flex; align-items: flex-start; gap: 8px; }
+.lim-ico { flex: none; width: 21px; height: 21px; margin-top: .1em; color: var(--teal); }
+.lim-ico.warn { color: var(--red); }
+@media (max-width: 600px) {
+  .limit-cell { display: block; }
+  .lim-ico { display: block; width: 18px; height: 18px; margin: 0 0 .25rem; }
+}
