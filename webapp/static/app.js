@@ -262,6 +262,7 @@ $("setup-sample").addEventListener("click", async () => {
   const btn = $("setup-sample"); btn.disabled = true; btn.classList.add("loading"); btn.textContent = "Adding the synthetic files…";
   try {
     const res = await api("/api/sample", {method: "POST"});
+    localStorage.removeItem(TRIED_KEY);  // the ticks live in the browser, so a fresh sample would show an earlier run's
     if (!state.time_zone) await saveZone(browserZone(), true);
     toast(`Added ${res.added} synthetic files.${res.skipped.length ? ` ${res.skipped.length} were stopped by the checks.` : ""}`);
     location.hash = "#/courses"; await route();
