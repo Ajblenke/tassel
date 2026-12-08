@@ -349,7 +349,8 @@ def test_an_intake_error_files_the_upload_and_each_read_screens_it_again(sandbox
     main = ScriptedChatModel(replies=[tool_call("read_file", file_path="/" + target.relative_to(sandbox).as_posix()),
                                       AIMessage(content="ok")])
     result, _, _ = run_main(sandbox, main, guard)
-    assert tool_results(result)["read_file"].startswith("[withheld")
+    # Layer A (agent/provenance.py) puts its source header on top of the guard's withheld note.
+    assert tool_results(result)["read_file"].startswith("[Source: your notes.]\n\n[withheld")
 
 
 def test_research_notes_are_screened_on_each_read(sandbox, library):
