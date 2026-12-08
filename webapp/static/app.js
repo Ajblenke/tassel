@@ -75,7 +75,7 @@ async function route() {
   const hash = location.hash.replace(/^#\/?/, "");
   const [view, id] = hash.split("/");
   for (const v of ["setup", "courses", "class"]) $("v-" + v).hidden = true;
-  document.title = "Course assistant";
+  document.title = "Tassel";
   if (view === "class" && state.classes.some(c => c.class_id === id)) return showClass(id);
   if (view === "setup" || !state.classes.length) return showSetup();
   return showCourses();
@@ -335,7 +335,7 @@ async function showClass(id) {
   $("class-code").textContent = c.course;
   $("class-title").textContent = c.title;
   $("class-sub").textContent = c.instructor || "";
-  document.title = `${c.course} · Course assistant`;
+  document.title = `${c.course} · Tassel`;
   if (changed) {
     $("messages").innerHTML = SKELETON.chat; $("tasks").innerHTML = SKELETON.tasks; $("side-panel").innerHTML = SKELETON.list;
     $("tasks-count").textContent = ""; classFiles = []; $("panels").scrollTop = 0;
