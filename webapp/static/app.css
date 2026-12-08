@@ -561,6 +561,7 @@ dialog label { display: block; margin: .25rem 0; }
 @media (max-width: 600px) {
   .top { gap: .7rem; padding: .6rem 1rem; }
   .top-term:not(:only-child) { display: none; }  /* no room for both: the key link matters more */
+  .top-sem { display: none; }  /* the term is on the class page too, so the name gets the room */
   .chat-head { flex-direction: column; gap: .6rem; }
   .chat-head > .head-btns { justify-content: flex-start; }
 }
