@@ -81,7 +81,9 @@ async function route() {
   return showCourses();
 }
 function topNote() {
-  $("top-note").textContent = `${state.semester_label}${state.student_name ? " · " + state.student_name : ""}${state.has_key ? "" : " · no API key yet: add it under Add classes"}`;
+  // With no key, a link to the key box on the setup view, which shows it while has_key is false.
+  $("top-note").innerHTML = `<span class="top-term">${esc(state.semester_label)}${state.student_name ? " · " + esc(state.student_name) : ""}</span>`
+    + (state.has_key ? "" : `<a class="key-pill" href="#/setup">Add your API key</a>`);
 }
 // Moving between the grid and a class animates where the browser can (View Transitions); elsewhere it just switches.
 function navigate() {

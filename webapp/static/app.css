@@ -46,7 +46,10 @@ input[type=text], input[type=search], input[type=password], select, textarea { f
 .top { display: flex; align-items: center; gap: 1rem; padding: .6rem 1.2rem; background: #fff; border-bottom: 1px solid var(--line); view-transition-name: top; }
 .brand { display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--ink); text-decoration: none; }
 .logo { width: 22px; height: 22px; border-radius: 6px; background: conic-gradient(#4338ca 0 25%, #c2410c 0 50%, #0f766e 0 75%, #be185d 0); }
-.top-note { color: var(--muted); font-size: .85rem; flex: 1; }
+.top-note { color: var(--muted); font-size: .85rem; flex: 1; min-width: 0; display: flex; align-items: center; gap: .6rem; }
+.top-term { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.key-pill { flex: none; white-space: nowrap; color: var(--warn); background: #fff8ec; border: 1px solid #f1d6a6; border-radius: 999px; padding: .1rem .6rem; font-weight: 600; font-size: .8rem; text-decoration: none; }
+.key-pill:hover { border-color: var(--warn); }
 .top-link { color: var(--muted); font-size: .9rem; }
 .view { flex: 1; display: flex; min-height: 0; }
 
@@ -102,12 +105,13 @@ input[type=text], input[type=search], input[type=password], select, textarea { f
 .primary.loading::before { content: ""; display: inline-block; width: .9em; height: .9em; margin-right: .5em; vertical-align: -.1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .key-box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; margin: 1.2rem 0 0; }
-.key-row { display: flex; gap: .6rem; } .key-row input { flex: 1; }
+.key-row { display: flex; gap: .6rem; } .key-row input { flex: 1; min-width: 0; } .key-row .primary { white-space: nowrap; }
 
 /* 2. courses */
 .grid-area { padding: 2rem clamp(1rem, 4vw, 3rem); width: 100%; max-width: 1280px; margin: 0 auto; }
 .grid-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .grid-head .note { margin: .2rem 0 0; }
+.grid-head .ghost { white-space: nowrap; flex: none; }
 .filters { display: flex; align-items: center; gap: .8rem; margin: 1.2rem 0 1.4rem; flex-wrap: wrap; }
 .filters input { width: 280px; max-width: 100%; }
 .chip { background: var(--ink); color: #fff; border-radius: 999px; padding: .1rem .7rem; font-size: .8rem; }
@@ -551,6 +555,8 @@ dialog label { display: block; margin: .25rem 0; }
 .tk-fields input:focus { outline: 2px solid var(--c); outline-offset: 1px; border-color: transparent; }
 .tk-fields small { font-size: .75rem; }
 @media (max-width: 600px) {
+  .top { gap: .7rem; padding: .6rem 1rem; }
+  .top-term:not(:only-child) { display: none; }  /* no room for both: the key link matters more */
   .chat-head { flex-direction: column; gap: .6rem; }
   .chat-head > .head-btns { justify-content: flex-start; }
 }
