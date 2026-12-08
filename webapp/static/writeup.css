@@ -210,14 +210,17 @@ mark { color: inherit; background: none; padding: 0; }
    The steps are empty scroll space; writeup.js copies the active step's text into the panel. */
 .story { position: relative; }
 .stage { position: sticky; top: var(--top); height: calc(100vh - var(--top)); height: calc(100svh - var(--top)); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px max(3vw, 12px) 12px; z-index: 1; }
-.panel { width: min(100%, 860px); flex: none; max-height: 46%; display: flex; flex-direction: column; }
+.panel { width: min(100%, 860px); flex: none; min-height: 30%; max-height: 46%; display: flex; flex-direction: column; }
 .part { display: flex; align-items: center; gap: .9rem; font-family: var(--serif); font-size: 13px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .5rem; }
 .progress { flex: 1; height: 2px; background: var(--line); overflow: hidden; }
 .fig-step { flex: none; font-size: var(--t-xs); font-weight: 600; color: var(--muted); text-transform: none; letter-spacing: 0; }
-.progress span { display: block; height: 100%; width: 0; background: var(--teal); transition: width .4s; }
+.progress span { display: block; height: 100%; width: 0; background: var(--teal); transition: width .35s ease-out; }
 .panel-body { overflow-y: auto; }
-.panel-body.in { animation: rise .45s ease both; }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.panel-body.in { animation: rise .35s ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.card-fig:not([hidden]), .survey-fig:not([hidden]) { animation: fade-in .35s ease-out both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.survey-people use { transition: fill .35s ease-out; }
 .panel-body h3 { font-size: clamp(21px, 2.4vw, 26px); margin-bottom: .35rem; }
 .panel-body p { font-size: 17px; margin-bottom: .35rem; max-width: 74ch; }
 .panel-body .num { display: inline; font-size: 1.7em; margin: 0 .25rem 0 0; vertical-align: -.06em; color: var(--pencil); }
@@ -280,26 +283,27 @@ html:not(.js) .step .box { position: static; width: min(100%, 780px); height: au
 .fig .fill-tutor { fill: var(--series-gold); }
 .fig .fill-base-pattern { fill: url(#practice-base); stroke: var(--series-green); }
 .series-stripe { stroke: var(--paper); stroke-width: 2; }
-.exam-panel:not(.revealed) { display: none; }
+.exam-panel { transition: opacity .35s ease-out; }
+.exam-panel:not(.revealed) { opacity: 0; visibility: hidden; }
 .fig .val { font-family: var(--serif); font-size: 26px; font-weight: 700; }
-.fig .layer { visibility: hidden; pointer-events: none; }
-.fig .layer.show { visibility: visible; }
+.fig .layer { visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .35s ease-out, visibility 0s linear .35s; }
+.fig .layer.show { visibility: visible; opacity: 1; transition: opacity .35s ease-out .05s, visibility 0s; }
 .axis { stroke: #9aa0a6; stroke-width: 2; }
 .dot-track { stroke: var(--line); stroke-width: 2; }
 .dot-span { stroke-width: 5; }
 .stroke-base { stroke: var(--series-green); }
 .stroke-tutor { stroke: var(--series-gold); }
 .card { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
-.tile { fill: var(--paper-2); transition: fill .5s; }
+.tile { fill: var(--paper-2); transition: fill .35s ease-out; }
 .tile.pass, .tile.h-pass { fill: var(--green); }
 .tile.miss, .tile.h-fail { fill: var(--red); }
 .tile.h-partial { fill: #8a5200; }
 .tile.h-none { fill: var(--muted); }
 .tid { font-size: 14px; fill: #fff !important; font-weight: 700; text-anchor: middle; }
 .tid.unscored { fill: var(--muted) !important; }
-.flip { fill: none; stroke: var(--pencil); stroke-width: 3; opacity: 0; transition: opacity .5s; }
+.flip { fill: none; stroke: var(--pencil); stroke-width: 3; opacity: 0; transition: opacity .35s ease-out; }
 .flip.on { opacity: 1; }
-.nns { fill: #fff; stroke: var(--pencil); stroke-width: 2; opacity: 0; transition: opacity .5s; }
+.nns { fill: #fff; stroke: var(--pencil); stroke-width: 2; opacity: 0; transition: opacity .35s ease-out; }
 .nns.on { opacity: 1; }
 
 /* the numbers under the test story */
@@ -517,7 +521,8 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   box-shadow: var(--paper-shadow);
   font-size: var(--t-sm);
 }
-.js .policy-scene.active { visibility: visible; }
+.js .policy-scene { opacity: 0; transform: translateY(6px); transition: opacity .35s ease-out, transform .35s ease-out, visibility 0s linear .35s; }
+.js .policy-scene.active { visibility: visible; opacity: 1; transform: none; transition: opacity .35s ease-out, transform .35s ease-out, visibility 0s; }
 .js .policy-track { display: block; margin: 0; padding: 0; list-style: none; }
 .policy-track li { min-height: clamp(180px, 43svh, 340px); scroll-margin-top: 38svh; }
 .policy-track a { display: block; padding: .45rem .7rem; border-inline-start: 3px solid var(--line); text-decoration: none; }

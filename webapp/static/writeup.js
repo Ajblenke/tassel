@@ -218,12 +218,20 @@
           dot.classList.toggle("on", review && q[4].includes("no-next-step"));
         }
       }
-      if (active) {
-        const bounds = active.getBBox();
-        const top = Math.max(0, Math.floor(bounds.y) - 10);
-        const height = Math.max(VH[name] || 500, Math.ceil(bounds.y + bounds.height) + 10) - top;
-        svg.setAttribute("viewBox", `0 ${top} ${VW} ${height}`);
-        svg.parentElement.style.setProperty("--figure-ratio", `${VW} / ${height}`);
+      // One frame for the whole story: the union of every layer, measured once per build,
+      // so the figure does not change size (and the page does not jump) between steps.
+      if (active && !st.frame && svg.getClientRects().length) {
+        let top = Infinity, bottom = 0;
+        for (const g of layers) {
+          const b = g.getBBox();
+          if (!b.width && !b.height) continue;
+          top = Math.min(top, Math.max(0, Math.floor(b.y) - 10));
+          bottom = Math.max(bottom, Math.ceil(b.y + b.height) + 10, VH[g.dataset.layer] || 500);
+        }
+        if (top === Infinity) top = 0;
+        st.frame = `0 ${top} ${VW} ${bottom - top}`;
+        svg.setAttribute("viewBox", st.frame);
+        svg.parentElement.style.setProperty("--figure-ratio", `${VW} / ${bottom - top}`);
       }
     };
     return { build, show, isNarrow: () => narrow };
