@@ -62,6 +62,18 @@ def test_two_classes_keep_separate_personas_and_histories(sandbox):
     assert not any("question about agents" in m.text for m in second_call)
 
 
+def test_second_turn_gets_the_chat_rule_and_the_first_turn(sandbox):
+    # The rule must reach the model with the earlier turn, so "what did we talk about" is answered from the chat.
+    # This guards the prompt text against a later edit; it cannot check the model's choice.
+    model = ScriptedChatModel()
+    agent = build_main_agent(model, sandbox, SEMESTER)
+    ask(agent, "What's due this week?")
+    ask(agent, "Remind me what we talked about in this chat so far.")
+    second_call = model.calls[1]
+    assert "answer from those messages; don't call the reader for it" in model.system_text(1)
+    assert any(m.text == "What's due this week?" for m in second_call)
+
+
 @pytest.mark.parametrize(
     "reply",
     [
