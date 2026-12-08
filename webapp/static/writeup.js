@@ -474,6 +474,28 @@
     return { build, show, isNarrow: () => narrow };
   };
 
+  const policyStories = [...document.querySelectorAll(".policy-story")].map(story => ({
+    story,
+    view: story.querySelector(".policy-view"),
+    tracks: [...story.querySelectorAll(".policy-track li")],
+    scenes: [...story.querySelectorAll(".policy-scene")],
+  }));
+
+  const updatePolicyStories = () => {
+    for (const { story, view, tracks, scenes } of policyStories) {
+      if (!story.getClientRects().length) continue;
+      const line = Math.max(innerHeight * .47, Math.min(view.getBoundingClientRect().bottom + 18, innerHeight * .85));
+      let active = 0;
+      tracks.forEach((track, i) => { if (track.getBoundingClientRect().top <= line) active = i; });
+      scenes.forEach((scene, i) => {
+        scene.classList.toggle("active", i === active);
+        const link = tracks[i].querySelector("a");
+        if (i === active) link.setAttribute("aria-current", "step");
+        else link.removeAttribute("aria-current");
+      });
+    }
+  };
+
   // The examples under "How it fits": one panel at a time, as ARIA tabs.
   // Without this script every panel shows, one under the other.
   for (const ex of document.querySelectorAll(".ex")) {
@@ -486,6 +508,7 @@
         t.tabIndex = on ? 0 : -1;
         panels[j].hidden = !on;
       });
+      updatePolicyStories();
       if (focus) tabs[i].focus();
     };
     tabs.forEach((t, i) => {
@@ -562,6 +585,7 @@
 
     // A step is active once its top passes the middle of the screen.
     const pick = () => {
+      updatePolicyStories();
       const line = innerHeight * 0.55;
       for (const s of S) {
         let active = s.steps[0];

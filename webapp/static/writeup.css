@@ -515,3 +515,41 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
 }
+
+/* The examples stay usable as a plain sequence with scripting disabled. */
+.ex.on .policy-example:not([hidden]) { display: block; }
+.policy-example .ex-text { max-width: 70ch; }
+.policy-story { margin: 1rem 0 0; }
+.policy-view { display: grid; gap: 1rem; }
+.policy-scene h4 { margin: 0 0 .45rem; color: var(--teal-dark); font-family: var(--serif); }
+.policy-card > .mock { padding-inline: 0; background: none; box-shadow: none; border: 0; }
+.policy-card > .mock, .policy-card > .turn { padding-block: 0; }
+.policy-card .mt { margin-bottom: .4rem; font-weight: 700; }
+.policy-card > .row { padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.policy-card > .row:last-child { border: 0; }
+.policy-track { display: none; }
+.js .policy-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .5fr); gap: 1.25rem; align-items: start; }
+.js .policy-view { position: sticky; top: calc(var(--top) + 12px); grid-template-columns: minmax(0, 1fr); gap: 0; }
+.js .policy-scene {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  padding: clamp(12px, 2.5vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--card);
+  box-shadow: var(--paper-shadow);
+  font-size: var(--t-sm);
+}
+.js .policy-scene.active { visibility: visible; }
+.js .policy-track { display: block; margin: 0; padding: 0; list-style: none; }
+.policy-track li { min-height: clamp(180px, 43svh, 340px); scroll-margin-top: 38svh; }
+.policy-track a { display: block; padding: .45rem .7rem; border-inline-start: 3px solid var(--line); text-decoration: none; }
+.policy-track a[aria-current="step"] { border-color: var(--teal); font-weight: 700; background: var(--teal-wash); }
+.policy-card .fname { overflow-wrap: anywhere; }
+.policy-card > .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .7rem; }
+.policy-card .lvl { white-space: normal; }
+@media (max-width: 660px) {
+  .js .policy-story { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .js .policy-view { z-index: 1; }
+  .policy-track li { min-height: 44svh; scroll-margin-top: 57svh; }
+}

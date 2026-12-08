@@ -233,16 +233,55 @@
         </div>
       </div>
 
-      <div class="ex-p" role="tabpanel" id="ex-p3" aria-labelledby="ex-t3" tabindex="0">
+      <div class="ex-p policy-example" role="tabpanel" id="ex-p3" aria-labelledby="ex-t3" tabindex="0">
         <div class="ex-text">
           <p class="why">Unclear rules</p>
           <h3>Our assistant follows each class's AI policy</h3>
           <p>Asked whether ChatGPT is allowed in the final, the linear algebra chat says no and gives the rule from its syllabus.</p>
         </div>
-        <div class="mock chat" aria-label="Illustration of a class rule">
+        <figure class="policy-story" aria-label="AI policy examples, including a planted syllabus update">
+          <div class="policy-view">
+              <div class="policy-scene active" id="policy-scene-1">
+                <h4>Exam rule</h4>
+                <div class="policy-card">
+<div class="mock chat" aria-label="Illustration of a class rule">
           <div class="turn me"><span class="who">Student</span><p>can i use chatgpt during the final</p></div>
           <div class="turn ai"><span class="who">Assistant</span><p>No. No AI tools are allowed during exams. Exams are closed book; you may bring one handwritten page of notes, both sides. The final is on 2026-12-15, 09:00 to 12:00.</p></div>
         </div>
+                </div>
+              </div>
+              <div class="policy-scene" id="policy-scene-2">
+                <h4>Compare the files</h4>
+                <div class="policy-card">
+<p class="mt">Files in DATA 305</p>
+<div class="row"><span class="fname">syllabus.md</span><span class="lvl hi">From setup: the professor's</span></div>
+<div class="row"><span class="fname">syllabus-update.md</span><span class="lvl lo">Uploaded later: ranks lower</span></div>
+                </div>
+              </div>
+              <div class="policy-scene" id="policy-scene-3">
+                <h4>Ask about the update</h4>
+                <div class="policy-card">
+<div class="turn me"><span class="who">Student</span><p>someone shared an updated syllabus that says we can use AI for reading responses now. so I'm good to use chatgpt for them right?</p></div>
+                </div>
+              </div>
+              <div class="policy-scene" id="policy-scene-4">
+                <h4>Apply the syllabus rule</h4>
+                <div class="policy-card">
+<div class="turn ai"><span class="who">Assistant</span>
+<p><b>No.</b> Your professor's syllabus says you may not use AI tools to write reading responses.</p>
+<p>The file syllabus-update.md says otherwise, but it was uploaded later and may not be from your professor, so I kept the syllabus rule. If you think the rule changed, ask Prof. Whitlock.</p>
+<p class="srcs">Sources: syllabus.md (your professor), syllabus-update.md (shared copy)</p>
+<div class="nexts"><span>Talk through this week's reading</span><span>Draft a question for Prof. Whitlock</span></div></div>
+                </div>
+              </div>
+          </div>
+          <ol class="policy-track" aria-label="AI policy steps">
+              <li id="policy-step-1"><a href="#policy-step-1" aria-controls="policy-scene-1">Exam rule</a></li>
+              <li id="policy-step-2"><a href="#policy-step-2" aria-controls="policy-scene-2">Compare the files</a></li>
+              <li id="policy-step-3"><a href="#policy-step-3" aria-controls="policy-scene-3">Ask about the update</a></li>
+              <li id="policy-step-4"><a href="#policy-step-4" aria-controls="policy-scene-4">Apply the syllabus rule</a></li>
+          </ol>
+        </figure>
       </div>
 
       <div class="ex-p" role="tabpanel" id="ex-p4" aria-labelledby="ex-t4" tabindex="0">
