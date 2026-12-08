@@ -219,6 +219,48 @@ td:first-child { white-space: nowrap; }
 .val { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
 .w6 { width: 6%; } .w19 { width: 19%; } .w25 { width: 25%; } .w50 { width: 50%; }
 
+/* defenses: the layer diagram is plain HTML, so it reflows on a phone and reads as a list without CSS */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.layers { margin: 1rem 0 0; display: flex; flex-direction: column; align-items: center; }
+.flow-end { display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--hl-soft); border: 2px solid var(--hl); border-radius: 999px; padding: .5rem 1.4rem; font-family: var(--round); font-weight: 800; color: var(--pencil); }
+.flow-end small { font-family: var(--sans); font-weight: 400; font-size: 14px; color: var(--muted); }
+.flow-end.act { background: var(--teal-wash); border-color: var(--teal); }
+.flow { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 0; }
+.flow::before, .lyr::after { content: ""; display: block; width: 0; height: 30px; margin: 0 auto; border-left: 3px solid var(--teal-pale); }
+.lyr { position: relative; }
+.lyr-head { display: flex; gap: 1rem; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom: 0; border-top: 4px solid var(--teal); border-radius: 14px 14px 0 0; padding: 1rem 1.2rem .6rem; box-shadow: var(--shadow); }
+.lyr.opt .lyr-head { border-top-style: dashed; }
+.lyr-n { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: var(--round); font-weight: 800; font-size: 19px; }
+.lyr.opt .lyr-n { background: var(--card); color: var(--teal); border: 2px dashed var(--teal); }
+.lyr-when { margin: 0; font-size: 13px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .05em; }
+.lyr-when code { text-transform: none; }
+.lyr-head h3 { margin: .1rem 0 .1rem; }
+.lyr-code { margin: 0; font-size: 14px; color: var(--muted); }
+.lyr-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--card); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; box-shadow: var(--shadow); }
+.lyr-body > div { padding: .7rem 1.2rem 1rem; }
+.lyr-body h4 { margin: 0 0 .3rem; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+.lyr-body p { font-size: 15px; margin: 0; }
+.stops { background: var(--teal-wash); border-radius: 0 0 0 14px; }
+.stops h4 { color: var(--teal-dark); }
+.stops h4::before { content: "✓ "; }
+.passes { background: #fdf1ef; border-radius: 0 0 14px 0; }
+.passes h4 { color: var(--red); }
+.passes h4::before { content: "✗ "; }
+.layers figcaption { margin-top: .8rem; color: var(--muted); font-size: 14px; text-align: center; max-width: 70ch; }
+.limits { margin-top: clamp(32px, 6vh, 56px); }
+.limits td:first-child { white-space: normal; font-weight: 700; min-width: 9em; }
+
+/* results of 2026-12-07 */
+.results { padding-top: clamp(40px, 7vh, 72px); }
+.results .lead { margin-bottom: 1.4rem; }
+.res { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 1.2rem 1.3rem 1rem; margin-bottom: 1.2rem; }
+.res > p { font-size: 16px; }
+.res .tbl { box-shadow: none; margin-bottom: .2rem; }
+.res td:first-child { white-space: normal; }
+.res.lim ul { margin: 0; padding-left: 1.2rem; }
+.res.lim li { font-size: 16px; margin-bottom: .3rem; }
+.res.pending { background: var(--paper-2); border-style: dashed; box-shadow: none; }
+
 .demo-ch { padding-bottom: clamp(56px, 9vh, 110px); }
 .demo-ch .lead { margin-bottom: 1.4rem; }
 footer { border-top: 1px solid var(--line); background: var(--paper-2); padding-block: 2rem 3rem; color: var(--muted); font-size: 14px; }
@@ -231,6 +273,11 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   .tabs { justify-content: flex-start; }
 }
 @media (max-width: 760px) {
+  .lyr-body { grid-template-columns: minmax(0, 1fr); }
+  .stops { border-radius: 0; }
+  .passes { border-radius: 0 0 14px 14px; }
+  .lyr-head { padding: .9rem .9rem .5rem; gap: .7rem; }
+  .lyr-body > div { padding: .6rem .9rem .8rem; }
   .feats { grid-template-columns: minmax(0, 1fr); }
   .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stage { --ph: clamp(170px, 40svh, 330px); }
@@ -244,6 +291,8 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   .tabs a { padding: .4rem .6rem; font-size: 14px; }
   .top .try { padding: .4rem .8rem; font-size: 14px; }
   .tbl table { min-width: 620px; }
+  .limits .tbl table { min-width: 0; }
+  .limits td, .limits th { padding: .45rem .5rem; font-size: 14px; }
   .panel-body p { font-size: 15px; }
   .findings { gap: .6rem; }
   .finding { padding: .9rem .8rem; }

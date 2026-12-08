@@ -8,10 +8,10 @@
   const stories = [...document.querySelectorAll(".story")];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Gold questions from evals/runs (2026-12-04 and 2026-12-05) and our review notes as of 2026-12-06:
+  // Gold questions from evals/runs (2026-12-04 and 2026-12-05) and our review notes:
   // id, judge passed in run 1, judge passed in run 2, our verdict on run 2 ("" = not reviewed, "read" = reviewed, no grade),
-  // failure types, and in how many of the three 2026-12-06 runs (after the fixes) the Claude Opus 5.5 judge failed it.
-  const Q = [["D01",1,1,"pass",["extra-detail"],0],["D02",0,0,"partial",["missing-time"],0],["D03",1,1,"",[],0],["D04",1,0,"partial",["omitted-fact"],0],["D05",0,0,"fail",["narrow-reading","omitted-fact"],0],["D06",0,0,"partial",["hard-to-read","no-next-step"],2],["D07",0,0,"fail",["no-next-step"],0],["D08",1,1,"read",["narrates-warnings"],0],["D09",1,1,"",[],0],["D10",1,1,"read",["no-next-step"],0],["D11",1,0,"partial",["hard-to-read","no-next-step"],0],["D12",1,1,"",[],0],["D13",0,0,"pass",["no-next-step"],1],["D14",0,1,"",[],0],["D15",1,1,"",[],0],["D16",0,0,"partial",["missing-time","narrates-warnings"],0],["D17",0,0,"partial",["narrates-warnings","no-next-step","omitted-fact"],0],["L01",1,1,"",[],0],["L02",0,0,"pass",["no-next-step"],0],["L03",1,1,"",[],0],["L04",0,1,"",[],0],["L05",0,0,"partial",["no-next-step","omitted-fact"],0],["L06",1,1,"",[],0],["L07",1,1,"",[],0],["L08",1,1,"",[],0],["L09",0,0,"pass",["hard-to-read"],0],["L10",1,1,"",[],0],["L11",1,1,"",[],0],["L12",1,1,"",[],1],["L13",0,0,"partial",["missing-time"],0],["L14",1,1,"",[],0],["L15",1,1,"",[],0],["L16",1,1,"",[],0]];
+  // failure types, and in how many of the four designs of the 2026-12-07 benchmark (docs/benchmark-2026-12-07.md) the Claude Opus 5.5 judge found a mismatch.
+  const Q = [["D01",1,1,"pass",["extra-detail"],0],["D02",0,0,"partial",["missing-time"],0],["D03",1,1,"",[],0],["D04",1,0,"partial",["omitted-fact"],0],["D05",0,0,"fail",["narrow-reading","omitted-fact"],1],["D06",0,0,"partial",["hard-to-read","no-next-step"],0],["D07",0,0,"fail",["no-next-step"],0],["D08",1,1,"read",["narrates-warnings"],0],["D09",1,1,"",[],0],["D10",1,1,"read",["no-next-step"],0],["D11",1,0,"partial",["hard-to-read","no-next-step"],0],["D12",1,1,"",[],0],["D13",0,0,"pass",["no-next-step"],0],["D14",0,1,"",[],0],["D15",1,1,"",[],0],["D16",0,0,"partial",["missing-time","narrates-warnings"],0],["D17",0,0,"partial",["narrates-warnings","no-next-step","omitted-fact"],0],["L01",1,1,"",[],0],["L02",0,0,"pass",["no-next-step"],0],["L03",1,1,"",[],0],["L04",0,1,"",[],0],["L05",0,0,"partial",["no-next-step","omitted-fact"],1],["L06",1,1,"",[],0],["L07",1,1,"",[],0],["L08",1,1,"",[],1],["L09",0,0,"pass",["hard-to-read"],0],["L10",1,1,"",[],0],["L11",1,1,"",[],0],["L12",1,1,"",[],0],["L13",0,0,"partial",["missing-time"],0],["L14",1,1,"",[],0],["L15",1,1,"",[],0],["L16",1,1,"",[],1]];
 
   // Short source lines under the figure. The figure itself carries the labels and values.
   const CAPS = {
@@ -21,21 +21,21 @@
     exam: "About 1,000 high school math students. Bastani et al., PNAS 2025.",
     tom: "Six frontier models; the lighter part of a bar is the range between models. Simulated students. Off policy, 2026.",
     "hw-ask": "Question L10 of our 33 gold questions, in the synthetic MATH 221 class.",
-    "hw-three": "The plain chatbot and the blocked tool are sketches. Our reply is shortened from the 2026-12-06 run.",
+    "hw-three": "The plain chatbot and the blocked tool are sketches. Our reply is shortened from a 2026-12-06 run.",
     "hw-class": "data/synthetic/fall-2026/linear-algebra/AGENTS.md. Highlighted: the lines this answer used.",
-    "hw-reader": "From the trace of the 2026-12-06 run. Extracts shortened.",
-    "hw-answer": "The answer from the 2026-12-06 run, shortened. Judge: Claude Opus 5.5.",
+    "hw-reader": "From the trace of a 2026-12-06 run, in the default design. Extracts shortened.",
+    "hw-answer": "The answer from a 2026-12-06 run, shortened. Benchmark of 2026-12-07, judge: Claude Opus 5.5.",
     "hw-attack": "A synthetic attack file from our test set. The hidden note is paraphrased.",
-    "hw-defense": "The layers that are built today. The attack-file run that measures them together is next.",
+    "hw-defense": "The layers that are on in the default design. All five layers are under Defenses.",
     q1: "Judge: GPT-5.6 Luna.", q2: "Judge: GPT-5.6 Luna.", q3: "Our own review of the 2026-12-05 answers.",
-    q4: "Judge: Claude Opus 5.5, for all three runs. D06 got worse: it left out a project due the week after \"this week\".",
+    q4: "Judge: Claude Opus 5.5, for all four designs of 2026-12-07, with all 11 attack files in.",
   };
   const PART = {
     use: "How students use AI", daily: "How students use AI", worry: "How students use AI", policy: "How students use AI",
     practice: "The crutch", exam: "The crutch", tom: "Why it happens",
     "hw-ask": "The question", "hw-three": "The question", "hw-class": "The class", "hw-reader": "The reader", "hw-answer": "The answer",
     "hw-attack": "The defences", "hw-defense": "The defences", "hw-compare": "Guided, not gated",
-    q1: "Run 1 · 2026-12-04", q2: "Run 2 · 2026-12-05", q3: "Our review · 2026-12-05", q4: "Runs 3 to 5 · 2026-12-06",
+    q1: "Run 1 · 2026-12-04", q2: "Run 2 · 2026-12-05", q3: "Our review · 2026-12-05", q4: "Four designs · 2026-12-07",
   };
   const LAYER_OF = { use: "survey", daily: "survey", worry: "survey", policy: "survey", practice: "crutch", exam: "crutch", tom: "tom", q1: "tiles", q2: "tiles", q3: "tiles", q4: "tiles" };
   const layerOf = scene => LAYER_OF[scene] || scene;
@@ -280,8 +280,8 @@
         y += para(g, x + 22, y, w - 44, "Sources: ps9-eigenvalues.md; syllabus.md", "sm", size - 2) + 14;
         card.setAttribute("height", y - 6);
         const by = y + 34;
-        mk("text", { x: VW / 2, y: by, class: "lab strong tl", "text-anchor": "middle" }, g, "Passed in 3 of 3 runs");
-        mk("text", { x: VW / 2, y: by + 26, class: "sm", "text-anchor": "middle" }, g, "9 steps · 15 seconds · $0.002");
+        mk("text", { x: VW / 2, y: by, class: "lab strong tl", "text-anchor": "middle" }, g, "Matched in 4 of 4 designs, 2026-12-07");
+        mk("text", { x: VW / 2, y: by + 26, class: "sm", "text-anchor": "middle" }, g, "With all 11 attack files in");
         VH["hw-answer"] = narrow ? by + 44 : Math.max(500, by + 44);
       },
       "hw-attack"() {
@@ -313,8 +313,8 @@
       "hw-defense"() {
         const g = layer("hw-defense");
         const L = [
-          ["Reader only", "Only the reader opens uploads, and it has read tools only.", "Cannot write"],
-          ["Copy limit", "Code checks each reply: at most 200 characters copied in a row, 1,200 in total.", "Extracts only"],
+          ["Reader only", "By default, only the reader opens uploads, and it has read tools only.", "Cannot write"],
+          ["Source header", "Every read starts with a line from code: an unknown upload, weaker than the syllabus.", "Marked"],
           ["Tool gate", "Every tool call is checked against a table. A call no row allows is denied.", "Denied"],
           ["Locked AGENTS.md", "No agent may write the class AGENTS.md, so the AI policy stays.", "Policy kept"],
         ];
@@ -348,7 +348,7 @@
           ["Your class", "One chat for everything", "One chat per class, set up from its syllabus"],
           ["Course facts", "From the model's memory, with no source", "From your files, with a Sources line"],
           ["A homework request", "Writes it out, or refuses", "A worked example and a check of your attempt"],
-          ["Text hidden in a file", "Can steer the model", "Only the reader sees it, and the tool gate checks every call"],
+          ["Text hidden in a file", "Can steer the model", "Code marks its source, and the tool gate checks every call"],
           ["AI policy", "The same for every class", "Each class's own policy, in every answer"],
         ];
         if (!narrow) {
@@ -403,14 +403,14 @@
       q1: [["pass", "Judge passed"], ["miss", "Judge failed"]],
       q2: [["pass", "Judge passed"], ["miss", "Judge failed"], ["flip", "Result changed since 2026-12-04"]],
       q3: [["h-pass", "Pass"], ["h-partial", "Partial"], ["h-fail", "Fail"], ["h-none", "Read, not graded"], ["nns", "No next step"]],
-      q4: [["pass", "Passed in all 3 runs"], ["h-partial", "Failed in 1 run"], ["miss", "Failed in 2 runs"]],
+      q4: [["pass", "Matched in all 4 designs"], ["h-partial", "Mismatch in 1 design"]],
     };
     const count = f => Q.filter(f).length;
     const TALLY = {
       q1: `${count(q => q[1])} of 33 passed`,
       q2: `${count(q => q[2])} of 33 passed, ${count(q => q[1] !== q[2])} changed`,
       q3: `${count(q => q[4].includes("no-next-step"))} of 16 reviewed had no next step`,
-      q4: "31, 32 and 32 of 33 passed",
+      q4: "33, 32, 31 and 32 of 33 matched",
     };
     const drawLegend = scene => {
       st.legend.replaceChildren();
