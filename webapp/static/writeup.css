@@ -273,46 +273,23 @@ html:not(.js) .step .box { position: static; width: min(100%, 780px); height: au
 .fig .muted { fill: var(--muted); }
 .fig .sm { font-size: 16px; fill: var(--muted); }
 .fig .sm.strong { fill: var(--pencil); }
-.fig .quote { font-size: 32px; font-weight: 600; fill: var(--pencil); }
-.fig .mono { font-family: var(--mono); font-size: 16px; }
-.fig .mono.small { font-size: 14px; }
-.fig .dim { fill: var(--muted); }
 .fig .tl, .fig .val.t { fill: var(--teal); }
-.fig .sm.tl { fill: var(--teal); }
-.fig .val.d { fill: var(--teal-dark); }
 .fig .rd, .fig .val.r, .fig .sm.rd { fill: var(--red); }
-.fig .val.a { fill: #9a6300; }
 .fig .fill-no-ai { fill: var(--series-slate); }
 .fig .fill-base { fill: var(--series-green); }
 .fig .fill-tutor { fill: var(--series-gold); }
 .fig .fill-base-pattern { fill: url(#practice-base); stroke: var(--series-green); }
 .series-stripe { stroke: var(--paper); stroke-width: 2; }
 .exam-panel:not(.revealed) { display: none; }
-.fig .val.g { fill: var(--muted); }
 .fig .val { font-family: var(--serif); font-size: 26px; font-weight: 700; }
-.fig .arrow { font-size: 30px; fill: var(--grey); }
-.fig .mark-ok { fill: var(--teal); font-weight: 700; font-size: 18px; }
-.fig .mark-no { fill: var(--muted); font-weight: 700; font-size: 18px; }
 .fig .layer { visibility: hidden; pointer-events: none; }
 .fig .layer.show { visibility: visible; }
-.fig .hl { fill: var(--teal-pale); }
 .axis { stroke: #9aa0a6; stroke-width: 2; }
-.grid { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 5; }
 .dot-track { stroke: var(--line); stroke-width: 2; }
 .dot-span { stroke-width: 5; }
 .stroke-base { stroke: var(--series-green); }
 .stroke-tutor { stroke: var(--series-gold); }
 .card { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
-.card.ours { fill: var(--teal-wash); stroke: var(--teal); stroke-width: 2; }
-.ours-col { fill: var(--teal-wash); stroke: var(--teal-pale); stroke-width: 1.5; }
-.file { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
-.bubble-me { fill: var(--paper-2); stroke: var(--line); stroke-width: 1.5; }
-.bubble-bot { fill: var(--paper); stroke: var(--line); stroke-width: 1.2; }
-.extract { fill: var(--card); stroke: var(--teal-pale); stroke-width: 1.5; }
-.pill { fill: #fff; stroke: var(--teal); stroke-width: 1.4; }
-.danger { fill: #fdf1ef; stroke: var(--red); stroke-width: 1.8; stroke-dasharray: 6 4; }
-.wire { stroke: var(--line); stroke-width: 3; }
-.wire.red { stroke: #e8b3ab; stroke-dasharray: 5 5; }
 .tile { fill: var(--paper-2); transition: fill .5s; }
 .tile.pass, .tile.h-pass { fill: var(--green); }
 .tile.miss, .tile.h-fail { fill: var(--red); }
@@ -568,3 +545,58 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
 .homework-alt { margin-top: .8rem; font-size: var(--t-sm); }
 .homework-alt summary { color: var(--teal-dark); cursor: pointer; }
 .homework-alt .mock { margin-top: .4rem; }
+
+/* The conversation stays beside the written steps on a wide screen. */
+.compact-story {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(20px, 4vw, 50px);
+  margin-top: 1.4rem;
+}
+.compact-question {
+  position: sticky;
+  top: calc(var(--top) + 16px);
+  margin: 0;
+  padding: clamp(14px, 2.5vw, 25px);
+}
+.compact-question figcaption, .compact-role {
+  color: var(--teal-dark);
+  font: 700 12px/1.4 var(--sans);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin: 0 0 .55rem;
+}
+.compact-question .bubble { padding: .7rem .85rem; background: var(--paper-2); border-radius: 8px; font-size: 16px; }
+.compact-route { display: flex; flex-wrap: wrap; gap: .3rem; margin: .75rem 0 1rem; }
+.compact-route span { padding: .2rem .4rem; border: 1px solid var(--teal-pale); border-radius: 4px; color: var(--teal-dark); font-size: 12px; }
+.compact-question .ans { padding-top: .8rem; border-top: 1px solid var(--line); }
+.compact-steps { counter-reset: compact-step; }
+.compact-step {
+  counter-increment: compact-step;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: .75rem;
+  padding: .9rem 0;
+  border-top: 1px solid var(--line);
+}
+.compact-step:first-child { border-top: 0; }
+.compact-step::before {
+  content: counter(compact-step);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--teal-dark);
+  color: var(--chalk);
+  font: 700 13px var(--sans);
+}
+.compact-step:is([data-scene="hw-attack"], [data-scene="hw-defense"])::before { background: var(--red); }
+.compact-step h3 { font-size: 19px; }
+.compact-step p { font-size: var(--t-sm); margin-bottom: .5rem; }
+.compact-step p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .compact-story { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .compact-question { position: static; }
+}
