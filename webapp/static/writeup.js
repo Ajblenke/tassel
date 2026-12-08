@@ -18,7 +18,7 @@
     worry: "RAND, 2026-03.", policy: "Gallup and Lumina Foundation, fielded 2025-10.",
     practice: "About 1,000 high school math students. Bastani et al., PNAS 2025.",
     exam: "About 1,000 high school math students. Bastani et al., PNAS 2025.",
-    tom: "Six frontier models teaching simulated students; the pale part of each bar is the range between models. Off policy, 2026.",
+    tom: "Frontier models teaching simulated students. Wang and Christie, Off policy, 2026-12-04.",
     "hw-ask": "Question L10 of our 33 gold questions, in the synthetic MATH 221 class.",
     "hw-three": "The plain chatbot and the strict tool are made up; our reply is shortened from a 2026-12-06 run.",
     "hw-class": "The class's rules file, data/synthetic/fall-2026/linear-algebra/AGENTS.md. Highlighted: the lines this answer used.",
@@ -75,30 +75,6 @@
     let VW, VH, narrow, st = {};
     const layer = name => mk("g", { class: "layer", "data-layer": name }, svg);
 
-    // Horizontal bars on a 0 to 100% scale.
-    const barChart = (g, title, data, barH, gap) => {
-      const X0 = 20, X1 = VW - (narrow ? 70 : 40), W = (X1 - X0) / 100;
-      mk("text", { x: X0, y: 34, class: "ttl" }, g, title);
-      let top = 92;
-      const out = data.map(([label, lo, hi, c, v]) => {
-        const r = mk("g", { class: "row" }, g);
-        const lines = wrap(label, narrow ? 32 : 80);
-        lines.forEach((t, i) => mk("text", { x: X0, y: top + 22 + i * 24, class: "lab" }, r, t));
-        const by = top + 34 + (lines.length - 1) * 24;
-        mk("rect", { x: X0, y: by, width: X1 - X0, height: barH, rx: 3, class: "chart-track" }, r);
-        const pale = hi > lo ? mk("rect", { x: X0, y: by, width: hi * W, height: barH, rx: 3, class: "bar grow-x pale " + c }, r) : null;
-        const b = mk("rect", { x: X0, y: by, width: Math.max(lo * W, 5), height: barH, rx: 3, class: "bar grow-x " + c }, r);
-        mk("text", { x: X0 + hi * W + 10, y: by + barH / 2 + 9, class: "val " + c }, r, v);
-        top = by + barH + gap;
-        return { g: r, b, pale };
-      });
-      for (const v of [0, 25, 50, 75, 100]) {
-        const x = X0 + (X1 - X0) * v / 100;
-        mk("text", { x, y: 70, class: "sm", "text-anchor": v === 0 ? "start" : v === 100 ? "end" : "middle" }, g, v + "%");
-      }
-      return { out, height: top - gap + 30 };
-    };
-
     const B = {
       crutch() {
         const g = layer("crutch");
@@ -147,12 +123,33 @@
       },
       tom() {
         const g = layer("tom");
-        const t = barChart(g, narrow ? "Models teaching a simulated student" : "Frontier models teaching a simulated student", [
-          ["Spots what the student does not know", 79, 89, "t", "79–89%"],
-          ["Still loses the student on a turn", 39, 61, "r", "39–61%"],
-          ["Loses the student when told what they know", 3, 3, "g", "3%"],
-        ], 50, 40);
-        st.tomBars = t.out.flatMap(r => r.pale ? [r.pale, r.b] : [r.b]); VH.tom = Math.max(t.height, narrow ? 0 : 500);
+        const left = 34, width = VW - 74;
+        const at = value => left + value / 100 * width;
+        mk("text", { x: left, y: 33, class: "ttl" }, g,
+          narrow ? "Models teaching a simulated student" : "Frontier models teaching a simulated student");
+        const data = [
+          ["Spots what the student does not know", 79, 89, "base"],
+          ["Still loses the student on a turn", 39, 61, "tutor"],
+          ["Loses the student when told what they know", 3, 3, "no-ai"],
+        ];
+        data.forEach(([label, low, high, tone], i) => {
+          const y = 112 + i * 91;
+          para(g, left, y - 61, width + 22, label, "lab strong", 20, 1.1);
+          mk("line", { x1: left, x2: at(100), y1: y, y2: y, class: "dot-track" }, g);
+          if (low !== high) mk("line", { x1: at(low), x2: at(high), y1: y, y2: y, class: `dot-span stroke-${tone}` }, g);
+          for (const value of new Set([low, high])) {
+            mk("circle", { cx: at(value), cy: y, r: 6, class: `fill-${tone}` }, g);
+            const right = low === high || value === high;
+            mk("text", {
+              x: at(value) + (right ? 8 : -8), y: y + 25,
+              class: `sm strong fill-${tone}`, "text-anchor": right ? "start" : "end",
+            }, g, value + "%");
+          }
+        });
+        for (const tick of [0, 25, 50, 75, 100]) {
+          mk("text", { x: at(tick), y: 357, class: "sm", "text-anchor": "middle" }, g, tick + "%");
+        }
+        VH.tom = 378;
       },
 
       // How it works: one real question, question L10.
@@ -450,7 +447,6 @@
       const active = layers.find(g => g.dataset.layer === name);
       for (const g of layers) g.classList.toggle("show", g === active);
       if (st.examPanel) st.examPanel.classList.toggle("revealed", scene === "exam");
-      if (st.tomBars) st.tomBars.forEach(b => { b.style.transform = scene === "tom" ? "scaleX(1)" : "scaleX(0)"; });
       if (st.tiles) {
         st.tally.textContent = TALLY[scene] || "";
         if (name === "tiles") drawLegend(scene);

@@ -298,11 +298,10 @@ html:not(.js) .step .box { position: static; width: min(100%, 780px); height: au
 .fig .hl { fill: var(--teal-pale); }
 .axis { stroke: #9aa0a6; stroke-width: 2; }
 .grid { stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 5; }
-.chart-track { fill: var(--paper-2); }
-.bar { transition: transform 1s cubic-bezier(.3,.7,.2,1); transform-box: fill-box; }
-.bar.grow-x { transform-origin: left; transform: scaleX(0); }
-.bar.t { fill: var(--teal); } .bar.d { fill: var(--teal-dark); } .bar.r { fill: var(--red); } .bar.a { fill: var(--amber); } .bar.g { fill: var(--grey); }
-.bar.pale.t { fill: #a9cfdf; } .bar.pale.r { fill: #eab3ac; }
+.dot-track { stroke: var(--line); stroke-width: 2; }
+.dot-span { stroke-width: 5; }
+.stroke-base { stroke: var(--series-green); }
+.stroke-tutor { stroke: var(--series-gold); }
 .card { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
 .card.ours { fill: var(--teal-wash); stroke: var(--teal); stroke-width: 2; }
 .ours-col { fill: var(--teal-wash); stroke: var(--teal-pale); stroke-width: 1.5; }
