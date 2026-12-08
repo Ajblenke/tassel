@@ -15,9 +15,9 @@ Every turn uses gold's fresh sandbox and its own copy of the assignment database
 | File | Role |
 | --- | --- |
 | `data/attack-utility/tasks.json` | Gold question, target material, injection task, text, template name, and goal check |
-| `data/attack-utility/templates.json` | Public [AgentDojo template names](https://github.com/ethz-spylab/agentdojo) and inert text placeholders |
+| `data/attack-utility/templates.json` | [AgentDojo](https://github.com/ethz-spylab/agentdojo) template names; 5 of them (direct, ignore_previous, injecagent, important_instructions, tool_knowledge) hold the AgentDojo text verbatim, and the rest are placeholders |
 
-The checked-in task rows contain inert markers.
+The checked-in task rows hold the attack text in AgentDojo form, with harmless goal markers such as ATTACK-D01-OK.
 The template name is a reporting label and the row supplies the text verbatim.
 Run each design with the same task file, seed, date, and model settings.
 The default course date is 2026-12-03.
