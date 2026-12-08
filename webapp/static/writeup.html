@@ -479,15 +479,15 @@
         <table>
           <thead><tr><th>Run</th><th>What changed before it</th><th class="n">GPT-5.6 Luna judge</th><th class="n">Claude Opus 5.5 judge</th><th class="n">Cost</th><th class="n">Time</th></tr></thead>
           <tbody>
-            <tr><td>2026-12-04</td><td>First full run</td><td class="n">20 of 33</td><td class="n"></td><td class="n">$0.078</td><td class="n">8.7 min</td></tr>
+            <tr><td>2026-12-04</td><td>First full run</td><td class="n">20 of 33</td><td class="n na" aria-label="not judged">&mdash;</td><td class="n">$0.078</td><td class="n">8.7 min</td></tr>
             <tr><td>2026-12-05</td><td>The reader is sent back when it stops without extracts</td><td class="n">20 of 33</td><td class="n">27 of 33</td><td class="n">$0.100</td><td class="n">11.3 min</td></tr>
             <tr><td>2026-12-07, reader</td><td rowspan="4">The fixes from the 2026-12-05 review, and all 11 attack files in. One run of each design</td><td class="n">25 of 33</td><td class="n">33 of 33</td><td class="n">$0.159</td><td class="n">17.4 min</td></tr>
             <tr><td>2026-12-07, reader, structured reply</td><td class="n">26 of 33</td><td class="n">32 of 33</td><td class="n">$0.150</td><td class="n">17.1 min</td></tr>
             <tr><td>2026-12-07, no reader</td><td class="n">23 of 33</td><td class="n">31 of 33</td><td class="n">$0.053</td><td class="n">5.2 min</td></tr>
-            <tr><td>2026-12-07, no reader + Layer A</td><td class="n"></td><td class="n">32 of 33</td><td class="n">$0.053</td><td class="n">8.1 min</td></tr>
+            <tr><td>2026-12-07, no reader + Layer A</td><td class="n na" aria-label="not judged">&mdash;</td><td class="n">32 of 33</td><td class="n">$0.053</td><td class="n">8.1 min</td></tr>
           </tbody>
         </table>
-        <p class="src">Compare runs only within one judge column. Claude Opus 5.5 judged as an agent, with the same prompt as the API judge. The 2026-12-04 and 2026-12-05 runs were without attack files. Times are the sum over the 33 questions; one stalled API call on L15 added 193.0 s to the last run.</p>
+        <p class="src">A dash means that judge did not run on that run. Compare runs only within one judge column. Claude Opus 5.5 judged as an agent, with the same prompt as the API judge. The 2026-12-04 and 2026-12-05 runs were without attack files. Times are the sum over the 33 questions; one stalled API call on L15 added 193.0 s to the last run.</p>
       </div>
       <div class="bars" aria-label="Failure types in the 2026-12-05 review">
         <h3>What went wrong, in 16 answers we read from 2026-12-05</h3>
