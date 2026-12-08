@@ -1,6 +1,6 @@
 /* Chalkboard theme for the write-up. Assets and type stay local to the app. */
 :root {
-  --bg: #f6f2e8; --paper: #fdfbf4; --paper-2: #efe9dc; --card: #fffdf7; --ink: #1d2320; --pencil: #26372f; --muted: #5d6560;
+  --bg: #f6f2e8; --paper: #fdfbf4; --paper-2: #efe9dc; --card: #fffdf7; --ink: #232924; --pencil: #26372f; --muted: #545d56;
   --line: #e2dccd; --rule: #ebe5d8;
   --grid-minor: rgba(64,112,170,.10); --grid-major: rgba(64,112,170,.22);
   --graph-paper:
@@ -11,11 +11,12 @@
     var(--paper);
   --paper-shadow: 0 1px 2px rgba(40,30,20,.07), 0 12px 20px -18px rgba(40,30,20,.4);
   --rule-blue: rgba(64,112,170,.20); --rule-red: rgba(190,40,40,.42);
-  --slate: #26372f; --slate-2: #2d4137; --chalk: #f2efe4; --chalk-dim: #d9ddcf;
-  --gold: #e3b341; --apple: #b8322a; --wood-1: #7a4a24; --wood-2: #9a6233; --wood-3: #6a3f1e;
-  --ca: #4338ca; --cb: #c2410c;
+  --slate: #26372f; --slate-2: #2d4137; --chalk: #faf7ed; --chalk-dim: #d9ddcf;
+  --gold: #c9a227; --apple: #b8322a; --wood-1: #7a4a24; --wood-2: #9a6233; --wood-3: #6a3f1e;
+  --series-slate: #26372f; --series-green: #1f4d3a; --series-gold: #8a630d;
+  --ca: var(--series-green); --cb: var(--series-gold);
   --t-xs: 13px; --t-sm: 15px; --t-base: 17px; --t-md: 20px; --t-lg: clamp(24px, 3vw, 32px); --t-xl: clamp(36px, 5.2vw, 58px);
-  --teal: #2f6b52; --teal-dark: #234d3c; --teal-pale: #cbded2; --teal-wash: #edf4ec;
+  --teal: #1f4d3a; --teal-dark: #234d3c; --teal-pale: #cbded2; --teal-wash: #edf4ec;
   --red: #c0392b; --red-pale: #f6dcd8; --green: #2f7a4f; --amber: #c98a1e; --grey: #a9b4bc;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -303,10 +304,8 @@ html:not(.js) .step .box { position: static; width: min(100%, 780px); height: au
 .fig .val.d { fill: var(--teal-dark); }
 .fig .rd, .fig .val.r, .fig .sm.rd { fill: var(--red); }
 .fig .val.a { fill: #9a6300; }
-.fig .practice .bar { fill: var(--ca); }
-.fig .practice .val { fill: var(--ca); }
-.fig .exam-part .bar { fill: var(--cb); }
-.fig .exam-part .val { fill: var(--cb); }
+.fig .group-base { fill: var(--series-green); }
+.fig .group-tutor { fill: var(--series-gold); }
 .fig .val.g { fill: var(--muted); }
 .fig .val { font-family: var(--serif); font-size: 26px; font-weight: 700; }
 .fig .arrow { font-size: 30px; fill: var(--grey); }

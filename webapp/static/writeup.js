@@ -114,8 +114,8 @@
         mk("line", { x1: half, y1: 60, x2: half, y2: ZY + 130, class: "grid" }, g);
         st.crutch = [];
         st.ghost = mk("text", { x: half * 1.5, y: ZY - 120, class: "ghost", "text-anchor": "middle" }, g, "Exam result: next step");
-        const GROUPS = [[narrow ? "Practice" : "Practice, with AI", 0, [["Plain GPT-4", 48, "r", "+48%"], ["Hint tutor", 127, "t", "+127%"]], false],
-                        [narrow ? "Exam" : "Exam, AI taken away", half, [["Plain GPT-4", -17, "r", "−17%"], ["Hint tutor", 0, "t", "about 0"]], true]];
+        const GROUPS = [[narrow ? "Practice" : "Practice, with AI", 0, [["Plain GPT-4", 48, "group-base", "+48%"], ["Hint tutor", 127, "group-tutor", "+127%"]], false],
+                        [narrow ? "Exam" : "Exam, AI taken away", half, [["Plain GPT-4", -17, "group-base", "−17%"], ["Hint tutor", 0, "group-tutor", "about 0"]], true]];
         st.examParts = [];
         for (const [title, gx, pair, examOnly] of GROUPS) {
           mk("text", { x: gx + half / 2, y: 78, class: "lab strong", "text-anchor": "middle" }, g, title);
