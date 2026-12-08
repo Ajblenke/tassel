@@ -1,1 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><clipPath id="r"><rect width="32" height="32" rx="8"/></clipPath><g clip-path="url(#r)"><rect x="16" width="16" height="16" fill="#4338ca"/><rect x="16" y="16" width="16" height="16" fill="#c2410c"/><rect y="16" width="16" height="16" fill="#0f766e"/><rect width="16" height="16" fill="#be185d"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tassel logo">
+  <!-- PROTOTYPE D logo: a geometric owl, front view, in chalk on slate, with a mortarboard and tassel. -->
+  <rect width="64" height="64" rx="14" fill="#25362e"/>
+  <g fill="#f2efe4">
+    <!-- mortarboard: board, then the cap band -->
+    <path d="M32 7 55 15.5 32 24 9 15.5Z"/>
+    <path d="M18.5 19.2 32 24.2 45.5 19.2V25L32 29 18.5 25Z" fill="#d8d4c4"/>
+    <!-- head and body: a shield with a brow line -->
+    <path d="M14.5 28.5 32 33.5 49.5 28.5V41C49.5 51 41.5 57.5 32 57.5S14.5 51 14.5 41Z"/>
+  </g>
+  <!-- tassel -->
+  <path d="M32 15.5 52.5 17.2V29" fill="none" stroke="#f2efe4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="50.6" y="28" width="3.8" height="8" rx="1.2" fill="#e3b341"/>
+  <!-- eyes as rings, beak, wing lines -->
+  <g fill="#25362e">
+    <circle cx="24.2" cy="40.2" r="6.6"/>
+    <circle cx="39.8" cy="40.2" r="6.6"/>
+  </g>
+  <g fill="#f2efe4">
+    <circle cx="24.2" cy="40.2" r="4.3"/>
+    <circle cx="39.8" cy="40.2" r="4.3"/>
+  </g>
+  <g fill="#25362e">
+    <circle cx="25" cy="40.4" r="2.1"/>
+    <circle cx="39" cy="40.4" r="2.1"/>
+    <path d="M29.6 45.6h4.8L32 50Z"/>
+  </g>
+  <path d="M19 47.5C20 51.5 22.8 54.3 26 55.6M45 47.5C44 51.5 41.2 54.3 38 55.6" fill="none" stroke="#25362e" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
