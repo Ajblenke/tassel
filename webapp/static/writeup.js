@@ -6,7 +6,6 @@
 {
   const NS = "http://www.w3.org/2000/svg";
   const stories = [...document.querySelectorAll(".story")];
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Gold questions from evals/runs (2026-12-04 and 2026-12-05) and our review notes:
   // id, judge passed in run 1, judge passed in run 2, our verdict on run 2 ("" = not reviewed, "read" = reviewed, no grade),
@@ -39,6 +38,12 @@
   };
   const LAYER_OF = { use: "survey", daily: "survey", worry: "survey", policy: "survey", practice: "crutch", exam: "crutch", tom: "tom", q1: "tiles", q2: "tiles", q3: "tiles", q4: "tiles" };
   const layerOf = scene => LAYER_OF[scene] || scene;
+  const SURVEY = {
+    use: [57, "Use AI for coursework at least once a week"],
+    daily: [20, "Use AI for coursework every day"],
+    worry: [70, "Think more AI for schoolwork will harm critical thinking"],
+    policy: [52, "Have at least one class with no clear AI policy"],
+  };
 
   const mk = (tag, attrs, parent, text) => {
     const n = document.createElementNS(NS, tag);
@@ -79,13 +84,13 @@
     const barChart = (g, title, data, barH, gap) => {
       const X0 = 20, X1 = VW - (narrow ? 70 : 40), W = (X1 - X0) / 100;
       mk("text", { x: X0, y: 34, class: "ttl" }, g, title);
-      const grid = mk("g", {}, g);
       let top = 92;
       const out = data.map(([label, lo, hi, c, v]) => {
         const r = mk("g", { class: "row" }, g);
         const lines = wrap(label, narrow ? 32 : 80);
         lines.forEach((t, i) => mk("text", { x: X0, y: top + 22 + i * 24, class: "lab" }, r, t));
         const by = top + 34 + (lines.length - 1) * 24;
+        mk("rect", { x: X0, y: by, width: X1 - X0, height: barH, rx: 3, class: "chart-track" }, r);
         const pale = hi > lo ? mk("rect", { x: X0, y: by, width: hi * W, height: barH, rx: 3, class: "bar grow-x pale " + c }, r) : null;
         const b = mk("rect", { x: X0, y: by, width: Math.max(lo * W, 5), height: barH, rx: 3, class: "bar grow-x " + c }, r);
         mk("text", { x: X0 + hi * W + 10, y: by + barH / 2 + 9, class: "val " + c }, r, v);
@@ -94,23 +99,12 @@
       });
       for (const v of [0, 25, 50, 75, 100]) {
         const x = X0 + (X1 - X0) * v / 100;
-        mk("line", { x1: x, y1: 80, x2: x, y2: top - gap + 16, class: v ? "grid" : "axis" }, grid);
-        mk("text", { x, y: 70, class: "sm", "text-anchor": v === 0 ? "start" : v === 100 ? "end" : "middle" }, grid, v + "%");
+        mk("text", { x, y: 70, class: "sm", "text-anchor": v === 0 ? "start" : v === 100 ? "end" : "middle" }, g, v + "%");
       }
       return { out, height: top - gap + 30 };
     };
 
     const B = {
-      survey() {
-        const g = layer("survey");
-        const s = barChart(g, "Share of U.S. college students", [
-          ["Use AI for coursework at least once a week", 57, 57, "t", "57%"],
-          ["Use AI for coursework every day", 20, 20, "d", "20%"],
-          ["Think more AI for schoolwork will harm critical thinking", 70, 70, "r", "70%"],
-          ["Have at least one class with no clear AI policy", 52, 52, "a", "52%"],
-        ], 44, 18);
-        st.rows = s.out; VH.survey = Math.max(s.height, narrow ? 0 : 500);
-      },
       crutch() {
         const g = layer("crutch");
         const ZY = narrow ? 260 : 330, K = narrow ? 0.95 : 1.35, bw = narrow ? 72 : 100, step = narrow ? 92 : 150, half = VW / 2;
@@ -328,16 +322,14 @@
           mk("text", { x: 10, y: 28, class: "sm strong rd" }, g, "The hidden note meets four layers:");
         }
         let y = narrow ? 44 : 14;
-        st.layers = [];
         L.forEach(([name, what, result], i) => {
-          const r = mk("g", { class: "defl" }, g);
+          const r = mk("g", {}, g);
           const c = mk("rect", { x, y, width: w, height: 10, rx: 10, class: "card" }, r);
           mk("text", { x: x + 20, y: y + 32, class: "lab strong" }, r, (i + 1) + ". " + name);
           mk("text", { x: x + w - 18, y: y + 32, class: "sm strong tl", "text-anchor": "end" }, r, result);
           const h = para(r, x + 20, y + 40, w - 40, what, "sm", narrow ? 15 : 17, 1.4);
           c.setAttribute("height", h + 58);
           if (!narrow) mk("line", { x1: 70, y1: y + 30, x2: x, y2: y + 30, class: "wire red" }, r);
-          st.layers.push(r);
           y += h + 74;
         });
         VH["hw-defense"] = narrow ? y : Math.max(500, y);
@@ -438,19 +430,11 @@
       for (const [g, t] of st.hlQueue || []) highlight(g, t);
     };
 
-    const SURVEY_AT = { use: 0, daily: 1, worry: 2, policy: 3 };
     const show = scene => {
       const name = layerOf(scene);
-      for (const g of svg.querySelectorAll("[data-layer]")) g.classList.toggle("show", g.dataset.layer === name);
-      svg.setAttribute("viewBox", `0 0 ${VW} ${VH[name] || 500}`);
-
-      if (st.rows) {
-        const at = SURVEY_AT[scene] ?? -1;
-        st.rows.forEach((r, i) => {
-          r.g.setAttribute("class", "row" + (i > at ? " later" : i < at ? " before" : ""));
-          r.b.style.transform = i <= at ? "scaleX(1)" : "scaleX(0)";
-        });
-      }
+      const layers = [...svg.querySelectorAll("[data-layer]")];
+      const active = layers.find(g => g.dataset.layer === name);
+      for (const g of layers) g.classList.toggle("show", g === active);
       if (st.crutch) {
         const exam = scene === "exam";
         st.crutch.forEach(({ b, examOnly }) => { b.style.transform = name === "crutch" && (!examOnly || exam) ? "scaleY(1)" : "scaleY(0)"; });
@@ -458,10 +442,6 @@
         st.ghost.classList.toggle("off", exam);
       }
       if (st.tomBars) st.tomBars.forEach(b => { b.style.transform = scene === "tom" ? "scaleX(1)" : "scaleX(0)"; });
-      if (st.layers) st.layers.forEach((r, i) => {
-        r.style.transitionDelay = scene === "hw-defense" && !reduce ? (i * 0.25) + "s" : "0s";
-        r.classList.toggle("on", scene === "hw-defense");
-      });
       if (st.tiles) {
         st.tally.textContent = TALLY[scene] || "";
         if (name === "tiles") drawLegend(scene);
@@ -473,10 +453,17 @@
           if (review) c += q[3] === "pass" ? " h-pass" : q[3] === "partial" ? " h-partial" : q[3] === "fail" ? " h-fail" : q[3] ? " h-none" : " unseen";
           if (scene === "q4") c += q[5] === 0 ? " pass" : q[5] === 1 ? " h-partial" : " miss";
           r.setAttribute("class", c);
-          t.setAttribute("class", "tid" + (review && !q[3] ? " dim" : ""));
+          t.classList.toggle("unscored", c === "tile unseen");
           f.classList.toggle("on", scene === "q2" && q[1] !== q[2]);
           dot.classList.toggle("on", review && q[4].includes("no-next-step"));
         }
+      }
+      if (active) {
+        const bounds = active.getBBox();
+        const top = Math.max(0, Math.floor(bounds.y) - 10);
+        const height = Math.max(VH[name] || 500, Math.ceil(bounds.y + bounds.height) + 10) - top;
+        svg.setAttribute("viewBox", `0 ${top} ${VW} ${height}`);
+        svg.parentElement.style.setProperty("--figure-ratio", `${VW} / ${height}`);
       }
     };
     return { build, show, isNarrow: () => narrow };
@@ -519,8 +506,39 @@
       // Tab would move to an invisible link. Screen readers still read them, and the sources list
       // in the footer keeps every source reachable by keyboard.
       steps.forEach(st => st.querySelectorAll(".box a").forEach(a => a.setAttribute("tabindex", "-1")));
+      const survey = story.querySelector(".survey-fig");
+      const surveyRows = new Map();
+      if (survey) {
+        const rows = survey.querySelector("ol");
+        for (const step of steps.filter(step => step.dataset.scene in SURVEY)) {
+          const { scene } = step.dataset;
+          const [share, label] = SURVEY[scene];
+          const row = document.createElement("li");
+          const bar = document.createElement("span");
+          bar.className = "survey-track";
+          const fill = document.createElement("span");
+          fill.style.width = `${share}%`;
+          bar.append(fill);
+          const copy = step.querySelector(".box").cloneNode(true);
+          const number = copy.querySelector(".num");
+          const reading = copy.querySelector("p");
+          const citation = reading.querySelector("sup");
+          const description = document.createElement("p");
+          description.append(label, citation);
+          if (scene === "daily") {
+            // The step's copy gives the reason for daily use. Keep it with the chart label.
+            const detail = document.createElement("span");
+            detail.className = "survey-detail";
+            detail.textContent = `${share}% ${reading.textContent.trim()}`;
+            description.insertBefore(detail, citation);
+          }
+          row.append(number, description, bar);
+          rows.append(row);
+          surveyRows.set(scene, row);
+        }
+      }
       return {
-        steps, current: "",
+        survey, surveyRows, card: story.querySelector(".card-fig"), steps, current: "",
         fig: Figure(story.querySelector(".fig"), steps.map(s => s.dataset.scene)),
         body: story.querySelector(".panel-body"), part: story.querySelector(".fig-part"),
         prog: story.querySelector(".fig-prog"), cap: story.querySelector(".fig-cap"), count: story.querySelector(".fig-step"),
@@ -530,6 +548,10 @@
     const show = (s, step) => {
       const scene = step.dataset.scene;
       s.current = scene;
+      const surveyScene = s.surveyRows.has(scene);
+      s.card.hidden = surveyScene;
+      if (s.survey) s.survey.hidden = !surveyScene;
+      for (const [id, row] of s.surveyRows) row.classList.toggle("current", id === scene);
       s.fig.show(scene);
       s.cap.textContent = CAPS[scene] || "";
       s.part.textContent = PART[scene] || "";
