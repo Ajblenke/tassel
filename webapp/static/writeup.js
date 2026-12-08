@@ -326,6 +326,8 @@
       s.card.hidden = surveyScene;
       if (s.survey) s.survey.hidden = !surveyScene;
       s.people.forEach((person, i) => person.classList.toggle("on", i < SURVEY[scene]));
+      // Each reading has its own color; CSS maps the scene to the grid's fill.
+      if (s.survey && surveyScene) s.survey.querySelector(".survey-people").dataset.scene = scene;
       s.fig.show(scene);
       s.cap.textContent = CAPS[scene] || "";
       s.part.textContent = PART[scene] || "";
@@ -338,6 +340,7 @@
         const readings = s.steps.slice(0, at).map(stat => {
           const reading = stat.querySelector(".box").cloneNode(true);
           reading.className = "survey-reading";
+          reading.dataset.scene = stat.dataset.scene;
           reading.classList.toggle("current", stat === step);
           return reading;
         });

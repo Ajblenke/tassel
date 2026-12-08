@@ -13,7 +13,7 @@
   --rule-blue: rgba(64,112,170,.20); --rule-red: rgba(190,40,40,.42);
   --slate: #26372f; --slate-2: #2d4137; --chalk: #faf7ed; --chalk-dim: #d9ddcf;
   --gold: #c9a227; --apple: #b8322a; --wood-1: #7a4a24; --wood-2: #9a6233; --wood-3: #6a3f1e;
-  --series-slate: #26372f; --series-green: #1f4d3a; --series-gold: #8a630d;
+  --series-slate: #26372f; --series-green: #1f4d3a; --series-gold: #8a630d; --series-brick: #a3412f; --series-blue: #2f5d7c;
   --ca: var(--series-green); --cb: var(--series-gold);
   --t-xs: 13px; --t-sm: 15px; --t-base: 17px; --t-md: 20px; --t-lg: clamp(24px, 3vw, 32px); --t-xl: clamp(36px, 5.2vw, 58px);
   --teal: #1f4d3a; --teal-dark: #234d3c; --teal-pale: #cbded2; --teal-wash: #edf4ec;
@@ -238,18 +238,23 @@ mark { color: inherit; background: none; padding: 0; }
 .survey-fig figcaption { font: 700 clamp(19px, 2.6vw, 25px)/1.2 var(--serif); color: var(--pencil); margin-bottom: 3px; }
 .survey-people { display: block; width: min(100%, 250px); height: auto; margin: 8px auto; }
 .survey-people use { fill: #d5d9ce; }
-.survey-people use.on { fill: var(--series-green); }
+/* One color per survey reading: the grid and the reading's border and number share it. */
+.survey-people, .survey-reading { --reading: var(--series-green); }
+.survey-people[data-scene="daily"], .survey-reading[data-scene="daily"] { --reading: var(--series-gold); }
+.survey-people[data-scene="worry"], .survey-reading[data-scene="worry"] { --reading: var(--series-brick); }
+.survey-people[data-scene="policy"], .survey-reading[data-scene="policy"] { --reading: var(--series-blue); }
+.survey-people use.on { fill: var(--reading); }
 .survey-key { text-align: center; margin: 0; font-size: var(--t-xs); color: var(--muted); }
 
 .survey-reading {
-  border-inline-start: 3px solid transparent;
+  border-inline-start: 3px solid var(--reading);
   padding: 2px 8px;
   line-height: 1.35;
 }
 .survey-reading + .survey-reading { margin-top: 3px; }
-.survey-reading.current { border-inline-start-color: var(--teal); background: var(--teal-wash); }
+.survey-reading.current { background: var(--teal-wash); }
 .survey-reading.current p { font-weight: 650; }
-.panel-body .survey-reading .num { font-size: 1.2em; white-space: nowrap; }
+.panel-body .survey-reading .num { font-size: 1.2em; white-space: nowrap; color: var(--reading); }
 .survey-reading sup { margin-left: .2em; }
 .survey-reading sup a::before { content: "["; }
 .survey-reading sup a::after { content: "]"; }
