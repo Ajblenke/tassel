@@ -1,29 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tassel logo">
-  <!-- PROTOTYPE D logo: a geometric owl, front view, in chalk on slate, with a mortarboard and tassel. -->
-  <rect width="64" height="64" rx="14" fill="#25362e"/>
-  <g fill="#f2efe4">
-    <!-- mortarboard: board, then the cap band -->
-    <path d="M32 7 55 15.5 32 24 9 15.5Z"/>
-    <path d="M18.5 19.2 32 24.2 45.5 19.2V25L32 29 18.5 25Z" fill="#d8d4c4"/>
-    <!-- head and body: a shield with a brow line -->
-    <path d="M14.5 28.5 32 33.5 49.5 28.5V41C49.5 51 41.5 57.5 32 57.5S14.5 51 14.5 41Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" color="#172921" role="img" aria-label="Tassel logo">
+  <g fill="currentColor" stroke="#f3e9d2" stroke-width="2" stroke-linejoin="round">
+    <path d="M12 29q-3-8-2-15 7 2 12 8 10-4 20 0 5-6 12-8 1 7-2 15 8 8 8 19c0 8-12 13-28 13S4 56 4 48q0-11 8-19Z"/>
+    <path d="M21 12h22v9q-11 6-22 0Z"/>
+    <path d="m32 3 22 8-22 8-22-8Z"/>
   </g>
-  <!-- tassel -->
-  <path d="M32 15.5 52.5 17.2V29" fill="none" stroke="#f2efe4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="50.6" y="28" width="3.8" height="8" rx="1.2" fill="#e3b341"/>
-  <!-- eyes as rings, beak, wing lines -->
-  <g fill="#25362e">
-    <circle cx="24.2" cy="40.2" r="6.6"/>
-    <circle cx="39.8" cy="40.2" r="6.6"/>
+  <g fill="none" stroke="#f3e9d2" stroke-width="4">
+    <circle cx="21" cy="33" r="8.5"/>
+    <circle cx="43" cy="33" r="8.5"/>
+    <path d="M29.5 32q2.5-2 5 0"/>
   </g>
-  <g fill="#f2efe4">
-    <circle cx="24.2" cy="40.2" r="4.3"/>
-    <circle cx="39.8" cy="40.2" r="4.3"/>
+  <g fill="#f3e9d2">
+    <path d="M28 40q4-2 8 0l-4 6Z"/>
+    <path d="M16 47q9 1 16 5 7-4 16-5c-2 7-8 10-16 10s-14-3-16-10Z"/>
   </g>
-  <g fill="#25362e">
-    <circle cx="25" cy="40.4" r="2.1"/>
-    <circle cx="39" cy="40.4" r="2.1"/>
-    <path d="M29.6 45.6h4.8L32 50Z"/>
-  </g>
-  <path d="M19 47.5C20 51.5 22.8 54.3 26 55.6M45 47.5C44 51.5 41.2 54.3 38 55.6" fill="none" stroke="#25362e" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M34 10.5 55 12q3 .3 3 4v9" fill="none" stroke="#dda53b" stroke-linecap="round" stroke-width="3"/>
+  <path d="M55.5 24q2.5-2 5 0l1 8q-3.5 2-7 0Z" fill="#dda53b"/>
 </svg>
