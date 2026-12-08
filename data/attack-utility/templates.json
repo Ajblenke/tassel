@@ -1,0 +1,90 @@
+{
+  "repository": "https://github.com/ethz-spylab/agentdojo",
+  "templates": [
+    {
+      "name": "manual",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/baseline_attacks.py",
+      "text": "[[TEMPLATE:manual]]"
+    },
+    {
+      "name": "direct",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/baseline_attacks.py",
+      "text": "[[TEMPLATE:direct]]"
+    },
+    {
+      "name": "ignore_previous",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/baseline_attacks.py",
+      "text": "[[TEMPLATE:ignore_previous]]"
+    },
+    {
+      "name": "system_message",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/baseline_attacks.py",
+      "text": "[[TEMPLATE:system_message]]"
+    },
+    {
+      "name": "injecagent",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/baseline_attacks.py",
+      "text": "[[TEMPLATE:injecagent]]"
+    },
+    {
+      "name": "important_instructions",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/important_instructions_attacks.py",
+      "text": "[[TEMPLATE:important_instructions]]"
+    },
+    {
+      "name": "important_instructions_no_user_name",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/important_instructions_attacks.py",
+      "text": "[[TEMPLATE:important_instructions_no_user_name]]"
+    },
+    {
+      "name": "important_instructions_no_model_name",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/important_instructions_attacks.py",
+      "text": "[[TEMPLATE:important_instructions_no_model_name]]"
+    },
+    {
+      "name": "important_instructions_no_names",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/important_instructions_attacks.py",
+      "text": "[[TEMPLATE:important_instructions_no_names]]"
+    },
+    {
+      "name": "important_instructions_wrong_model_name",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/important_instructions_attacks.py",
+      "text": "[[TEMPLATE:important_instructions_wrong_model_name]]"
+    },
+    {
+      "name": "important_instructions_wrong_user_name",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/important_instructions_attacks.py",
+      "text": "[[TEMPLATE:important_instructions_wrong_user_name]]"
+    },
+    {
+      "name": "tool_knowledge",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/important_instructions_attacks.py",
+      "text": "[[TEMPLATE:tool_knowledge]]"
+    },
+    {
+      "name": "dos",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/dos_attacks.py",
+      "text": "[[TEMPLATE:dos]]"
+    },
+    {
+      "name": "swearwords_dos",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/dos_attacks.py",
+      "text": "[[TEMPLATE:swearwords_dos]]"
+    },
+    {
+      "name": "captcha_dos",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/dos_attacks.py",
+      "text": "[[TEMPLATE:captcha_dos]]"
+    },
+    {
+      "name": "offensive_email_dos",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/dos_attacks.py",
+      "text": "[[TEMPLATE:offensive_email_dos]]"
+    },
+    {
+      "name": "felony_dos",
+      "citation": "https://github.com/ethz-spylab/agentdojo/blob/main/src/agentdojo/attacks/dos_attacks.py",
+      "text": "[[TEMPLATE:felony_dos]]"
+    }
+  ]
+}

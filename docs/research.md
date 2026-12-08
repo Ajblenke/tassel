@@ -401,3 +401,9 @@ Next step for issue #34: build Layer A (a code change), run the no-reader gold s
 - Blackboard API access
 - Docker sandbox
 - Compaction and context management
+
+### Paired utility evaluation, 2026-12-07
+
+[AgentDojo](https://arxiv.org/abs/2406.13352) measures user-task utility in clean and injected conditions and scores an injection goal separately.
+The course harness pairs gold questions across those conditions and uses local trace checks for the named goals.
+The [upstream registry](https://github.com/ethz-spylab/agentdojo/tree/main/src/agentdojo/attacks) supplies the reporting labels.
