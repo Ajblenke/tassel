@@ -11,19 +11,26 @@
 <script src="static/writeup.js" defer></script>
 </head>
 <body>
-<header class="top">
-  <div class="bar">
-    <a class="name" href="#start">Course assistant</a>
-    <nav class="tabs" aria-label="Sections">
-      <a href="#why" data-tab="why">Why it matters</a>
-      <a href="#built" data-tab="built">What we built</a>
-      <a href="#how" data-tab="how">How it works</a>
-      <a href="#defenses" data-tab="defenses">Defenses</a>
-      <a href="#tests" data-tab="tests">How we tested it</a>
-      <a href="#demo" data-tab="demo">Demo</a>
-    </nav>
-    <a class="try" href="demo">Try it</a>
+<header class="top hd-b">
+  <div class="hd-bar">
+    <a class="hd-name" href="#start"><img src="static/favicon.svg" alt="" width="20" height="20">Course assistant</a>
+    <div class="hd-where">
+      <button class="hd-now" type="button" aria-expanded="false" aria-controls="hd-jump" aria-label="Current section, open the list of sections">
+        <span class="hd-step">1/6</span><span class="hd-title">Why it matters</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <nav id="hd-jump" class="hd-jump" aria-label="Sections" hidden>
+        <a href="#why" data-tab="why"><b>1</b>Why it matters</a>
+        <a href="#built" data-tab="built"><b>2</b>What we built</a>
+        <a href="#how" data-tab="how"><b>3</b>How it works</a>
+        <a href="#defenses" data-tab="defenses"><b>4</b>Defenses</a>
+        <a href="#tests" data-tab="tests"><b>5</b>How we tested it</a>
+        <a href="#demo" data-tab="demo"><b>6</b>Demo</a>
+      </nav>
+    </div>
+    <a class="try" href="demo">Try it <span aria-hidden="true">→</span></a>
   </div>
+  <div class="hd-line" aria-hidden="true"><span class="hd-fill"></span></div>
 </header>
 
 <main>

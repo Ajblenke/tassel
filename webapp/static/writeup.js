@@ -1,4 +1,4 @@
-// The write-up's scroll stories and tabs.
+// The write-up's scroll stories and header.
 // Each .story has a sticky stage: a text panel on top and one SVG figure under it, so text never covers the figure.
 // The steps are empty scroll space; the active step's text is copied into the panel and its scene is drawn in the figure.
 // Styling lives in writeup.css; this file only builds shapes, moves them, and sets classes.
@@ -552,32 +552,51 @@
       }
     };
 
-    // Tabs: the tab of the section under the header is marked as current.
-    const nav = document.querySelector(".tabs");
-    const tabs = [...document.querySelectorAll(".tabs a[data-tab]")];
-    const chapters = tabs.map(a => document.getElementById(a.dataset.tab)).filter(Boolean);
-    let tabNow = "";
-    // When the tabs scroll sideways (narrow screens), the CSS fades each edge that has more tabs past it.
-    const fadeTabs = () => {
-      const max = nav.scrollWidth - nav.clientWidth;
-      nav.classList.toggle("more-l", max > 1 && nav.scrollLeft > 1);
-      nav.classList.toggle("more-r", max > 1 && nav.scrollLeft < max - 1);
-    };
-    nav.addEventListener("scroll", fadeTabs, { passive: true });
-    const markTab = () => {
-      if (!chapters.length) return;
+    // Header: the section being read is the last numbered section whose top is above 30% of the window.
+    // The opening (#start) has no number, so the bar shows section 1 there.
+    const chapters = [...document.querySelectorAll(".hd-jump a[data-tab]")].map(a => document.getElementById(a.dataset.tab)).filter(Boolean);
+    const atEnd = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    const readLine = () => innerHeight * 0.3;
+    const current = () => {
       let now = chapters[0];
-      for (const c of chapters) if (c.getBoundingClientRect().top < 140) now = c;
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) now = chapters[chapters.length - 1];
-      if (now.id === tabNow) return;
+      for (const c of chapters) if (c.getBoundingClientRect().top < readLine()) now = c;
+      return atEnd() ? chapters[chapters.length - 1] : now;
+    };
+    const hdr = document.querySelector(".hd-b");
+    const links = [...hdr.querySelectorAll(".hd-jump a[data-tab]")];
+    const btn = hdr.querySelector(".hd-now"), jump = document.getElementById("hd-jump");
+    const stepEl = hdr.querySelector(".hd-step"), titleEl = hdr.querySelector(".hd-title");
+    const line = hdr.querySelector(".hd-line"), fill = hdr.querySelector(".hd-fill");
+    const doc = document.documentElement;
+    const setMenu = open => { jump.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
+    btn.addEventListener("click", () => setMenu(jump.hidden));
+    jump.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !jump.hidden) { setMenu(false); btn.focus(); } });
+    document.addEventListener("click", e => { if (!jump.hidden && !hdr.contains(e.target)) setMenu(false); });
+    // A tick on the line where each section after the first becomes the current one.
+    const ticks = chapters.slice(1).map(() => line.appendChild(document.createElement("i")));
+    const placeTicks = () => {
+      const max = doc.scrollHeight - innerHeight;
+      chapters.slice(1).forEach((c, i) => {
+        const y = c.getBoundingClientRect().top + scrollY - readLine();
+        ticks[i].style.left = Math.min(100, Math.max(0, y / max * 100)) + "%";
+      });
+    };
+    addEventListener("load", placeTicks);
+    let tabNow = "";
+    const markTab = () => {
+      const max = doc.scrollHeight - innerHeight;
+      fill.style.width = (max > 0 ? Math.min(1, scrollY / max) * 100 : 0) + "%";
+      const now = current();
+      if (!now || now.id === tabNow) return;
       tabNow = now.id;
-      for (const a of tabs) {
+      const i = chapters.indexOf(now);
+      stepEl.textContent = `${i + 1}/${chapters.length}`;
+      for (const a of links) {
         const on = a.dataset.tab === tabNow;
         a.classList.toggle("on", on);
-        if (on) {
-          a.setAttribute("aria-current", "true");
-          if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
-        } else a.removeAttribute("aria-current");
+        if (on) { a.setAttribute("aria-current", "location"); titleEl.textContent = a.textContent.replace(/^\d+/, ""); }
+        else a.removeAttribute("aria-current");
       }
     };
 
@@ -587,11 +606,11 @@
     addEventListener("resize", () => {
       for (const s of S) if ((innerWidth < 640) !== s.fig.isNarrow()) { s.fig.build(); if (s.current) s.fig.show(s.current); }
       onScroll();
-      fadeTabs();
+      placeTicks();
     });
     S.forEach(s => s.fig.build());
     pick();
     markTab();
-    fadeTabs();
+    placeTicks();
   }
 }
