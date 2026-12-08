@@ -865,6 +865,8 @@ $("tk-delete").addEventListener("click", async () => {
 
 const SOURCE_SHORT = {professor: "Professor", course: "Course", student: "Your notes", unknown: "Unknown source"};
 const badge = s => `<span class="badge ${esc(s)}" title="${esc(SOURCE_LABELS[s] || s)}">${esc(SOURCE_SHORT[s] || s)}</span>`;
+// The tile names the kind of file, not its upload day: that is the real day, which can fall after the demo's "today".
+const FILE_KIND = {pdf: "PDF", md: "Markdown", txt: "Text"};
 let calMonth = "", selectedDay = null;
 
 async function renderSidePanel() {
@@ -876,7 +878,7 @@ async function renderSidePanel() {
     if (id !== current) return;
     box.innerHTML = files.length ? `<ul class="files">${files.map(f => `<li><button type="button" class="file" data-file="${f.id}">
         <span class="icon" aria-hidden="true"></span><span><span class="name">${esc(f.name)}</span>
-        <span class="meta"><span>${esc(f.added_at.slice(0, 10))}</span></span></span></button></li>`).join("")}</ul>`
+        <span class="meta"><span>${esc(FILE_KIND[(f.name.split(".").pop() || "").toLowerCase()] || "File")}</span></span></span></button></li>`).join("")}</ul>`
       : `<p class="empty">No files yet. Use Upload under the chat.</p>`;
   } else if (tab === "made") {
     $("tab-note").textContent = "Study pages and notes the assistant made for this class, newest first.";
