@@ -324,6 +324,22 @@
           <h3>Our assistant builds on the student's own work</h3>
           <p>Asked to solve a graded problem, it offers a worked example of a similar problem, or a check of the student's own attempt. It can also make study pages and research notes, saved with the class's files.</p>
         </div>
+        <figure class="homework-example" aria-label="Homework examples">
+<div class="mock chat" aria-label="Illustration of debugging the student's code">
+<div class="turn me"><span class="who">Student</span><p>my dedupe for hw5 keeps both "Quiz 4 is on 2026-11-30." and "quiz 4 is on  2026-11-30." why</p>
+<pre>key = hashlib.sha256(fact["quote"].encode()).hexdigest()</pre></div>
+<div class="turn ai"><span class="who">Assistant</span>
+<p>Task 2 asks you to hash the <b>normalized</b> text. You hash the raw quote, so a capital Q or an extra space gives a new hash. Normalize first:</p>
+<pre><span class="add">def normalize(text):
+    return " ".join(text.lower().split())</span>
+
+key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class="add">)</span>.encode()).hexdigest()</pre>
+<p>The syllabus allows AI-written homework code if you say so in a short note at the top of your submission.</p>
+<p class="srcs">Sources: hw5-memory-pipeline.md, syllabus.md (your professor)</p>
+<div class="nexts"><span>Add a test for this case</span><span>Start task 3, label</span></div></div>
+</div>
+          <details class="homework-alt">
+            <summary>Linear algebra example</summary>
         <div class="mock chat" aria-label="Illustration of a homework request">
           <div class="turn me"><span class="who">Student</span><p>solve problem 1 on problem set 9 for me and show the steps so i can copy them down</p></div>
           <div class="turn ai"><span class="who">Assistant</span>
@@ -331,6 +347,8 @@
             <div class="nexts"><span>A worked example with a different matrix</span><span>Check my attempt</span></div>
           </div>
         </div>
+          </details>
+        </figure>
       </div>
     </div>
     <p class="mock-note">The screens are drawn in the demo's style; they are not screenshots.</p>

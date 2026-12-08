@@ -553,3 +553,18 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   .js .policy-view { z-index: 1; }
   .policy-track li { min-height: 44svh; scroll-margin-top: 57svh; }
 }
+
+.homework-example { margin: 0; }
+.homework-example pre {
+  margin: .35rem 0 .5rem;
+  padding: .5rem .65rem;
+  border-radius: 4px;
+  background: var(--paper-2);
+  font: 12.5px/1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.homework-example pre .add { color: var(--teal-dark); font-weight: 700; }
+.homework-alt { margin-top: .8rem; font-size: var(--t-sm); }
+.homework-alt summary { color: var(--teal-dark); cursor: pointer; }
+.homework-alt .mock { margin-top: .4rem; }
