@@ -644,6 +644,7 @@ function showApproval(ev) {
     + (ev.content ? `<h3 class="df-h">What it would write</h3><pre class="ap-text">${esc(ev.content)}</pre>` : "")
     + (ev.old || ev.new ? `<h3 class="df-h">The change</h3><pre class="ap-diff">${diffHtml(ev.old, ev.new)}</pre>` : "")
     + (ev.args ? `<h3 class="df-h">Details</h3><pre class="ap-text">${esc(ev.args)}</pre>` : "")
+    + (ev.cut ? `<p class="note ap-cut"><b>${Number(ev.cut).toLocaleString()} more characters not shown.</b> Approve writes all of them, so reject if you are not sure.</p>` : "")
     + `<p class="note">Nothing changes unless you press Approve. The answer waits for you.</p>`;
   $("ap-message").value = "";
   $("dlg-approve").className = "wide " + themeOf(current);

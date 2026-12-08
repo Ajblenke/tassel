@@ -20,7 +20,7 @@ from webapp.courses import (
     APP_MARK, Assignment, ClassInfo, Courses, clean, parse_due, read_assignments, read_file, read_syllabus, read_transcript,
     write_class_files,
 )
-from webapp.server import SAMPLE_COURSE_SITE, App, Server, number_lines
+from webapp.server import SAMPLE_COURSE_SITE, App, Server, approval_view, number_lines
 
 SEMESTER = "fall-2026"
 SYNTHETIC = Path(__file__).resolve().parent.parent / "data" / "synthetic"
@@ -748,10 +748,22 @@ def test_an_approved_write_goes_ahead_and_the_page_saw_the_request(served_no_rea
     [asked] = [e for e in sent if e["type"] == "approval"]
     assert (asked["name"], asked["path"], asked["content"]) == ("write_file", f"/{SEMESTER}/designing-ai-agents/notes.md", "# My notes")
     assert asked["description"].startswith("The main")
+    assert asked["cut"] == 0
     assert sent[-1]["type"] == "answer"
     assert notes.read_text() == "# My notes"
     assert app.approvals == {}
     assert client.call("POST", f"/api/approval/{key}", {"type": "approve"})[0] == 404  # answered once only
+
+
+def test_the_approval_view_says_how_many_characters_it_cut():
+    long = "x" * 20000 + "planted instruction after the cut"
+    view = approval_view({"name": "write_file", "args": {"file_path": "/a.md", "content": long}})
+    assert view["content"] == "x" * 20000 and view["cut"] == len("planted instruction after the cut")
+    edit = approval_view({"name": "edit_file", "args": {"path": "/a.md", "old_string": "o" * 20005, "new_string": "n" * 20010,
+                                                         "extra": "e" * 5000}})
+    assert (len(edit["old"]), len(edit["new"]), len(edit["args"])) == (20000, 20000, 4000)
+    assert edit["cut"] == 5 + 10 + len(json.dumps({"extra": "e" * 5000}, indent=2)) - 4000
+    assert approval_view({"name": "write_file", "args": {"file_path": "/a.md", "content": "short"}})["cut"] == 0
 
 
 def test_the_dialog_rejects_on_enter_and_focuses_the_change(served_no_reader):
@@ -762,6 +774,7 @@ def test_the_dialog_rejects_on_enter_and_focuses_the_change(served_no_reader):
     assert '$("ap-approve").addEventListener("click", () => answerApproval("approve"))' in script
     assert '$("ap-form").addEventListener("submit", e => { e.preventDefault(); answerApproval("reject"); })' in script
     assert '$("ap-approve").focus()' not in script and '$("ap-body").focus()' in script
+    assert "more characters not shown" in script
     assert 'type="submit"' not in page[page.index('id="dlg-approve"'):page.index('id="dlg-file"')]
 
 

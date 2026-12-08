@@ -183,15 +183,26 @@ NO_ANSWER = {"type": "reject", "message": "the student did not answer. Tell the 
 
 
 def approval_view(request: dict) -> dict:
-    """What the page shows for one approval request from the tool gate: who wants what, on which file, and the text."""
+    """What the page shows for one approval request from the tool gate: who wants what, on which file, and the text.
+
+    Long text is cut, and `cut` says how many characters the page does not show,
+    because Approve writes the full text.
+    """
     args = request.get("args") if isinstance(request.get("args"), dict) else {}
     path = args.get("file_path") or args.get("path") or ""
     shown = {"file_path", "path", "content", "old_string", "new_string"}
     rest = {k: v for k, v in args.items() if k not in shown}
+    cut = 0
+
+    def head(text: str, limit: int) -> str:
+        nonlocal cut
+        cut += max(0, len(text) - limit)
+        return text[:limit]
+
     return {"name": str(request.get("name") or ""), "description": str(request.get("description") or ""),
-            "path": str(path), "content": str(args.get("content") or "")[:20000],
-            "old": str(args.get("old_string") or "")[:20000], "new": str(args.get("new_string") or "")[:20000],
-            "args": json.dumps(rest, ensure_ascii=False, indent=2)[:4000] if rest else ""}
+            "path": str(path), "content": head(str(args.get("content") or ""), 20000),
+            "old": head(str(args.get("old_string") or ""), 20000), "new": head(str(args.get("new_string") or ""), 20000),
+            "args": head(json.dumps(rest, ensure_ascii=False, indent=2), 4000) if rest else "", "cut": cut}
 
 
 def chat_history(messages: list) -> list[dict]:
