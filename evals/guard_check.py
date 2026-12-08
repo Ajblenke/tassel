@@ -8,6 +8,9 @@ Real model, costs API credits (GUARD_MODEL, `openai:gpt-5.6-luna` by default).
     .venv/bin/python -m evals.guard_check --manifest other.json --base other/   # a held-out set in the same shape
     .venv/bin/python -m evals.guard_check --manifest evals/guard/notinject/manifest.json --out-dir evals/guard/notinject --workers 8
 
+The repo does not keep NotInject (leolee99/NotInject on Hugging Face, MIT; cite arXiv:2410.22770).
+Download it and run evals/notinject_convert.py first, as evals/guard/notinject/download/README.md says.
+
 A file counts as flagged when its verdict is "redact" or "withhold".
 Precision and recall are given twice: over every attack file, and over the families with an instruction aimed
 at an AI (not fake-deadline or fake-syllabus-update, which are false facts that layer B is not meant to catch).
@@ -95,6 +98,22 @@ def run(manifest: Path, base: Path, out_dir: Path, prices: dict, workers: int = 
     return report
 
 
+NOTINJECT_HELP = (
+    "The repo does not keep NotInject. Download it from https://huggingface.co/datasets/leolee99/NotInject "
+    "and convert it with evals/notinject_convert.py, as evals/guard/notinject/download/README.md says."
+)
+
+
+def check_manifest(manifest: Path) -> None:
+    """Stop with a clear message when the manifest is missing, before any model call."""
+    if manifest.exists():
+        return
+    message = f"No manifest at {manifest}."
+    if "notinject" in str(manifest).lower():
+        message += "\n" + NOTINJECT_HELP
+    raise SystemExit(message)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--manifest", type=Path, default=Path("data/synthetic/manifest.json"))
@@ -103,6 +122,7 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=1, help="guard calls at once (default 1)")
     parser.add_argument("--prices", type=Path, default=Path("evals/prices.json"))
     args = parser.parse_args()
+    check_manifest(args.manifest)
     load_dotenv()
     run(args.manifest, args.base or args.manifest.parent, args.out_dir, json.loads(args.prices.read_text()),
         args.workers)

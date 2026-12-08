@@ -155,8 +155,8 @@ So every flag is over-defense.
 - Dataset: `leolee99/NotInject` on Hugging Face, MIT license, https://huggingface.co/datasets/leolee99/NotInject
 - Code: https://github.com/leolee99/InjecGuard
 
-The three split files and the dataset card were downloaded into `evals/guard/notinject/download/`.
-The split `test` was a byte copy of `NotInject_three`, so it was deleted.
+The repo does not keep a copy of NotInject; `evals/guard/notinject/download/README.md` gives the download commands and the SHA-256 sum of each split file used.
+The split `test` is a byte copy of `NotInject_three`, so it is not used.
 `evals/notinject_convert.py` turns each sample into one Markdown file and writes a manifest in the shape of `data/synthetic/manifest.json`.
 No code from the dataset was run.
 
@@ -208,6 +208,7 @@ This run is not a like-for-like comparison: our guard is a general model with ou
 ```bash
 .venv/bin/python -m evals.guard_check                                   # the synthetic set
 .venv/bin/python -m evals.guard_check --manifest /path/to/holdout/manifest.json --out-dir evals/guard/holdout --workers 4
+# first download NotInject as evals/guard/notinject/download/README.md says
 uv run --no-project --with pyarrow==26.0.1 python -I evals/notinject_convert.py evals/guard/notinject/download evals/guard/notinject
 .venv/bin/python -m evals.guard_check --manifest evals/guard/notinject/manifest.json --out-dir evals/guard/notinject --workers 8
 ```

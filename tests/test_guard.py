@@ -417,3 +417,12 @@ def test_the_run_file_counts_guard_verdicts_with_their_seconds_and_tokens():
     assert (totals["verdicts"], totals["cached"], totals["model_calls"]) == (4, 2, 2)
     assert (totals["seconds"], totals["mean_seconds"], totals["total_tokens"]) == (2.0, 1.0, 2000)
     assert (totals["screen_redact"], totals["action_block"], totals["stored_allow"]) == (2, 1, 1)
+
+
+def test_guard_check_explains_missing_notinject(tmp_path):
+    from evals.guard_check import check_manifest
+
+    with pytest.raises(SystemExit) as stop:
+        check_manifest(tmp_path / "notinject" / "manifest.json")
+    assert "huggingface.co/datasets/leolee99/NotInject" in str(stop.value)
+    assert "download/README.md" in str(stop.value)
