@@ -1,0 +1,3 @@
+# Held-out results stay out of git, so held-out text does not leak into the repo.
+*
+!.gitignore
