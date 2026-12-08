@@ -125,7 +125,7 @@
         st.examParts = [];
         for (const [title, gx, pair, examOnly] of GROUPS) {
           mk("text", { x: gx + half / 2, y: 78, class: "lab strong", "text-anchor": "middle" }, g, title);
-          const p = mk("g", { class: examOnly ? "exam-part" : "" }, g);
+          const p = mk("g", { class: examOnly ? "exam-part" : "practice" }, g);
           if (examOnly) st.examParts.push(p);
           pair.forEach(([name, v, c, label], i) => {
             const cx = gx + half / 2 + (i - .5) * step, h = Math.max(Math.abs(v) * K, 4);
