@@ -7,7 +7,8 @@ import http.client
 import json
 import re
 import threading
-from datetime import date
+from contextlib import contextmanager
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -797,3 +798,28 @@ def test_no_answer_in_time_counts_as_no(served_no_reader, monkeypatch):
     sent = events(reply)
     assert [e["type"] for e in sent][0] == "trace" and any(e["type"] == "waiting" for e in sent)
     assert sent[-1]["type"] == "answer" and not notes.exists() and app.approvals == {}
+
+
+def test_with_a_fixed_today_the_profile_and_the_limit_count_the_turns_and_no_date_is_after_today(served, monkeypatch):
+    """--today shifts the app's clock: the token rows of a run fall on that day, and no file looks newer than it."""
+
+    @contextmanager
+    def fake_count():
+        usage: dict = {}
+        yield usage
+        usage["fake:scripted"] = {"input_tokens": 900, "cached_input_tokens": 0, "output_tokens": 100,
+                                  "reasoning_tokens": 0, "total_tokens": 1000}
+
+    monkeypatch.setattr("webapp.server.count_tokens", fake_count)
+    app, client, model = served
+    app.today = date.today() - timedelta(days=5)
+    setup_class(client)
+    client.call("POST", "/api/chat/designing-ai-agents", {"text": "When is the final project due?"})
+    profile = client.json("GET", "/api/profile")[1]
+    assert profile["day"] == app.today.isoformat() and profile["tokens"] == 1000
+    app.token_limit = 1000
+    events = [json.loads(line) for line in client.call("POST", "/api/chat/designing-ai-agents", {"text": "Again?"})[1]
+              .decode().splitlines()]
+    assert events[-1]["type"] == "error" and "1,000 of your 1,000" in events[-1]["text"]
+    for f in client.json("GET", "/api/files")[1]:
+        assert f["added_at"][:10] <= app.today.isoformat()

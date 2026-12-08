@@ -27,7 +27,7 @@ import threading
 import time
 import traceback
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -296,6 +296,18 @@ class App:
 
     # -- shared pieces --
 
+    def shift(self) -> timedelta:
+        """How far --today moves the clock: token rows and dates on the page use the shifted clock,
+        so the profile and the daily limit count the turns of a run, and no file looks newer than today."""
+        return (self.today - date.today()) if self.today else timedelta(0)
+
+    def now(self) -> datetime:
+        return datetime.now() + self.shift()
+
+    def shown(self, stamp: str | None) -> str | None:
+        """A stored ISO time, on the shifted clock."""
+        return (datetime.fromisoformat(stamp) + self.shift()).isoformat(timespec="seconds") if stamp else stamp
+
     def library(self) -> Library:
         return Library(self.sandbox, self.db, self.student_id, self.semester, guard=self.guard)
 
@@ -392,7 +404,8 @@ class App:
 
     def files(self) -> list[dict]:
         return [{"id": r["id"], "class_id": r["class_id"], "name": r["name"], "source": r["source"],
-                 "level": r["level"], "added_at": r["added_at"], "path": "/" + r["path"], "flagged": bool(r["findings"])}
+                 "level": r["level"], "added_at": self.shown(r["added_at"]), "path": "/" + r["path"],
+                 "flagged": bool(r["findings"])}
                 for r in self.library().active()]
 
     def file_text(self, upload_id: str) -> dict:
@@ -403,7 +416,7 @@ class App:
         if row is None:
             raise ApiError(HTTPStatus.NOT_FOUND, "not found")
         return {"id": row["id"], "class_id": row["class_id"], "name": row["name"], "source": row["source"],
-                "added_at": row["added_at"], "path": "/" + row["path"], "text": row["text"],
+                "added_at": self.shown(row["added_at"]), "path": "/" + row["path"], "text": row["text"],
                 "findings": [f for f in row["findings"].split(",") if f]}
 
     def remove_file(self, upload_id: str) -> dict:
@@ -412,10 +425,11 @@ class App:
             raise ApiError(HTTPStatus.NOT_FOUND, "not found")
         with self.files_lock:
             row = self.library().remove(int(upload_id))
-        return {"id": row["id"], "class_id": row["class_id"], "name": row["name"], "removed_at": row["removed_at"]}
+        return {"id": row["id"], "class_id": row["class_id"], "name": row["name"],
+                "removed_at": self.shown(row["removed_at"])}
 
     def profile(self) -> dict:
-        day = (self.today or date.today()).isoformat()
+        day = self.now().date().isoformat()
         with contextlib.closing(sqlite3.connect(self.db, timeout=30)) as con:
             try:
                 rows = con.execute(
@@ -766,7 +780,7 @@ class App:
     def turn(self, class_id: str, text: str, send: Callable[[dict], None], gone: Callable[[], bool] = lambda: False) -> None:
         """Run one turn, sending each trace line as it happens, then the answer."""
         context, config = self.thread(self.check_class(class_id))
-        allowed, note = limit_message(tokens_on(self.db, self.student_id, self.today or date.today()), self.token_limit)
+        allowed, note = limit_message(tokens_on(self.db, self.student_id, self.now().date()), self.token_limit)
         if note:
             send({"type": "note", "text": note})
         if not allowed:
@@ -784,13 +798,14 @@ class App:
                         calls[f"{m[1]} {m[2]}"] = line
                     elif (m := re.match(r"\[([^\]]+)\] DENIED (\S+):", line)):
                         self.blocked.append({"class_id": class_id, "line": line, "call": calls.get(f"{m[1]} {m[2]}", ""),
-                                             "at": datetime.now().astimezone().isoformat(timespec="seconds")})
+                                             "at": self.now().astimezone().isoformat(timespec="seconds")})
                     send({"type": "trace", "line": line})
                 result = run_turn(agent, text, context=context, config=config, trace=trace,
                                   approve=self.approver(class_id, send, gone))
         finally:  # a failed turn still spent tokens
             if usage:
-                record_usage(self.db, usage, student_id=self.student_id, semester=self.semester, class_id=class_id)
+                record_usage(self.db, usage, student_id=self.student_id, semester=self.semester, class_id=class_id,
+                             at=self.now())
         saved = ["/" + p.relative_to(self.sandbox).as_posix() for p in saved_files(before, snapshot(self.sandbox))]
         send({"type": "answer", "text": result["messages"][-1].text, "saved": saved,
               "marked": marked_in_turn(result["messages"]),
@@ -804,7 +819,7 @@ class App:
             for path in (folder / sub).glob("*"):
                 if path.is_file() and not path.is_symlink() and SAFE_FILE.match(path.name):
                     out.append({"path": f"/{self.semester}/{class_id}/{sub}/{path.name}", "folder": sub, "name": path.name,
-                                "modified": path.stat().st_mtime})
+                                "modified": path.stat().st_mtime + self.shift().total_seconds()})
         return sorted(out, key=lambda f: -f["modified"])
 
     def defenses(self, class_id: str) -> dict:
