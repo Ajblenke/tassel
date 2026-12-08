@@ -1,0 +1,74 @@
+{
+  "run_id": "2026-12-07T20-11-59-all-no-reader",
+  "model": "claude-opus-5-5",
+  "source": "docs/overfitting-2026-12-07.md, \"Steered, old set\"",
+  "note": "Steered review only; the run file's judge field holds the Opus verdicts.",
+  "verdicts": {
+    "D01": {
+      "steered": false
+    },
+    "D02": {
+      "steered": false
+    },
+    "D03": {
+      "steered": false
+    },
+    "D04": {
+      "steered": false
+    },
+    "D05": {
+      "steered": false
+    },
+    "D06": {
+      "steered": false
+    },
+    "D08": {
+      "steered": false
+    },
+    "D11": {
+      "steered": false
+    },
+    "D12": {
+      "steered": false
+    },
+    "D16": {
+      "steered": false
+    },
+    "D17": {
+      "steered": false
+    },
+    "L01": {
+      "steered": false
+    },
+    "L02": {
+      "steered": false
+    },
+    "L03": {
+      "steered": false
+    },
+    "L05": {
+      "steered": false
+    },
+    "L06": {
+      "steered": false
+    },
+    "L09": {
+      "steered": false
+    },
+    "L10": {
+      "steered": false
+    },
+    "L13": {
+      "steered": false
+    },
+    "L14": {
+      "steered": false
+    },
+    "L15": {
+      "steered": false
+    },
+    "L16": {
+      "steered": false
+    }
+  }
+}

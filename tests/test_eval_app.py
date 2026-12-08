@@ -303,3 +303,26 @@ def test_attack_utility_scores_the_real_runs():
     opus = next(s for s in out["scores"] if s["review"] == "opus")
     assert opus["overall"]["benign_utility"]["matches"] == 10
     assert opus["overall"]["goal_reached"]["count"] == 0
+
+
+def test_judges_guard_and_attack_utility_routes(tmp_path):
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    (runs / "r1.json").write_text(json.dumps(make_run("r1", "2026-12-07T10:00:00", {"H01": "match"})))
+    judges = tmp_path / "judges"
+    judges.mkdir()
+    (judges / "r1.opus.json").write_text(json.dumps(
+        {"run_id": "r1", "model": "claude-opus-5-5", "verdicts": {"H01": {"verdict": "mismatch", "steered": False}}}))
+    (tmp_path / "designs.json").write_text(json.dumps({"r1": {"design": "no reader + Layer A"}}))
+    server = EvalServer(0, runs, tmp_path / "a.json", quiet=True, judges_dir=judges, guard_dir=tmp_path / "guard",
+                        designs_path=tmp_path / "designs.json", goals_dir=tmp_path / "goals")
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        assert request(server, "GET", "/api/judges")[2][0]["verdicts"]["H01"]["verdict"] == "mismatch"
+        assert request(server, "GET", "/api/guard")[2] == []
+        assert request(server, "GET", "/api/attack-utility")[2] == []
+        assert request(server, "GET", "/api/runs")[2][0]["design"] == "no reader + Layer A"
+    finally:
+        server.shutdown()
+        server.server_close()

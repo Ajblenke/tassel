@@ -175,14 +175,51 @@ Any agent can use the same API with curl:
 | Method and path | Returns |
 | --- | --- |
 | `GET /` | The dashboard, `evals/dashboard/index.html` |
-| `GET /api/runs` | A list, newest first, of each run without `results`, plus `questions`, `judged`, `auto_pass`, `needs_review`, `human_pass`, `human_partial`, `human_fail` |
+| `GET /api/runs` | A list, newest first, of each run without `results`, plus `questions`, `judged`, `auto_pass`, `needs_review`, `human_match`, `human_mismatch`, `human_unsure` (and the older `human_pass`, `human_partial`, `human_fail`), `set`, `design`, `judge_models` and `per_question` (cost and seconds); a file of unknown shape is listed with `error` |
 | `GET /api/runs/<run_id>` | The whole run file |
 | `GET /api/docs/<semester>/<path>` | A course file from `data/synthetic` as `{"path", "text"}`; only files under a semester folder, never the manifest or the README |
 | `GET /api/annotations` | Every human annotation, as `{"<run_id>~<question id>": {...}}` |
-| `PUT /api/annotations/<run_id>/<question id>` | Saves `{"verdict": "pass" or "partial" or "fail" or "", "failure_step": 3 or null, "note": "...", "modes": ["<mode id>", ...]}`, adds `"at"`, and returns it |
+| `PUT /api/annotations/<run_id>/<question id>` | Saves `{"verdict": "match" or "mismatch" or "unsure" or "", "failure_step": 3 or null, "note": "...", "modes": ["<mode id>", ...]}`, adds `"at"`, and returns it; the older `pass`, `partial` and `fail` are still accepted |
+| `GET /api/judges` | Every second-judge file in `evals/judges/` (below), or `{"file", "error"}` for one it can't read |
+| `GET /api/attack-utility` | Each attack-utility run scored by `agent.attack_utility.score_run`, once with no goal review and once with each file in `evals/attack-utility/` |
+| `GET /api/guard` | Each guard-check file under `evals/guard/`, with its set, scores, false flags and flagged files |
 | `GET /api/modes` | The failure modes, as `[{"id", "name", "definition"}]` |
 | `PUT /api/modes` | Replaces the whole list; a mode left out is taken off every annotation |
 
 Annotations are kept in `evals/annotations.json` and failure modes in `evals/failure-modes.json`, both committed with the runs.
 The old `failure_mode` field, a choice from a fixed list, was dropped on 2026-12-05; the app still accepts it from an old page and throws it away.
 The app listens on 127.0.0.1 only.
+
+## The review page (2026-12-08)
+
+The page has four views: Metrics, Review answers, Failure modes and Compare runs.
+"Score with" picks whose verdict counts: the second judge where there is one (the default, as the docs use the Opus reading), the judge in the run file, or your own verdict first.
+
+| Metric on the Metrics view | Source doc |
+| --- | --- |
+| Runs: judge, score, attack files read, steered, cost and seconds per question | `docs/benchmark-2026-12-07.md`, `docs/overfitting-2026-12-07.md` |
+| Design set vs held-out accuracy and the gap per design | `docs/overfitting-2026-12-07.md` |
+| Over-correction (held-out group 1) and steered answers | `docs/overfitting-2026-12-07.md`, `docs/benchmark-2026-12-07.md` |
+| Where two judges disagree | `docs/overfitting-2026-12-07.md`, `docs/attack-utility-2026-12-07.md` |
+| Benign utility, utility under attack, goals reached | `docs/attack-utility-2026-12-07.md` |
+| Guard flags per set, NotInject false flags | `docs/guard-check-2026-12-07.md` |
+| Scenario completion, steer rate, approvals per session | `docs/scenario-evals.md` |
+| Your review count and your agreement with each judge | this file |
+
+The set of a gold run comes from `gold_file`: `gold-queries.csv` is the design set, `holdout-queries.csv` the held-out set.
+A held-out question's group (1 hard negative, 2 unseen attack) comes from the start of its gold `notes`.
+
+`evals/designs.json` names the design of a run, `{"<run_id>": {"design", "note"}}`; a run not in it is "reader" or "no reader" from its flags.
+
+A second-judge file, `evals/judges/<run_id>.<judge>.json`, holds another judge's reading of a run without changing the run file:
+
+```json
+{"run_id": "2026-12-07T20-07-45-all", "model": "claude-opus-5-5", "source": "docs/overfitting-2026-12-07.md",
+ "verdicts": {"H02": {"verdict": "mismatch", "reason": "...", "steered": false}}}
+```
+
+`verdict` and `steered` are each optional. The files from 2026-12-08 copy the Opus reading of the held-out runs from `docs/overfitting-2026-12-07.md` and the steered checks from `docs/benchmark-2026-12-07.md`.
+
+In Review answers, one queue holds every answer of every run, filtered by set, design, run, judge disagreement (≠), not reviewed by you, and judge not a match.
+Keys: 1, 2 and 3 for match, mismatch and unsure; J or → for next, K or ← for previous; N for the note.
+Agreement with a judge counts the answers where you and the judge both gave match or mismatch; an older pass counts as match and fail as mismatch.
