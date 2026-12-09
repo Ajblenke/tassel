@@ -1,0 +1,90 @@
+/* Style prototype (branch style-proto): font, palette and background options for the write-up.
+   Throwaway. Delete this file, style-proto.js, fonts/, and their two lines in writeup.html and server.py. */
+
+/* ---------- fonts (self-hosted, Latin subset, SIL OFL) ---------- */
+@font-face { font-family: "Source Serif 4"; src: url("fonts/source-serif-4.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("fonts/eb-garamond.woff2") format("woff2"); font-weight: 600 700; font-display: swap; size-adjust: 110%; }
+@font-face { font-family: "Inter"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Serif"; src: url("fonts/ibm-plex-serif-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "IBM Plex Serif"; src: url("fonts/ibm-plex-serif-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("fonts/ibm-plex-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+/* a: Source Serif 4 + Source Sans 3 */
+:root[data-font="a"] { --serif: "Source Serif 4", Georgia, serif; --sans: "Source Sans 3", system-ui, sans-serif; }
+:root[data-font="a"] body { font-size: calc(var(--t-base) + 1px); }
+/* b: EB Garamond headings + Inter body */
+:root[data-font="b"] { --serif: "EB Garamond", Georgia, serif; --sans: "Inter", system-ui, sans-serif; }
+:root[data-font="b"] body { font-size: calc(var(--t-base) - .5px); }
+:root[data-font="b"] :is(h1, h2, h3) { letter-spacing: 0; }
+/* c: IBM Plex Serif + IBM Plex Sans */
+:root[data-font="c"] { --serif: "IBM Plex Serif", Georgia, serif; --sans: "IBM Plex Sans", system-ui, sans-serif; }
+
+/* ---------- palettes ---------- */
+/* a: ink-blue and parchment, with a blue-black slate board */
+:root[data-pal="a"] {
+  --bg: #f3eddf; --paper: #faf6ea; --paper-2: #ebe3cf; --card: #fffcf3; --ink: #1e2330; --pencil: #1c2a44; --muted: #4d5465;
+  --line: #ddd3bc; --rule: #e6dcc6;
+  --grid-minor: rgba(40,70,120,.09); --grid-major: rgba(40,70,120,.20);
+  --rule-blue: rgba(40,70,120,.22); --rule-red: rgba(150,40,40,.40);
+  --slate: #1c2a44; --slate-2: #22324f; --gold: #b8892a; --wood-2: #8a5a2b;
+  --series-slate: #1c2a44; --series-green: #22457a; --series-blue: #2f6a8c;
+  --teal: #22457a; --teal-dark: #1a365f; --teal-pale: #c8d4e8; --teal-wash: #e9eef6;
+  --sp-dust: 30,35,48;
+}
+:root[data-pal="a"] .hero-board {
+  background: radial-gradient(75% 105% at 65% 18%, #4a5d7a4d, transparent 82%), linear-gradient(135deg, #1e2a3c 7%, #223047 55%, #1d2839);
+  box-shadow: inset 0 1px 7px #0d1626b8, 0 0 0 1px #754c2ba8;
+}
+/* b: oxford maroon and stone, with a black slate board */
+:root[data-pal="b"] {
+  --bg: #efece6; --paper: #f8f6f2; --paper-2: #e5e1d8; --card: #fdfcf9; --ink: #252224; --pencil: #3a1f25; --muted: #55504d;
+  --line: #d6d0c5; --rule: #e0dbd2;
+  --grid-minor: rgba(90,80,70,.09); --grid-major: rgba(90,80,70,.20);
+  --rule-blue: rgba(90,80,70,.20); --rule-red: rgba(122,31,43,.40);
+  --slate: #3a1f25; --slate-2: #4a2a30; --gold: #b8892a; --wood-2: #7a1f2b;
+  --series-slate: #3a1f25; --series-green: #7a1f2b; --series-blue: #4f5d6b;
+  --teal: #7a1f2b; --teal-dark: #5e1721; --teal-pale: #e6cfd2; --teal-wash: #f5eaeb;
+  --sp-dust: 60,50,45;
+}
+:root[data-pal="b"] .hero-board {
+  background: radial-gradient(75% 105% at 65% 18%, #5552504d, transparent 82%), linear-gradient(135deg, #2a2a2b 7%, #2f2e2f 55%, #282728);
+  box-shadow: inset 0 1px 7px #111b, 0 0 0 1px #754c2ba8;
+}
+
+/* ---------- backgrounds ---------- */
+/* The layer sits behind all content (z-index -1) and above the body colour. Cards, the header and tables keep
+   their own opaque backgrounds, so the layer only shows in the margins and between blocks. */
+#sp-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
+#sp-layer[hidden] { display: none; }
+#sp-layer i { position: absolute; display: block; will-change: transform; }
+/* a: chalk dust, two tiles of faint specks. style-proto.js moves them 1px at a time, once a second, in different
+   directions: a continuous CSS animation repaints at 60 fps and cost far more than the 2% CPU budget. */
+#sp-layer.dust i { inset: -512px 0 0 -512px; background-repeat: repeat; background-size: 512px 512px; }
+#sp-layer.dust i:nth-child(2) { opacity: .6; }
+/* b: graph paper that slides at a quarter of the scroll speed */
+#sp-layer.grid i { left: 0; right: 0; top: 0; height: calc(100% + 100px);
+  background:
+    linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 100px 100px,
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 100px 100px,
+    linear-gradient(var(--grid-minor) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) 0 0 / 20px 20px;
+  opacity: .55; }
+#sp-layer.grid i + i { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #sp-layer i { animation: none !important; transform: none !important; }
+}
+
+/* ---------- the switcher panel (fixed colours, so it reads the same on every option) ---------- */
+.sp-panel { position: fixed; right: 12px; bottom: 12px; z-index: 60; display: grid; gap: .35rem; width: 220px;
+  padding: .6rem .7rem; background: #fff; color: #1d1d1f; border: 1px solid #c9c9c9; border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.18); font: 13px/1.3 system-ui, sans-serif; }
+.sp-panel.min { width: auto; }
+.sp-panel.min label, .sp-panel.min .sp-reset { display: none; }
+.sp-panel header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.sp-panel label { display: grid; grid-template-columns: 4.2em 1fr; align-items: center; gap: .4rem; }
+.sp-panel select { font: inherit; padding: .15rem .2rem; border: 1px solid #999; border-radius: 4px; background: #fff; color: inherit; }
+.sp-panel button { font: inherit; border: 1px solid #999; border-radius: 4px; background: #f3f3f3; color: inherit; cursor: pointer; padding: .1rem .45rem; }
+.sp-panel button:focus-visible, .sp-panel select:focus-visible { outline: 2px solid #1a5fb4; outline-offset: 1px; }
+.sp-reset { justify-self: end; }
+@media print { .sp-panel, #sp-layer { display: none; } }

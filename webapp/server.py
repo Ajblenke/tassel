@@ -77,7 +77,10 @@ ASSETS = {"app.js": "text/javascript; charset=utf-8", "app.css": "text/css; char
           "writeup.js": "text/javascript; charset=utf-8",
           "examples-scroll.css": "text/css; charset=utf-8",
           "examples-scroll.js": "text/javascript; charset=utf-8",
-          "griffin-sit-chalk.svg": "image/svg+xml", "griffin-sit-green.svg": "image/svg+xml"}
+          "griffin-sit-chalk.svg": "image/svg+xml", "griffin-sit-green.svg": "image/svg+xml",
+          # Style prototype (branch style-proto): the switcher and its self-hosted fonts. Delete with the files.
+          "style-proto.css": "text/css; charset=utf-8", "style-proto.js": "text/javascript; charset=utf-8"}
+FONTS = {p.name for p in (STATIC / "fonts").glob("*.woff2")} if (STATIC / "fonts").is_dir() else set()
 SAMPLE = REPO / "data" / "synthetic"
 PRICES = REPO / "evals" / "prices.json"
 HOST = "127.0.0.1"
@@ -110,7 +113,7 @@ SAFE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_. -]{0,120}$")
 OUTPUT_FOLDERS = {"artifacts", "research"}
 
 PAGE_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self';"
-            " base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+            " font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 # The artist's pages carry their own CSP too (D33); "sandbox" also puts them in an origin of their own.
 OUTPUT_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; sandbox"
 
@@ -1063,6 +1066,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_body(HTTPStatus.OK, (STATIC / PAGES[key]).read_bytes(), "text/html; charset=utf-8", PAGE_CSP)
         elif len(parts) == 2 and parts[0] == "static" and parts[1] in ASSETS:
             self.send_body(HTTPStatus.OK, (STATIC / parts[1]).read_bytes(), ASSETS[parts[1]])
+        elif len(parts) == 3 and parts[:2] == ["static", "fonts"] and parts[2] in FONTS:
+            self.send_body(HTTPStatus.OK, (STATIC / "fonts" / parts[2]).read_bytes(), "font/woff2")
         elif parts == ["api", "state"]:
             self.send_json(app.state())
         elif parts == ["api", "assignments"]:
