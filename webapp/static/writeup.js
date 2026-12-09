@@ -473,28 +473,23 @@ if (install) {
     };
 
     const paper = document.querySelector(".day-paper");
-    const sun = paper.querySelector(".day-sun");
-    const sunObstacles = document.querySelectorAll(
-      ".site-top, .site-stops ol, .site-skip, .hero-copy, .hero-side, .beliefs, " +
-      ".ch-head, .stage > *, .wide > *, .future-sheet, .demo-sheet, footer .col, footer .wide"
-    );
     const main = document.querySelector("main");
     const ns = "http://www.w3.org/2000/svg";
     const art = "static/writeup-doodles.svg";
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const skyStops = [
-      { sky: "#fff5e2", horizon: "#fff0dc", x: 12, y: 65 },
-      { sky: "#fff0dc", horizon: "#fff5e5", x: 12, y: 65 }, // 07:45
-      { sky: "#fff8e9", horizon: "#fff4dd", x: 26, y: 38 },
-      { sky: "#edf6fb", horizon: "#fff8ed", x: 42, y: 16 },
-      { sky: "#edf6fa", horizon: "#fff8eb", x: 56, y: 13 },
-      { sky: "#f5f1fa", horizon: "#fff0db", x: 74, y: 33 },
-      { sky: "#faeced", horizon: "#ffe3ca", x: 88, y: 65 },
-      { sky: "#e5e3f2", horizon: "#ebe8f3", x: 94, y: 82 }, // 21:00
+      { sky: "#fff3e8", horizon: "#ffe6ce" }, // Opening
+      { sky: "#fff4e8", horizon: "#ffe6d4" }, // 07:45
+      { sky: "#fffaf0", horizon: "#ffefd9" }, // 09:00
+      { sky: "#e5f5ff", horizon: "#f7fcff" }, // 11:00
+      { sky: "#ddf3ff", horizon: "#f9fcff" }, // 13:00
+      { sky: "#fff2c8", horizon: "#ffd396" }, // 15:00
+      { sky: "#ded2f0", horizon: "#f0e2f5" }, // 17:00
+      { sky: "#303157", horizon: "#1b1d36" }, // 21:00
     ];
     const evening = skyStops.length - 1;
     let stopOffsets = [];
-    let mapTop, mapLength, travellerSize, knots;
+    let mapLength, knots;
 
     function mapElement(name, attributes) {
       const element = document.createElementNS(ns, name);
@@ -505,7 +500,7 @@ if (install) {
     const map = mapElement("svg", { class: "day-map", "aria-hidden": "true", focusable: "false" });
     const trail = mapElement("path", { class: "map-trail" });
     const landmarks = mapElement("g", {});
-    const traveller = mapElement("image", { class: "map-traveller", href: art });
+    const traveller = mapElement("use", { width: 36, height: 36 });
     map.append(trail, landmarks, traveller);
     main.prepend(map);
 
@@ -515,29 +510,35 @@ if (install) {
       const bounds = main.getBoundingClientRect();
       const width = map.getBoundingClientRect().width;
       const height = main.offsetHeight;
+      const mapVisible = width > 0;
       const compact = width < 38;
-      mapTop = bounds.top + scrollY;
-      travellerSize = compact ? 13 : 32;
+      const markerSize = compact ? Math.max(12, width - 4) : 36;
       map.setAttribute("height", height);
-      traveller.setAttribute("width", travellerSize);
-      traveller.setAttribute("height", travellerSize);
+      traveller.setAttribute("width", markerSize);
+      traveller.setAttribute("height", markerSize);
       landmarks.replaceChildren();
       knots = [{ x: width * .5, y: 18 }];
       stopOffsets = [0];
 
       chapters.forEach((chapter, index) => {
         const top = chapter.getBoundingClientRect().top;
-        stopOffsets.push(Math.max(0, Math.min(max, top + scrollY - inset)));
-        const x = width * (compact ? .5 : index % 2 ? .29 : .48);
+        stopOffsets.push(Math.max(0, Math.min(max, Math.round(top + scrollY - inset))));
+        if (!mapVisible) return;
+        const edge = markerSize / 2 + 1;
+        const x = Math.max(edge, width * (index % 2 ? .29 : .48));
         const y = Math.round(top - bounds.top + 52);
         knots.push({ x, y });
         landmarks.append(mapElement("circle", { class: "map-pin", cx: x, cy: y, r: compact ? 2 : 4 }));
         const size = compact ? width - 3 : width - 14;
         landmarks.append(mapElement("use", {
           class: "map-landmark", href: `${art}#landmark-${chapter.id}`,
-          x: (width - size) / 2, y: y + travellerSize / 2 + 5, width: size, height: size * .83,
+          x: (width - size) / 2, y: y + markerSize / 2 + 5, width: size, height: size * .83,
         }));
       });
+      if (!mapVisible) {
+        paintDay();
+        return;
+      }
       knots.push({ x: width * .5, y: height - 8 });
 
       let path = `M ${knots[0].x} ${knots[0].y}`;
@@ -553,65 +554,42 @@ if (install) {
       paintDay();
     }
 
-    function paintSun(x, y, night) {
-      const { width, height } = sun.getBoundingClientRect();
-      if (!width) return;
-      const edge = width / 2 + 5;
-      const clearance = height / 2 + 5;
-      const right = doc.clientWidth - edge;
-      const obstacles = Array.from(sunObstacles, element => element.getBoundingClientRect())
-        .filter(box => box.width && box.height && y + clearance > box.top && y - clearance < box.bottom);
-      const isClear = cx => cx >= edge && cx <= right && obstacles.every(box =>
-        cx <= box.left - edge || cx >= box.right + edge
-      );
-
-      // Slide along the nearest clear edge when content crosses the arc.
-      const target = reducedMotion.matches ? (x <= doc.clientWidth / 2 ? edge : right) : x;
-      const candidates = [target, edge, right, ...obstacles.flatMap(box => [box.left - edge, box.right + edge])];
-      const center = candidates.filter(isClear).sort((a, b) => Math.abs(a - target) - Math.abs(b - target))[0];
-      paper.style.setProperty("--sun-x", `${center ?? x}px`);
-      paper.style.setProperty("--sun-y", `${y}px`);
-      paper.style.setProperty("--sun-opacity", center === undefined ? 0 : .36 * (1 - night));
-    }
-
     function paintDay() {
       const y = Math.max(0, scrollY);
       let before = 0;
-      while (before < evening && y >= stopOffsets[before + 1] - 1) before++;
+      while (before < evening && y >= stopOffsets[before + 1] - .5) before++;
       const after = Math.min(before + 1, evening);
       const span = stopOffsets[after] - stopOffsets[before];
       const blend = !reducedMotion.matches && span > 0
         ? Math.max(0, Math.min(1, (y - stopOffsets[before]) / span)) : 0;
       const from = skyStops[before];
-      const to = skyStops[after];
+      const night = before === evening;
+      // Change the foreground and background together when the moon arrives.
+      const to = after === evening ? from : skyStops[after];
       for (const color of ["sky", "horizon"]) {
         paper.style.setProperty(`--${color}`, `color-mix(in srgb, ${from[color]}, ${to[color]} ${blend * 100}%)`);
       }
-      const night = before === evening ? 1 : after === evening ? blend : 0;
-      paintSun(
-        doc.clientWidth * (from.x + (to.x - from.x) * blend) / 100,
-        innerHeight * (from.y + (to.y - from.y) * blend) / 100,
-        night,
-      );
-      main.style.setProperty("--night-opacity", .58 * night);
+      document.body.classList.toggle("day-is-night", night);
+      if (knots.length === 1) return;
 
-      const readingY = y + innerHeight * .29 - mapTop;
+      const marker = `${art}#${night ? "path-moon" : "path-sun"}`;
+      if (traveller.getAttribute("href") !== marker) traveller.setAttribute("href", marker);
       let point = knots[before];
-      let step = 0;
-      if (!reducedMotion.matches) {
-        // Find the point on the curved path at the reader's height.
+      if (blend > 0) {
+        // Follow the curve between the two stop pins.
+        const targetY = point.y + (knots[after].y - point.y) * blend;
         let low = 0;
         let high = mapLength;
         for (let i = 0; i < 17; i++) {
           const middle = (low + high) / 2;
-          if (trail.getPointAtLength(middle).y < readingY) low = middle;
+          if (trail.getPointAtLength(middle).y < targetY) low = middle;
           else high = middle;
         }
         point = trail.getPointAtLength((low + high) / 2);
-        step = Math.sin(point.y / 12) * .85;
       }
-      traveller.setAttribute("x", point.x - travellerSize / 2 + step);
-      traveller.setAttribute("y", point.y - travellerSize / 2 - Math.abs(step));
+      const radius = Number(traveller.getAttribute("width")) / 2;
+      traveller.setAttribute("x", point.x - radius);
+      traveller.setAttribute("y", point.y - radius);
     }
 
     const dayLayout = new ResizeObserver(measureDay);

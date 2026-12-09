@@ -160,18 +160,20 @@
     <path d="M14 12l65 1 1 60-66 1zM20 38l53-1m-51 26 50-1M26 36l-1-16 8-1 1 17m4 0 1-19 8 1-1 18m5 0 4-18 8 2-4 16M27 61l-2-18 9-1 2 19m7-1 1-15 9 1-1 14m8 1 1-18 8 1-2 17M64 76l17-39m-9 40 17-39m-17 21 7 1m-11 8 8 1m0-19 8 1"/>
   </symbol>
   <symbol id="landmark-demo" viewBox="0 0 100 83">
-    <path d="M13 74q41 2 75-1M20 70l23-1M31 69l-6-28 17-16m-4 0 7-8 14 13-7 7zM39 41l-5 7m15-4-2 8m13-11 4 6M52 61q9-4 15 1 7-6 15-4l1 10q-9-2-16 2-7-4-15-1zM67 62v8M83 17q-11 8-19-5 0 17 14 14 5-2 5-9z"/>
+    <path d="M13 74q41 2 75-1M20 70l23-1M31 69l-6-28 17-16m-4 0 7-8 14 13-7 7zM39 41l-5 7m15-4-2 8m13-11 4 6M52 61q9-4 15 1 7-6 15-4l1 10q-9-2-16 2-7-4-15-1zM67 62v8"/>
   </symbol>
-  <symbol id="sun" viewBox="0 0 100 100">
-    <g stroke="#a45f27" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="path-sun" viewBox="0 0 100 100">
+    <g stroke="#232036" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
       <path fill="#ffda83" d="M47 24c14-2 29 8 30 24 2 17-10 29-25 29-16 1-29-9-29-26-1-15 9-25 24-27z"/>
       <path fill="none" d="m48 7 1 9m29-2-6 9m22 13-10 4m9 24-9-3M78 88l-6-8M53 94l-1-10m-28 5 5-9M9 70l9-5M6 43l10 2m-1-26 9 8"/>
       <path fill="none" stroke-width="1.3" d="M31 53q-1-16 13-21m15 38q7-2 11-9"/>
     </g>
   </symbol>
-  <symbol id="night" viewBox="0 0 320 144">
-    <path fill="#fff3ba" stroke="#695779" stroke-width="2.5" stroke-linejoin="round" d="M265 30c-16 17-8 40 11 46 9 3 17 1 24-3-5 18-30 27-47 16-24-15-18-48 12-59z"/>
-    <path fill="#fff3ba" stroke="#695779" stroke-width="1.5" stroke-linejoin="round" d="m32 48 3 8 9 2-9 3-3 9-3-9-8-3 8-2zm65 49 2 5 6 2-6 2-2 6-2-6-6-2 6-2zm69-78 3 9 9 2-9 3-3 9-3-9-9-3 9-2zm31 82 2 5 6 2-6 2-2 6-2-6-6-2 6-2zm101-90 2 6 7 2-7 2-2 7-2-7-7-2 7-2z"/>
+  <symbol id="path-moon" viewBox="0 0 100 100">
+    <g stroke="#232036" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#fff3ba" d="M53 12c-13 10-17 27-10 42 8 17 26 22 43 15-8 18-29 25-47 18C18 80 8 58 16 37c6-16 21-24 37-25z"/>
+      <path fill="none" stroke-width="2" d="M25 41q3-9 10-13m16 51q9 3 18 0"/>
+    </g>
   </symbol>
   <g id="griffin">
   <g stroke="#232036" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">

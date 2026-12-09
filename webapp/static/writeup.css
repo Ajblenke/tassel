@@ -905,33 +905,11 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   pointer-events: none;
   background: radial-gradient(ellipse at top, var(--sky, #fff5e2), var(--horizon, #fff0dc));
 }
-.day-sun {
-  position: absolute;
-  width: clamp(26px, calc(14vw - 116px), 82px);
-  left: var(--sun-x, 4%);
-  top: var(--sun-y, 65%);
-  transform: translate(-50%, -50%);
-  opacity: var(--sun-opacity, 0);
-}
-@media (max-width: 760px) { .day-sun { display: none; } }
-.day-night {
-  position: fixed;
-  z-index: -1;
-  pointer-events: none;
-  width: min(440px, 82vw);
-  top: 7%;
-  right: 5%;
-  opacity: var(--night-opacity, 0);
-}
-@media (max-width: 760px) {
-  .demo-ch { position: relative; }
-  .day-night {
-    position: absolute;
-    inset: auto 10% .35rem auto;
-    width: 128px;
-  }
-}
 body:has(.day-paper) footer { background-color: #ebe8f3; }
+.day-is-night .demo-ch .links, .day-is-night .demo-links a { color: #fff3e6; }
+body.day-is-night footer { background-color: #252743; color: #eee7f7; }
+.day-is-night footer a { color: #ffe1a5; }
+.day-is-night footer code { background: #424469; }
 
 /* The trail sits in the left gutter of the widest notebook content. */
 main:has(.day-map) { position: relative; isolation: isolate; }
@@ -961,7 +939,9 @@ main:has(.day-map) { position: relative; isolation: isolate; }
   stroke-linejoin: round;
   opacity: .52;
 }
-.map-traveller { opacity: .93; }
+.day-is-night .day-map { color: #d8c9f2; }
+.day-is-night .map-pin:last-of-type { visibility: hidden; }
+@media (max-width: 760px) { .day-map { display: none; } }
 .js .day-path { visibility: hidden; }
 
 .hero-paper {
