@@ -1,0 +1,102 @@
+#future.sky-evening {
+  background: linear-gradient(155deg, #f5e6cd, var(--sky-evening) 65%, #e3c5b3);
+}
+
+.writeup #future .library-heading,
+.writeup #future .library-shelf {
+  background-color: #e8c39f;
+}
+
+#future .library-shelf .touch-fireflies {
+  height: 34px;
+  width: auto;
+}
+
+#future .book-fireflies {
+  margin-inline: auto .55rem;
+}
+
+#future .catalogue-fireflies {
+  margin-inline: .55rem auto;
+  transform: scaleX(-1);
+}
+
+#future .open-book {
+  background-color: #718f75;
+}
+
+#future .catalogue {
+  background-color: #d4a57f;
+}
+
+#demo.sky-night {
+  background: linear-gradient(var(--sky-night), #202939);
+}
+
+#demo .night-lamp {
+  display: grid;
+  justify-items: center;
+}
+
+#demo .night-lamp .touch-leaf {
+  width: clamp(26px, 4vw, 43px);
+  margin: .1rem auto 0;
+  transform: rotate(-18deg);
+}
+
+#demo .demo-sheet {
+  background-color: #fffaf0;
+}
+
+.night-footer {
+  background: linear-gradient(#202939, #181e2e);
+  border-top: 0;
+  color: #eee9e5;
+  overflow-wrap: anywhere;
+}
+
+.night-ending {
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
+  margin: 0 auto 2rem;
+  padding-inline: 18px;
+}
+
+.tassel-constellation {
+  display: block;
+  width: min(100%, 310px);
+  height: auto;
+}
+
+.night-ending .touch-griffin {
+  width: clamp(80px, 12vw, 124px);
+}
+
+.night-footer a {
+  color: #ffe3a7;
+}
+
+.night-footer code {
+  color: #f8eee0;
+  background-color: #313a4b;
+}
+
+#demo .links a:focus-visible,
+.night-footer a:focus-visible {
+  outline-color: #ffe3a7;
+}
+
+@media (max-width: 760px) {
+  #demo .night-lamp {
+    grid-template-columns: auto auto;
+    align-items: end;
+    justify-content: start;
+    gap: .5rem;
+  }
+
+  #demo .desk-lamp {
+    width: 66px;
+    margin: 0;
+  }
+}
