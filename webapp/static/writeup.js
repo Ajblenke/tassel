@@ -1,7 +1,4 @@
-// The write-up's scroll stories and header.
-// Each .story has a sticky stage: a text panel on top and one SVG figure under it, so text never covers the figure.
-// The steps are empty scroll space; the active step's text is copied into the panel and its scene is drawn in the figure.
-// Styling lives in writeup.css; this file only builds shapes, moves them, and sets classes.
+// Update the figures beside the original HTML steps and enhance the navigation and examples.
 // The page must work without it: <html> gets the "js" class only here, and without it the steps read as plain text.
 const stopsMenu = document.querySelector(".site-stops");
 if (stopsMenu) {
@@ -310,13 +307,6 @@ if (install) {
         panels[i].setAttribute("aria-hidden", !active);
         panels[i].classList.toggle("ex-active", active);
       });
-      if (narrow.matches) {
-        // Reveal the chip within the strip without scrolling the page.
-        const strip = list.getBoundingClientRect();
-        const chip = tabs[index].getBoundingClientRect();
-        if (chip.left < strip.left + 4) list.scrollLeft += chip.left - strip.left - 4;
-        if (chip.right > strip.right - 4) list.scrollLeft += chip.right - strip.right + 4;
-      }
     }
 
     panels.forEach((panel, i) => {
@@ -342,6 +332,8 @@ if (install) {
         const index = destinations[event.key];
         if (index === undefined) return;
         event.preventDefault();
+        stopped = true;
+        updateRotation();
         pick(index);
         tabs[index].focus({ preventScroll: true });
       });
@@ -372,10 +364,6 @@ if (install) {
 
     const S = stories.map(story => {
       const steps = [...story.querySelectorAll(".step")];
-      // The real step text is visually hidden (1px), so its links must not take keyboard focus:
-      // Tab would move to an invisible link. Screen readers still read them, and the sources list
-      // in the footer keeps every source reachable by keyboard.
-      steps.forEach(st => st.querySelectorAll(".box a").forEach(a => a.setAttribute("tabindex", "-1")));
       const survey = story.querySelector(".survey-fig");
       const people = [];
       if (survey) {
@@ -387,9 +375,9 @@ if (install) {
         }
       }
       return {
-        survey, people, card: story.querySelector(".card-fig"), steps, current: "",
+        story, survey, people, card: story.querySelector(".card-fig"), steps, current: "",
         fig: Figure(story.querySelector(".fig"), steps.map(s => s.dataset.scene)),
-        body: story.querySelector(".panel-body"), part: story.querySelector(".fig-part"),
+        part: story.querySelector(".fig-part"),
         prog: story.querySelector(".fig-prog"), cap: story.querySelector(".fig-cap"), count: story.querySelector(".fig-step"),
       };
     });
@@ -409,50 +397,16 @@ if (install) {
       const at = s.steps.indexOf(step) + 1;
       s.prog.style.transform = `scaleX(${at / s.steps.length})`;
       // The line is labeled by this counter, so its meaning is clear at first look.
-      s.count.textContent = `Step ${at} of ${s.steps.length}` + (at === 1 ? " · scroll to go on" : "");
-      // These copies reuse the non-tabbable citations from the original story steps.
-      if (surveyScene) {
-        const readings = s.steps.slice(0, at).map(stat => {
-          const reading = stat.querySelector(".box").cloneNode(true);
-          reading.className = "survey-reading";
-          reading.dataset.scene = stat.dataset.scene;
-          reading.classList.toggle("current", stat === step);
-          return reading;
-        });
-        s.body.replaceChildren(...readings);
-        s.body.classList.remove("in");
-      } else {
-        const copy = step.querySelector(".box").cloneNode(true);
-        s.body.replaceChildren(...copy.childNodes);
-        s.body.classList.remove("in"); void s.body.offsetWidth; s.body.classList.add("in");
-      }
+      s.count.textContent = `${s.survey ? "Stop" : "Step"} ${at} of ${s.steps.length}`;
+      s.steps.forEach(item => item.classList.toggle("current", item === step));
     };
 
-    // Keep the built story steady. The survey panel grows with its readings.
-    const steady = s => {
-      const panel = s.body.parentElement;
-      panel.style.minHeight = s.cap.style.minHeight = "";
-      if (s.survey) return;
-      const kept = [...s.body.childNodes], cap = s.cap.textContent;
-      let ph = 0, ch = 0;
-      s.steps.forEach(step => {
-        const scene = step.dataset.scene;
-        const copy = step.querySelector(".box").cloneNode(true);
-        s.body.replaceChildren(...copy.childNodes);
-        s.cap.textContent = CAPS[scene] || "";
-        ph = Math.max(ph, panel.offsetHeight);
-        ch = Math.max(ch, s.cap.offsetHeight);
-      });
-      s.body.replaceChildren(...kept);
-      s.cap.textContent = cap;
-      panel.style.minHeight = ph + "px";
-      s.cap.style.minHeight = ch + "px";
-    };
-
-    // Give each short survey step a turn near the top of the viewport.
+    // Match the figure to the reading nearest the middle of the viewport.
     const pick = () => {
       for (const s of S) {
-        const line = s.survey ? 24 : innerHeight * 0.55;
+        const bounds = s.story.getBoundingClientRect();
+        if (bounds.bottom < 0 || bounds.top > innerHeight) continue;
+        const line = innerHeight * 0.60;
         let active = s.steps[0];
         for (const st of s.steps) if (st.getBoundingClientRect().top < line) active = st;
         if (active.dataset.scene !== s.current) show(s, active);
@@ -472,43 +426,6 @@ if (install) {
       }
     };
 
-    const main = document.querySelector("main");
-    const ns = "http://www.w3.org/2000/svg";
-    const art = "static/writeup-doodles.svg";
-
-    function mapElement(name, attributes) {
-      const element = document.createElementNS(ns, name);
-      for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-      return element;
-    }
-
-    const map = mapElement("svg", { class: "day-map", "aria-hidden": "true", focusable: "false" });
-    main.prepend(map);
-
-    function placeLandmarks() {
-      const bounds = main.getBoundingClientRect();
-      const width = map.getBoundingClientRect().width;
-      if (!width) return;
-      map.setAttribute("height", main.offsetHeight);
-      const compact = width < 38;
-      const size = compact ? width - 3 : width - 14;
-      map.replaceChildren(...chapters.flatMap((chapter, index) => {
-        const x = Math.max(compact ? (width - 4) / 2 + 1 : 19, width * (index % 2 ? .29 : .48));
-        const y = Math.round(chapter.getBoundingClientRect().top - bounds.top + 52);
-        return [
-          mapElement("circle", { class: "map-pin", cx: x, cy: y, r: compact ? 2 : 4 }),
-          mapElement("use", {
-            class: "map-landmark", href: `${art}#landmark-${chapter.id}`,
-            x: (width - size) / 2, y: y + (compact ? width / 2 + 3 : 23),
-            width: size, height: size * .83,
-          }),
-        ];
-      }));
-    }
-
-    new ResizeObserver(placeLandmarks).observe(main);
-    addEventListener("resize", placeLandmarks);
-
     let queued = false;
     const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; pick(); markTab(); }); } };
     addEventListener("scroll", onScroll, { passive: true });
@@ -516,13 +433,13 @@ if (install) {
     document.querySelector(".site-skip").addEventListener("focus", onScroll);
     addEventListener("resize", () => {
       for (const s of S) if ((innerWidth < 640) !== s.fig.isNarrow()) { s.fig.build(); if (s.current) s.fig.show(s.current); }
-      S.forEach(steady);
       onScroll();
     });
-    addEventListener("load", () => S.forEach(steady));
-    S.forEach(s => s.fig.build());
+    for (const s of S) {
+      s.fig.build();
+      show(s, s.steps[0]);
+    }
     pick();
-    S.forEach(steady);
     markTab();
   }
 }
