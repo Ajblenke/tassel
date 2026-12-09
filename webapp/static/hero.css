@@ -1,0 +1,54 @@
+/* Keep the full illustration at the margins, then fade it into the dawn band. */
+#start .dawn-clearing {
+  --clearing-edge: max(5vw, calc((100% - 68rem) / 2));
+  height: clamp(35rem, 53vw, 55rem);
+  background: linear-gradient(#ded1dc, #f3d1ad 44%, var(--sky) 85%);
+  mask-image: linear-gradient(#000 73%, #0009 91%, transparent);
+  opacity: 1;
+}
+
+#start .dawn-clearing img {
+  width: 100%;
+  height: 100%;
+  mask-image:
+    linear-gradient(#000, transparent 6.5rem),
+    linear-gradient(90deg, #000, #0002 var(--clearing-edge), #0002 calc(100% - var(--clearing-edge)), #000);
+}
+
+#start .hero {
+  padding-block-start: clamp(7rem, 9vw, 9rem);
+}
+
+#start .hero .kicker,
+#start .hero-paper,
+#start .beliefs li {
+  color: var(--ink);
+}
+
+#start .beliefs li:nth-child(n) {
+  grid-column: 1;
+}
+
+#start .griffin-perch {
+  width: min(100%, 13rem);
+}
+
+#start .beliefs > .touch-pressed-leaf {
+  width: 2.25rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 730px) {
+  #start .dawn-clearing {
+    height: min(65vw, 19rem);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+
+  #start .dawn-clearing img {
+    mask-image: none;
+  }
+
+  #start .hero {
+    padding-block-start: calc(min(65vw, 19rem) + 1.5rem);
+  }
+}
