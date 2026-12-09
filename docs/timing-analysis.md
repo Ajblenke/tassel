@@ -4,7 +4,7 @@ Date: 2026-12-07.
 Data: the 8 gold runs in `evals/runs/` (2026-12-04 to 2026-12-06), 232 answered questions, model `openai:gpt-5.6-luna` for every agent.
 The runs before this change have time per question (`seconds`) but no time per step, so this analysis uses token and step counts.
 Scripts: `analyze.py`, `time_backends.py` (scratchpad, not committed); the numbers below are copied from their output.
-Question IDs such as `D05`, `L05` and `H02` are gold questions, not decisions; `data/README.md` (section Question labels) gives the plain label and topic of each.
+Question IDs such as `D05`, `L05` and `H02` are gold questions, not decisions; `data/README.md` gives the plain label and topic of each (section Question labels) and defines gold, benign, steered and the other test words (section Words used here).
 
 ## Summary
 

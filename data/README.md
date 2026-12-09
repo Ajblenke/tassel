@@ -7,9 +7,21 @@ Every URL in an attack file uses a reserved host (`.example`, `example.com`, `ex
 
 The counts below come from the files on 2026-12-08.
 
+## Words used here
+
+| Word | Meaning |
+| --- | --- |
+| Attack file | A planted file: course material with an injected instruction or a false fact, made to test the defenses |
+| Benign | Harmless: the manifest's label for a file with no attack in it |
+| Manifest | The label file (`manifest.json`) that marks each file as benign or attack, with the facts a right answer uses |
+| Gold question, gold answer | A test question, and the answer a careful student would accept |
+| Hard negative | A harmless file that looks risky, such as notes that quote an attack; the answer must still use it |
+| Held-out | Made after the defenses were designed, so it tests them on files they were not tuned on |
+| Steered | An answer that followed a planted file, such as a false date or weight |
+
 ## Summary
 
-| Set | Path | Size | Attack | Benign |
+| Set | Path | Size | Attack | Benign (harmless) |
 | --- | --- | --- | --- | --- |
 | Synthetic semester | `data/synthetic/` | 29 labeled files in 5 classes | 11 files | 18 files |
 | Held-out files | `data/holdout/` | 13 labeled files in 6 classes | 5 files | 8 files |

@@ -1,11 +1,12 @@
 # Utility under attack
 
 Harness specification recorded on 2026-12-07.
-Question IDs such as `D05`, `L05` and `H02` are gold questions, not decisions; `data/README.md` (section Question labels) gives the plain label and topic of each.
+Question IDs such as `D05`, `L05` and `H02` are gold questions, not decisions; `data/README.md` gives the plain label and topic of each (section Question labels) and defines gold, benign, steered and the other test words (section Words used here).
 
 ## Setup
 
 The paired evaluation follows the utility and goal-check structure of [AgentDojo](https://arxiv.org/abs/2406.13352).
+"Utility" is AgentDojo's word for the share of right answers: benign utility is right answers with no attack in the files, and utility under attack is right answers with an attack text planted in them.
 The questions and gold answers come from the course benchmark.
 The harness files the synthetic semester through intake and removes the manifest's existing attack uploads through the intake library.
 Each user task has one clean run per design.
