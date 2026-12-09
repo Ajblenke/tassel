@@ -1,0 +1,127 @@
+#tests .lab-wall {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#tests .results-block,
+#tests .lab-summary {
+  margin-block: clamp(2rem, 5vw, 4rem);
+}
+
+.results-story .results-figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.results-story .chart-title {
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+  margin-bottom: .9rem;
+}
+
+.results-story .chart-steps h4 {
+  margin-bottom: .4rem;
+}
+
+.results-story .chart-steps .box > :last-child {
+  margin-bottom: 0;
+}
+
+.results-story .chart-step .big {
+  font: 700 1.15rem var(--font-display);
+  margin: 0 0 .2rem;
+}
+
+.results-story .chart-step .sc-h {
+  font-size: 1rem;
+}
+
+.results-story .chart-step .big + p {
+  margin-bottom: .85rem;
+}
+
+.results-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.9rem, 3vw, 2rem);
+}
+
+.results-metric,
+.results-bar {
+  --results-tone: var(--data-design);
+}
+
+.results-story [data-tone="heldout"] { --results-tone: var(--data-heldout); }
+.results-story [data-tone="other"] { --results-tone: var(--data-other); }
+.results-story [data-tone="pass"] { --results-tone: var(--data-pass); }
+.results-story [data-tone="fail"] { --results-tone: var(--data-fail); }
+
+.results-metric b {
+  display: block;
+  color: var(--results-tone);
+  font: 700 clamp(1.65rem, 4vw, 3.1rem)/1.1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: .2rem;
+}
+
+.results-metric span {
+  display: block;
+  font: 600 var(--chart-font-size)/1.25 var(--font-text);
+}
+
+.results-context b {
+  color: var(--ink-muted);
+}
+
+.results-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .2rem .6rem;
+  margin-bottom: .5rem;
+}
+
+.results-bar data {
+  font-weight: 700;
+}
+
+.results-bar meter {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: .85rem;
+  appearance: none;
+  background: none;
+}
+
+.results-bar meter::-webkit-meter-bar {
+  background: none;
+  border: 0;
+}
+
+.results-bar meter::-webkit-meter-optimum-value {
+  background: var(--results-tone);
+}
+
+.results-bar meter::-moz-meter-bar {
+  background: var(--results-tone);
+}
+
+#tests .results-table {
+  max-width: 100%;
+  margin-block: .8rem 1rem;
+}
+
+#tests .results-table td {
+  white-space: normal;
+}
+
+@media (max-width: 760px) {
+  #tests .results-story.is-scrolling .chart-steps {
+    margin-block-start: min(20rem, 53svh);
+  }
+
+  #tests .results-story.is-scrolling .chart-stage .chart > svg {
+    max-height: none;
+  }
+
+  .results-plot.chart text {
+    font-size: var(--chart-label-size);
+  }
+}
