@@ -98,7 +98,7 @@ mark { color: inherit; background: none; padding: 0; }
 .try.large { font-size: 18px; padding: .8rem 1.9rem; display: inline-block; }
 
 /* chapters: each section is clearly marked with its number and a rule */
-.chapter { padding-top: clamp(72px, 12vh, 140px); }
+.chapter { padding-top: .5rem; }
 .ch-head { margin-bottom: clamp(8px, 2vh, 20px); }
 .ch-num { display: flex; align-items: center; gap: .8rem; font-family: var(--serif); font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin: 0 0 .6rem; }
 .ch-num::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -216,8 +216,11 @@ mark { color: inherit; background: none; padding: 0; }
 
 /* scroll stories: a sticky stage holds the text panel on top and a large figure under it; nothing covers the figure.
    The steps are empty scroll space; writeup.js copies the active step's text into the panel. */
-.story { position: relative; }
-.stage { position: sticky; top: var(--top); height: calc(100vh - var(--top)); height: calc(100svh - var(--top)); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px max(3vw, 12px) 12px; z-index: 1; }
+.story {
+  --stage-height: calc(100svh - var(--top));
+  position: relative;
+}
+.stage { position: sticky; top: var(--top); height: var(--stage-height); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px max(3vw, 12px) 12px; z-index: 1; }
 .panel { width: min(100%, 860px); flex: none; min-height: 30%; max-height: 46%; display: flex; flex-direction: column; }
 .part { display: flex; align-items: center; gap: .9rem; font-family: var(--serif); font-size: 13px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .5rem; }
 .progress { flex: 1; height: 2px; background: var(--line); overflow: hidden; }
@@ -267,8 +270,14 @@ mark { color: inherit; background: none; padding: 0; }
 .survey-reading sup a::after { content: "]"; }
 .survey-fig[hidden], .card-fig[hidden], .fig-cap:empty { display: none; }
 .fig-cap { flex: none; width: min(100%, 860px); margin: 0 auto; font-size: 13px; color: var(--muted); text-align: center; min-height: 1.4em; }
-.steps { position: relative; z-index: 2; margin-top: calc(-100vh + var(--top)); margin-top: calc(-100svh + var(--top)); padding-bottom: 25vh; pointer-events: none; }
+.steps { position: relative; z-index: 2; margin-top: calc(-1 * var(--stage-height)); padding-bottom: 25vh; pointer-events: none; }
 .step { height: 75vh; }
+#why .story { --stage-height: min(calc(100svh - var(--top)), 700px); }
+#why .panel { min-height: 0; }
+.js #why .steps { padding-bottom: 0; }
+.js #why .step { height: clamp(140px, 31svh, 245px); }
+/* Keep the final figure in view as the stage starts to leave the screen. */
+.js #why .step:last-child { height: calc(var(--stage-height) + 2rem); }
 .step .box { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .num { display: block; font-size: clamp(44px, 6vw, 64px); line-height: 1; font-weight: 700; color: var(--pencil); margin-bottom: .4rem; }
 .num.bad { color: var(--red); }
@@ -861,14 +870,14 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
 
 .ch-head, .demo-ch > .col {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(70px, 16vw, 157px);
+  grid-template-columns: minmax(0, 1fr) clamp(76px, 19vw, 166px);
   align-items: center;
   column-gap: clamp(12px, 3vw, 32px);
 }
 .chapter-doodle {
   display: block;
   grid-column: 2;
-  grid-row: 1 / 3;
+  grid-row: 1 / 4;
   align-self: center;
   width: 100%;
   height: auto;
@@ -876,8 +885,9 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
 }
 .ch-head > *, .demo-ch > .col > * { grid-column: 1; }
 .ch-head > .chapter-doodle, .demo-ch > .col > .chapter-doodle { grid-column: 2; }
-.ch-head > h2, .demo-ch h2 { grid-row: 2; justify-self: start; }
-.demo-ch > .col > :nth-child(n + 4) { grid-column: 1 / -1; justify-self: center; }
+.ch-head > h2, .demo-ch h2 { grid-row: 3; justify-self: start; }
+.demo-sheet > :is(.lead, .try, .links) { grid-column: 1 / -1; justify-self: center; }
+#defenses .ch-head > p:last-child { grid-column: 1 / -1; }
 .ch-num {
   grid-row: 1;
   justify-self: start;
@@ -921,3 +931,71 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   .hd-right { gap: .3rem; }
   .hd-bar { column-gap: .3rem; }
 }
+
+/* A route between notebook pages, followed by a dated margin note. */
+#why { padding-top: clamp(24px, 4vw, 54px); }
+.day-path {
+  display: block;
+  width: clamp(155px, 27vw, 250px);
+  height: auto;
+  margin: clamp(24px, 4vw, 52px) auto .5rem;
+}
+.day-stop {
+  grid-row: 2;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .15rem .65rem;
+  margin: .2rem 0 .55rem;
+  padding-inline-start: .6rem;
+  border-inline-start: 2px solid #aa687c;
+  color: #403451;
+  font: 700 clamp(14px, 2vw, 18px)/1.35 var(--serif);
+  text-align: left;
+}
+.day-stop time {
+  font: 700 .8em var(--mono);
+}
+#why .ch-head { margin-bottom: .35rem; }
+
+/* Ruled leaves for the working notes, with graph paper left on the figures. */
+#how, #defenses, #tests, #future, #demo {
+  --notebook-rules: repeating-linear-gradient(0deg, transparent 0 26px, #405b801c 26px 27px);
+  --notebook-margin: linear-gradient(90deg, transparent 9px, #aa687c66 9px 10px, transparent 10px);
+  --notebook-edge: #82748e;
+  --tape: #f6dc8f;
+}
+#defenses { --tape: #bae1de; }
+#tests { --tape: #d9cafa; }
+#future { --tape: #f9c7ac; }
+#demo { --tape: #ffc9d9; }
+
+.compact-steps, .layer-lanes, .notebook-sheet, #tests :is(.sc, .res), .future-sheet, .demo-sheet {
+  position: relative;
+  min-width: 0;
+  background: var(--notebook-margin), var(--notebook-rules), var(--paper);
+  border: 1px solid var(--notebook-edge);
+  border-radius: 4px 10px 6px 9px;
+  box-shadow: 3px 4px 0 #40345124;
+}
+.compact-steps, .layer-lanes, .notebook-sheet, .future-sheet, .demo-sheet {
+  padding: clamp(18px, 3vw, 32px);
+}
+.compact-question, #tests .sc, #tests .res { border-color: var(--notebook-edge); }
+.compact-question::before, .layer-lanes::before, #tests .res::before, .future-sheet::before, .demo-sheet::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 24px;
+  width: 62px;
+  height: 15px;
+  background: var(--tape);
+  clip-path: polygon(2% 0, 100% 5%, 96% 30%, 100% 55%, 96% 80%, 99% 100%, 0 96%, 4% 70%, 0 45%, 4% 22%);
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+.layer-lanes .lyr-head, #defenses th, #tests th { background: #ece4f3; }
+#defenses .tbl, #tests .tbl { background: var(--notebook-rules), var(--card); }
+.future-sheet, .demo-sheet { width: min(calc(100% - 36px), 744px); }
+.future-sheet .fw-h:first-child { margin-top: 0; }
+.demo-sheet { padding-bottom: clamp(22px, 4vw, 40px); }

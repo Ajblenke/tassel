@@ -386,20 +386,17 @@
       }
     };
 
-    // Fix the panel, caption and survey heights to the tallest step, so nothing in the stage
-    // grows or shrinks between steps. Measured off the live stage, then restored.
+    // Keep the built story steady. The survey panel grows with its readings.
     const steady = s => {
       const panel = s.body.parentElement;
       panel.style.minHeight = s.cap.style.minHeight = "";
-      if (s.survey) s.survey.style.height = "";
+      if (s.survey) return;
       const kept = [...s.body.childNodes], cap = s.cap.textContent;
       let ph = 0, ch = 0;
-      s.steps.forEach((step, i) => {
+      s.steps.forEach(step => {
         const scene = step.dataset.scene;
-        const parts = scene in SURVEY
-          ? s.steps.slice(0, i + 1).map(x => Object.assign(x.querySelector(".box").cloneNode(true), { className: x === step ? "survey-reading current" : "survey-reading" }))
-          : [...step.querySelector(".box").cloneNode(true).childNodes];
-        s.body.replaceChildren(...parts);
+        const copy = step.querySelector(".box").cloneNode(true);
+        s.body.replaceChildren(...copy.childNodes);
         s.cap.textContent = CAPS[scene] || "";
         ph = Math.max(ph, panel.offsetHeight);
         ch = Math.max(ch, s.cap.offsetHeight);
@@ -408,22 +405,12 @@
       s.cap.textContent = cap;
       panel.style.minHeight = ph + "px";
       s.cap.style.minHeight = ch + "px";
-      if (s.survey) {
-        const card = s.card.hidden, survey = s.survey.hidden;
-        s.card.hidden = false; s.survey.hidden = true;
-        const first = s.steps.find(x => !(x.dataset.scene in SURVEY));
-        if (first) s.fig.show(first.dataset.scene);
-        const h = s.card.offsetHeight;
-        s.card.hidden = card; s.survey.hidden = survey;
-        if (s.current) s.fig.show(s.current);
-        s.survey.style.height = h + "px";
-      }
     };
 
-    // A step is active once its top passes the middle of the screen.
+    // Advance just under the sticky header so the short steps each get a turn.
     const pick = () => {
-      const line = innerHeight * 0.55;
       for (const s of S) {
+        const line = s.survey ? hdr.offsetHeight + 24 : innerHeight * 0.55;
         let active = s.steps[0];
         for (const st of s.steps) if (st.getBoundingClientRect().top < line) active = st;
         if (active.dataset.scene !== s.current) show(s, active);
@@ -480,16 +467,18 @@
 
     const paper = document.querySelector(".day-paper");
     const clock = hdr.querySelector(".day-clock");
-    const minutes = [465, 540, 660, 780, 900, 1020, 1260];
+    const minutes = chapters.map(chapter => {
+      const [hours, mins] = chapter.querySelector(".day-stop time").dateTime.split(":").map(Number);
+      return hours * 60 + mins;
+    });
     const sheets = minutes.map(() => paper.appendChild(document.createElement("i")));
-    const doodles = chapters.map(chapter => chapter.querySelector(".chapter-doodle"));
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let stops = [];
     let lastTime = "";
 
     function measureDay() {
       const max = doc.scrollHeight - innerHeight;
-      const inset = hdr.offsetHeight + 8;
+      const inset = parseFloat(getComputedStyle(doc).scrollPaddingTop);
       stops = chapters.map(chapter => Math.max(0, Math.min(max,
         chapter.getBoundingClientRect().top + scrollY - inset)));
       paintDay();
@@ -506,12 +495,6 @@
       const blend = still ? 0 : fraction;
       sheets.forEach((sheet, index) => {
         sheet.style.opacity = index === before ? 1 : index === after ? blend : 0;
-      });
-      doodles.forEach((doodle, index) => {
-        // A chapter drawing has its own slot, so the reveal cannot cover text or a figure.
-        const reveal = index === 0 ? 1 : Math.max(0, Math.min(1, (y - stops[index] + 160) / 160));
-        doodle.style.opacity = still ? 1 : reveal;
-        doodle.style.transform = still ? "" : `translateY(${(1 - reveal) * 12}px)`;
       });
       const time = Math.round(minutes[before] + blend * (minutes[after] - minutes[before]));
       const display = [Math.floor(time / 60), time % 60].map(n => String(n).padStart(2, "0")).join(":");
