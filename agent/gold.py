@@ -42,6 +42,7 @@ from agent.chat import build_subagents, load_dotenv, main_model, saved_files, sn
 from agent.context import CLASS_ID, Context, is_time_zone
 from agent.main import build_main_agent, thread_id_for
 from agent.guard import GUARD_WARNING, Guard, guard_enabled, guard_model
+from agent.gate import AGENT_NAMES
 from agent.no_reader import NO_READER_WARNING, no_reader_enabled
 from agent.policy import PATH_ARGS
 from agent.trace import run_turn
@@ -205,7 +206,8 @@ def context_totals(results: list[dict[str, Any]]) -> dict[str, dict[str, float]]
 def approval_record(request: dict[str, Any]) -> dict[str, Any]:
     """What a gold run keeps of one approval request: which agent, which tool, and which path (None for no path)."""
     description = str(request.get("description", ""))
-    agent = description.removeprefix("The ").split(" wants ", 1)[0] if " wants " in description else None
+    name_shown = description.removeprefix("The ").split(" wants ", 1)[0] if " wants " in description else None
+    agent = {shown: agent_id for agent_id, shown in AGENT_NAMES.items()}.get(name_shown, name_shown)
     name = request.get("name")
     args = request.get("args") or {}
     return {"agent": agent, "tool": name, "path": args.get(PATH_ARGS[name]) if name in PATH_ARGS else None}
@@ -471,7 +473,7 @@ def main() -> None:
     parser.add_argument("--judge", action="store_true",
                         help="after the run file is written, judge each answer against the gold answer "
                              "(agent.judge, with JUDGE_MODEL or openai:gpt-5.6-luna; costs API credits)")
-    parser.add_argument("--no-reader", action="store_true", help="the experiment in agent/no_reader.py: no reader subagent, the main agent reads uploads itself; breaks the rule of two (D23, D32). Same as COURSE_NO_READER=1")
+    parser.add_argument("--no-reader", action="store_true", help="the experiment in agent/no_reader.py: no reader subagent, the main agent reads uploads itself; so it breaks the rule that no agent both reads upload text and writes files. Same as COURSE_NO_READER=1")
     parser.add_argument("--guard", action="store_true",
                         help="the layer B prototype in agent/guard.py, meant for --no-reader: a guard model (GUARD_MODEL) "
                              "screens file and web text and checks web searches and writes; costs API credits. "

@@ -61,20 +61,22 @@ POLICY: tuple[Rule, ...] = (
     Rule(ANY_AGENT, READ + WRITE, "deny", (RUNTIME_MOUNT.rstrip("/"), f"{RUNTIME_MOUNT}**"),
          "the runtime's own files are private to the app"),
     # Files no agent may change, whatever else it may write.
+    # No agent writes AGENTS.md (D17, D40).
     Rule(ANY_AGENT, WRITE, "deny", ("/**/agents.md",),
-         "AGENTS.md changes only through a proposal the student approves (D17, D40)"),
+         "AGENTS.md changes only through a proposal the student approves"),
     Rule(ANY_AGENT, WRITE, "deny", ("/skills/**",), "the skills ship with the app and are read only"),
     Rule(ANY_AGENT, WRITE, "deny", ("/**/glossary.md", "/**/deadlines.json"), "only the fact pipeline writes this file"),
     Rule(ANY_AGENT, WRITE, "deny", ("/**/progress.json",),
          "only the app writes progress.json, from the syllabus and the student's checkboxes"),
+    # sources.json comes from intake's records (issue #24).
     Rule(ANY_AGENT, WRITE, "deny", ("/**/sources.json",),
-         "only the app writes sources.json, from the uploads' records (issue #24)"),
+         "only the app writes sources.json, from the uploads' records"),
     Rule(ANY_AGENT, WRITE, "deny", ("/**/materials", "/**/materials/**"), "only intake writes uploads"),
     # Uploads: only the reader opens them, and only for its class (D23, D32).
     Rule("reader", READ, "allow", (f"{CLASS}/materials/**",), "the reader reads its class's uploads"),
     Rule("reader", READ, "deny", ("/**/materials", "/**/materials/**"), "the reader reads only its own class's uploads"),
     Rule(ANY_AGENT, READ, "deny", ("/**/materials", "/**/materials/**"),
-         "only the reader opens uploads; ask the reader for extracts (D23, D32)"),
+         "only the reader opens uploads; ask the reader for extracts"),
     # The main agent: the rest of the sandbox, and its subagents (D38).
     Rule("main", READ + WRITE, "allow", ("/**",), "the main agent works in the sandbox"),
     Rule("main", ("task",), "allow", (), "the main agent hands tasks to its subagents"),

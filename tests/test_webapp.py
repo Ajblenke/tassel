@@ -592,7 +592,8 @@ def test_a_failed_turn_shows_the_providers_reason():
     from webapp.server import turn_error
     request = httpx.Request("POST", "https://api.openai.com/v1/responses")
     bare = openai.BadRequestError("Error code: 400", response=httpx.Response(400, request=request, text="bad model"), body=None)
-    assert turn_error(bare) == "The turn stopped: BadRequestError: Error code: 400 (bad model)"
+    assert turn_error(bare) == "The answer stopped because the model provider returned an error: Error code: 400 (bad model)"
+    assert "BadRequestError" not in turn_error(bare)
     explained = openai.BadRequestError("Error code: 400", response=httpx.Response(400, request=request),
                                        body={"message": "Invalid value: 'x'."})
     assert turn_error(explained).endswith("(Invalid value: 'x'.)")

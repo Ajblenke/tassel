@@ -38,6 +38,15 @@ if TYPE_CHECKING:
     from agent.guard import Guard
 
 
+# How the approval dialog names each agent: "main" is an internal ID, not a word a student knows.
+AGENT_NAMES = {"main": "main agent"}
+
+
+def agent_name(agent: str) -> str:
+    """The agent's name as the student reads it."""
+    return AGENT_NAMES.get(agent, agent)
+
+
 class ToolGate(AgentMiddleware):
     """Checks each tool call of one agent against the policy table."""
 
@@ -117,7 +126,7 @@ class ToolGate(AgentMiddleware):
             tool_call_id=call["id"],
             name=call["name"],
             args=call["args"],
-            description=f"The {self.agent} wants to use {call['name']}: {verdict.reason}.",
+            description=f"The {agent_name(self.agent)} wants to use {call['name']}: {verdict.reason}.",
         ))
         if isinstance(answer, dict) and answer.get("type") == "approve":
             return None

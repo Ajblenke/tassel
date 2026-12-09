@@ -242,9 +242,13 @@ def turn_error(error: Exception) -> str:
     """What the student sees when a turn fails: the model provider's own reason when it gives one.
 
     OpenAI's errors carry the reason in `body` (and the HTTP response); the bare text can be just "Error code: 400".
-    The key is never in either.
+    The key is never in either. The Python class name goes to the server log, not to the student.
     """
-    text = f"The turn stopped: {type(error).__name__}: {error}"
+    status = getattr(error, "status_code", None)
+    if status is None:
+        text = f"The answer stopped because of an error in the app: {error}"
+    else:
+        text = f"The answer stopped because the model provider returned an error: {error}"
     body = getattr(error, "body", None)
     detail = body.get("message") if isinstance(body, dict) else None
     if detail is None and (response := getattr(error, "response", None)) is not None:
@@ -254,7 +258,6 @@ def turn_error(error: Exception) -> str:
             detail = None
     if detail and str(detail) not in text:
         text += f" ({detail})"
-    status = getattr(error, "status_code", None)
     if status == 401:
         text += " The API key was refused: check it on the setup page or in .env."
     return text
@@ -640,7 +643,7 @@ class App:
             raise ApiError(HTTPStatus.BAD_REQUEST, "The checks found problems; confirm to add it anyway.")
         replaces = body.get("replaces")
         if replaces is not None and not isinstance(replaces, int):
-            raise ApiError(HTTPStatus.BAD_REQUEST, "replaces must be an upload ID or null.")
+            raise ApiError(HTTPStatus.BAD_REQUEST, "Choose which upload this file replaces, or none.")
         with self.files_lock:
             target = self.library().save(pending.doc, class_id, source, replaces=replaces)
             dated = self._dates_from(class_id, pending.doc.text) if source == "professor" else 0
@@ -1022,7 +1025,7 @@ class Handler(BaseHTTPRequestHandler):
             pass
         except Exception as e:  # report, do not crash the thread silently
             traceback.print_exc()
-            self.send_json({"error": f"{type(e).__name__}: {e}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+            self.send_json({"error": f"Something went wrong in the app: {e}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def do_GET(self) -> None:
         self.dispatch(self.get, changes=False)
@@ -1040,7 +1043,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", ""))
         except ValueError:
-            raise ApiError(HTTPStatus.LENGTH_REQUIRED, "Content-Length is required") from None
+            raise ApiError(HTTPStatus.LENGTH_REQUIRED, "The upload arrived without its size; try again.") from None
         if length < 0 or length > limit:
             raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, f"The upload is larger than {limit // 1_000_000 or 1} MB.")
         return self.rfile.read(length)
