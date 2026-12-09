@@ -1,11 +1,14 @@
 /* Shared design tokens for the write-up: clean charts in an enchanted forest.
    Every worker builds from these. Read STYLE.md before changing a value here.
-   Section light: set data-sky="dawn|day|evening|night" on a section, and these tokens follow it. */
+   Section light: set data-sky="dawn|morning|day|noon|afternoon|evening|night" on a section, and these tokens follow it. */
 
 :root {
   /* Light of the day: the background of each full-width section band. */
   --sky-dawn: #f6eadf;
-  --sky-day: #edf3ef;
+  --sky-morning: #e8eff3;      /* 09:00 cool morning */
+  --sky-day: #edf3ef;          /* 11:00 bright day */
+  --sky-noon: #f4f2e4;         /* 13:00 warm noon */
+  --sky-afternoon: #f5ebd6;    /* 15:00 golden afternoon */
   --sky-evening: #f1dfcb;
   --sky-night: #293440;
 
@@ -29,7 +32,7 @@
 }
 
 /* Per-section tokens. Ink and muted pass 4.5:1 on their own sky; context marks pass 3:1. */
-[data-sky="dawn"], [data-sky="day"], [data-sky="evening"] {
+[data-sky="dawn"], [data-sky="morning"], [data-sky="day"], [data-sky="noon"], [data-sky="afternoon"], [data-sky="evening"] {
   --ink: #232924;
   --ink-muted: #545d56;
   --mark-context: #857f75;      /* the grey of every mark that is not the focus of a step; 3:1 on each sky */
@@ -38,7 +41,10 @@
   --label-fail: #a3412f;
 }
 [data-sky="dawn"]    { --sky: var(--sky-dawn);    --focus: #7a3f79; }
+[data-sky="morning"] { --sky: var(--sky-morning); --focus: #1f4d3a; }
 [data-sky="day"]     { --sky: var(--sky-day);     --focus: #1f4d3a; }
+[data-sky="noon"]    { --sky: var(--sky-noon);    --focus: #1f4d3a; }
+[data-sky="afternoon"] { --sky: var(--sky-afternoon); --focus: #1f4d3a; }
 [data-sky="evening"] { --sky: var(--sky-evening); --focus: #8a4a1d; }
 [data-sky="night"] {
   --sky: var(--sky-night);

@@ -1220,7 +1220,10 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
 }
 .writeup main > #start[data-sky] { padding-block-start: 0; }
 .writeup main > #built[data-sky] { --previous-sky: var(--sky-dawn); }
-.writeup main > #future[data-sky] { --previous-sky: var(--sky-day); }
+.writeup main > #how[data-sky] { --previous-sky: var(--sky-morning); }
+.writeup main > #defenses[data-sky] { --previous-sky: var(--sky-day); }
+.writeup main > #tests[data-sky] { --previous-sky: var(--sky-noon); }
+.writeup main > #future[data-sky] { --previous-sky: var(--sky-afternoon); }
 .writeup main > #demo[data-sky] {
   --previous-sky: var(--sky-evening);
   --teal: var(--focus);

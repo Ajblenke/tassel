@@ -17,6 +17,8 @@ The charts are the subject, clean and modern; the forest is the light and the ed
 - The griffin appears only at a few stops, small, derpy, and cute; never inside a chart.
 - The page ends in a night sky with Tassel asleep under its constellation.
 - Pencil and marker drawing for illustration; clean flat marks for data.
+- Every stop has its own light: dawn, morning, day, noon, afternoon, evening, night.
+- The hero forest is strong at the edges and the top, with a calm area behind the text (2026-12-09).
 
 ## Files
 
@@ -32,7 +34,8 @@ Load order in `writeup.html`: `theme.css` before the other style sheets, the ven
 
 ## Sections
 
-- Each stop is one full-width band, edge to edge, with `data-sky="dawn|day|evening|night"`.
+- Each stop is one full-width band, edge to edge, with `data-sky`: hero and 07:45 `dawn`, 09:00 `morning`, 11:00 `day`, 13:00 `noon`, 15:00 `afternoon`, 17:00 `evening`, 21:00 `night`.
+- Joseph decided (2026-12-09): every stop gets its own tint, so the light moves through the day.
 - Bands blend into each other with a gradient of about 20vh at the join; no hard line, no beige gap.
 - Prose sits on the band in a column no wider than `var(--measure)`, in `var(--ink)`.
 - Where a forest touch sits close to text, keep at least 1.5rem between them, or give the text a soft local tint of its sky colour; never a bordered box.
