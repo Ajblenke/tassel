@@ -896,49 +896,91 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   .lim-ico { display: block; width: 18px; height: 18px; margin: 0 0 .25rem; }
 }
 
-/* Light crosses the page as the school day moves from the commute to homework. */
+/* The sky follows the reading position behind the notebook. */
 .day-paper {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: #fff5df;
+  background: radial-gradient(ellipse at top, var(--sky, #fff5e2), var(--horizon, #fff0dc));
 }
-.day-light {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(ellipse at var(--light-at), var(--glow), transparent 72%), var(--shade);
+.day-sun { position: absolute; }
+.day-sun {
+  width: clamp(52px, 8vw, 108px);
+  left: var(--sun-x, 12%);
+  top: var(--sun-y, 65%);
+  transform: translate(-50%, -50%);
+  opacity: var(--sun-opacity, .36);
 }
-.day-light:nth-child(1) { --light-at: 8% 8%; --glow: #fff1cb; --shade: #f7eee9; }
-.day-light:nth-child(2) { --light-at: 25% 0%; --glow: #fffae1; --shade: #f2f2e5; }
-.day-light:nth-child(3) { --light-at: 50% 0%; --glow: #fffef1; --shade: #edf2e7; }
-.day-light:nth-child(4) { --light-at: 70% 10%; --glow: #fff9e8; --shade: #eaf2f1; }
-.day-light:nth-child(5) { --light-at: 94% 25%; --glow: #fff4db; --shade: #eeeaf5; }
-.day-light:nth-child(6) { --light-at: 100% 65%; --glow: #ffe6cf; --shade: #f1e7ef; }
-.day-light:nth-child(7) { --light-at: 87% 82%; --glow: #fff1d3; --shade: #e7e4f1; }
-.day-sketch { display: none; }
-@media (min-width: 1240px) {
-  .day-sketch {
-    display: block;
+.day-night {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  width: min(440px, 82vw);
+  top: 7%;
+  right: 5%;
+  opacity: var(--night-opacity, 0);
+}
+@media (max-width: 760px) {
+  .demo-ch { position: relative; }
+  .day-night {
     position: absolute;
-    inset-inline-end: 1.2vw;
-    top: 28%;
-    width: min(210px, calc((100vw - 1080px) / 2 - 2vw));
-    height: auto;
-    opacity: .14;
-    transform: translateY(var(--drift, 0px)) rotate(7deg);
-  }
-  .day-light:nth-child(odd) .day-sketch {
-    inset-inline: 1.2vw auto;
-    top: 55%;
-    transform: translateY(var(--drift, 0px)) rotate(-8deg);
+    inset: auto 10% .35rem auto;
+    width: 128px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .day-light:nth-child(n) .day-sketch { transform: none; }
+body:has(.day-paper) footer { background-color: #ebe8f3; }
+
+/* The trail sits in the left gutter of the widest notebook content. */
+main:has(.day-map) { position: relative; isolation: isolate; }
+.day-map {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: max(1px, calc((100% - 1320px) / 2));
+  width: clamp(16px, calc((100% - 1080px) / 2), 108px);
+  pointer-events: none;
+  color: #775879;
 }
+.map-trail {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  opacity: .53;
+}
+.map-pin { fill: #fff8e7; stroke: currentColor; stroke-width: 1.25; }
+.map-landmark {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .52;
+}
+.map-traveller { opacity: .93; }
+.js .day-path { visibility: hidden; }
+
+.hero-paper {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-top: 1rem;
+  color: #5b4961;
+}
+.hero-paper button {
+  padding: .3rem .95rem;
+  border: 1px solid #655571;
+  border-radius: 7px 4px 8px 5px;
+  background: #f5dbea;
+  color: #312743;
+  font: 700 1rem/1.4 var(--serif);
+  box-shadow: 2px 3px 0 #40345135;
+  transform: rotate(-2deg);
+}
+.demo-sheet .day-stop { width: fit-content; margin: 0 auto .85rem; }
 
 .doc-note {
   display: block;

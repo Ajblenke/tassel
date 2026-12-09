@@ -141,6 +141,38 @@
       <path d="M123 30c-3-1-3-4-2-7 2-4 5-6 8-5s4 4 2 8c-2 3-5 5-8 4zm-3 1 4 2-2 4c-2 1-4 0-4-2z"/>
     </g>
   </symbol>
+  <symbol id="landmark-why" viewBox="0 0 100 83">
+    <path d="M9 73q34 3 81-1M15 69l3-40 47-2 8 42M13 30l6-8 44-2 8 9M28 68l1-15 28-1 1 16M25 53l36-2M79 69l1-45m-6 0q-4-9 6-10 10 0 8 10zM28 13l-4-5m12 3V5m9 7 5-6"/>
+  </symbol>
+  <symbol id="landmark-built" viewBox="0 0 100 83">
+    <path d="M15 17l68-1 1 35-68 2zM20 22l57-1 1 24-57 2zM31 38l8-11 8 10m5-2 15-1m-13 5 10-1M21 59l23-1 2 9-28 1zm1 9-1 9m22-10 2 9M56 59l24-1 2 9-28 1zm1 9-1 9m23-10 2 9"/>
+  </symbol>
+  <symbol id="landmark-how" viewBox="0 0 100 83">
+    <path d="M10 23q19-6 37 3 17-10 37-7l5 43q-22-3-38 9-15-10-38-7zM47 27l4 43M23 35l-5 1 2 18 5-1m9-18 5-1 2 18-5 1m-9-13 2-1m-1 8 3-1M59 36l15-4m-14 12 15-4m-14 12 12-4M24 75l42-2 9 2-9 3-42 2z"/>
+  </symbol>
+  <symbol id="landmark-defenses" viewBox="0 0 100 83">
+    <path d="M13 16l74-1 2 55-72 2zM18 20l64-1 2 47-63 1zM25 28l20-2 3 19-20 3zm29-4 22 5-5 19-22-4zM36 44l23 2-1 16-24-1zM31 33l9-1m-9 6 7-1m19-6 13 3m-14 3 8 2m-24 12 13 1"/>
+  </symbol>
+  <symbol id="landmark-tests" viewBox="0 0 100 83">
+    <path d="M15 18l68 1-2 43-67 1zM21 24l56 1-1 30-56 1zM43 63l-2 9m16-10 2 10M33 73l36-1M30 30l1 18 36-1m-34-2 10-8 10 4 13-12M13 77q39 2 75-1"/>
+  </symbol>
+  <symbol id="landmark-future" viewBox="0 0 100 83">
+    <path d="M14 12l65 1 1 60-66 1zM20 38l53-1m-51 26 50-1M26 36l-1-16 8-1 1 17m4 0 1-19 8 1-1 18m5 0 4-18 8 2-4 16M27 61l-2-18 9-1 2 19m7-1 1-15 9 1-1 14m8 1 1-18 8 1-2 17M64 76l17-39m-9 40 17-39m-17 21 7 1m-11 8 8 1m0-19 8 1"/>
+  </symbol>
+  <symbol id="landmark-demo" viewBox="0 0 100 83">
+    <path d="M13 74q41 2 75-1M20 70l23-1M31 69l-6-28 17-16m-4 0 7-8 14 13-7 7zM39 41l-5 7m15-4-2 8m13-11 4 6M52 61q9-4 15 1 7-6 15-4l1 10q-9-2-16 2-7-4-15-1zM67 62v8M83 17q-11 8-19-5 0 17 14 14 5-2 5-9z"/>
+  </symbol>
+  <symbol id="sun" viewBox="0 0 100 100">
+    <g stroke="#a45f27" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#ffda83" d="M47 24c14-2 29 8 30 24 2 17-10 29-25 29-16 1-29-9-29-26-1-15 9-25 24-27z"/>
+      <path fill="none" d="m48 7 1 9m29-2-6 9m22 13-10 4m9 24-9-3M78 88l-6-8M53 94l-1-10m-28 5 5-9M9 70l9-5M6 43l10 2m-1-26 9 8"/>
+      <path fill="none" stroke-width="1.3" d="M31 53q-1-16 13-21m15 38q7-2 11-9"/>
+    </g>
+  </symbol>
+  <symbol id="night" viewBox="0 0 320 144">
+    <path fill="#fff3ba" stroke="#695779" stroke-width="2.5" stroke-linejoin="round" d="M265 30c-16 17-8 40 11 46 9 3 17 1 24-3-5 18-30 27-47 16-24-15-18-48 12-59z"/>
+    <path fill="#fff3ba" stroke="#695779" stroke-width="1.5" stroke-linejoin="round" d="m32 48 3 8 9 2-9 3-3 9-3-9-8-3 8-2zm65 49 2 5 6 2-6 2-2 6-2-6-6-2 6-2zm69-78 3 9 9 2-9 3-3 9-3-9-9-3 9-2zm31 82 2 5 6 2-6 2-2 6-2-6-6-2 6-2zm101-90 2 6 7 2-7 2-2 7-2-7-7-2 7-2z"/>
+  </symbol>
   <g id="griffin">
   <g stroke="#232036" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
     <g transform="translate(298 181)">
