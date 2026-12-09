@@ -466,15 +466,22 @@
     };
 
     const paper = document.querySelector(".day-paper");
-    const clock = hdr.querySelector(".day-clock");
-    const minutes = chapters.map(chapter => {
-      const [hours, mins] = chapter.querySelector(".day-stop time").dateTime.split(":").map(Number);
-      return hours * 60 + mins;
+    const sheets = chapters.map(chapter => {
+      const sheet = document.createElement("div");
+      sheet.className = "day-light";
+      const ns = "http://www.w3.org/2000/svg";
+      const sketch = document.createElementNS(ns, "svg");
+      sketch.classList.add("day-sketch");
+      sketch.setAttribute("viewBox", "0 0 415 338");
+      sketch.setAttribute("focusable", "false");
+      const drawing = document.createElementNS(ns, "use");
+      drawing.setAttribute("href", `static/writeup-doodles.svg#${chapter.id}`);
+      sketch.append(drawing);
+      sheet.append(sketch);
+      return paper.appendChild(sheet);
     });
-    const sheets = minutes.map(() => paper.appendChild(document.createElement("i")));
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let stops = [];
-    let lastTime = "";
 
     function measureDay() {
       const max = doc.scrollHeight - innerHeight;
@@ -491,18 +498,14 @@
       const after = Math.min(before + 1, stops.length - 1);
       const span = stops[after] - stops[before];
       const fraction = span > 0 ? Math.max(0, Math.min(1, (y - stops[before]) / span)) : 0;
-      const still = reducedMotion.matches;
-      const blend = still ? 0 : fraction;
+      const blend = reducedMotion.matches ? 0 : fraction;
       sheets.forEach((sheet, index) => {
         sheet.style.opacity = index === before ? 1 : index === after ? blend : 0;
+        if (index === before || index === after) {
+          const progress = index === before ? blend : blend - 1;
+          sheet.style.setProperty("--drift", `${progress * -32}px`);
+        }
       });
-      const time = Math.round(minutes[before] + blend * (minutes[after] - minutes[before]));
-      const display = [Math.floor(time / 60), time % 60].map(n => String(n).padStart(2, "0")).join(":");
-      if (display !== lastTime) {
-        clock.textContent = display;
-        clock.dateTime = display;
-        lastTime = display;
-      }
     }
 
     const dayLayout = new ResizeObserver(measureDay);

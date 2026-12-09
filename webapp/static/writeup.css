@@ -50,9 +50,9 @@ mark { color: inherit; background: none; padding: 0; }
    section list), Try it right, and a reading progress line along the bottom with a tick where each section starts.
    On a phone the title sits above the section name, so nothing is hidden. */
 .hd-b { position: sticky; top: 0; z-index: 30; background: var(--paper); }
-.hd-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; height: calc(var(--top) - 3px); max-width: 1180px; margin: 0 auto; padding: 0 max(3vw, 16px); }
+.hd-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; height: calc(var(--top) - 2px); max-width: 1180px; margin: 0 auto; padding: 0 max(3vw, 16px); }
 .hd-name { display: flex; align-items: center; gap: .5rem; font: 700 20px var(--serif); color: var(--teal-dark); text-decoration: none; white-space: nowrap; justify-self: start; }
-.hd-name img { flex: none; }
+.hd-name svg { flex: none; }
 .hd-where { position: relative; }
 .hd-now { display: inline-flex; align-items: center; gap: .55rem; font: 600 15px var(--sans); color: var(--pencil); background: transparent; border: 0; border-radius: 6px; padding: .35rem .6rem; cursor: pointer; white-space: nowrap; }
 .hd-now:hover, .hd-now[aria-expanded="true"] { background: var(--paper-2); }
@@ -71,25 +71,23 @@ mark { color: inherit; background: none; padding: 0; }
 .hd-links { display: flex; align-items: center; gap: .9rem; }
 .hd-links a { display: inline-flex; align-items: center; gap: .35rem; font: 600 14px var(--sans); color: var(--pencil); text-decoration: none; white-space: nowrap; }
 .hd-links a:hover { color: var(--teal-dark); text-decoration: underline; text-underline-offset: 3px; }
-.hd-links a[hidden] { display: none; }
 .hd-links a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 3px; }
 .hd-line { position: relative; height: 2px; background: var(--line); }
 .hd-fill { position: absolute; inset: 0 auto 0 0; width: 100%; transform: scaleX(0); transform-origin: left; background: #7b5e9a; }
 .hd-line i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--paper); }
 @media (max-width: 640px) {
-  :root { --top: 56px; }
+  :root { --top: 68px; }
   .hd-bar { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; row-gap: 0; column-gap: .8rem; align-content: center; }
   .hd-name { grid-row: 1; font-size: 17px; gap: .4rem; }
-  .hd-name img { width: 19px; height: 19px; }
-  .hd-where { grid-row: 2; grid-column: 1; min-width: 0; position: static; }
+  .hd-name svg { width: 26px; height: 26px; }
+  .hd-where { grid-row: 2; grid-column: 1 / -1; min-width: 0; position: static; }
   .hd-now { padding: 0; margin-left: -.1rem; font-size: 16px; gap: .45rem; max-width: 100%; }
   .hd-now:hover, .hd-now[aria-expanded="true"] { background: transparent; }
   .hd-step { font-size: 11px; padding: 0 .4rem; }
-  .hd-right { grid-row: 1 / 3; grid-column: 2; gap: .7rem; }
+  .hd-right { grid-row: 1; grid-column: 2; gap: .7rem; }
   .hd-b .try { padding: .5rem 1.1rem; }
   .hd-links { gap: .6rem; }
-  .hd-links a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .hd-links a:not(:first-child) { display: none; }
+  .hd-links a:first-child span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .hd-jump { left: 0; right: 0; top: 100%; transform: none; border-radius: 0 0 6px 6px; border-top: 0; padding: .35rem max(3vw, 12px) .7rem; }
   .hd-jump a { padding: .75rem .6rem; }
 }
@@ -154,6 +152,7 @@ mark { color: inherit; background: none; padding: 0; }
 }
 @media (max-width: 640px) { .hero-handout { transform: none; } }
 .hero-handout svg { display: block; width: 100%; }
+.hero-handout image { filter: brightness(0); }
 .handout-sheet { fill: #fffdf6; stroke: #e6e0d0; }
 .handout-ink { fill: none; stroke: #727a72; stroke-width: 2; stroke-linecap: round; }
 .handout-rule { fill: none; stroke: #e6e0d0; }
@@ -833,42 +832,66 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   .lim-ico { display: block; width: 18px; height: 18px; margin: 0 0 .25rem; }
 }
 
-/* Fixed notebook sheets fade between the seven light levels. */
+/* Light crosses the page as the school day moves from the commute to homework. */
 .day-paper {
   position: fixed;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
-  background: #fff3d9;
+  background: #fff5df;
 }
-.day-paper > i { position: absolute; inset: 0; opacity: 0; }
-.day-paper > i:nth-child(1) { background: #fff3d9; }
-.day-paper > i:nth-child(2) { background: #fcf9ce; }
-.day-paper > i:nth-child(3) { background: #eef9dd; }
-.day-paper > i:nth-child(4) { background: #e9f9f5; }
-.day-paper > i:nth-child(5) { background: #eee9fd; }
-.day-paper > i:nth-child(6) { background: #ffdbca; }
-.day-paper > i:nth-child(7) { background: #e8e2fd; }
-.day-paper::after {
-  content: "";
+.day-light {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, transparent max(9px, 3vw), #9234510e max(9px, 3vw) calc(max(9px, 3vw) + 1px), transparent calc(max(9px, 3vw) + 1px)),
-    repeating-linear-gradient(0deg, transparent 0 27px, #35436f0c 27px 28px);
+  opacity: 0;
+  background: radial-gradient(ellipse at var(--light-at), var(--glow), transparent 72%), var(--shade);
 }
-.day-clock {
-  flex: none;
-  padding: .08rem .42rem;
-  border: 1px solid #655571;
-  border-radius: 3px 6px 4px 5px;
-  background: #ffc9d9;
-  color: #312743;
-  font: 700 13px var(--sans);
-  font-variant-numeric: tabular-nums;
+.day-light:nth-child(1) { --light-at: 8% 8%; --glow: #fff1cb; --shade: #f7eee9; }
+.day-light:nth-child(2) { --light-at: 25% 0%; --glow: #fffae1; --shade: #f2f2e5; }
+.day-light:nth-child(3) { --light-at: 50% 0%; --glow: #fffef1; --shade: #edf2e7; }
+.day-light:nth-child(4) { --light-at: 70% 10%; --glow: #fff9e8; --shade: #eaf2f1; }
+.day-light:nth-child(5) { --light-at: 94% 25%; --glow: #fff4db; --shade: #eeeaf5; }
+.day-light:nth-child(6) { --light-at: 100% 65%; --glow: #ffe6cf; --shade: #f1e7ef; }
+.day-light:nth-child(7) { --light-at: 87% 82%; --glow: #fff1d3; --shade: #e7e4f1; }
+.day-sketch { display: none; }
+@media (min-width: 1240px) {
+  .day-sketch {
+    display: block;
+    position: absolute;
+    inset-inline-end: 1.2vw;
+    top: 28%;
+    width: min(210px, calc((100vw - 1080px) / 2 - 2vw));
+    height: auto;
+    opacity: .14;
+    transform: translateY(var(--drift, 0px)) rotate(7deg);
+  }
+  .day-light:nth-child(odd) .day-sketch {
+    inset-inline: 1.2vw auto;
+    top: 55%;
+    transform: translateY(var(--drift, 0px)) rotate(-8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-light:nth-child(n) .day-sketch { transform: none; }
 }
 
-.ch-head, .demo-ch > .col {
+.doc-note {
+  display: block;
+  width: fit-content;
+  margin-top: .75rem;
+  padding: .12rem .55rem;
+  border-inline-start: 2px solid #aa687c;
+  color: #55416e;
+  font: italic 600 .875rem/1.4 var(--serif);
+  text-underline-offset: .18em;
+}
+.ch-head > .doc-note { grid-column: 1 / -1; justify-self: end; }
+.hero-ch .doc-note { margin-inline-start: auto; }
+.demo-links { padding-top: .5rem; text-align: center; }
+.demo-links .doc-note { margin-inline: auto; }
+
+.ch-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(76px, 19vw, 166px);
   align-items: center;
@@ -883,11 +906,10 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   height: auto;
   pointer-events: none;
 }
-.ch-head > *, .demo-ch > .col > * { grid-column: 1; }
-.ch-head > .chapter-doodle, .demo-ch > .col > .chapter-doodle { grid-column: 2; }
-.ch-head > h2, .demo-ch h2 { grid-row: 3; justify-self: start; }
-.demo-sheet > :is(.lead, .try, .links) { grid-column: 1 / -1; justify-self: center; }
-#defenses .ch-head > p:last-child { grid-column: 1 / -1; }
+.ch-head > * { grid-column: 1; }
+.ch-head > .chapter-doodle { grid-column: 2; }
+.ch-head > h2 { grid-row: 3; justify-self: start; }
+#defenses .ch-head > p:last-of-type { grid-column: 1 / -1; }
 .ch-num {
   grid-row: 1;
   justify-self: start;
@@ -904,7 +926,6 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
 }
 .ch-num::after { display: none; }
 .ch-head h2, .demo-ch h2 {
-  text-align: left;
   text-decoration: underline #eed56c .17em;
   text-decoration-skip-ink: auto;
   text-underline-offset: .08em;
@@ -999,3 +1020,5 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
 .future-sheet, .demo-sheet { width: min(calc(100% - 36px), 744px); }
 .future-sheet .fw-h:first-child { margin-top: 0; }
 .demo-sheet { padding-bottom: clamp(22px, 4vw, 40px); }
+
+.demo-sheet > .try { display: inline-block; margin-top: .65rem; }

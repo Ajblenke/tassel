@@ -14,7 +14,7 @@
 <div class="day-paper" aria-hidden="true"></div>
 <header class="top hd-b">
   <div class="hd-bar">
-    <a class="hd-name" href="#start"><img src="static/favicon.svg" alt="" width="24" height="24">Tassel</a>
+    <a class="hd-name" href="#start"><svg viewBox="270 154 170 192" width="34" height="34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#griffin"></use></svg>Tassel</a>
     <div class="hd-where">
       <button class="hd-now" type="button" aria-expanded="false" aria-controls="hd-jump" aria-label="Current section, open the list of sections">
         <span class="hd-step">1/7</span><span class="hd-title">Why it matters</span>
@@ -31,12 +31,10 @@
       </nav>
     </div>
     <div class="hd-right">
-      <time class="day-clock" datetime="07:45" aria-label="School day time">07:45</time>
       <nav class="hd-links" aria-label="Project links">
         <a href="https://github.com/Ajblenke/tassel" title="Code on GitHub"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
-        <a href="https://ajblenke.github.io/tassel/" title="This write-up online"><span>Website</span></a>
-        <!-- Unhide when the Trustworthy AI report is published as paper.pdf on the site. -->
-        <a href="https://ajblenke.github.io/tassel/paper.pdf" title="The technical report (PDF)" hidden><span>Paper</span></a>
+        <a href="docs/index.html">Docs</a>
+        <a href="https://github.com/Ajblenke/tassel/blob/main/README.md#install-and-try-it">Install</a>
       </nav>
       <a class="try" href="demo">Try it <span aria-hidden="true">→</span></a>
     </div>
@@ -60,7 +58,7 @@
         <div class="hero-handout" aria-hidden="true">
           <svg viewBox="0 0 420 244" focusable="false">
             <rect class="handout-sheet" x="1" y="1" width="418" height="242" rx="5"/>
-            <image href="static/favicon.svg" x="17" y="13" width="31" height="34"/>
+            <image href="static/griffin-sit-chalk.svg" x="17" y="13" width="31" height="34"/>
             <path class="handout-ink" d="M57 25h88m-88 11h51m232-5h61"/>
             <path class="handout-rule" d="M1 58h418M1 113h418M182 113v130"/>
             <g class="handout-courses">
@@ -95,6 +93,7 @@
       <p class="sign">Joseph and Nico</p>
     </div>
 
+    <a class="doc-note" href="docs/research.html">More detail: Research</a>
   </div>
 
 </section>
@@ -106,6 +105,7 @@
     <p class="day-stop"><time datetime="07:45">07:45</time><span>Morning commute</span></p>
     <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#why"></use></svg>
     <h2>Students already study with AI, and the usual design can hurt them</h2>
+    <a class="doc-note" href="docs/research.html">More detail: Research</a>
   </header>
   <div class="story" aria-label="The problem, with a figure that changes as you scroll">
     <div class="stage" aria-hidden="true">
@@ -171,6 +171,7 @@
     <p class="day-stop"><time datetime="09:00">09:00</time><span>First class</span></p>
     <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#built"></use></svg>
     <h2>A course assistant that knows the class and leaves the thinking to the student</h2>
+    <a class="doc-note" href="docs/decisions.html">More detail: Decisions</a>
   </header>
   <div class="wide">
     <div class="choices">
@@ -387,6 +388,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
     <p class="day-stop"><time datetime="11:00">11:00</time><span>Linear algebra classroom</span></p>
     <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#how"></use></svg>
     <h2>One real question, followed through the system</h2>
+    <a class="doc-note" href="docs/memory-design.html">More detail: Memory design</a>
   </header>
   <div class="wide compact-story">
     <figure class="mock compact-question" aria-label="Question and answer in the app’s default design">
@@ -473,6 +475,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
     <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#defenses"></use></svg>
     <h2>Five layers between a file and an action</h2>
     <p>A planted file can try two things: slip the agent an instruction, or feed it a false fact. No single layer stops both. Below, each layer says what it stops and what gets past it, and the next layer covers part of that gap.</p>
+    <a class="doc-note" href="docs/guard-check-2026-12-07.html">More detail: Guard screen check</a>
   </header>
   <div class="wide">
     <figure class="layers layer-lanes" aria-labelledby="layers-cap">
@@ -579,6 +582,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
     <p class="day-stop"><time datetime="15:00">15:00</time><span>Afternoon lab</span></p>
     <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#tests"></use></svg>
     <h2>A score hid what was wrong, so we read the answers</h2>
+    <a class="doc-note" href="docs/benchmark-2026-12-07.html">More detail: Benchmark of the reader designs</a>
   </header>
   <div class="wide scorewrap">
     <p class="score-intro">First, our 2026-12-07 results, with all 11 attack files in. Each number names its source doc. Then, how we got there.</p>
@@ -804,6 +808,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
     <p class="day-stop"><time datetime="17:00">17:00</time><span>Library before heading home</span></p>
     <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#future"></use></svg>
     <h2>What we did not build, and what our tests cannot show</h2>
+    <a class="doc-note" href="docs/input-realism-2026-12-08.html">More detail: Input realism check</a>
   </header>
   <div class="col future-sheet">
     <h3 class="fw-h">Not built yet</h3>
@@ -829,20 +834,19 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 <svg class="day-path" viewBox="0 0 250 44" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#day-path"></use></svg>
 <section id="demo" class="chapter demo-ch">
   <div class="col center demo-sheet">
-    <p class="ch-num">7 · Demo</p>
-    <p class="day-stop"><time datetime="21:00">21:00</time><span>Homework at home</span></p>
-    <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#demo"></use></svg>
     <h2>Try it on five synthetic classes</h2>
     <p class="lead">Load the sample classes, ask about a deadline, ask it to do your homework, and see how it handles a file that claims to be a new syllabus. The Defenses card shows what the checks caught.</p>
     <a class="try large" href="demo">Open the demo</a>
-    <p class="links">Code and install steps: <a href="https://github.com/Ajblenke/tassel">github.com/Ajblenke/tassel</a><br>This write-up online: <a href="https://ajblenke.github.io/tassel/">ajblenke.github.io/tassel</a></p>
+  </div>
+  <div class="col demo-links">
+    <p class="links">Code and install steps: <a href="https://github.com/Ajblenke/tassel">github.com/Ajblenke/tassel</a><br><a href="paper.pdf">Read the paper (PDF)</a></p>
   </div>
 </section>
 </main>
 
 <footer id="sources">
   <div class="col">
-    <p>Tassel by Joseph Blenke and Nico Kaplun-Muller, DATA 305, Fall 2026. Website: <a href="https://ajblenke.github.io/tassel/">ajblenke.github.io/tassel</a>. Code: <a href="https://github.com/Ajblenke/tassel">github.com/Ajblenke/tassel</a>.</p>
+    <p>Tassel by Joseph Blenke and Nico Kaplun-Muller, DATA 305, Fall 2026. Code: <a href="https://github.com/Ajblenke/tassel">github.com/Ajblenke/tassel</a>.</p>
     <p>Sources. Survey figures are as each source reports them; definitions of "use" differ between surveys.</p>
     <ol>
       <li id="r1">Gallup and Lumina Foundation, State of Higher Education 2026, about 3,800 U.S. students, fielded 2025-10. <a href="https://news.gallup.com/poll/704090/routine-college-students-despite-campus-limits.aspx">news.gallup.com/poll/704090</a></li>
