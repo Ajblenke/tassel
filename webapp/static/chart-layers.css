@@ -1,0 +1,184 @@
+.layer-story {
+  margin-block: 2rem;
+}
+
+.layer-stage {
+  --layer-rail-width: 1.5rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.layer-end span,
+.layer-end small {
+  display: block;
+}
+
+.layer-end span {
+  font: 700 1.2rem/1.2 var(--font-display);
+}
+
+.layer-end small,
+.layer-stage figcaption {
+  color: var(--ink-muted);
+  font-size: var(--chart-label-size);
+}
+
+.layer-key,
+.layer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+  align-items: center;
+  padding-inline-start: var(--layer-rail-width);
+}
+
+.layer-key {
+  margin-top: .55rem;
+  overflow-wrap: anywhere;
+}
+
+.layer-diagram {
+  position: relative;
+  margin-block: .4rem;
+}
+
+.layer-rail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--layer-rail-width);
+  pointer-events: none;
+}
+
+.layer-stage .layer-rail > svg {
+  max-height: none;
+}
+
+.layer-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.layer-row {
+  min-height: 2.35rem;
+  padding-block: .25rem;
+  border-block-start: 1px solid var(--mark-grid);
+}
+
+.layer-row:last-child {
+  border-block-end: 1px solid var(--mark-grid);
+}
+
+.layer-row.is-focus > b {
+  color: var(--focus);
+}
+
+.layer-status {
+  --status-mark: var(--data-other);
+  --status-label: var(--data-other);
+  justify-self: start;
+  font-weight: 700;
+  color: var(--status-label);
+}
+
+.layer-status::before {
+  content: "";
+  display: inline-block;
+  width: .5em;
+  height: .5em;
+  margin-inline-end: .4em;
+  vertical-align: .1em;
+  background: var(--status-mark);
+}
+
+.layer-pass {
+  --status-mark: var(--data-pass);
+  --status-label: var(--label-pass);
+}
+
+.layer-stop {
+  --status-mark: var(--data-fail);
+  --status-label: var(--label-fail);
+}
+
+.layer-off,
+.layer-row.is-muted .layer-status {
+  --status-mark: var(--mark-context);
+  --status-label: var(--ink-muted);
+}
+
+.layer-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  margin-block: .65rem;
+}
+
+.layer-outcomes {
+  color: var(--label-pass);
+}
+
+.layer-example p,
+.layer-when,
+.layer-code {
+  margin: .2rem 0;
+}
+
+.layer-step-head {
+  display: flex;
+  gap: .65rem;
+  align-items: baseline;
+}
+
+.layer-step-head h3,
+.layer-explanation h4 {
+  margin: .2rem 0;
+}
+
+.layer-number {
+  color: var(--focus);
+  font: 700 1.35rem var(--font-display);
+}
+
+.layer-when,
+.layer-code {
+  color: var(--ink-muted);
+  font-size: var(--chart-label-size);
+}
+
+.layer-explanation p {
+  margin: 0 0 .65rem;
+}
+
+.layer-table summary {
+  cursor: pointer;
+}
+
+.layer-diagram:not(:has(svg)) .layer-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  border-inline-start: 1px solid var(--mark-context);
+}
+
+.layer-diagram:not(:has(svg)) .layer-row {
+  position: relative;
+}
+
+.layer-diagram:not(:has(svg)) .layer-row::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--layer-rail-width) / 2 - .2rem);
+  top: calc(50% - .2rem);
+  width: .4rem;
+  height: .4rem;
+  border-radius: 50%;
+  background: var(--mark-context);
+}
+
+@media (max-width: 760px) {
+  .layer-story.is-scrolling .chart-steps {
+    display: grid;
+    row-gap: 58svh;
+  }
+}

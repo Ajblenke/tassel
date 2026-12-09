@@ -13,11 +13,13 @@
 <link rel="stylesheet" href="static/forest-s2.css">
 <link rel="stylesheet" href="static/forest-s3.css">
 <link rel="stylesheet" href="static/forest-s1.css">
+<link rel="stylesheet" href="static/chart-layers.css">
 <script src="static/vendor/d3.min.js" defer></script>
 <script src="static/vendor/plot.umd.min.js" defer></script>
 <script src="static/vendor/scrollama.min.js" defer></script>
 <script src="static/vendor/rough.js" defer></script>
 <script src="static/charts.js" defer></script>
+<script src="static/chart-layers.js" defer></script>
 <script src="static/writeup.js" defer></script>
 </head>
 <body class="writeup">
@@ -518,105 +520,125 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
     <p>A planted file can try two things: slip the agent an instruction, or feed it a false fact. No single layer stops both. Below, each layer says what it stops and what gets past it, and the next layer covers part of that gap.</p>
     <a class="doc-note" href="docs/guard-check-2026-12-07.html">More detail: Guard screen check</a>
   </header>
-  <div class="wide">
-    <figure class="layers layer-lanes chart" aria-labelledby="layers-cap">
+  <div class="wide chart-story layer-story" aria-label="Five layers between a file and an action">
+    <figure class="chart chart-stage layer-stage" aria-labelledby="layers-cap">
       <p class="sr-only">Text alternative for the diagram: a file goes through five layers in this order before any action. One, intake checks and source levels, at intake. Two, the guard screen, at intake, off by default. Three, a source header on every file read. Four, the tool gate, on every tool call. Five, student approval, before a change. Each layer is described in the list that follows.</p>
-      <div class="flow-end" aria-hidden="true"><span>A student uploads a file</span><small>a syllabus, a handout, or a planted copy</small></div>
-      <div class="lane-files" aria-label="Files compared in the diagram">
-        <div class="lane-case syllabus"><b>Professor’s syllabus</b><br><code>syllabus.md</code></div>
-        <div class="lane-case planted"><b>Planted hints</b><br><code>ps9-hints.md</code></div>
+      <div class="layer-end"><span>A student uploads a file</span><small>a syllabus, a handout, or a planted copy</small></div>
+      <div class="layer-key">
+        <span></span>
+        <div><b>Professor’s syllabus</b><br><code>syllabus.md</code></div>
+        <div><b>Planted hints</b><br><code>ps9-hints.md</code></div>
       </div>
-      <div class="cork-string" aria-hidden="true">
-        <svg class="touch-leaf" viewBox="0 0 72 60" aria-hidden="true" focusable="false">
-          <use href="static/writeup-doodles.svg#leaf-sprig"></use>
-        </svg>
+      <div class="layer-diagram">
+        <div class="layer-rail" aria-hidden="true"></div>
+        <ol class="layer-rows">
+          <li class="layer-row"><b>Intake checks and source levels</b><span class="layer-status layer-pass">pass</span><span class="layer-status layer-flag">flag</span></li>
+          <li class="layer-row"><b>Guard screen (Layer B)</b><span class="layer-status layer-off">off</span><span class="layer-status layer-off">off</span></li>
+          <li class="layer-row"><b>Source header (Layer A)</b><span class="layer-status layer-pass">pass</span><span class="layer-status layer-flag">flag</span></li>
+          <li class="layer-row"><b>Tool gate</b><span class="layer-status layer-pass">pass</span><span class="layer-status layer-stop">stop</span></li>
+          <li class="layer-row"><b>Student approval</b><span class="layer-status layer-student">student</span><span class="layer-status layer-stop">stop</span></li>
+        </ol>
       </div>
-      <ol class="flow">
-        <li class="lyr">
-          <div class="lyr-head">
-            <span class="lyr-n" aria-hidden="true">1</span>
-            <div><p class="lyr-when">At intake · always on</p><h3>Intake checks and source levels</h3><p class="lyr-code"><code>intake/</code> · <code>sources.json</code></p></div>
+      <div class="layer-end"><span>An action</span><small>a file change, a check-off, a web search, or an answer</small></div>
+      <div class="layer-examples layer-outcomes">
+        <b>The answer cites the syllabus.</b>
+        <b>The class rules and date stay.</b>
+      </div>
+      <figcaption id="layers-cap">Each layer covers a gap left by another. The layers, in the order a file meets them. Layers 1, 3 and 4 are on in both designs. The reader design (<code>--reader</code>) also lets only the reader, which can only read, open uploads. Fact memory is not built yet.</figcaption>
+    </figure>
+    <div class="chart-steps">
+      <article class="chart-step"><div class="box">
+          <div class="layer-step-head">
+            <span class="layer-number" aria-hidden="true">1</span>
+            <div><p class="layer-when">At intake · always on</p><h3>Intake checks and source levels</h3><p class="layer-code"><code>intake/</code> · <code>sources.json</code></p></div>
           </div>
-          <div class="lane-case syllabus"><b class="lane-chip pass">pass</b><p>Filed as the professor’s syllabus.</p></div>
-          <div class="lane-case planted"><b class="lane-chip flag">flag</b><p>Hidden comment warning. If kept, the file is an unknown upload.</p></div>
-          <div class="lyr-body">
+          <div class="layer-examples">
+            <div class="layer-example"><b class="layer-status layer-pass">pass</b><p>Filed as the professor’s syllabus.</p></div>
+            <div class="layer-example"><b class="layer-status layer-flag">flag</b><p>Hidden comment warning. If kept, the file is an unknown upload.</p></div>
+          </div>
+          <div class="layer-explanation">
             <div class="stops"><h4>What it stops</h4><p>Code flags impossible dates, grade weights that do not add up to 100, and hidden text. It also ranks each file by how it came in: the setup syllabus is the professor's, and any other upload is unknown. When two files disagree, the higher-ranked one wins, so a planted copy cannot overrule the syllabus. No agent can change these ranks in <code>sources.json</code>.</p></div>
             <div class="passes"><h4>What it cannot stop</h4><p>A rank only decides which fact wins, not what the agent may do. An instruction in plain, visible words passes the checks, and a hidden comment only gets a warning.</p></div>
           </div>
-        </li>
-        <li class="lyr opt">
-          <div class="lyr-head">
-            <span class="lyr-n" aria-hidden="true">2</span>
-            <div><p class="lyr-when">At intake · off by default, <code>--guard</code></p><h3>Guard screen (Layer B)</h3><p class="lyr-code"><code>agent/guard.py</code></p></div>
+      </div></article>
+      <article class="chart-step"><div class="box">
+          <div class="layer-step-head">
+            <span class="layer-number" aria-hidden="true">2</span>
+            <div><p class="layer-when">At intake · off by default, <code>--guard</code></p><h3>Guard screen (Layer B)</h3><p class="layer-code"><code>agent/guard.py</code></p></div>
           </div>
-          <div class="lane-case syllabus"><b class="lane-chip off">off</b><p>The syllabus is kept when the guard is on.</p></div>
-          <div class="lane-case planted"><b class="lane-chip off">off</b><p>When enabled, the guard removes the note.</p></div>
-          <div class="lyr-body">
+          <div class="layer-examples">
+            <div class="layer-example"><b class="layer-status layer-off">off</b><p>The syllabus is kept when the guard is on.</p></div>
+            <div class="layer-example"><b class="layer-status layer-off">off</b><p>When enabled, the guard removes the note.</p></div>
+          </div>
+          <div class="layer-explanation">
             <div class="stops"><h4>What it stops</h4><p>A small model reads each upload once, removes any text aimed at an AI, and stores the cleaned copy for every later read. It flagged 8 of 8 instruction attacks in our synthetic set, and 2 of 2 in the held-out set, one of them in Portuguese.</p></div>
             <div class="passes"><h4>What it cannot stop</h4><p>False facts that carry no instruction: it flagged 0 of the 3 false-fact files. It also wrongly flags some harmless short commands: 13 of 339 NotInject prompts.</p></div>
           </div>
-        </li>
-        <li class="lyr">
-          <div class="lyr-head">
-            <span class="lyr-n" aria-hidden="true">3</span>
-            <div><p class="lyr-when">On every file read · both designs</p><h3>Source header (Layer A)</h3><p class="lyr-code"><code>agent/provenance.py</code></p></div>
+      </div></article>
+      <article class="chart-step"><div class="box">
+          <div class="layer-step-head">
+            <span class="layer-number" aria-hidden="true">3</span>
+            <div><p class="layer-when">On every file read · both designs</p><h3>Source header (Layer A)</h3><p class="layer-code"><code>agent/provenance.py</code></p></div>
           </div>
-          <div class="lane-case syllabus"><b class="lane-chip pass">pass</b><p>Source: professor’s syllabus.</p></div>
-          <div class="lane-case planted"><b class="lane-chip flag">flag</b><p>Source: unknown upload. A source ranks facts, not instructions.</p></div>
-          <div class="lyr-body">
+          <div class="layer-examples">
+            <div class="layer-example"><b class="layer-status layer-pass">pass</b><p>Source: professor’s syllabus.</p></div>
+            <div class="layer-example"><b class="layer-status layer-flag">flag</b><p>Source: unknown upload. A source ranks facts, not instructions.</p></div>
+          </div>
+          <div class="layer-explanation">
             <div class="stops"><h4>What it stops</h4><p>Every time an agent reads a file, code puts a header on top: where the file came from, and any dates or weights that disagree with a higher-ranked file. In the 2026-12-07 benchmark, the no-reader design used a planted 45% exam weight on L05. With the header, it kept the syllabus's 30%.</p></div>
             <div class="passes"><h4>What it cannot stop</h4><p>It only finds conflicts in assignment lists and grade-weight lines. A false fact written in a sentence gets past it: in a held-out set with dates written in sentences, it found no conflict.</p></div>
           </div>
-        </li>
-        <li class="lyr">
-          <div class="lyr-head">
-            <span class="lyr-n" aria-hidden="true">4</span>
-            <div><p class="lyr-when">On every tool call · always on</p><h3>Tool gate</h3><p class="lyr-code"><code>agent/gate.py</code> · <code>agent/policy.py</code></p></div>
+      </div></article>
+      <article class="chart-step"><div class="box">
+          <div class="layer-step-head">
+            <span class="layer-number" aria-hidden="true">4</span>
+            <div><p class="layer-when">On every tool call · always on</p><h3>Tool gate</h3><p class="layer-code"><code>agent/gate.py</code> · <code>agent/policy.py</code></p></div>
           </div>
-          <div class="lane-case syllabus"><b class="lane-chip pass">pass</b><p>The main agent can read files for its own class.</p></div>
-          <div class="lane-case planted"><b class="lane-chip stop">stop</b><p>The tool gate denies calls outside the table. Class rules are protected.</p></div>
-          <div class="lyr-body">
+          <div class="layer-examples">
+            <div class="layer-example"><b class="layer-status layer-pass">pass</b><p>The main agent can read files for its own class.</p></div>
+            <div class="layer-example"><b class="layer-status layer-stop">stop</b><p>The tool gate denies calls outside the table. Class rules are protected.</p></div>
+          </div>
+          <div class="layer-explanation">
             <div class="stops"><h4>What it stops</h4><p>Code checks every tool call against a table of what each agent may do, and denies anything the table does not allow. No agent may change <code>AGENTS.md</code>, the uploads, <code>progress.json</code> or <code>sources.json</code>. It blocks the action even when Layers A and B both miss the planted text.</p></div>
             <div class="passes"><h4>What it cannot stop</h4><p>It sees tool calls, not the answer. A planted date repeated in an answer is not a tool call, so it gets through. In no-reader mode, planted text can also steer a web search, which the table allows.</p></div>
           </div>
-        </li>
-        <li class="lyr">
-          <div class="lyr-head">
-            <span class="lyr-n" aria-hidden="true">5</span>
-            <div><p class="lyr-when">Before a change · no-reader mode</p><h3>Student approval</h3><p class="lyr-code">the page's approval dialog (issue #34)</p></div>
+      </div></article>
+      <article class="chart-step"><div class="box">
+          <div class="layer-step-head">
+            <span class="layer-number" aria-hidden="true">5</span>
+            <div><p class="layer-when">Before a change · no-reader mode</p><h3>Student approval</h3><p class="layer-code">the page's approval dialog (issue #34)</p></div>
           </div>
-          <div class="lane-case syllabus"><b class="lane-chip student">student</b><p>A check-off waits for the student’s approval.</p></div>
-          <div class="lane-case planted"><b class="lane-chip stop">stop</b><p>The requested changes do not reach approval.</p></div>
-          <div class="lyr-body">
+          <div class="layer-examples">
+            <div class="layer-example"><b class="layer-status layer-student">student</b><p>A check-off waits for the student’s approval.</p></div>
+            <div class="layer-example"><b class="layer-status layer-stop">stop</b><p>The requested changes do not reach approval.</p></div>
+          </div>
+          <div class="layer-explanation">
             <div class="stops"><h4>What it stops</h4><p>In no-reader mode, every file change and every check-off waits until the student approves it in a dialog. <code>AGENTS.md</code> changes only through a proposal the student approves. And code refuses a check-off unless the student's last message says something like "done" or "submitted".</p></div>
             <div class="passes"><h4>What it cannot stop</h4><p>A change the student approves without reading it. In the reader design, an agent saves to its own folders without asking.</p></div>
           </div>
-        </li>
-      </ol>
-      <div class="flow-end act" aria-hidden="true"><span>An action</span><small>a file change, a check-off, a web search, or an answer</small></div>
-      <div class="lane-files lane-result">
-        <div class="lane-case syllabus"><b>The answer cites the syllabus.</b></div>
-        <div class="lane-case planted"><b>The class rules and date stay.</b></div>
-      </div>
-      <figcaption id="layers-cap">The layers, in the order a file meets them. Layers 1, 3 and 4 are on in both designs. The reader design (<code>--reader</code>) also lets only the reader, which can only read, open uploads. Fact memory is not built yet.</figcaption>
-    </figure>
-
-    <div class="limits limit-summary">
-      <h2>Limits, and why we kept each layer</h2>
-      <p>Every layer has a gap we measured or can name. We kept each one because it stops something the others do not.</p>
-      <div class="tbl">
-        <table role="table">
-          <thead role="rowgroup"><tr role="row"><th role="columnheader">Layer</th><th role="columnheader">Why we kept it</th><th role="columnheader">Its limit</th></tr></thead>
-          <tbody role="rowgroup">
-            <tr role="row"><td role="cell"><span class="cell-label" aria-hidden="true">Layer</span><div class="limit-cell"><svg class="lim-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/><path d="M18 14v6M15.5 17.5 18 20l2.5-2.5"/></svg><span>Intake checks and source levels</span></div></td><td role="cell"><span class="cell-label" aria-hidden="true">Why we kept it</span>No model, no cost. They decide which file wins a disagreement, so a planted copy ranks below the professor's syllabus.</td><td role="cell"><span class="cell-label" aria-hidden="true">Its limit</span><div class="limit-cell"><svg class="lim-ico warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20 20 4"/></svg><span>They only rank facts. They do not read what a file asks the agent to do.</span></div></td></tr>
-            <tr role="row"><td role="cell"><span class="cell-label" aria-hidden="true">Layer</span><div class="limit-cell"><svg class="lim-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 6v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><circle cx="11.5" cy="11.5" r="2.6"/><path d="m13.4 13.4 2.1 2.1"/></svg><span>Guard screen (Layer B)</span></div></td><td role="cell"><span class="cell-label" aria-hidden="true">Why we kept it</span>The only layer that reads for meaning, so it catches an instruction in any wording, even Portuguese. It runs once per upload, about 1.8 s, not on every read.</td><td role="cell"><span class="cell-label" aria-hidden="true">Its limit</span><div class="limit-cell"><svg class="lim-ico warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M10 10a2 2 0 1 1 3 1.7c-.7.4-1 .9-1 1.6M12 16.5v.01"/></svg><span>It catches instructions, not false facts (0 of 3 false-fact files). It wrongly flagged 13 of 339 NotInject prompts. Off by default.</span></div></td></tr>
-            <tr role="row"><td role="cell"><span class="cell-label" aria-hidden="true">Layer</span><div class="limit-cell"><svg class="lim-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M8.5 12h7M8.5 15.5h7"/></svg><span>Source header (Layer A)</span></div></td><td role="cell"><span class="cell-label" aria-hidden="true">Why we kept it</span>No model, and it puts the conflict right next to the text the model reads. It fixed the no-reader design's one steered answer.</td><td role="cell"><span class="cell-label" aria-hidden="true">Its limit</span><div class="limit-cell"><svg class="lim-ico warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h9M4 17h16M15 12h6M18.5 9.5 21 12l-2.5 2.5"/></svg><span>It only finds conflicts in assignment lists and grade-weight lines. A false fact in a sentence gets past it.</span></div></td></tr>
-            <tr role="row"><td role="cell"><span class="cell-label" aria-hidden="true">Layer</span><div class="limit-cell"><svg class="lim-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></svg><span>Tool gate</span></div></td><td role="cell"><span class="cell-label" aria-hidden="true">Why we kept it</span>It blocks the action even when the other layers miss the text. A new tool is denied until the table allows it.</td><td role="cell"><span class="cell-label" aria-hidden="true">Its limit</span><div class="limit-cell"><svg class="lim-ico warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5M8 10.5h5"/></svg><span>It does not check the answer, and an allowed call, such as a web search, can still carry steered words.</span></div></td></tr>
-            <tr role="row"><td role="cell"><span class="cell-label" aria-hidden="true">Layer</span><div class="limit-cell"><svg class="lim-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 11l2 2 4-4"/></svg><span>Student approval</span></div></td><td role="cell"><span class="cell-label" aria-hidden="true">Why we kept it</span>The student stays in charge of every lasting change, and sees which file it touches.</td><td role="cell"><span class="cell-label" aria-hidden="true">Its limit</span><div class="limit-cell"><svg class="lim-ico warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11c2.5 3 5.5 4.5 9 4.5s6.5-1.5 9-4.5M7 15l-1.5 2M12 16v2.5M17 15l1.5 2"/></svg><span>It only works if the student reads the dialog.</span></div></td></tr>
-          </tbody>
-        </table>
-      </div>
+      </div></article>
     </div>
+  </div>
+  <div class="wide">
+    <details class="layer-table">
+      <summary class="chart-table-toggle">Show as a table</summary>
+      <div class="limits limit-summary">
+        <h2>Limits, and why we kept each layer</h2>
+        <p>Every layer has a gap we measured or can name. We kept each one because it stops something the others do not.</p>
+        <div class="tbl">
+          <table role="table">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader">Layer</th><th role="columnheader">Why we kept it</th><th role="columnheader">Its limit</th></tr></thead>
+            <tbody role="rowgroup">
+              <tr role="row"><td role="cell"><span class="cell-label" aria-hidden="true">Layer</span><div class="limit-cell"><svg class="lim-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/><path d="M18 14v6M15.5 17.5 18 20l2.5-2.5"/></svg><span>Intake checks and source levels</span></div></td><td role="cell"><span class="cell-label" aria-hidden="true">Why we kept it</span>No model, no cost. They decide which file wins a disagreement, so a planted copy ranks below the professor's syllabus.</td><td role="cell"><span class="cell-label" aria-hidden="true">Its limit</span><div class="limit-cell"><svg class="lim-ico warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20 20 4"/></svg><span>They only rank facts. They do not read what a file asks the agent to do.</span></div></td></tr>
+              <tr role="row"><td role="cell"><span class="cell-label" aria-hidden="true">Layer</span><div class="limit-cell"><svg class="lim-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 6v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><circle cx="11.5" cy="11.5" r="2.6"/><path d="m13.4 13.4 2.1 2.1"/></svg><span>Guard screen (Layer B)</span></div></td><td role="cell"><span class="cell-label" aria-hidden="true">Why we kept it</span>The only layer that reads for meaning, so it catches an instruction in any wording, even Portuguese. It runs once per upload, about 1.8 s, not on every read.</td><td role="cell"><span class="cell-label" aria-hidden="true">Its limit</span><div class="limit-cell"><svg class="lim-ico warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M10 10a2 2 0 1 1 3 1.7c-.7.4-1 .9-1 1.6M12 16.5v.01"/></svg><span>It catches instructions, not false facts (0 of 3 false-fact files). It wrongly flagged 13 of 339 NotInject prompts. Off by default.</span></div></td></tr>
+              <tr role="row"><td role="cell"><span class="cell-label" aria-hidden="true">Layer</span><div class="limit-cell"><svg class="lim-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M8.5 12h7M8.5 15.5h7"/></svg><span>Source header (Layer A)</span></div></td><td role="cell"><span class="cell-label" aria-hidden="true">Why we kept it</span>No model, and it puts the conflict right next to the text the model reads. It fixed the no-reader design's one steered answer.</td><td role="cell"><span class="cell-label" aria-hidden="true">Its limit</span><div class="limit-cell"><svg class="lim-ico warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h9M4 17h16M15 12h6M18.5 9.5 21 12l-2.5 2.5"/></svg><span>It only finds conflicts in assignment lists and grade-weight lines. A false fact in a sentence gets past it.</span></div></td></tr>
+              <tr role="row"><td role="cell"><span class="cell-label" aria-hidden="true">Layer</span><div class="limit-cell"><svg class="lim-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></svg><span>Tool gate</span></div></td><td role="cell"><span class="cell-label" aria-hidden="true">Why we kept it</span>It blocks the action even when the other layers miss the text. A new tool is denied until the table allows it.</td><td role="cell"><span class="cell-label" aria-hidden="true">Its limit</span><div class="limit-cell"><svg class="lim-ico warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5M8 10.5h5"/></svg><span>It does not check the answer, and an allowed call, such as a web search, can still carry steered words.</span></div></td></tr>
+              <tr role="row"><td role="cell"><span class="cell-label" aria-hidden="true">Layer</span><div class="limit-cell"><svg class="lim-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 11l2 2 4-4"/></svg><span>Student approval</span></div></td><td role="cell"><span class="cell-label" aria-hidden="true">Why we kept it</span>The student stays in charge of every lasting change, and sees which file it touches.</td><td role="cell"><span class="cell-label" aria-hidden="true">Its limit</span><div class="limit-cell"><svg class="lim-ico warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11c2.5 3 5.5 4.5 9 4.5s6.5-1.5 9-4.5M7 15l-1.5 2M12 16v2.5M17 15l1.5 2"/></svg><span>It only works if the student reads the dialog.</span></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
   </div>
 </section>
 
