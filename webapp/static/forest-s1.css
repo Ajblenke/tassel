@@ -1,0 +1,68 @@
+#why .timetable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .5rem 1rem;
+  background-color: #f4f6df;
+}
+
+#why .commute-edge {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: end;
+  gap: .2rem;
+}
+
+#why .commute-edge .touch-leaf {
+  width: 32px;
+  margin: 0 0 3px;
+}
+
+#why .commute-edge .touch-griffin {
+  width: clamp(64px, 8vw, 100px);
+  margin: 0;
+}
+
+#why .commute-edge::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  bottom: 24px;
+  width: 4px;
+  height: 6px;
+  border: 1px solid #58776d;
+  border-radius: 70% 40% 55% 65%;
+  background: #d2e9e1;
+  transform: rotate(21deg);
+}
+
+#why #sources {
+  background-color: #fbf3df;
+  border-left-color: #7c8871;
+}
+
+#built .chalkboard .touch-vine-tr {
+  top: -2px;
+  right: -1px;
+  width: clamp(54px, 6vw, 82px);
+  transform: translateY(-35%) scaleX(-1);
+}
+
+#how .student-desk {
+  padding-bottom: 8px;
+}
+
+#how .student-desk .touch-toadstools {
+  width: 42px;
+  margin: 20px 0 0 auto;
+}
+
+@media (max-width: 600px) {
+  #why .timetable {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #why .commute-edge {
+    justify-self: end;
+  }
+}
