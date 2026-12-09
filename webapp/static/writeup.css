@@ -1,3 +1,7 @@
+/* Self-hosted fonts (fonts/README.md): Source Serif 4 for headings, Source Sans 3 for body text. */
+@font-face { font-family: "Source Serif 4"; src: url("fonts/source-serif-4.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
 /* Chalkboard theme for the write-up. Assets and type stay local to the app. */
 :root {
   --bg: #f6f2e8; --paper: #fdfbf4; --paper-2: #efe9dc; --card: #fffdf7; --ink: #232924; --pencil: #26372f; --muted: #545d56;
@@ -15,11 +19,11 @@
   --gold: #c9a227; --apple: #b8322a; --wood-1: #7a4a24; --wood-2: #9a6233; --wood-3: #6a3f1e;
   --series-slate: #26372f; --series-green: #1f4d3a; --series-gold: #8a630d; --series-brick: #a3412f; --series-blue: #2f5d7c;
   --ca: var(--series-green); --cb: var(--series-gold);
-  --t-xs: 13px; --t-sm: 15px; --t-base: 17px; --t-md: 20px; --t-lg: clamp(24px, 3vw, 32px); --t-xl: clamp(36px, 5.2vw, 58px);
+  --t-xs: 13px; --t-sm: 15px; --t-base: 18px; --t-md: 20px; --t-lg: clamp(24px, 3vw, 32px); --t-xl: clamp(36px, 5.2vw, 58px);
   --teal: #1f4d3a; --teal-dark: #234d3c; --teal-pale: #cbded2; --teal-wash: #edf4ec;
   --red: #c0392b; --red-pale: #f6dcd8; --green: #2f7a4f; --amber: #c98a1e; --grey: #a9b4bc;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "Source Sans 3", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", monospace;
   --top: 50px;
 }

@@ -407,6 +407,14 @@ def test_the_tab_icon_is_served(served):
     assert status == 200 and data.startswith(b"<svg")
 
 
+def test_only_the_bundled_fonts_are_served(served):
+    _, client, _ = served
+    status, data = client.call("GET", "/static/fonts/source-sans-3.woff2")
+    assert status == 200 and data.startswith(b"wOF2")
+    assert client.call("GET", "/static/fonts/README.md")[0] == 404
+    assert client.call("GET", "/static/fonts/..%2Fserver.py")[0] == 404
+
+
 def test_only_agent_output_folders_are_served(served):
     app, client, _ = served
     setup_class(client)
