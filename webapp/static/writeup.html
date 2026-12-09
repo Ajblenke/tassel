@@ -8,6 +8,7 @@
      No inline styles or scripts, because the local app's CSP allows only its own files. -->
 <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="static/writeup.css">
+<link rel="stylesheet" href="static/forest.css">
 <script src="static/writeup.js" defer></script>
 </head>
 <body class="writeup">
@@ -38,9 +39,15 @@
 <main>
 
 <!-- Opening: how we got here, before any test figure -->
-<section id="start" class="chapter hero-ch" tabindex="-1">
+<section id="start" class="chapter sky-dawn hero-ch" tabindex="-1">
+  <div class="dawn-clearing" aria-hidden="true">
+    <img src="static/fantasy-forest.svg" alt="" width="1040" height="640">
+  </div>
   <div class="hero">
     <div class="hero-copy">
+      <svg class="touch-vine-tr" viewBox="0 0 169 129" aria-hidden="true" focusable="false">
+        <use href="static/writeup-doodles.svg#vine-corner"></use>
+      </svg>
       <p class="kicker">DATA 305, Designing AI Agents, Fall 2026 · Joseph Blenke and Nico Kaplun-Muller</p>
       <h1>A course assistant that <mark>fits you</mark> and your classes.</h1>
       <p class="lead">Tassel, our course assistant, keeps each class's syllabus, deadlines, progress and AI policy in one place. It builds on the student's own ideas, so the student still does the thinking. Below: the problem, what we built, how it works, how we kept it safe, and how we tested it.</p>
@@ -75,7 +82,10 @@
     </div>
   </div>
   <div class="wide">
-    <div class="beliefs">
+    <div class="beliefs leaf-notebook">
+      <svg class="touch-pressed-leaf" viewBox="0 0 94 66" aria-hidden="true" focusable="false">
+        <use href="static/writeup-doodles.svg#pressed-leaf"></use>
+      </svg>
       <h2>What we believe</h2>
       <ol role="list">
         <li><b>Students will use AI for school.</b> More than half already use it every week. The question is how, not whether.</li>
@@ -93,7 +103,7 @@
 </section>
 
 <!-- 1. Why it matters: the problem -->
-<section id="why" class="chapter" tabindex="-1">
+<section id="why" class="chapter sky-dawn" tabindex="-1">
   <header class="ch-head wide timetable">
     <p class="ch-num">1 · Why it matters</p>
     <p class="day-stop"><time datetime="07:45">07:45</time><span>Morning commute</span></p>
@@ -169,7 +179,7 @@
 
 <!-- 2. What we built: what we set out to build, the design choices, and the system, one example at a time -->
 <svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
-<section id="built" class="chapter" tabindex="-1">
+<section id="built" class="chapter sky-day" tabindex="-1">
   <header class="ch-head wide chalkboard">
     <p class="ch-num">2 · What we built</p>
     <p class="day-stop"><time datetime="09:00">09:00</time><span>First class</span></p>
@@ -385,7 +395,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 
 <!-- 3. How it works: one real question, and the defences -->
 <svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
-<section id="how" class="chapter" tabindex="-1">
+<section id="how" class="chapter sky-day" tabindex="-1">
   <header class="ch-head wide whiteboard">
     <p class="ch-num">3 · How it works</p>
     <p class="day-stop"><time datetime="11:00">11:00</time><span>Linear algebra classroom</span></p>
@@ -472,7 +482,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 
 <!-- 4. Defenses: the layers from upload to action, what each stops, and its limits -->
 <svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
-<section id="defenses" class="chapter" tabindex="-1">
+<section id="defenses" class="chapter sky-day" tabindex="-1">
   <header class="ch-head wide cork-heading">
     <p class="ch-num">4 · Defenses</p>
     <p class="day-stop"><time datetime="13:00">13:00</time><span>After lunch in the study hall</span></p>
@@ -579,7 +589,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 
 <!-- 5. How we tested it -->
 <svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
-<section id="tests" class="chapter" tabindex="-1">
+<section id="tests" class="chapter sky-day" tabindex="-1">
   <div class="wide lab-wall">
     <header class="ch-head whiteboard">
       <p class="ch-num">5 · How we tested it</p>
@@ -802,7 +812,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 
 <!-- 6. Future work and limits: one sentence per item, each with its source -->
 <svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
-<section id="future" class="chapter" tabindex="-1">
+<section id="future" class="chapter sky-evening" tabindex="-1">
   <header class="ch-head wide library-heading">
     <p class="ch-num">6 · Future work and limits</p>
     <p class="day-stop"><time datetime="17:00">17:00</time><span>Library before heading home</span></p>
@@ -838,7 +848,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 
 <!-- 7. Demo -->
 <svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
-<section id="demo" class="chapter demo-ch" tabindex="-1">
+<section id="demo" class="chapter sky-night demo-ch" tabindex="-1">
   <div class="wide home-desk">
     <svg class="desk-lamp" viewBox="0 0 174 196" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#lamp"></use></svg>
     <div class="center demo-sheet">

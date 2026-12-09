@@ -36,3 +36,4 @@ bench-sandbox/
 
 # The static site that scripts/build_site.py writes for GitHub Pages.
 _site/
+.uv-cache/

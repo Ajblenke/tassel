@@ -1,0 +1,141 @@
+:root {
+  --sky-dawn: #f6eadf;
+  --sky-day: #edf3ef;
+  --sky-evening: #f1dfcb;
+  --sky-night: #293440;
+}
+
+.chapter.sky-dawn { background-color: var(--sky-dawn); }
+.chapter.sky-day, #tests.sky-day { background-color: var(--sky-day); }
+.chapter.sky-evening { background-color: var(--sky-evening); }
+.chapter.sky-night { background-color: var(--sky-night); }
+
+/* The clearing stays in its own decorative layer under opaque reading surfaces. */
+.hero-ch {
+  position: relative;
+  isolation: isolate;
+  display: flow-root;
+}
+.dawn-clearing {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(640px, 61vw, 990px);
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#d8cbd9, #f3d1ad 35%, #b3b991 71%, var(--sky-dawn));
+  mask-image: linear-gradient(#000 82%, transparent);
+}
+.dawn-clearing img {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: max(100%, 1040px);
+  height: auto;
+  transform: translateX(-50%);
+}
+.hero-ch .hero {
+  width: min(1200px, calc(100% - 32px));
+  min-height: clamp(575px, 47vw, 695px);
+  padding: clamp(42px, 5vw, 80px) clamp(12px, 5vw, 80px);
+  margin: 0 auto;
+  grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+}
+.hero-copy {
+  position: relative;
+  padding: clamp(23px, 3.5vw, 46px);
+  border: 2px solid var(--graphite);
+  border-radius: 3px 20px 12px 5px / 9px 13px 21px 8px;
+  background: linear-gradient(90deg, transparent 16px, #b3786477 16px 17px, transparent 17px),
+    var(--rules), #fff9e6;
+  box-shadow: -5px 5px #cda9a1, 5px 7px #4a544a81, inset 0 -5px #eadcc2;
+}
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -5px -4px;
+  border: 1px solid #514b40ac;
+  border-radius: 13px 31px 11px 22px / 20px 15px 27px 11px;
+  transform: rotate(-.58deg);
+}
+.hero .hero-copy h1 { font-size: clamp(2.15rem, 4.25vw, 4.25rem); }
+.hero .kicker { color: #584331; }
+.hero .lead { color: #302c25; }
+.hero-ch .griffin-perch { width: min(100%, 345px); }
+.writeup .install {
+  background: var(--rules), #fff1d4;
+  border: 2px solid var(--graphite);
+  box-shadow: 4px 5px #8b714f, 8px 9px #36463b73;
+}
+.writeup .install textarea { background: #fff7df; }
+.writeup .install button { background: #ebd79c; }
+
+.hero-ch > .wide { margin-block: 32px clamp(36px, 6vw, 92px); }
+.beliefs.leaf-notebook {
+  position: relative;
+  max-width: 865px;
+  margin: 0 auto;
+  padding: clamp(26px, 5vw, 62px);
+  border: 2px solid var(--graphite);
+  border-radius: 6px 17px 11px 4px / 13px 8px 20px 10px;
+  background: linear-gradient(90deg, transparent 18px, #b885746a 18px 19px, transparent 19px),
+    var(--rules), #fff9e7;
+  box-shadow: 5px 6px #e3d1ac, 8px 8px #6b6d51, 12px 12px #b58a7b;
+}
+.leaf-notebook h2 { padding-right: clamp(48px, 11vw, 96px); }
+.leaf-notebook ol { display: block; }
+.writeup .leaf-notebook li {
+  padding: .55rem 0 .75rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #9ea08458;
+  box-shadow: none;
+  transform: none;
+}
+.leaf-notebook li b { display: inline; font-size: 1em; }
+.leaf-notebook + .doc-note { margin-top: 1rem; }
+
+/* Corner touches attach to a positioned wrapper with space above or below its content. */
+:is(.touch-vine-tl, .touch-vine-tr, .touch-vine-bl, .touch-vine-br) {
+  position: absolute;
+  width: clamp(53px, 7vw, 98px);
+  height: auto;
+  pointer-events: none;
+}
+.touch-vine-tl { top: 0; left: 0; transform: translateY(-68%); }
+.touch-vine-tr { top: 0; right: 0; transform: translateY(-68%) scaleX(-1); }
+.touch-vine-bl { bottom: 0; left: 0; transform: translateY(68%) scaleY(-1); }
+.touch-vine-br { bottom: 0; right: 0; transform: translateY(68%) scale(-1); }
+
+:is(.touch-leaf, .touch-fireflies, .touch-toadstools, .touch-griffin) {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+  pointer-events: none;
+}
+.touch-leaf { width: clamp(32px, 5vw, 63px); }
+.touch-fireflies { width: clamp(42px, 7vw, 82px); }
+.touch-toadstools { width: clamp(42px, 6vw, 72px); }
+.touch-griffin { width: clamp(75px, 12vw, 155px); }
+.touch-pressed-leaf {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: clamp(54px, 10vw, 98px);
+  height: auto;
+  transform: rotate(11deg);
+  pointer-events: none;
+}
+
+@media (max-width: 730px) {
+  .hero-ch .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 40px 8px 28px;
+  }
+  .hero-copy { width: min(100%, 515px); justify-self: center; }
+  .hero .hero-copy h1 { font-size: clamp(2.15rem, 8.6vw, 3.2rem); }
+  .hero-ch .griffin-perch { width: min(100%, 253px); }
+  .hero-side { padding-inline: 4px; }
+}

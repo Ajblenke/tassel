@@ -46,12 +46,21 @@ def static_files(writeup: str) -> list[str]:
     return sorted(named | set(DOCS_ASSETS))
 
 
+def inline_doodles(writeup: str) -> str:
+    """Keep SVG symbols visible in offline file previews, which block external use references."""
+    sprite = (STATIC / "writeup-doodles.svg").read_text(encoding="utf-8")
+    _, symbols = sprite.split("\n", 1)
+    sprite = '<svg width="0" height="0" aria-hidden="true" focusable="false" hidden>\n' + symbols
+    writeup = writeup.replace('href="static/writeup-doodles.svg#', 'href="#')
+    return writeup.replace('<body class="writeup">', '<body class="writeup">\n' + sprite, 1)
+
+
 def build(out: Path, paper: Path | None) -> list[Path]:
     if out.exists():
         shutil.rmtree(out)
     (out / "static").mkdir(parents=True)
     writeup = (STATIC / "writeup.html").read_text(encoding="utf-8")
-    (out / "index.html").write_text(online_writeup(writeup), encoding="utf-8")
+    (out / "index.html").write_text(inline_doodles(online_writeup(writeup)), encoding="utf-8")
     for name in static_files(writeup):
         source = STATIC / name
         if not source.is_file():
