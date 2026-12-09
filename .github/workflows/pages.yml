@@ -1,4 +1,5 @@
-# Publishes the write-up (webapp/static/writeup.html) to GitHub Pages on each push to main.
+# Publishes the write-up (webapp/static/writeup.html), the reader-facing docs (docs/*.md as docs/*.html)
+# and the report (paper/main.pdf as paper.pdf, once it is on main) to GitHub Pages on each push to main.
 # The demo needs the local server and a student's own key, so on the hosted copy
 # its "Try it" buttons become "Install it" and open the install steps in the README.
 name: Publish the write-up
@@ -6,7 +7,7 @@ name: Publish the write-up
 on:
   push:
     branches: [main]
-    paths: ["webapp/static/**", ".github/workflows/pages.yml"]
+    paths: ["webapp/static/**", "webapp/docsite.py", "docs/**", "paper/**", "scripts/build_site.py", "pyproject.toml", "uv.lock", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -26,20 +27,11 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+      # scripts/build_site.py copies the write-up and its files, sends its demo links to the README's
+      # install steps, renders docs/*.md to _site/docs/, and copies paper/main.pdf to paper.pdf when it exists.
       - name: Build the site
-        run: |
-          mkdir -p _site/static
-          cp webapp/static/writeup.css webapp/static/writeup.js \
-             webapp/static/favicon.svg webapp/static/griffin-sit-chalk.svg \
-             webapp/static/writeup-doodles.svg _site/static/
-          mkdir -p _site/static/fonts && cp webapp/static/fonts/*.woff2 _site/static/fonts/
-          # The demo links go straight to the README's install steps, and their text says so.
-          sed -e 's#href="demo">Try it <span#href="https://github.com/Ajblenke/tassel/blob/main/README.md\#install-and-try-it">Install it <span#' \
-              -e 's#href="demo">Open the demo<#href="https://github.com/Ajblenke/tassel/blob/main/README.md\#install-and-try-it">Install it on your computer<#' \
-              -e 's#href="demo"#href="https://github.com/Ajblenke/tassel/blob/main/README.md\#install-and-try-it"#g' \
-            webapp/static/writeup.html > _site/index.html
-          if grep -q 'href="demo"' _site/index.html; then echo "a demo link was not replaced"; exit 1; fi
-          if grep -q '>Try it <span\|>Open the demo<' _site/index.html; then echo "a demo button kept its text"; exit 1; fi
+        run: uv run --frozen --no-dev python scripts/build_site.py --out _site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
