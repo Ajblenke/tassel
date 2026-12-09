@@ -1,0 +1,70 @@
+/* The docs pages (webapp/docsite.py): one ruled notebook sheet per doc.
+   Colours, fonts and base type come from writeup.css; this file adds only what the docs need,
+   with its own class names, so a change to the write-up's sections does not reach these pages. */
+
+.doc-page { --doc-line: 30px; --doc-margin: 56px; background: var(--bg); }
+
+.doc-top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 2px solid var(--line); }
+.doc-bar { display: flex; align-items: center; gap: 1.2rem; max-width: 980px; margin: 0 auto; padding: .55rem 16px; font: 600 15px var(--sans); }
+.doc-bar a { color: var(--pencil); text-decoration: none; }
+.doc-bar a:hover { color: var(--teal-dark); text-decoration: underline; }
+.doc-home { display: inline-flex; align-items: center; gap: .45rem; font: 700 20px var(--serif); color: var(--teal-dark) !important; }
+.doc-crumbs { display: inline-flex; gap: .5rem; color: var(--muted); }
+.doc-source { margin-left: auto; font-size: 14px; color: var(--muted) !important; white-space: nowrap; }
+
+/* The sheet: blue rules every line, a red margin line, a soft shadow like the write-up's pages. */
+.doc-sheet {
+  max-width: 900px; margin: 28px auto 0; padding: calc(var(--doc-line) * 1.5) 48px calc(var(--doc-line) * 2) calc(var(--doc-margin) + 28px);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(90deg, transparent calc(var(--doc-margin) - 1px), var(--rule-red) calc(var(--doc-margin) - 1px), var(--rule-red) var(--doc-margin), transparent var(--doc-margin)),
+    repeating-linear-gradient(180deg, transparent 0, transparent calc(var(--doc-line) - 1px), var(--rule-blue) calc(var(--doc-line) - 1px), var(--rule-blue) var(--doc-line));
+  box-shadow: var(--paper-shadow);
+  border-radius: 2px;
+}
+
+.doc { font: 17px/var(--doc-line) var(--sans); color: var(--ink); overflow-wrap: break-word; }
+.doc h1 { font-size: clamp(30px, 4.4vw, 42px); line-height: 1.12; max-width: none; margin: 0 0 var(--doc-line); text-align: left; }
+.doc h2 { font-size: 26px; line-height: 1.25; margin: calc(var(--doc-line) * 1.5) 0 .6rem; }
+.doc h3 { font-size: 20px; margin: var(--doc-line) 0 .4rem; }
+.doc h4 { font: 700 17px var(--sans); margin: var(--doc-line) 0 .3rem; color: var(--pencil); }
+.doc h1, .doc h2, .doc h3, .doc h4 { scroll-margin-top: 70px; }
+.doc p, .doc ul, .doc ol, .doc blockquote { margin: 0 0 var(--doc-line); }
+.doc ul, .doc ol { padding-left: 1.4em; }
+.doc li > ul, .doc li > ol, .doc li > p { margin-bottom: 0; }
+.doc a { color: var(--teal); }
+.doc a code { color: var(--teal); }
+.doc blockquote { border-left: 3px solid var(--teal-pale); padding: 0 0 0 1rem; color: var(--muted); }
+.doc hr { border: 0; border-top: 2px dashed var(--line); margin: var(--doc-line) 0; }
+
+/* Code and tables sit on a card, so the rules do not run through them. */
+.doc pre { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: .8rem 1rem; overflow-x: auto; line-height: 1.5; font-size: 14px; margin: 0 0 var(--doc-line); }
+.doc pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; white-space: pre; }
+.doc-table { overflow-x: auto; margin: 0 0 var(--doc-line); background: var(--card); border: 1px solid var(--line); border-radius: 4px; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.45; }
+.doc th, .doc td { padding: .45rem .7rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.doc th { font-weight: 700; color: var(--pencil); background: var(--paper-2); }
+.doc tr:last-child td { border-bottom: 0; }
+.doc td code, .doc th code { overflow-wrap: anywhere; }
+
+/* The index: one line per doc, its title then its summary. */
+.doc-list { list-style: none; padding: 0 !important; }
+.doc-list li { display: grid; gap: 0; margin: 0 0 calc(var(--doc-line) / 2); }
+.doc-list a { font: 600 19px/var(--doc-line) var(--serif); }
+.doc-list span { color: var(--muted); }
+
+.doc-foot { display: flex; justify-content: center; gap: 2rem; max-width: 900px; margin: 0 auto; padding: 1.5rem 16px 3rem; font: 600 15px var(--sans); }
+.doc-foot a { color: var(--pencil); }
+
+@media (max-width: 640px) {
+  .doc-page { --doc-margin: 22px; }
+  .doc-sheet { margin-top: 12px; padding: var(--doc-line) 16px calc(var(--doc-line) * 1.5) calc(var(--doc-margin) + 12px); }
+  .doc-bar { gap: .8rem; flex-wrap: wrap; }
+  .doc-source { margin-left: 0; }
+  .doc h2 { font-size: 22px; }
+}
+
+@media print {
+  .doc-top, .doc-foot { display: none; }
+  .doc-sheet { box-shadow: none; background-image: none; margin: 0; padding: 0; }
+}

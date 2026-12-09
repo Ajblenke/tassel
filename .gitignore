@@ -33,3 +33,6 @@ originals/
 
 # The gold benchmark sandbox (python -m webapp.sample)
 bench-sandbox/
+
+# The static site that scripts/build_site.py writes for GitHub Pages.
+_site/
