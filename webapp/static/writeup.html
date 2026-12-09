@@ -54,6 +54,18 @@
           <p class="kicker">DATA 305, Designing AI Agents, Fall 2026 · Joseph Blenke and Nico Kaplun-Muller</p>
           <h1>A course assistant that fits you and your classes.</h1>
           <p class="lead">Tassel, our course assistant, keeps each class's syllabus, deadlines, progress and AI policy in one place. It builds on the student's own ideas, so the student still does the thinking. Below: the problem, what we built, how it works, how we kept it safe, and how we tested it.</p>
+          <div class="install">
+            <label for="install-platform">Install on</label>
+            <select id="install-platform" disabled>
+              <option value="curl -fsSL https://raw.githubusercontent.com/Ajblenke/tassel/main/install.sh | sh">macOS/Linux</option>
+              <option value="irm https://raw.githubusercontent.com/Ajblenke/tassel/main/install.ps1 | iex">Windows PowerShell</option>
+            </select>
+            <div class="install-command">
+              <input id="install-command" aria-label="Install command" type="text" readonly value="curl -fsSL https://raw.githubusercontent.com/Ajblenke/tassel/main/install.sh | sh">
+              <button id="install-copy" class="try" type="button" disabled>Copy</button>
+            </div>
+            <div id="install-status" role="status"></div>
+          </div>
         </div>
         <div class="hero-handout" aria-hidden="true">
           <svg viewBox="0 0 420 244" focusable="false">
@@ -839,7 +851,9 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
     <a class="try large" href="demo">Open the demo</a>
   </div>
   <div class="col demo-links">
-    <p class="links">Code and install steps: <a href="https://github.com/Ajblenke/tassel">github.com/Ajblenke/tassel</a><br><a href="paper.pdf">Read the paper (PDF)</a></p>
+    <p class="links">Code and install steps: <a href="https://github.com/Ajblenke/tassel">github.com/Ajblenke/tassel</a></p>
+    <button class="try" type="button" disabled aria-describedby="paper-status">Paper</button>
+    <small id="paper-status">coming soon</small>
   </div>
 </section>
 </main>

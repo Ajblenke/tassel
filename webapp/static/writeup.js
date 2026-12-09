@@ -4,6 +4,41 @@
 // Styling lives in writeup.css; this file only builds shapes, moves them, and sets classes.
 // The page must work without it: <html> gets the "js" class only here, and without it the steps read as plain text.
 {
+  const platform = document.getElementById("install-platform");
+  const command = document.getElementById("install-command");
+  const copy = document.getElementById("install-copy");
+  const status = document.getElementById("install-status");
+
+  const showCommand = () => {
+    command.value = platform.value;
+    status.textContent = "";
+  };
+  platform.addEventListener("change", showCommand);
+  copy.addEventListener("click", async () => {
+    const selectedCommand = command.value;
+    status.textContent = "";
+    try {
+      await navigator.clipboard.writeText(selectedCommand);
+      if (selectedCommand === command.value) status.textContent = "Copied";
+    } catch {
+      if (selectedCommand !== command.value) return;
+      command.focus();
+      command.select();
+      if (document.execCommand("copy")) {
+        command.setSelectionRange(0, 0);
+        copy.focus();
+        status.textContent = "Copied";
+      } else {
+        status.textContent = "Command selected. Copy it with your keyboard.";
+      }
+    }
+  });
+  showCommand();
+  platform.disabled = false;
+  copy.disabled = false;
+}
+
+{
   const NS = "http://www.w3.org/2000/svg";
   const stories = [...document.querySelectorAll(".story")];
 

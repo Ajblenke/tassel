@@ -93,6 +93,7 @@ mark { color: inherit; background: none; padding: 0; }
 }
 .try { background: var(--teal); color: #fff; border: 1px solid var(--teal-dark); border-radius: 4px; padding: .5rem 1.25rem; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .try:hover { background: var(--teal-dark); }
+.try:disabled { background: var(--paper-2); color: var(--muted); border-color: var(--line); }
 .try.large { font-size: 18px; padding: .8rem 1.9rem; display: inline-block; }
 
 /* chapters: each section is clearly marked with its number and a rule */
@@ -137,6 +138,25 @@ mark { color: inherit; background: none; padding: 0; }
 }
 .hero h1 { max-width: 16ch; margin: .5rem 0 1rem; }
 .hero .lead { margin: 0; font-size: clamp(17px, 2vw, 19px); }
+.hero-copy { min-width: 0; }
+.install { margin-top: 1.2rem; font-size: var(--t-sm); }
+.install select, .install input {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid #403451;
+  border-radius: 4px 6px 4px 5px;
+  padding: .4rem .55rem;
+}
+.install select { font: inherit; }
+.install-command { display: flex; gap: .5rem; margin-top: .45rem; }
+.install-command input {
+  flex: 1;
+  min-width: 0;
+  font: .85rem var(--mono);
+  box-shadow: 2px 2px 0 #40345135;
+}
+.install :is(select, input):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+#install-status { min-height: 1.5em; margin-top: .25rem; color: var(--muted); }
 
 /* The handout sketches the class strip, assignment checklist and chat. */
 .hero-handout {
@@ -626,6 +646,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .demo-ch { padding-bottom: clamp(56px, 9vh, 110px); }
 .demo-ch .lead { margin-bottom: 1.4rem; }
 .demo-ch .links { margin-top: 1.4rem; color: var(--muted); font-size: 15px; line-height: 1.7; overflow-wrap: break-word; }
+#paper-status { margin-inline-start: .35rem; color: var(--muted); }
 footer { background: var(--paper-2); border-top: 1px solid var(--line); padding-block: 2rem 3rem; color: var(--muted); font-size: 14px; }
 footer ol { padding-left: 1.2rem; }
 footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
