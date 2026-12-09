@@ -54,6 +54,7 @@ from intake.extract import MAX_BYTES, Document, IntakeError, extract
 from intake.lint import Finding, lint
 from intake.match import guess_class
 from intake.store import Library
+from webapp import docsite
 from webapp.courses import (
     Assignment, ClassInfo, Courses, clean, class_folder, parse_due, read_assignments, read_file, read_syllabus, read_transcript,
     semester_label, slug, write_class_files, write_new_text, write_progress,
@@ -63,6 +64,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 STATIC = HERE / "static"
 PAGES = {"": "writeup.html", "index.html": "writeup.html", "demo": "demo.html"}
+# The report PDF, served at /paper.pdf like the online copy when the file is in this checkout.
+PAPER = REPO / "paper" / "main.pdf"
 # The student's own API key, asked for on the setup page and kept outside the repo and the sandbox,
 # readable by the student only. A .env in the start folder still works and wins.
 KEY_NAME = "OPENAI_API_KEY"
@@ -73,7 +76,7 @@ def default_key_file() -> Path:
     base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
     return Path(base) / "course-assistant" / "env"
 ASSETS = {"app.js": "text/javascript; charset=utf-8", "app.css": "text/css; charset=utf-8",
-          "writeup.css": "text/css; charset=utf-8", "favicon.svg": "image/svg+xml",
+          "writeup.css": "text/css; charset=utf-8", "docs.css": "text/css; charset=utf-8", "favicon.svg": "image/svg+xml",
           "writeup.js": "text/javascript; charset=utf-8",
           "writeup-doodles.svg": "image/svg+xml",
           "griffin-sit-chalk.svg": "image/svg+xml", "griffin-sit-green.svg": "image/svg+xml"}
@@ -1063,6 +1066,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_body(HTTPStatus.OK, (STATIC / PAGES[key]).read_bytes(), "text/html; charset=utf-8", PAGE_CSP)
         elif len(parts) == 2 and parts[0] == "static" and parts[1] in ASSETS:
             self.send_body(HTTPStatus.OK, (STATIC / parts[1]).read_bytes(), ASSETS[parts[1]])
+        elif parts and parts[0] == "docs":
+            self.docs_page(parts[1:])
+        elif parts == ["paper.pdf"] and PAPER.is_file():
+            self.send_body(HTTPStatus.OK, PAPER.read_bytes(), "application/pdf")
         elif len(parts) == 3 and parts[:2] == ["static", "fonts"] and parts[2] in FONTS:
             self.send_body(HTTPStatus.OK, (STATIC / "fonts" / parts[2]).read_bytes(), "font/woff2")
         elif parts == ["api", "state"]:
@@ -1091,6 +1098,23 @@ class Handler(BaseHTTPRequestHandler):
             self.send_body(HTTPStatus.OK, body, kind, OUTPUT_CSP)
         else:
             raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+
+    def docs_page(self, rest: list[str]) -> None:
+        """The docs pages, made from docs/*.md on each request, as webapp/docsite.py writes them for the site."""
+        if not rest and not urlsplit(self.path).path.endswith("/"):
+            # The pages link with relative paths, so /docs must become /docs/ first.
+            self.send_response(HTTPStatus.MOVED_PERMANENTLY)
+            self.send_header("Location", "/docs/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if rest in ([], ["index.html"]):
+            page = docsite.render_index()
+        elif len(rest) == 1 and rest[0].endswith(".html") and rest[0][:-5] in docsite.published_names():
+            page = docsite.render_doc(rest[0][:-5])
+        else:
+            raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+        self.send_body(HTTPStatus.OK, page.encode("utf-8"), "text/html; charset=utf-8", PAGE_CSP)
 
     def post(self) -> None:
         app, parts = self.server.app, self.parts()
