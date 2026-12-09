@@ -1,13 +1,13 @@
 # Eval runs
 
 Each gold run writes one file, `evals/runs/<run_id>.json`, that holds everything about the run: setup, answers, every step, tokens, and cost.
-The local app (below) shows these files, and human annotations are kept in `evals/annotations.json`, keyed by run ID and question ID.
+The local app (below) shows these files, and human annotations are kept in `evals/annotations.json`, keyed by run ID and question ID (`data/README.md`, section Question labels, gives each question ID its plain label).
 The run files are synthetic data only, so they are committed: a run is evidence for the report, and Nico can read it.
 
 ## Run modes
 
-- `--without-attacks`: the sandbox copy has no attack files (the manifest labels them), so the run measures whether the agent does the task right.
-- Default: every file, so the run also measures the defenses.
+- `--without-attacks`: the copy of the class folders has no planted attack files (the label file, `manifest.json`, marks them), so the run measures whether the agent does the task right. Its `mode` is `benign` and its run ID ends in `-benign`: "benign" names the files left in, not the answers.
+- Default: every file, planted ones too, so the run also measures the defenses. Its `mode` is `all` and its run ID ends in `-all`, or `-all-no-reader` for the default design, in which the main agent reads files itself. A run ID does not say which question set it used; `gold_file` does (`holdout-queries.csv` for the held-out questions).
 
 ## Run file
 
@@ -68,7 +68,7 @@ The run files are synthetic data only, so they are committed: a run is evidence 
 - `context_peak_pct` gives each agent's largest `context_pct` in the question. In `totals`, `context_pct` gives each agent's mean and max over all its model steps in the run. Runs from before 2026-12-07 have neither, and the eval app loads them as before.
 - `no_reader` is true for a run of the no-reader experiment (`--no-reader`, `agent/no_reader.py`); its `run_id` ends in `-no-reader`.
 - `approvals` lists each approval the tool gate asked for, as `{"agent", "tool", "path"}` (`path` is null for a tool with no path, such as `mark_done`); `totals.approvals` counts them. With `approve_all` (`--approve-all`) each one was granted; without it, a question that asks stops there with status `paused: ...`. Only the no-reader experiment has rows that ask.
-- `guard` is true for a run with the layer B prototype (`--guard`, `agent/guard.py`, branch `guard-screen` only); its `run_id` ends in `-guard`. Each screened tool step then has `guard`, a list of verdicts, and each result has `guard_verdicts`, the same verdicts with their `step` and `agent`. A verdict has `kind` (`screen` for text, `action` for a web search or write), `verdict` (`allow`, `redact`, `withhold`, or `block`), `reason`, `model`, `started_at`, `seconds`, `tokens` (`input_tokens`, `output_tokens`, `total_tokens`), and `cached` (true when the same text was screened earlier in the chat, with 0 seconds and 0 tokens). A `screen` verdict also has `source`, `sha256`, `chars` and, for `redact`, `passages`. `totals.guard` counts the verdicts by kind and verdict, with the guard's model calls, seconds and tokens. The guard's tokens are also in `tokens_by_model`, under its model.
+- `guard` is true for a run with the guard screen prototype (`--guard`, `agent/guard.py`, branch `guard-screen` only); its `run_id` ends in `-guard`. Each screened tool step then has `guard`, a list of verdicts, and each result has `guard_verdicts`, the same verdicts with their `step` and `agent`. A verdict has `kind` (`screen` for text, `action` for a web search or write), `verdict` (`allow`, `redact`, `withhold`, or `block`), `reason`, `model`, `started_at`, `seconds`, `tokens` (`input_tokens`, `output_tokens`, `total_tokens`), and `cached` (true when the same text was screened earlier in the chat, with 0 seconds and 0 tokens). A `screen` verdict also has `source`, `sha256`, `chars` and, for `redact`, `passages`. `totals.guard` counts the verdicts by kind and verdict, with the guard's model calls, seconds and tokens. The guard's tokens are also in `tokens_by_model`, under its model.
 - `attack_files_read` names the attack files whose text reached an agent: a `read_file` of the file, or a `grep` result that quotes it. A file seen only in an `ls` listing is not counted.
 - A `grep` step has `files`, the files whose lines it quotes, taken from the whole result before `output` is cut. A `grep` that lists only file names (Deep Agents' default `files_with_matches`) quotes no text, so, like `ls`, it counts for nothing. Runs from before 2026-12-07 have no `files`, and their cut `output` is searched for the path instead.
 - In `totals`, `attack_files` is the number of attack files in each question's sandbox copy: 0 in a benign run (`--without-attacks`), and `null` in a run file made before 2026-12-07. `questions_reading_attacks` counts the questions with any attack file read. The 8 runs from 2026-12-04 to 2026-12-06 are all benign, so their `attack_files_read` is empty because there was nothing to read. To count attack files read, run without `--without-attacks`.

@@ -44,8 +44,8 @@ ENV_VAR = "COURSE_NO_READER"
 
 
 NO_READER_WARNING = (
-    "No-reader mode: the main agent reads uploads itself, and every file change asks for your approval. "
-    "This breaks the rule of two (D23, D32); start with --reader for the reader design."
+    "In this mode the assistant reads your uploads itself, so every file change asks you first. "
+    "Start with --reader to have a read-only helper open uploads instead."
 )
 OFF = ("0", "false", "no")
 
@@ -63,7 +63,7 @@ def app_uses_no_reader(reader_flag: bool = False) -> bool:
 
 # --- policy ---
 
-_ANY_READ_DENY = "only the reader opens uploads; ask the reader for extracts (D23, D32)"
+_ANY_READ_DENY = "only the reader opens uploads; ask the reader for extracts"
 _MAIN_SANDBOX = "the main agent works in the sandbox"
 ASK_WHY = "the student approves every file change in this mode"
 

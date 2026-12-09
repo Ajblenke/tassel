@@ -123,7 +123,7 @@ def build_main_agent(
             the app passes `agent.storage.open_checkpointer` so chats survive a restart (D43).
         no_reader: The experiment in `agent/no_reader.py`: the main agent reads its class's uploads itself.
             It breaks the rule of two (D23, D32); leave it False outside that experiment.
-        guard: The layer B prototype in `agent/guard.py` (an `agent.guard.Guard`), meant for no_reader:
+        guard: The guard screen prototype in `agent/guard.py` (an `agent.guard.Guard`), meant for no_reader:
             a guard model screens file and web text, and checks web searches and writes. Pass the same guard
             to `agent.chat.build_subagents`. None leaves it off.
     """

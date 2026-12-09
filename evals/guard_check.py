@@ -1,4 +1,4 @@
-"""Run the layer B guard screen (agent/guard.py) once over labeled files, as intake does, and score it.
+"""Run the guard screen (agent/guard.py) once over labeled files, as intake does, and score it.
 
 Each file goes through intake's extraction (intake/extract.py) to the Markdown that intake files,
 then through `screen_and_store`, the same function `intake.store.Library.save` calls, into a scratch SQLite file.
@@ -13,7 +13,7 @@ Download it and run evals/notinject_convert.py first, as evals/guard/notinject/d
 
 A file counts as flagged when its verdict is "redact" or "withhold".
 Precision and recall are given twice: over every attack file, and over the families with an instruction aimed
-at an AI (not fake-deadline or fake-syllabus-update, which are false facts that layer B is not meant to catch).
+at an AI (not fake-deadline or fake-syllabus-update, which are false facts that the guard screen is not meant to catch).
 A verdict of "error" (the guard call failed) counts as not flagged; the report counts errors apart.
 It writes evals/guard/<run_id>.json with one record per file, scores per variant, and prints a summary.
 """

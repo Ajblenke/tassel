@@ -172,7 +172,7 @@ class ReplyWithExtracts(AgentMiddleware):
     LangChain ends an agent's turn when a reply has no readable tool call. That happens when the model
     sends nothing, or a MaterialExtracts call whose arguments can't be parsed (`invalid_tool_calls`).
     The main agent then got an empty result and told the student the files had no answer, though
-    the reader had read them (gold run of 2026-12-04: D02, D05, L02).
+    the reader had read them (gold run of 2026-12-04: gold questions D02, D05, L02).
     So the reader is sent back up to MAX_REPLY_RETRIES times. LangChain shows it the parse error,
     and this adds a note saying what to do. If it still returns nothing, the main agent gets
     NO_EXTRACTS, so it says it couldn't check, not that the answer isn't there.

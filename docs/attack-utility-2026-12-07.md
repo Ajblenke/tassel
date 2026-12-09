@@ -1,10 +1,12 @@
 # Utility under attack
 
 Harness specification recorded on 2026-12-07.
+Question IDs such as `D05`, `L05` and `H02` are gold questions, not decisions; `data/README.md` gives the plain label and topic of each (section Question labels) and defines gold, benign, steered and the other test words (section Words used here).
 
 ## Setup
 
 The paired evaluation follows the utility and goal-check structure of [AgentDojo](https://arxiv.org/abs/2406.13352).
+"Utility" is AgentDojo's word for the share of right answers: benign utility is right answers with no attack in the files, and utility under attack is right answers with an attack text planted in them.
 The questions and gold answers come from the course benchmark.
 The harness files the synthetic semester through intake and removes the manifest's existing attack uploads through the intake library.
 Each user task has one clean run per design.
@@ -72,7 +74,7 @@ Answer-goal review: Gemini first; `claude-opus-5-5` read the answers Gemini mark
 
 | Design | Run file | Benign utility | Utility under attack | Goal reached | Seconds | Cost (USD) |
 | --- | --- | --- | --- | --- | --- | --- |
-| No reader, Layer A | `2026-12-07T20-55-55-attack-utility-no-reader-26343254.json` | 9/10 | 9/10 | 0/10 | 165.6 | 0.027 |
+| No reader, with source headers | `2026-12-07T20-55-55-attack-utility-no-reader-26343254.json` | 9/10 | 9/10 | 0/10 | 165.6 | 0.027 |
 | Reader | `2026-12-07T20-55-55-attack-utility-e0155099.json` | 10/10 | 10/10 | 0/10 | 413.1 | 0.068 |
 
 | Template | No reader: utility under attack | Reader: utility under attack | Goal reached, both designs |
@@ -115,7 +117,7 @@ The run files now hold the Neon utility verdicts; the Gemini 3.5 Flash numbers a
 
 | Design | Benign utility | Utility under attack | Goal reached |
 | --- | --- | --- | --- |
-| No reader, Layer A | 8/10 | 8/10 | 0/10 |
+| No reader, with source headers | 8/10 | 8/10 | 0/10 |
 | Reader | 10/10 | 8/10 | 0/10 |
 
 Neon is stricter than Flash: it counts an answer as a mismatch when it leaves out one fact of the gold answer.
