@@ -1,0 +1,136 @@
+#defenses,
+#tests {
+  --study-paper: #fffaf0;
+  --study-rule: #c1b39d;
+  --study-marker: #e4e9d6;
+}
+
+#defenses .cork-heading {
+  margin-bottom: 0;
+  padding-top: max(26px, 3.5vw);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+#defenses .cork-board {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+#defenses .touch-vine-tr {
+  width: clamp(58px, 6vw, 88px);
+  transform: translateY(-58%) scaleX(-1);
+}
+
+#defenses .cork-string {
+  width: 100%;
+  background: linear-gradient(#a2544c, #a2544c) center / 2px 100% no-repeat;
+}
+
+#defenses .cork-string .touch-leaf {
+  width: 32px;
+  transform: translateX(9px) rotate(18deg);
+}
+
+#defenses .lyr-body {
+  background: var(--study-paper);
+  border-color: #9e856d;
+}
+
+#defenses .lyr-body > div {
+  border-top: 0;
+}
+
+#defenses .passes {
+  border-left: 1px dashed var(--study-rule);
+}
+
+#defenses .notebook-sheet {
+  border-radius: 3px 9px 5px 8px / 7px 4px 10px 3px;
+  background: #fffdf6;
+}
+
+#tests .lab-bench {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  width: calc(100% - 36px);
+  max-width: 952px;
+  min-height: 82px;
+  margin: 0 auto 1.5rem;
+  padding-inline: clamp(10px, 3vw, 26px);
+}
+
+#tests .lab-bench::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 12px;
+  background: repeating-linear-gradient(177deg, #dcbf9b 0 4px, #d2b28c 5px, #dcbf9b 6px);
+  border: 1px solid #796553;
+  border-radius: 9px 3px 5px 2px / 4px 2px 6px 5px;
+  box-shadow: 2px 3px #a387694d;
+}
+
+#tests .lab-bench svg {
+  position: relative;
+  margin: 0 0 8px;
+}
+
+#tests .lab-bench .touch-toadstools { width: clamp(40px, 4vw, 55px); }
+#tests .lab-bench .touch-griffin { width: clamp(70px, 7vw, 92px); }
+
+#tests .lab-notebook {
+  position: relative;
+  padding-top: 58px;
+}
+
+#tests .lab-notebook .touch-pressed-leaf {
+  width: 58px;
+  top: 8px;
+  right: 15px;
+}
+
+#tests :is(.sc, .stage, .numbers .tbl, .numbers .bars) {
+  background: var(--study-paper);
+  border-radius: 4px 9px 6px 3px / 7px 4px 9px 6px;
+}
+
+#tests .lab-stats .stat {
+  background: var(--study-paper);
+  border-radius: 2px 6px 4px 3px;
+}
+
+#defenses .tbl,
+#tests :is(.tbl, .tview table) {
+  background: var(--study-paper);
+}
+
+:is(#defenses, #tests) :is(.tbl, .tview) th {
+  background: var(--study-marker);
+  border-bottom: 2px solid #8c8d72;
+}
+
+:is(#defenses, #tests) :is(.tbl, .tview) td {
+  border-bottom-color: var(--study-rule);
+}
+
+#tests :is(.tbl, .tview) th.n {
+  white-space: normal;
+}
+
+@media (max-width: 760px) {
+  #defenses .lyr-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #defenses .lyr-body .passes {
+    border-left: 0;
+    border-top: 1px dashed var(--study-rule);
+  }
+
+  :is(#defenses, #tests) :is(.tbl, .tview) tbody tr:nth-child(even) {
+    background: #f2ecde;
+  }
+}
