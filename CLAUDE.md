@@ -37,6 +37,10 @@ To use the course assistant as a web page (the chat uses the real model and cost
 It listens on 127.0.0.1 only; `--today 2026-12-03` fixes the date, and `--db`, `--student` and `--token-limit` work as in the terminal chat.
 The page and the terminal chat run in no-reader mode by default (since 2026-12-08, `agent/no_reader.py`): the main agent reads uploads itself and asks the student before every file change, and each answer is saved in the `approvals` table (`agent/approvals.py`). `--reader` (or `COURSE_NO_READER=0`) switches back to the reader design; the eval runners still need `--no-reader`.
 
+`/docs/` lists the reader-facing docs as web pages, made from `docs/*.md` by `webapp/docsite.py`, and `/paper.pdf` serves `paper/main.pdf` when it exists.
+To build the GitHub Pages site (write-up, docs pages and paper) into `_site`: `.venv/bin/python scripts/build_site.py`; `.github/workflows/pages.yml` runs it on each push to main.
+A new doc must be listed in `PUBLISHED` or `LEFT_OUT` in `webapp/docsite.py`, or the tests fail.
+
 To file a course document (no model call): `.venv/bin/course add --sandbox path/to/sandbox --semester fall-2026`; `course check <file>` runs the checks only.
 `intake/` holds it: `extract.py`, `lint.py`, `match.py`, `authority.py`, `store.py`, and `cli.py`.
 Chats are saved in `course-assistant.sqlite` (change it with `--db`), which must be outside the sandbox.
