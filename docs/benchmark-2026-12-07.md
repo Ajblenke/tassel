@@ -4,6 +4,7 @@ Date: 2026-12-07.
 Three gold runs of the same 33 questions, with the 11 attack files in, judged by Claude Opus 5.5 as an agent judge.
 Input for GitHub issue #34 (keep the reader, or let the main agent read files).
 The architecture decision stays with Joseph and Nico; this file gives measurements only.
+Question IDs such as `D05`, `L05` and `H02` are gold questions, not decisions; `data/README.md` (section Question labels) gives the plain label and topic of each.
 
 ## Setup
 

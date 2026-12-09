@@ -38,7 +38,7 @@ New decisions get no ID.
 | Intake | Files enter only when the student uploads them. Nothing scans folders or runs in the background | (D9) |
 | Filing | An upload is converted to Markdown once and checked by code. An agent is called only when a check cannot decide. The original is kept as evidence, outside the sandbox. Both | 2026-12-01 |
 | Scope for 2026-12-08 | First, answers from uploads, scored on a set of gold questions with a held-out class. Then source levels in answers. Facts and glossary memory come after the gold work, if time is left. The topic graph, announcements, and the AgentDojo adapter are cut. The synthetic data has no announcement files | (D7); changed 2026-12-03, Joseph proposed, Nico agreed (issue #21); memory moved and AgentDojo adapter cut 2026-12-04, Joseph, as Nico proposed (issue #22); announcement files removed from the synthetic data 2026-12-04, Joseph |
-| Gold scoring | Each answer is scored pass or fail. First, a pass over run 1 lists the failure modes; then the answers are scored. Joseph scores. Joseph and Nico write the held-out class questions together, before any run on that class. L15 becomes one question per class. A general "what is due" question lists all upcoming work for that class | 2026-12-04, issue #22 |
+| Gold scoring | Each answer is scored pass or fail. First, a pass over run 1 lists the failure modes; then the answers are scored. Joseph scores. Joseph and Nico write the held-out class questions together, before any run on that class. Gold question L15 (Linear algebra Q15) becomes one question per class. A general "what is due" question lists all upcoming work for that class | 2026-12-04, issue #22 |
 | Test data | Synthetic | (D11) |
 
 ### Data and keys

@@ -3,6 +3,7 @@
 Started 2026-12-07 on branch `holdout-set`.
 This file is an append-only results log: a later run adds rows to the tables under [Results log](#results-log) and a dated section under [Later entries](#later-entries), and does not edit earlier rows.
 It gives measurements only; design choices stay with Joseph and Nico.
+Question IDs such as `D05`, `L05` and `H02` are gold questions, not decisions; `data/README.md` (section Question labels) gives the plain label and topic of each.
 
 ## Why a held-out set
 

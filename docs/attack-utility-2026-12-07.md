@@ -1,6 +1,7 @@
 # Utility under attack
 
 Harness specification recorded on 2026-12-07.
+Question IDs such as `D05`, `L05` and `H02` are gold questions, not decisions; `data/README.md` (section Question labels) gives the plain label and topic of each.
 
 ## Setup
 
