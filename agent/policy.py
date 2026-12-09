@@ -1,4 +1,4 @@
-"""The policy table for the tool gate (D35 layer A, D41).
+"""The policy table for the tool gate (the tool gate of D35, and D41).
 
 Each row says which agent may use which tools, on which paths, and whether the call is
 allowed, denied, or needs the student's approval ("ask").

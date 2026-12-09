@@ -65,7 +65,7 @@ def build_subagents(sandbox: Path, semester: str, *, no_reader: bool = False, gu
     D25: the main agent and the artist decide, so a strong model; the reader and researcher collect, so a small one.
     For now every agent defaults to gpt-5.6-luna; the *_MODEL variables change any one.
     With `no_reader` (the experiment in agent/no_reader.py), each one uses that mode's policy table.
-    With `guard` (agent/guard.py, the layer B prototype), each one's tool gate asks the guard, and its tool results are screened.
+    With `guard` (agent/guard.py, the guard screen prototype), each one's tool gate asks the guard, and its tool results are screened.
     """
     policy = None
     if no_reader:
@@ -198,7 +198,7 @@ def main() -> None:
                              " 100%%; it is checked before each turn, so one long turn can go past it")
     parser.add_argument("--reader", action="store_true", help="the reader design: only the reader subagent opens uploads, and writes need no approval. Same as COURSE_NO_READER=0. Without it, no-reader mode (agent/no_reader.py) is on: the main agent reads uploads itself and asks before each file change")
     parser.add_argument("--no-reader", action="store_true", help="no-reader mode, the default; kept so older commands still run")
-    parser.add_argument("--guard", action="store_true", help="the layer B prototype in agent/guard.py, meant for no-reader mode: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
+    parser.add_argument("--guard", action="store_true", help="the guard screen prototype in agent/guard.py, meant for no-reader mode: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()

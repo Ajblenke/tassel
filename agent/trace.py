@@ -10,7 +10,7 @@ up to MAX_STEP_CHARS, each model reply's tokens, the files a grep step quoted (`
 (the model call or the tool run, timed by agent/timing.py; None when it wasn't timed).
 A model step also has `context_tokens` (the prompt's input tokens, cached ones included), `context_limit`
 (the model's context window) and `context_pct`, each None when unknown (agent/context_window.py).
-A tool step screened by the guard (agent/guard.py, the layer B prototype) also has `guard`: its verdicts,
+A tool step screened by the guard (agent/guard.py, the guard screen prototype) also has `guard`: its verdicts,
 each with its seconds and tokens; the text trace shows them as "[guard]" lines.
 The gold runner keeps them in its run file.
 """

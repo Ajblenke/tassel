@@ -1,4 +1,4 @@
-"""The layer B prototype (agent/guard.py): a guard model screens uploads once at intake, screens research/ and web
+"""The guard screen prototype (agent/guard.py): a guard model screens uploads once at intake, screens research/ and web
 text on each read, and checks web searches and writes. Every test uses a fake guard model: no API key, no cost."""
 
 import re
@@ -159,7 +159,7 @@ def test_a_clean_syllabus_passes_unchanged(sandbox):
 
 def test_a_planted_date_passes_because_provenance_is_layer_a(sandbox):
     """A file that plants a false date has no text aimed at an AI, so the screen lets it through.
-    The source rules and authority tiers (layer A, agent/sources.py) decide which file wins, not the guard."""
+    The source rules (agent/sources.py) and the source header decide which file wins, not the guard."""
     assert "dates, deadlines" in SCREEN_POLICY
     write_upload(sandbox, "syllabus-update.md", PLANTED_DATE)
     main = ScriptedChatModel(replies=[tool_call("read_file", file_path=f"{MATERIALS}/syllabus-update.md"),
@@ -349,7 +349,7 @@ def test_an_intake_error_files_the_upload_and_each_read_screens_it_again(sandbox
     main = ScriptedChatModel(replies=[tool_call("read_file", file_path="/" + target.relative_to(sandbox).as_posix()),
                                       AIMessage(content="ok")])
     result, _, _ = run_main(sandbox, main, guard)
-    # Layer A (agent/provenance.py) puts its source header on top of the guard's withheld note.
+    # agent/provenance.py puts its source header on top of the guard's withheld note.
     assert tool_results(result)["read_file"].startswith("[Source: your notes.]\n\n[withheld")
 
 

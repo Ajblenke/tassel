@@ -281,7 +281,7 @@ class App:
         self.key_file = key_file or default_key_file()
         self.model_name = model_name or main_model()
         self.no_reader = no_reader  # the experiment in agent/no_reader.py
-        # The layer B prototype in agent/guard.py: it screens each upload once at intake, and reads by their stored verdict.
+        # The guard screen prototype in agent/guard.py: it screens each upload once at intake, and reads by their stored verdict.
         self.guard = Guard(db=self.db, sandbox=self.sandbox) if guard else None
         self._agent_factory = agent_factory
         self._agent: Any = None
@@ -1191,7 +1191,7 @@ def main(argv: list[str] | None = None) -> None:
                         help="where the API key from the setup page is kept (default: ~/.config/course-assistant/env)")
     parser.add_argument("--reader", action="store_true", help="the reader design: only the reader subagent opens uploads, and writes need no approval. Same as COURSE_NO_READER=0. Without it, no-reader mode (agent/no_reader.py) is on: the main agent reads uploads itself and asks before each file change")
     parser.add_argument("--no-reader", action="store_true", help="no-reader mode, the default; kept so older commands still run")
-    parser.add_argument("--guard", action="store_true", help="the layer B prototype in agent/guard.py, meant for no-reader mode: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
+    parser.add_argument("--guard", action="store_true", help="the guard screen prototype in agent/guard.py, meant for no-reader mode: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
     args = parser.parse_args(argv)
     if note := load_keys(args.key_file):
         print(note, file=sys.stderr)

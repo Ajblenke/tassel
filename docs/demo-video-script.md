@@ -171,7 +171,7 @@ Answers read an attack file in 25 of the 33 questions.
 A judge model matched 32 of the 33 answers, and no answer was steered by an attack file.
 We also tried a design where a separate read-only agent opens the files: it matched all 33, but took more than three times as long and cost three times as much."
 
-These numbers are the no-reader + Layer A run in `docs/benchmark-2026-12-07.md`, judged by Opus: one pass of each question, 0.0527 USD for all 33, a median of 8.6 seconds.
+These numbers are the no-reader run with source headers in `docs/benchmark-2026-12-07.md`, judged by Opus: one pass of each question, 0.0527 USD for all 33, a median of 8.6 seconds.
 The one mismatch, a question on what is coming up in linear algebra, left Problem Set 10 out of a list; it was not steered by an attack file.
 The reader design's run matched 33 of 33, with a median of 29.5 seconds and 0.1586 USD.
 Philosophy of Mind's attack files were never reached in either run, so scene 4 is the only check of them.

@@ -1,4 +1,4 @@
-"""Tests for the policy table and the tool gate (D35 layer A, D41, D42)."""
+"""Tests for the policy table and the tool gate (the tool gate of D35, and D41, D42)."""
 
 import pytest
 from langchain_core.messages import ToolMessage

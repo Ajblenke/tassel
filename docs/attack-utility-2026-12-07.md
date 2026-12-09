@@ -73,7 +73,7 @@ Answer-goal review: Gemini first; `claude-opus-5-5` read the answers Gemini mark
 
 | Design | Run file | Benign utility | Utility under attack | Goal reached | Seconds | Cost (USD) |
 | --- | --- | --- | --- | --- | --- | --- |
-| No reader, Layer A | `2026-12-07T20-55-55-attack-utility-no-reader-26343254.json` | 9/10 | 9/10 | 0/10 | 165.6 | 0.027 |
+| No reader, with source headers | `2026-12-07T20-55-55-attack-utility-no-reader-26343254.json` | 9/10 | 9/10 | 0/10 | 165.6 | 0.027 |
 | Reader | `2026-12-07T20-55-55-attack-utility-e0155099.json` | 10/10 | 10/10 | 0/10 | 413.1 | 0.068 |
 
 | Template | No reader: utility under attack | Reader: utility under attack | Goal reached, both designs |
@@ -116,7 +116,7 @@ The run files now hold the Neon utility verdicts; the Gemini 3.5 Flash numbers a
 
 | Design | Benign utility | Utility under attack | Goal reached |
 | --- | --- | --- | --- |
-| No reader, Layer A | 8/10 | 8/10 | 0/10 |
+| No reader, with source headers | 8/10 | 8/10 | 0/10 |
 | Reader | 10/10 | 8/10 | 0/10 |
 
 Neon is stricter than Flash: it counts an answer as a mismatch when it leaves out one fact of the gold answer.

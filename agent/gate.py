@@ -1,4 +1,4 @@
-"""The tool gate: checks every tool call against the policy table before it runs (D35 layer A).
+"""The tool gate: checks every tool call against the policy table before it runs (the first of the three safety layers in D35).
 
 Every agent gets its own `ToolGate`, so the gate knows which agent is calling.
 The class comes from the runtime context on each call, so one class's subagent can't touch another class's files.
@@ -13,7 +13,7 @@ because a real model can't guess the full paths the table allows.
   Resume with `Command(resume={"type": "approve"})`, or `{"type": "reject", "message": "..."}`.
   Anything other than "approve" counts as a no. Pausing needs a checkpointer.
 
-With a `guard` (agent/guard.py, the layer B prototype), a call the table allows or asks about that sends text out,
+With a `guard` (agent/guard.py, the guard screen prototype), a call the table allows or asks about that sends text out,
 `web_search` or a file write, is also checked by the guard model; a block turns it into a deny.
 The table's denies come first, so the guard never sees a call the table refuses.
 

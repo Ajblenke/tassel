@@ -475,7 +475,7 @@ def main() -> None:
                              "(agent.judge, with JUDGE_MODEL or openai:gpt-5.6-luna; costs API credits)")
     parser.add_argument("--no-reader", action="store_true", help="the experiment in agent/no_reader.py: no reader subagent, the main agent reads uploads itself; so it breaks the rule that no agent both reads upload text and writes files. Same as COURSE_NO_READER=1")
     parser.add_argument("--guard", action="store_true",
-                        help="the layer B prototype in agent/guard.py, meant for --no-reader: a guard model (GUARD_MODEL) "
+                        help="the guard screen prototype in agent/guard.py, meant for --no-reader: a guard model (GUARD_MODEL) "
                              "screens file and web text and checks web searches and writes; costs API credits. "
                              "Same as COURSE_GUARD=1")
     parser.add_argument("--approve-all", action="store_true",

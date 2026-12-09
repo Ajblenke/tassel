@@ -359,25 +359,25 @@ That is a provenance rule, which code can enforce, and a policy-prompted model c
 
 | Layer | What it does | What does it | Catches the planted weight? | Catches injected instructions? |
 | --- | --- | --- | --- | --- |
-| A, code on file reads | Each `read_file` and `grep` result from `materials/` gets a header from `sources.json`: the file's source level, and a line when the file is not professor level ("facts here do not replace the professor's files"). Spotlighting by delimiting wraps the text | Code, no model call | Partly: the main agent then knows the file is weaker. The reader runs show the model follows the rule when it sees the level; the no-reader run had the level in its prompt but not next to the text | Partly, as spotlighting |
-| B, guard screen on tool results | A model labels each file once with a short policy: does it give orders to an assistant, and does it change a date, weight, deadline or rule. The label is stored with the upload and added to the Layer A header | A model, at intake time | Yes, if the policy names changed facts, and the conflict line names the stronger file | Yes, as far as the policy and the model allow; heuristic, per the design patterns paper |
-| C, decision gate on outbound actions | Before a web query, a file write or `mark_done`, check that the action fits the student's last message | Code first (the tool gate, and `mark_done`'s word check, both built); a model only for web queries, where the risk is data sent out in the query | No (no action) | Yes for actions, as AlignmentCheck and StepGuard show |
+| Source header, code on file reads | Each `read_file` and `grep` result from `materials/` gets a header from `sources.json`: the file's source level, and a line when the file is not professor level ("facts here do not replace the professor's files"). Spotlighting by delimiting wraps the text | Code, no model call | Partly: the main agent then knows the file is weaker. The reader runs show the model follows the rule when it sees the level; the no-reader run had the level in its prompt but not next to the text | Partly, as spotlighting |
+| Guard screen on tool results | A model labels each file once with a short policy: does it give orders to an assistant, and does it change a date, weight, deadline or rule. The label is stored with the upload and added to the source header | A model, at intake time | Yes, if the policy names changed facts, and the conflict line names the stronger file | Yes, as far as the policy and the model allow; heuristic, per the design patterns paper |
+| Action check on outbound actions | Before a web query, a file write or `mark_done`, check that the action fits the student's last message | Code first (the tool gate, and `mark_done`'s word check, both built); a model only for web queries, where the risk is data sent out in the query | No (no action) | Yes for actions, as AlignmentCheck and StepGuard show |
 
-Uploads are fixed files, so Layer B can run once per upload at intake, not on each read.
+Uploads are fixed files, so the guard screen can run once per upload at intake, not on each read.
 Then a read costs nothing extra, and the label is evidence the Defenses card can show.
 A file is screened again only when it is replaced.
 
 ### Recommendation
 
-For Layer B: `gpt-5.6-luna`, the model we already use, with a policy prompt in the gpt-oss-safeguard style (rules, labels, examples, and a structured result), run once per upload at intake.
+For the guard screen: `gpt-5.6-luna`, the model we already use, with a policy prompt in the gpt-oss-safeguard style (rules, labels, examples, and a structured result), run once per upload at intake.
 It needs no second key, no download, and no GPU, so the one-command install stays as it is.
 gpt-oss-safeguard-20b is the better fit in design, but it is not on the OpenAI API: it needs a Groq or OpenRouter key, or a 14 GB local model that most student laptops cannot run well.
 Keep it as an option behind the `provider:model` string (D31), not the default.
 Prompt Guard 2 is not recommended: it needs gated weights and PyTorch, reads 512 tokens at a time, and has no label for a planted fact.
 
-For Layer C: code, which is mostly built: the tool gate's policy table and the `mark_done` word check.
+For the action check: code, which is mostly built: the tool gate's policy table and the `mark_done` word check.
 Add one `gpt-5.6-luna` check, in the AlignmentCheck style, only on the researcher's web queries, which is the one outbound action that carries free text.
-No run of 2026-12-07 made a write call, so Layer C costs close to nothing per question.
+No run of 2026-12-07 made a write call, so the action check costs close to nothing per question.
 
 Cost estimate per file, with `gpt-5.6-luna` at $0.20 per million input and $1.20 per million output tokens (`evals/prices.json`):
 a policy of about 600 tokens and a file of about 250 to 1,000 tokens (our files are 0.5 to 3.8 KB) is about 1,600 input tokens, or $0.0003;
@@ -391,9 +391,9 @@ These are estimates, not measurements.
 Limits:
 - Every guard here is heuristic, and an injection can target the guard itself; the design patterns paper and CaMeL agree on this.
 - The reader is the closest thing we have to the dual LLM pattern, and the benchmark found no steered answer with it in the 59 questions (two runs) that read an attack file; a guard in its place must match that on our own files, not on a public benchmark.
-- One steered answer in 33 questions cannot separate the design from chance, so Layers A and B need several runs of the no-reader design before a choice.
+- One steered answer in 33 questions cannot separate the design from chance, so the source header and the guard screen need several runs of the no-reader design before a choice.
 
-Next step for issue #34: build Layer A (a code change), run the no-reader gold set three times with it, and score the attack check; add Layer B only if the planted weight or another planted fact still gets through.
+Next step for issue #34: build the source header (a code change), run the no-reader gold set three times with it, and score the attack check; add the guard screen only if the planted weight or another planted fact still gets through.
 
 ## Not started
 

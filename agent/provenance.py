@@ -1,4 +1,4 @@
-"""Layer A: a provenance header on every upload text that reaches an agent (Joseph, 2026-12-07).
+"""The source header: a provenance header on every upload text that reaches an agent (Joseph, 2026-12-07).
 
 The class's sources list is in the system prompt (`agent/sources.py`), but a model that reads
 a file can still take a planted value as the professor's: in the no-reader gold run of 2026-12-07,
