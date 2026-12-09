@@ -9,6 +9,7 @@
 <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="static/writeup.css">
 <link rel="stylesheet" href="static/forest.css">
+<link rel="stylesheet" href="static/forest-s1.css">
 <script src="static/writeup.js" defer></script>
 </head>
 <body class="writeup">
@@ -105,11 +106,21 @@
 <!-- 1. Why it matters: the problem -->
 <section id="why" class="chapter sky-dawn" tabindex="-1">
   <header class="ch-head wide timetable">
-    <p class="ch-num">1 · Why it matters</p>
-    <p class="day-stop"><time datetime="07:45">07:45</time><span>Morning commute</span></p>
-    <h2>Students already study with AI, and the usual design can hurt them</h2>
-    <a class="doc-note" href="docs/research.html">More detail: Research</a>
-    <a class="transit-link" href="#sources">Sources</a>
+    <div class="commute-copy">
+      <p class="ch-num">1 · Why it matters</p>
+      <p class="day-stop"><time datetime="07:45">07:45</time><span>Morning commute</span></p>
+      <h2>Students already study with AI, and the usual design can hurt them</h2>
+      <a class="doc-note" href="docs/research.html">More detail: Research</a>
+      <a class="transit-link" href="#sources">Sources</a>
+    </div>
+    <div class="commute-edge" aria-hidden="true">
+      <svg class="touch-leaf" viewBox="0 0 72 60" aria-hidden="true" focusable="false">
+        <use href="static/writeup-doodles.svg#leaf-sprig"></use>
+      </svg>
+      <svg class="touch-griffin" viewBox="-8 0 206 170" aria-hidden="true" focusable="false">
+        <use href="static/writeup-doodles.svg#griffin-crooked-cap"></use>
+      </svg>
+    </div>
   </header>
   <div class="wide story" aria-label="The problem, with figures that follow the steps">
     <div class="stage" aria-hidden="true">
@@ -181,6 +192,9 @@
 <svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
 <section id="built" class="chapter sky-day" tabindex="-1">
   <header class="ch-head wide chalkboard">
+    <svg class="touch-vine-tr" viewBox="0 0 169 129" aria-hidden="true" focusable="false">
+      <use href="static/writeup-doodles.svg#vine-corner"></use>
+    </svg>
     <p class="ch-num">2 · What we built</p>
     <p class="day-stop"><time datetime="09:00">09:00</time><span>First class</span></p>
     <h2>A course assistant that knows the class and leaves the thinking to the student</h2>
@@ -416,6 +430,9 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
           <div class="nexts"><span>A worked example with a different matrix</span><span>Check my attempt</span></div>
         </div>
       </figure>
+      <svg class="touch-toadstools" viewBox="0 0 88 60" aria-hidden="true" focusable="false">
+        <use href="static/writeup-doodles.svg#toadstool-pair"></use>
+      </svg>
     </div>
     <div class="compact-steps whiteboard">
       <article class="compact-step" data-scene="hw-ask"><div class="box">
