@@ -830,3 +830,41 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   .limit-cell { display: block; }
   .lim-ico { display: block; width: 18px; height: 18px; margin: 0 0 .25rem; }
 }
+
+/* The opening is a notebook spread with a sketched course handout. */
+.hero-frame {
+  padding: 0;
+  background: var(--paper);
+  border: 2px solid #403451;
+  border-radius: 6px 13px 9px 15px;
+  box-shadow: 6px 7px 0 #40345135;
+}
+.hero-board {
+  padding: clamp(20px, 4vw, 50px);
+  color: var(--ink);
+  background:
+    linear-gradient(90deg, transparent 16px, #a8426638 16px 18px, transparent 18px),
+    repeating-linear-gradient(0deg, transparent 0 27px, #3345781a 27px 28px),
+    #fff9e8;
+  box-shadow: none;
+  border-radius: inherit;
+}
+.hero-mark svg { flex: none; width: clamp(76px, 11vw, 132px); height: auto; }
+.hero-mark span::after {
+  height: .36em;
+  margin-top: -.24em;
+  background: #fae86e;
+  transform: rotate(-2deg);
+}
+.hero h1 { color: var(--pencil); }
+.hero .lead { color: var(--ink); }
+.hero .kicker { color: var(--muted); }
+.hero-handout {
+  border: 2px solid #655571;
+  border-radius: 4px 9px 4px 8px;
+  box-shadow: 4px 5px 0 #40345135;
+  transform: rotate(2deg);
+}
+@media (max-width: 640px) {
+  .hero-handout { transform: none; }
+}

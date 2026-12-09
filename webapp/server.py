@@ -75,6 +75,7 @@ def default_key_file() -> Path:
 ASSETS = {"app.js": "text/javascript; charset=utf-8", "app.css": "text/css; charset=utf-8",
           "writeup.css": "text/css; charset=utf-8", "favicon.svg": "image/svg+xml",
           "writeup.js": "text/javascript; charset=utf-8",
+          "writeup-doodles.svg": "image/svg+xml",
           "griffin-sit-chalk.svg": "image/svg+xml", "griffin-sit-green.svg": "image/svg+xml"}
 FONTS = {p.name for p in (STATIC / "fonts").glob("*.woff2")} if (STATIC / "fonts").is_dir() else set()
 SAMPLE = REPO / "data" / "synthetic"

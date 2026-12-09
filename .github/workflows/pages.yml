@@ -30,7 +30,8 @@ jobs:
         run: |
           mkdir -p _site/static
           cp webapp/static/writeup.css webapp/static/writeup.js \
-             webapp/static/favicon.svg webapp/static/griffin-sit-chalk.svg _site/static/
+             webapp/static/favicon.svg webapp/static/griffin-sit-chalk.svg \
+             webapp/static/writeup-doodles.svg _site/static/
           mkdir -p _site/static/fonts && cp webapp/static/fonts/*.woff2 _site/static/fonts/
           # The demo links go straight to the README's install steps, and their text says so.
           sed -e 's#href="demo">Try it <span#href="https://github.com/Ajblenke/tassel/blob/main/README.md\#install-and-try-it">Install it <span#' \
