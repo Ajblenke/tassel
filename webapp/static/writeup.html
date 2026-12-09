@@ -11,7 +11,6 @@
 <script src="static/writeup.js" defer></script>
 </head>
 <body>
-<div class="day-paper" aria-hidden="true"></div>
 <a class="site-skip" href="#start">Skip to content</a>
 <header class="site-top">
   <a class="site-brand" href="#start">Tassel <img src="static/favicon.svg" alt="" width="30" height="30"></a>
@@ -51,7 +50,14 @@
       </div>
     </div>
     <div class="hero-side">
-      <img class="hero-griffin" src="static/writeup-doodles.svg" alt="Tassel’s griffin" width="190" height="196">
+      <div class="griffin-perch">
+        <svg class="hero-griffin" viewBox="-8 0 206 170" role="img" aria-label="Tassel’s griffin spreading its wings over the install card">
+          <use href="static/writeup-doodles.svg#griffin"></use>
+        </svg>
+        <svg class="card-paws" viewBox="-8 0 206 170" aria-hidden="true">
+          <use href="static/writeup-doodles.svg#griffin-paws"></use>
+        </svg>
+      </div>
       <section class="install" id="install" aria-labelledby="install-heading" tabindex="-1">
         <h2 id="install-heading">Install Tassel</h2>
         <label for="cmd-0">macOS / Linux</label>
@@ -66,7 +72,6 @@
         </div>
         <p id="install-status" role="status"></p>
       </section>
-      <svg class="card-paws" viewBox="0 0 305 26" aria-hidden="true"><path d="M11 20q-5-13 7-15 14-3 17 10l1 4q-8 5-25 1zm254 0q-5-13 7-15 14-3 17 10l1 4q-8 5-25 1z" fill="#fff3d4" stroke="#232036" stroke-width="2.5"/><path d="M20 15v5m7-5v5m247-5v5m7-5v5" stroke="#232036" stroke-width="1.7" stroke-linecap="round"/></svg>
     </div>
   </div>
   <div class="wide">
@@ -153,7 +158,7 @@
 </section>
 
 <!-- 2. What we built: what we set out to build, the design choices, and the system, one example at a time -->
-<svg class="day-path" viewBox="0 0 250 44" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#day-path"></use></svg>
+<svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
 <section id="built" class="chapter" tabindex="-1">
   <header class="ch-head col">
     <p class="ch-num">2 · What we built</p>
@@ -370,7 +375,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 </section>
 
 <!-- 3. How it works: one real question, and the defences -->
-<svg class="day-path" viewBox="0 0 250 44" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#day-path"></use></svg>
+<svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
 <section id="how" class="chapter" tabindex="-1">
   <header class="ch-head col">
     <p class="ch-num">3 · How it works</p>
@@ -456,7 +461,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 </section>
 
 <!-- 4. Defenses: the layers from upload to action, what each stops, and its limits -->
-<svg class="day-path" viewBox="0 0 250 44" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#day-path"></use></svg>
+<svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
 <section id="defenses" class="chapter" tabindex="-1">
   <header class="ch-head col">
     <p class="ch-num">4 · Defenses</p>
@@ -564,7 +569,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 </section>
 
 <!-- 5. How we tested it -->
-<svg class="day-path" viewBox="0 0 250 44" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#day-path"></use></svg>
+<svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
 <section id="tests" class="chapter" tabindex="-1">
   <header class="ch-head col">
     <p class="ch-num">5 · How we tested it</p>
@@ -790,7 +795,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 </section>
 
 <!-- 6. Future work and limits: one sentence per item, each with its source -->
-<svg class="day-path" viewBox="0 0 250 44" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#day-path"></use></svg>
+<svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
 <section id="future" class="chapter" tabindex="-1">
   <header class="ch-head col">
     <p class="ch-num">6 · Future work and limits</p>
@@ -820,7 +825,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 </section>
 
 <!-- 7. Demo -->
-<svg class="day-path" viewBox="0 0 250 44" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#day-path"></use></svg>
+<svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
 <section id="demo" class="chapter demo-ch" tabindex="-1">
   <div class="col center demo-sheet">
     <p class="day-stop"><time datetime="21:00">21:00</time><span>Homework at home</span></p>

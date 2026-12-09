@@ -152,7 +152,6 @@ mark { color: inherit; background: none; padding: 0; }
   width: min(1090px, calc(100% - 32px));
   margin: 16px auto 24px;
   padding: clamp(20px, 4.5vw, 62px) clamp(12px, 3vw, 48px);
-  background: radial-gradient(ellipse at 78% 49%, #fff9e5 2%, transparent 59%);
 }
 .hero h1 {
   max-width: 16ch;
@@ -166,23 +165,31 @@ mark { color: inherit; background: none; padding: 0; }
 .hero mark { background: linear-gradient(transparent 54%, var(--tab-yellow) 54% 93%, transparent 93%); }
 .hero .lead { margin: 0; font-size: clamp(17px, 2vw, 19px); }
 .hero .kicker { color: #5f405c; font-weight: 700; }
-.hero-side { position: relative; padding-top: 194px; }
-.hero-griffin {
+.griffin-perch {
+  position: relative;
+  width: min(100%, 298px);
+  aspect-ratio: 206 / 149;
+  margin-inline: auto;
+}
+/* Rotate the artwork around the top edge of the install card (149 / 170). */
+.hero-griffin, .card-paws {
   position: absolute;
-  top: -40px;
-  left: 50%;
-  width: min(100%, 310px);
+  inset: 0 auto auto 0;
+  width: 100%;
   height: auto;
-  transform: translateX(-50%);
+  transform: rotate(2deg);
+  transform-origin: center 87.647%;
+  pointer-events: none;
 }
 .install {
   position: relative;
   z-index: 1;
   transform: rotate(2deg);
+  transform-origin: center top;
   background: #fffbec;
   border: 1.5px solid var(--tab-ink);
   border-radius: 9px 5px 12px 6px;
-  padding: 16px;
+  padding: 23px 16px 16px;
   box-shadow: 3px 4px 0 #23203625;
 }
 .install h2 { margin-bottom: 9px; color: var(--tab-ink); font-size: 1.25rem; }
@@ -212,21 +219,12 @@ mark { color: inherit; background: none; padding: 0; }
 }
 #install-status { margin: 0; color: #61345e; font-size: .875rem; }
 #install-status:not(:empty) { margin-top: 6px; }
-.card-paws {
-  position: absolute;
-  z-index: 1;
-  top: 181px;
-  left: 5%;
-  width: 90%;
-  transform: rotate(2deg);
-  pointer-events: none;
-}
+.card-paws { z-index: 2; }
 @media (max-width: 730px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .hero h1 { font-size: clamp(2.15rem, 8.6vw, 3.2rem); }
-  .hero-side { width: min(100%, 420px); justify-self: center; padding-top: 160px; }
-  .hero-griffin { width: min(100%, 230px); top: -23px; }
-  .card-paws { top: 150px; }
+  .hero-side { width: min(100%, 420px); justify-self: center; }
+  .griffin-perch { width: min(100%, 256px); }
 }
 
 .hero-ch .wide { max-width: 1000px; padding-inline: clamp(22px, 5vw, 64px); }
@@ -896,22 +894,7 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   .lim-ico { display: block; width: 18px; height: 18px; margin: 0 0 .25rem; }
 }
 
-/* The sky follows the reading position behind the notebook. */
-.day-paper {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  background: radial-gradient(ellipse at top, var(--sky, #fff5e2), var(--horizon, #fff0dc));
-}
-body:has(.day-paper) footer { background-color: #ebe8f3; }
-.day-is-night .demo-ch .links, .day-is-night .demo-links a { color: #fff3e6; }
-body.day-is-night footer { background-color: #252743; color: #eee7f7; }
-.day-is-night footer a { color: #ffe1a5; }
-.day-is-night footer code { background: #424469; }
-
-/* The trail sits in the left gutter of the widest notebook content. */
+/* Chapter doodles in the left gutter of the widest notebook content. */
 main:has(.day-map) { position: relative; isolation: isolate; }
 .day-map {
   position: absolute;
@@ -922,14 +905,6 @@ main:has(.day-map) { position: relative; isolation: isolate; }
   pointer-events: none;
   color: #775879;
 }
-.map-trail {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-dasharray: 2 5;
-  stroke-linecap: round;
-  opacity: .53;
-}
 .map-pin { fill: #fff8e7; stroke: currentColor; stroke-width: 1.25; }
 .map-landmark {
   fill: none;
@@ -939,10 +914,7 @@ main:has(.day-map) { position: relative; isolation: isolate; }
   stroke-linejoin: round;
   opacity: .52;
 }
-.day-is-night .day-map { color: #d8c9f2; }
-.day-is-night .map-pin:last-of-type { visibility: hidden; }
 @media (max-width: 760px) { .day-map { display: none; } }
-.js .day-path { visibility: hidden; }
 
 .hero-paper {
   display: flex;
@@ -1034,11 +1006,11 @@ main:has(.day-map) { position: relative; isolation: isolate; }
   .ch-num { font-size: 12px; }
 }
 
-/* A route between notebook pages, followed by a dated margin note. */
+/* Footsteps between notebook pages and dated margin notes. */
 #why { padding-top: clamp(24px, 4vw, 54px); }
-.day-path {
+.footsteps {
   display: block;
-  width: clamp(155px, 27vw, 250px);
+  width: 48px;
   height: auto;
   margin: clamp(24px, 4vw, 52px) auto .5rem;
 }
