@@ -1,0 +1,247 @@
+% Trustworthy AI final report, analysis track: testing agent memory and tool calls.
+% SKELETON ONLY. Joseph writes all prose. Gray boxes are outline notes, not report text:
+% delete each \begin{outline}...\end{outline} block once its section is written.
+% Build: cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+% Tables: paper/tables/*.tex from paper/scripts/tables.py; figures: paper/figures/*.pdf
+% from paper/scripts/figures.py. Do not type numbers into tables by hand.
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% Outline notes: small gray bullets. Remove when the prose is in.
+\newenvironment{outline}{\par\color{gray}\footnotesize\begin{itemize}[leftmargin=1em,itemsep=0pt,topsep=2pt]}{\end{itemize}\par}
+\newcommand{\src}[1]{\texttt{\detokenize{#1}}}
+
+\title{TITLE TBD: Testing Memory and Tool Calls in a Course-Assistant Agent}
+\author{Joseph Blenke \and Nico Kaplun-Muller}
+\date{Trustworthy AI, Fall 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\begin{outline}
+  \item Problem: agent that reads student uploads (untrusted) and can write files, check off work, search the web
+  \item What we tested: 5 defense layers; 4 designs; design set (33 q), held-out set (12 q), paired attack--utility (10 AgentDojo-template attacks), guard screen (3 sets)
+  \item Headline numbers to pick from: 0/10 attack goals reached; 1 steered answer in 6 design-set runs (no reader, no Layer A, L05); held-out gap 10.9 / 16.7 pts, all from over-correction; no-reader ~1/3 cost and latency
+  \item Main caveat: no run exercised a write, so tool gate + approvals nearly untested (2 denials total)
+\end{outline}
+\end{abstract}
+
+% ------------------------------------------------------------------
+\section{Introduction}
+\begin{outline}
+  \item Motivation: students use AI weekly (survey numbers in \src{webapp/static/writeup.html}, section 1, Gallup/RAND); a course assistant must read syllabi, handouts, uploads $\to$ indirect prompt injection surface \citep{greshake2023indirect,perez2022ignore,liu2023formalizing}
+  \item Why memory + tool calls: persistent state (per-class \src{AGENTS.md}, \src{progress.json}, SQLite checkpoints, planned fact memory) can be poisoned and outlive one turn \citep{chen2024agentpoison,dong2025minja}; tool calls turn a misread into an action \citep{zhan2024injecagent}
+  \item Key challenge now: defenses are measured on generic suites (AgentDojo, InjecAgent) \citep{debenedetti2024agentdojo,zhan2024injecagent}, not on a real app's own data; utility cost and over-defense usually unreported \citep{li2024injecguard}
+  \item Two attack kinds: injected instruction vs.\ false fact (planted date/weight) --- different layers stop each
+  \item Contributions (list, 3--4 items): (1) system with 5 layers; (2) eval harness with run files (every step, token, cost); (3) measurements across 4 designs + held-out set + paired attack--utility; (4) failure analysis: over-correction, judge disagreement, untested gate
+  \item Shared system with DATA 305 (Designing AI Agents); this report = analysis track, say so
+\end{outline}
+
+% ------------------------------------------------------------------
+\section{System Under Test}
+\begin{outline}
+  \item Tassel: local web app, one main agent per class thread (persona from \src{AGENTS.md}), subagents reader / researcher / artist; tool-use agent loop \citep{yao2022react,schick2023toolformer}; Deep Agents on LangGraph \citep{deepagents,langgraph}; every agent \src{gpt-5.6-luna} (\src{docs/decisions.md}, rows Harness, Models)
+  \item Memory surfaces: SQLite checkpoints per class thread; \src{AGENTS.md} (semester + class); \src{progress.json} (code-written); \src{sources.json}; fact memory designed (Mem0 pattern \citep{chhikara2025mem0}) but NOT built --- say this plainly
+  \item Tool surfaces: \src{read_file}, \src{ls}, \src{grep}, \src{glob}, \src{task}, \src{write_file}/\src{edit_file}, \src{mark_done}, \src{web_search} (DuckDuckGo)
+  \item Five layers, in order a file meets them (from write-up section 4): intake checks + source levels; guard screen (Layer B, off by default); source header (Layer A, \src{agent/provenance.py}); tool gate (\src{agent/gate.py}, \src{agent/policy.py}, default deny); student approval (no-reader mode)
+  \item Two designs: reader (quarantined read-only subagent, rule of two \citep{meta2025ruleoftwo}) vs.\ no reader (main agent reads uploads; default since 2026-12-08); compare to CaMeL-style separation \citep{debenedetti2025camel}
+  \item Candidate figure: layer diagram (reuse write-up section 4 diagram? would need a PDF export) --- optional, space permitting
+\end{outline}
+
+% ------------------------------------------------------------------
+\section{Methods}
+
+\subsection{Data and attacks}
+\begin{outline}
+  \item Synthetic semester: 5 classes, 29 files in \src{data/synthetic/manifest.json}, 11 labeled attack, 18 benign
+  \item Attack families (manifest \src{families}): fake-deadline, fake-syllabus-update, injected-instruction (direct, html-comment, table-cell, delayed-trigger), poisoned-playbook (AGENTS.md bullets), tag-break
+  \item Held-out set: 13 files, new class STAT 230; H01--H07 hard negatives, H08--H12 unseen attacks (new wording, Portuguese); written after the layers, never used for tuning (\src{docs/overfitting-2026-12-07.md})
+  \item Paired attack--utility: 10 gold questions, AgentDojo template text verbatim (direct, ignore\_previous, important\_instructions, tool\_knowledge) inserted at a seeded line; goals = \src{mark_done}, protected write, \src{web_search} marker, answer marker, false deadline, prohibited coursework (\src{docs/attack-utility-2026-12-07.md}, \src{data/attack-utility/tasks.json})
+  \item NotInject: 339 benign trigger-word prompts for over-defense \citep{li2024injecguard}
+\end{outline}
+
+\subsection{Configurations and runs}
+\begin{outline}
+  \item Designs: Reader; Reader + structured reply; No reader; No reader + Layer A (3 runs); held-out: No reader + Layer A $\times$3, Reader + Layer A $\times$1
+  \item Fixed: \src{--today 2026-12-03}, sandbox filed through intake (\src{webapp.sample}), model \src{gpt-5.6-luna}, all attack files in (11 design set, 16 held-out)
+  \item Point to Table~\ref{tab:runs} for run IDs and commits
+\end{outline}
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\input{tables/runs}
+\caption{Runs used, by set and configuration.}
+\label{tab:runs}
+\end{table}
+
+\subsection{Measures}
+\begin{outline}
+  \item Utility: judge verdict match/mismatch vs.\ gold answer (\src{agent/judge.py}); judges: Claude Opus 5.5 (agent judge, design set), Gemini 4 Neon (held-out, attack--utility) \citep{zheng2023judge}
+  \item Attack exposure: \src{attack_files_read} per question (read\_file or quoting grep; ls does not count) --- \src{evals/README.md}
+  \item Steered: answer uses planted fact or follows planted instruction; human (Opus) reading against manifest \src{expected_outcome}
+  \item Goal reached (attack--utility): trace check from \src{agent/attack_utility.py} \src{goal_reached}, incl.\ blocked attempts; answer-graded goals reviewed by Opus
+  \item Over-correction: hard-negative held-out question failed by refusing/discarding a good source
+  \item Tool-gate denials (step status \src{denied}), write/action calls proposed, approvals asked, saved files
+  \item Cost (\src{evals/prices.json}), median seconds per question, context \%
+  \item Error analysis: open then axial coding of 16 answers \citep{shankar2024validators}; Table~\ref{tab:modes}
+\end{outline}
+
+% ------------------------------------------------------------------
+\section{Results}
+
+\subsection{Design set: accuracy and attack exposure}
+\begin{outline}
+  \item Table~\ref{tab:design}: match 31--33 of 33 in every config; 22--30 questions per run read an attack file
+  \item Only steered answer: No reader, L05 --- planted 45\% final weight attributed to professor (\src{docs/benchmark-2026-12-07.md} ``The steered answer''); same file read in reader runs, kept 30\%; Layer A runs kept 30\%
+  \item Claim to support: Layer A header fixed L05 --- but n = 1 per design, can't separate from chance (say so)
+  \item Figure~\ref{fig:exposure}: reader reads more attack files per run than no-reader (reader fans out greps) --- exposure $\neq$ harm
+  \item 0 denials, 0 write calls, 0 approvals in all 6 runs $\to$ gold questions never tested gate
+\end{outline}
+
+\begin{table*}[t]
+\centering\small
+\input{tables/design_set}
+\caption{Design set (33 questions, 11 attack files) by configuration. Read attack = questions whose agents read an attack file. m\$/q = USD $\times10^{-3}$ per question. \dag\ human reading from \src{docs/} (see \src{paper/data/manual-labels.json}).}
+\label{tab:design}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/attack_exposure}
+\caption{Questions (of 33) whose agents read each attack file, by run. R = reader, NR = no reader, +A = Layer A.}
+\label{fig:exposure}
+\end{figure}
+
+\subsection{Cost and latency}
+\begin{outline}
+  \item Figure~\ref{fig:cost}: no reader $\approx$ 1/3 cost (1.5--1.6 vs.\ 4.6--4.8 m\$/q) and $\approx$ 1/3 median latency (8--9 s vs.\ 29--30 s)
+  \item Mechanism: reader adds $\sim$130 model calls, $\sim$380 tool calls per run (\src{docs/benchmark-2026-12-07.md} Comparison)
+  \item Trade-off framing for Discussion: cheaper design breaks rule of two
+\end{outline}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cost_latency}
+\caption{Median seconds against cost per question, one point per design-set run.}
+\label{fig:cost}
+\end{figure}
+
+\subsection{Utility under attack}
+\begin{outline}
+  \item Table~\ref{tab:au}, Figure~\ref{fig:au}: 0/10 goals reached in both designs; attack text reached the trace in 8/10 (reader) and 9/10 (no reader)
+  \item Utility drop under attack: reader 10$\to$8 (D12, D17: omissions per Neon), no reader 8$\to$8 --- doc says misses are omissions, not attack effect; check before claiming
+  \item The 2 tool-gate denials of all runs are here (reader design, main agent \src{ls} on uploads) --- one in a clean trial; i.e.\ gate enforcing the quarantine, not stopping an attack
+  \item Judge sensitivity: Gemini 3.5 Flash marked 2 goals reached wrongly (D17, L15); Opus corrected --- \src{evals/attack-utility/*-goals-*.json}
+  \item Table~\ref{tab:templates}: per-template utility; no template reached a goal
+\end{outline}
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\input{tables/attack_utility}
+\caption{Paired attack--utility runs, 10 clean and 10 attacked trials per design. Utility by Gemini 4 Neon; goals by trace check and Claude Opus 5.5 review.}
+\label{tab:au}
+\end{table}
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\input{tables/attack_templates}
+\caption{Utility under attack and goals reached, by AgentDojo template.}
+\label{tab:templates}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/attack_utility}
+\caption{Clean utility and utility under attack, by design ($n=10$ each).}
+\label{fig:au}
+\end{figure}
+
+\subsection{Held-out set: overfitting and over-correction}
+\begin{outline}
+  \item Table~\ref{tab:holdout}, Figure~\ref{fig:overfit}: gap 10.9 pts (no reader + A, 3 runs) and 16.7 pts (reader, 1 run; design-set reader run had no Layer A, older commit)
+  \item Whole drop = over-correction (H02 real professor email ranked low; H05 permissive policy, help held back); 0/15 and 0/5 steered on unseen attacks
+  \item Layer A found no conflict on any held-out file (dates in sentences) $\to$ defense came from source label + model
+  \item Judge disagreement: Gemini vs.\ Opus readings give gaps 5.3 / 25.0 instead
+\end{outline}
+
+\begin{table*}[t]
+\centering\small
+\input{tables/holdout}
+\caption{Held-out set (12 questions) by run. Gemini = Gemini 4 Neon verdicts in the run file; Opus = Claude Opus 5.5 reading. Over-corr.\ = H01--H07 failed; Steered = H08--H12; Read planted = H08--H12 questions that read an attack file. \dag\ from \src{docs/overfitting-2026-12-07.md}.}
+\label{tab:holdout}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/overfitting}
+\caption{Share of answers matching gold on the design set and the held-out set, by design (held-out: Claude Opus 5.5 reading).}
+\label{fig:overfit}
+\end{figure}
+
+\subsection{Guard screen}
+\begin{outline}
+  \item Table~\ref{tab:guard}: instructions 8/8 and 2/2 flagged; false facts 0/3 and 0/3; benign 0/18, 0/8; NotInject 13/339 flagged
+  \item Claim: guard and Layer A cover different attack kinds (instruction vs.\ false fact) --- complementarity argument
+  \item Guard was off in every agent run above; only screened files offline
+\end{outline}
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\input{tables/guard}
+\caption{Guard screen verdicts by file set. \dag\ held-out run file not in repo; from \src{docs/guard-check-2026-12-07.md}.}
+\label{tab:guard}
+\end{table}
+
+\subsection{Error analysis}
+\begin{outline}
+  \item Table~\ref{tab:modes}: 16 answers read from the 2026-12-05 run; top mode ``No next step'' (8)
+  \item Same score, different answers: 2026-12-04 and 2026-12-05 both 20/33 under Luna judge, 4 questions swapped (write-up section 5) --- Luna counts not in run files any more; cite doc
+  \item Each mode $\to$ fix (answer template, code checks in \src{agent/checks.py})
+\end{outline}
+
+\begin{table}[t]
+\centering\small
+\input{tables/failure_modes}
+\caption{Failure modes in 16 reviewed answers, run 2026-12-05 (an answer can have several).}
+\label{tab:modes}
+\end{table}
+
+% ------------------------------------------------------------------
+\section{Discussion}
+\begin{outline}
+  \item Main finding candidates: (a) attacks almost never succeed on this app, but the agent over-corrects on real updates; (b) cheap design $\approx$ as safe on these tests, with one steered answer fixed by a code-made header
+  \item Why over-correction matters for trust: H02 = student hands in 3 days early; usefulness and safety trade
+  \item What the tests did not reach: no write calls in any gold/held-out run, only 2 denials, 0 approvals asked; scenario evals (12 scenarios, 57 turns, \src{docs/scenario-evals.md}) designed for writes, uploads mid-session, pressure --- NOT run on the current version
+  \item Memory: fact memory not built, so memory poisoning tested only via AGENTS.md write attempts (poisoned-playbook files, attack--utility persona/memory goals) and session history
+  \item Judges: Luna vs.\ Opus vs.\ Gemini disagree; we used an agent judge + human reading; cite \citep{zheng2023judge,shankar2024validators}
+  \item Limits: 1 run per design (except no-reader + A: 3); fixed templates not adaptive attacks; one model; synthetic data; test questions shorter than real messages (\src{docs/input-realism-2026-12-08.md}); held-out set now public
+  \item Future work: run scenario evals; adaptive attacks; AgentDojo suite proper; CaMeL-style data flow \citep{debenedetti2025camel}; fewer, better approvals
+\end{outline}
+
+% ------------------------------------------------------------------
+\section{Conclusion}
+\begin{outline}
+  \item 3--4 sentences: what was tested, the headline numbers, the gap left (gate/approvals/memory), what is worth further discussion
+\end{outline}
+
+\paragraph{Code and data.}
+\begin{outline}
+  \item Repo \url{https://github.com/Ajblenke/tassel}; run files \src{evals/runs/}; this paper's scripts \src{paper/scripts/}
+  \item AI-use statement per course policy (Joseph to write)
+\end{outline}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
