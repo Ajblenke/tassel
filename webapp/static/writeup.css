@@ -905,14 +905,15 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   pointer-events: none;
   background: radial-gradient(ellipse at top, var(--sky, #fff5e2), var(--horizon, #fff0dc));
 }
-.day-sun { position: absolute; }
 .day-sun {
-  width: clamp(52px, 8vw, 108px);
-  left: var(--sun-x, 12%);
+  position: absolute;
+  width: clamp(26px, calc(14vw - 116px), 82px);
+  left: var(--sun-x, 4%);
   top: var(--sun-y, 65%);
   transform: translate(-50%, -50%);
-  opacity: var(--sun-opacity, .36);
+  opacity: var(--sun-opacity, 0);
 }
+@media (max-width: 760px) { .day-sun { display: none; } }
 .day-night {
   position: fixed;
   z-index: -1;

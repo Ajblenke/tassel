@@ -473,19 +473,23 @@ if (install) {
     };
 
     const paper = document.querySelector(".day-paper");
+    const sun = paper.querySelector(".day-sun");
+    const sunObstacles = document.querySelectorAll(
+      ".site-top, .site-stops ol, .site-skip, .hero-copy, .hero-side, .beliefs, " +
+      ".ch-head, .stage > *, .wide > *, .future-sheet, .demo-sheet, footer .col, footer .wide"
+    );
     const main = document.querySelector("main");
     const ns = "http://www.w3.org/2000/svg";
     const art = "static/writeup-doodles.svg";
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const narrowSky = matchMedia("(max-width: 760px)");
     const skyStops = [
       { sky: "#fff5e2", horizon: "#fff0dc", x: 12, y: 65 },
       { sky: "#fff0dc", horizon: "#fff5e5", x: 12, y: 65 }, // 07:45
       { sky: "#fff8e9", horizon: "#fff4dd", x: 26, y: 38 },
       { sky: "#edf6fb", horizon: "#fff8ed", x: 42, y: 16 },
       { sky: "#edf6fa", horizon: "#fff8eb", x: 56, y: 13 },
-      { sky: "#f5f1fa", horizon: "#fff0db", x: 74, y: 33, narrowY: 17 },
-      { sky: "#faeced", horizon: "#ffe3ca", x: 88, y: 65, narrowY: 20 },
+      { sky: "#f5f1fa", horizon: "#fff0db", x: 74, y: 33 },
+      { sky: "#faeced", horizon: "#ffe3ca", x: 88, y: 65 },
       { sky: "#e5e3f2", horizon: "#ebe8f3", x: 94, y: 82 }, // 21:00
     ];
     const evening = skyStops.length - 1;
@@ -549,6 +553,27 @@ if (install) {
       paintDay();
     }
 
+    function paintSun(x, y, night) {
+      const { width, height } = sun.getBoundingClientRect();
+      if (!width) return;
+      const edge = width / 2 + 5;
+      const clearance = height / 2 + 5;
+      const right = doc.clientWidth - edge;
+      const obstacles = Array.from(sunObstacles, element => element.getBoundingClientRect())
+        .filter(box => box.width && box.height && y + clearance > box.top && y - clearance < box.bottom);
+      const isClear = cx => cx >= edge && cx <= right && obstacles.every(box =>
+        cx <= box.left - edge || cx >= box.right + edge
+      );
+
+      // Slide along the nearest clear edge when content crosses the arc.
+      const target = reducedMotion.matches ? (x <= doc.clientWidth / 2 ? edge : right) : x;
+      const candidates = [target, edge, right, ...obstacles.flatMap(box => [box.left - edge, box.right + edge])];
+      const center = candidates.filter(isClear).sort((a, b) => Math.abs(a - target) - Math.abs(b - target))[0];
+      paper.style.setProperty("--sun-x", `${center ?? x}px`);
+      paper.style.setProperty("--sun-y", `${y}px`);
+      paper.style.setProperty("--sun-opacity", center === undefined ? 0 : .36 * (1 - night));
+    }
+
     function paintDay() {
       const y = Math.max(0, scrollY);
       let before = 0;
@@ -562,13 +587,12 @@ if (install) {
       for (const color of ["sky", "horizon"]) {
         paper.style.setProperty(`--${color}`, `color-mix(in srgb, ${from[color]}, ${to[color]} ${blend * 100}%)`);
       }
-      paper.style.setProperty("--sun-x", `${from.x + (to.x - from.x) * blend}%`);
-      // On narrow screens the notebook fills the lower sky at the late stops.
-      const fromY = narrowSky.matches ? from.narrowY ?? from.y : from.y;
-      const toY = narrowSky.matches ? to.narrowY ?? to.y : to.y;
-      paper.style.setProperty("--sun-y", `${fromY + (toY - fromY) * blend}%`);
       const night = before === evening ? 1 : after === evening ? blend : 0;
-      paper.style.setProperty("--sun-opacity", .36 * (1 - night));
+      paintSun(
+        doc.clientWidth * (from.x + (to.x - from.x) * blend) / 100,
+        innerHeight * (from.y + (to.y - from.y) * blend) / 100,
+        night,
+      );
       main.style.setProperty("--night-opacity", .58 * night);
 
       const readingY = y + innerHeight * .29 - mapTop;
@@ -597,8 +621,10 @@ if (install) {
     reducedMotion.addEventListener("change", paintDay);
 
     let queued = false;
-    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; paintDay(); pick(); markTab(); }); } };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; pick(); markTab(); paintDay(); }); } };
     addEventListener("scroll", onScroll, { passive: true });
+    document.querySelector(".site-stops").addEventListener("toggle", onScroll);
+    document.querySelector(".site-skip").addEventListener("focus", onScroll);
     addEventListener("resize", () => {
       for (const s of S) if ((innerWidth < 640) !== s.fig.isNarrow()) { s.fig.build(); if (s.current) s.fig.show(s.current); }
       S.forEach(steady);
