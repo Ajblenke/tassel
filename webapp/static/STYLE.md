@@ -62,3 +62,54 @@ Load order in `writeup.html`: `theme.css` before the other style sheets, the ven
 - No horizontal overflow at 1600 px or 390 px wide.
 - The local app sends `style-src 'self'`: inline `<style>` elements and `style="..."` attributes are blocked there; set styles through classes in a style sheet or through `element.style` in JavaScript, and check that Plot's own inline style element is not needed.
 - Build with `UV_CACHE_DIR=.uv-cache uv run python scripts/build_site.py`; `.venv/bin/pytest -q` must pass.
+
+## Helpers
+
+### `Tassel.plot(el, options)`
+
+Pass Observable Plot options and mount the result in a dedicated element inside a sky band.
+The helper uses the host width, ink, type, and data colours and returns the mounted SVG or figure.
+Use the CSS colour variables on individual marks when the series need a specific semantic assignment.
+
+```js
+const host = document.querySelector("#plot-host");
+const marks = [Plot.dot(data, {x: "date", y: "score", fill: "var(--data-design)"})];
+Tassel.plot(host, {marks, ariaLabel: mainResult});
+```
+
+### `Tassel.steps(container, onStep)`
+
+A `.chart-story` contains a `.chart-stage` and `.chart-steps` with one `.chart-step` per reading.
+On phones, wrap each step's prose in `.box` for the soft sky tint as the prose crosses the chart.
+Keep the final figure and its text in the HTML for readers with scripts disabled.
+The helper activates sticky scrolling with Scrollama or calls the final step with reduced motion or missing scroll support.
+It returns a cleanup function.
+
+```js
+const story = document.querySelector(".chart-story");
+const show = ({index}) => renderStep(index);
+const stop = Tassel.steps(story, show);
+```
+
+### `Tassel.annotate(svg, target, kind)`
+
+Pass a bounding rectangle in the outer SVG's coordinates and choose `"arrow"`, `"circle"`, or `"underline"`.
+The helper replaces the previous annotation and returns the new SVG group.
+
+```js
+const svg = document.querySelector("#plot-host svg");
+const target = svg.querySelector(".focus-mark").getBBox();
+Tassel.annotate(svg, target, "circle");
+```
+
+### `Tassel.tableToggle(figure, table)`
+
+Keep the full table in the HTML so it works with scripts disabled.
+Use native `<details>` with a `Show as a table` summary if the toggle should also work without scripts.
+The helper styles the existing toggle or wraps a standalone table in a new toggle just after the figure.
+
+```js
+const figure = document.querySelector("#results-figure");
+const table = document.querySelector("#results-data");
+Tassel.tableToggle(figure, table);
+```

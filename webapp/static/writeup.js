@@ -401,18 +401,6 @@ if (install) {
       s.steps.forEach(item => item.classList.toggle("current", item === step));
     };
 
-    // Match the figure to the reading nearest the middle of the viewport.
-    const pick = () => {
-      for (const s of S) {
-        const bounds = s.story.getBoundingClientRect();
-        if (bounds.bottom < 0 || bounds.top > innerHeight) continue;
-        const line = innerHeight * 0.60;
-        let active = s.steps[0];
-        for (const st of s.steps) if (st.getBoundingClientRect().top < line) active = st;
-        if (active.dataset.scene !== s.current) show(s, active);
-      }
-    };
-
     const links = [...stopsMenu.querySelectorAll("ol a")];
     const chapters = links.map(link => document.getElementById(link.hash.slice(1)));
     const doc = document.documentElement;
@@ -427,7 +415,7 @@ if (install) {
     };
 
     let queued = false;
-    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; pick(); markTab(); }); } };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; markTab(); }); } };
     addEventListener("scroll", onScroll, { passive: true });
     document.querySelector(".site-stops").addEventListener("toggle", onScroll);
     document.querySelector(".site-skip").addEventListener("focus", onScroll);
@@ -437,9 +425,8 @@ if (install) {
     });
     for (const s of S) {
       s.fig.build();
-      show(s, s.steps[0]);
+      Tassel.steps(s.story, ({ element }) => show(s, element));
     }
-    pick();
     markTab();
   }
 }

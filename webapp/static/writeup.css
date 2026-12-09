@@ -1050,7 +1050,7 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
 .cork-board .notebook-sheet { position: relative; padding: clamp(12px, 3vw, 26px); background: #fffcf3; }
 .cork-board .layers figcaption { color: #3d3025; background: #fff6df; padding: .25rem .65rem; }
 
-#tests { background: var(--wall); padding-block: clamp(24px, 4vw, 52px); }
+
 
 .lab-stats .stat { text-align: left; border-left: 3px solid #7fac9f; }
 .lab-stats .stat span { font-size: 16px; }
@@ -1206,3 +1206,165 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
 .writeup .chalkboard a:not(.doc-note):focus-visible { outline-color: #ffeda5; }
 #why .stage { border-top-color: #597e6f; }
 .route-stops .current .num { text-decoration: underline #eac867 4px; text-underline-offset: .12em; }
+
+/* The write-up bands and their shared reading column. */
+.writeup main { --sky-join: 20svh; }
+.writeup main > .chapter[data-sky] {
+  display: flow-root;
+  padding-block: clamp(3rem, 7vh, 6rem);
+  background: linear-gradient(var(--previous-sky, var(--sky)), var(--sky)) top / 100% var(--sky-join) no-repeat, var(--sky);
+  color: var(--ink);
+  font-family: var(--font-text);
+  --pencil: var(--ink);
+  --muted: var(--ink-muted);
+}
+.writeup main > #start[data-sky] { padding-block-start: 0; }
+.writeup main > #built[data-sky] { --previous-sky: var(--sky-dawn); }
+.writeup main > #future[data-sky] { --previous-sky: var(--sky-day); }
+.writeup main > #demo[data-sky] {
+  --previous-sky: var(--sky-evening);
+  --teal: var(--focus);
+  padding-block-start: calc(var(--sky-join) + 1.5rem);
+}
+.writeup #demo .try { background: var(--focus); border-color: var(--focus); color: var(--sky); box-shadow: none; }
+.writeup #demo .links, .writeup #demo .links a { color: var(--ink); }
+.writeup .night-footer { background: linear-gradient(var(--sky-night), #181e2e); }
+.writeup .chapter .footsteps {
+  width: 40px;
+  margin: 0 auto 1.5rem;
+}
+#demo .footsteps { color: var(--ink); }
+.writeup .chapter :is(.prose, .ex-text, .compact-steps, .lyr-body, .layer-lanes figcaption) {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.writeup .chapter :is(.doc-note, .transit-link) {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--teal);
+  transform: none;
+}
+
+/* Give each decoration space in the flow at the edge of a reading column. */
+.writeup .dawn-clearing {
+  inset: 0;
+  height: 100%;
+  background: none;
+  mask-image: linear-gradient(#000 0, transparent min(65vw, 660px));
+  opacity: .18;
+}
+#start .hero { gap: clamp(1.5rem, 4vw, 4rem); }
+#start .hero-copy {
+  max-width: var(--measure);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#start .hero-copy::before { content: none; }
+#start :is(.hero h1, .hero .lead) { color: var(--ink); }
+#start .griffin-perch { width: min(100%, 140px); }
+#start .install {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  padding: 1.75rem 0 0;
+}
+#start > .wide { width: min(calc(100% - 2 * var(--gutter)), var(--measure)); padding: 0; }
+#start .beliefs ol { display: grid; grid-template-columns: 1fr; gap: .7rem; }
+#start .beliefs li {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+}
+#start .beliefs li b { display: inline; font: inherit; font-weight: 700; }
+.writeup .chapter :is(.band-heading, .hero-copy) > .touch-vine-tr,
+.writeup .chapter :is(.beliefs, .lab-notebook) > .touch-pressed-leaf {
+  position: static;
+  display: block;
+  width: 48px;
+  margin: 0 0 1.5rem auto;
+  transform: none;
+}
+#why .commute-edge { margin-top: 1.5rem; }
+#why .sources ol { padding-inline-start: 1.3rem; overflow-wrap: anywhere; }
+#built .choices { padding: 0; margin: 2rem 0; background: none; border: 0; box-shadow: none; }
+#built .examples-stage { height: auto; background: none; border: 0; padding: 0; }
+#built .ex-enhanced .ex-p { padding: 0; background: none; border: 0; box-shadow: none; }
+#built .ex-enhanced .ex-p:not(.ex-active) { display: none; }
+#future .touch-fireflies { width: 54px; margin: 2rem 0 1.5rem auto; }
+#demo .night-lamp { margin-bottom: 1.5rem; }
+#demo .desk-lamp { width: 66px; margin: 0; }
+
+/* Existing figures retain their content and share the band with their captions. */
+.writeup .chapter :is(.flow-end, .lyr-head, .lane-case, .lyr-body, .tbl, .res),
+.writeup #tests :is(.sc, .res, .numbers .tbl, .numbers .bars, .lab-stats .stat, .loop, .loop li, .steps, .stage),
+.writeup #why .stage,
+.writeup .stage :is(.card-fig, .survey-fig) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.writeup #why .stage::after,
+.writeup #tests :is(.sc, .res, .tbl, .bars, .lab-bench)::before { content: none; }
+.writeup #tests :is(.sc, .res, .loop, .loop li, .steps, .stat) { padding: 0; }
+.writeup #tests .loop { grid-template-columns: 1fr; max-width: var(--measure); }
+.writeup #tests .lab-notebook { padding-top: 0; }
+.writeup #tests .step { border: 0; }
+.writeup #tests .score-intro { text-align: start; }
+.writeup #tests :is(.numbers, .results, .sc, .res) > :is(p, ul, h2, h3),
+.writeup #defenses :is(.limit-summary > *, .flow-end, .lane-files, .lyr) {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.writeup #defenses .limit-summary > .tbl { max-width: none; }
+.writeup #defenses .cork-string { background: none; margin-block: 1.5rem; }
+.writeup #defenses .lyr-body { grid-template-columns: 1fr; }
+.writeup #defenses .passes { border: 0; }
+.writeup #defenses .limit-summary { margin-block-start: 3rem; }
+.writeup #tests .lab-bench { min-height: 0; padding: 0; }
+.writeup #tests .lab-bench svg { margin: 0; }
+.writeup #tests .numbers .bars { padding-inline: 0; }
+.writeup .chapter .tview table { background: none; }
+.writeup .chapter .tbl th, .writeup .chapter .tview th { background: none; }
+.writeup .chapter :is(.tbl, .tview) tbody tr:nth-child(even) { background: none; }
+.writeup .chapter .defense-trace { background: none; border: 0; box-shadow: none; padding-inline: 0; }
+
+/* Add is-scrolling only once the figure can respond to its steps. */
+.chart-story { display: grid; align-items: start; gap: clamp(1rem, 3vw, 3rem); }
+.chart-story.is-scrolling { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.chart-steps { width: 100%; max-width: var(--measure); margin-inline: auto; }
+.chart-step { padding-block: 1rem; }
+.is-scrolling .chart-stage { position: sticky; top: max(1rem, var(--top)); }
+.is-scrolling .chart-step { min-height: 40svh; }
+.writeup :is(#why, #tests) .chart-stage { padding: 0; }
+.chart-step.current :is(h3, .num) { text-decoration: underline var(--focus); text-underline-offset: .18em; }
+
+@media (max-width: 760px) {
+  .chart-story.is-scrolling { grid-template-columns: minmax(0, 1fr); }
+  .is-scrolling .chart-stage { grid-column: 1; grid-row: 1; z-index: 0; }
+  .is-scrolling .chart-steps {
+    grid-column: 1;
+    grid-row: 1;
+    margin-block-start: 48svh;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .is-scrolling .chart-step {
+    min-height: 66svh;
+    padding: 0;
+    pointer-events: auto;
+  }
+  .is-scrolling .chart-step > .box {
+    background: linear-gradient(transparent, var(--sky) 1.5rem calc(100% - 1.5rem), transparent);
+    padding-block: 1.5rem;
+  }
+  .is-scrolling .chart-stage .chart > svg { max-height: 44svh; }
+  .writeup #tests .is-scrolling .chart-step { padding: 0; }
+}
