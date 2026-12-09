@@ -1,0 +1,128 @@
+#why .chart-stage {
+  min-width: 0;
+  color: var(--ink);
+}
+
+#why .survey-panel {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
+#why .survey-panel + .survey-panel {
+  margin-block-start: 1.5rem;
+}
+
+#why .is-scrolling .survey-panel {
+  margin-block-start: 0;
+}
+
+#why .survey-panel figure {
+  margin: 0;
+}
+
+#why .survey-reading {
+  margin: .35rem 0;
+}
+
+#why .survey-reading strong {
+  margin-inline-end: .25em;
+  font: 700 1.65rem var(--font-display);
+}
+
+#why .survey-grid {
+  width: auto;
+  height: min(31svh, 282px);
+  max-width: 100%;
+  margin: .5rem auto;
+  --survey-focus: var(--focus);
+}
+
+#why :is([data-reading="worry"], [data-reading="policy"], #survey-grid:not([data-reading])) .survey-grid {
+  --survey-focus: var(--data-fail);
+}
+
+#why .survey-grid use,
+#why .survey-context {
+  fill: var(--mark-context);
+}
+
+#why .survey-grid use.is-focus {
+  fill: var(--survey-focus);
+}
+
+#why .survey-pass {
+  fill: var(--data-pass);
+  stroke: var(--data-pass);
+}
+
+#why .survey-fail {
+  fill: var(--data-fail);
+}
+
+#why .survey-static {
+  margin-block: .75rem;
+}
+
+#why .survey-line {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-block: .6rem .2rem;
+}
+
+#why .survey-static svg {
+  width: 100%;
+  height: .5rem;
+}
+
+#why .survey-table {
+  margin-block-start: .5rem;
+  font: var(--chart-label-size)/1.35 var(--font-text);
+}
+
+#why .survey-table summary {
+  cursor: pointer;
+}
+
+#why .survey-table-content {
+  overflow: auto;
+}
+
+#why .is-scrolling .survey-table-content {
+  max-height: 14svh;
+  background: var(--sky);
+}
+
+#why .survey-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+#why .survey-table :is(th, td) {
+  border-bottom: 1px solid var(--mark-grid);
+  padding: .3rem;
+  text-align: start;
+}
+
+#why .chart-step .num {
+  color: var(--ink);
+  font-family: var(--font-display);
+}
+
+@media (max-width: 760px) {
+  #why .survey-story.is-scrolling .chart-steps {
+    margin-block-start: 52svh;
+  }
+}
+
+/* The old commute accent sat by itself when the timetable was removed. */
+#why .commute-edge::before {
+  content: none;
+}
+
+@media (max-width: 760px) {
+  #why .survey-story.is-scrolling .chart-step {
+    min-height: calc(60svh + 15rem);
+  }
+}
