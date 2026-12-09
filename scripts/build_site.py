@@ -67,6 +67,8 @@ def build(out: Path, paper: Path | None) -> list[Path]:
             raise SystemExit(f"the write-up names static/{name}, which is missing")
         shutil.copy2(source, out / "static" / name)
     shutil.copytree(STATIC / "fonts", out / "static" / "fonts", ignore=shutil.ignore_patterns("*.md"))
+    if (STATIC / "vendor").is_dir():
+        shutil.copytree(STATIC / "vendor", out / "static" / "vendor", ignore=shutil.ignore_patterns("*.md", "SHA256SUMS"))
     written = build_docs(out / "docs")
     if paper and paper.is_file():
         shutil.copy2(paper, out / "paper.pdf")

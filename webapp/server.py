@@ -84,6 +84,8 @@ ASSETS = {"app.js": "text/javascript; charset=utf-8", "app.css": "text/css; char
           "writeup-doodles.svg": "image/svg+xml",
           "griffin-sit-chalk.svg": "image/svg+xml", "griffin-sit-green.svg": "image/svg+xml"}
 FONTS = {p.name for p in (STATIC / "fonts").glob("*.woff2")} if (STATIC / "fonts").is_dir() else set()
+# Pinned chart and scroll libraries for the write-up, served from static/vendor/ so the page works offline.
+VENDOR = {p.name for p in (STATIC / "vendor").glob("*.js")} if (STATIC / "vendor").is_dir() else set()
 SAMPLE = REPO / "data" / "synthetic"
 PRICES = REPO / "evals" / "prices.json"
 HOST = "127.0.0.1"
@@ -1073,6 +1075,8 @@ class Handler(BaseHTTPRequestHandler):
             self.docs_page(parts[1:])
         elif parts == ["paper.pdf"] and PAPER.is_file():
             self.send_body(HTTPStatus.OK, PAPER.read_bytes(), "application/pdf")
+        elif len(parts) == 3 and parts[:2] == ["static", "vendor"] and parts[2] in VENDOR:
+            self.send_body(HTTPStatus.OK, (STATIC / "vendor" / parts[2]).read_bytes(), "text/javascript; charset=utf-8")
         elif len(parts) == 3 and parts[:2] == ["static", "fonts"] and parts[2] in FONTS:
             self.send_body(HTTPStatus.OK, (STATIC / "fonts" / parts[2]).read_bytes(), "font/woff2")
         elif parts == ["api", "state"]:
