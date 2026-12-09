@@ -80,10 +80,14 @@ ASSETS = {"app.js": "text/javascript; charset=utf-8", "app.css": "text/css; char
           "writeup.js": "text/javascript; charset=utf-8",
           "forest.css": "text/css; charset=utf-8", "fantasy-forest.svg": "image/svg+xml",
           "forest-s1.css": "text/css; charset=utf-8", "forest-s2.css": "text/css; charset=utf-8",
-          "forest-s3.css": "text/css; charset=utf-8",
+          "forest-s3.css": "text/css; charset=utf-8", "theme.css": "text/css; charset=utf-8",
+          "charts.js": "text/javascript; charset=utf-8",
           "writeup-doodles.svg": "image/svg+xml",
           "griffin-sit-chalk.svg": "image/svg+xml", "griffin-sit-green.svg": "image/svg+xml"}
 FONTS = {p.name for p in (STATIC / "fonts").glob("*.woff2")} if (STATIC / "fonts").is_dir() else set()
+# Each chart of the write-up is its own static/chart-*.js and may have a static/chart-*.css.
+ASSETS.update({p.name: "text/javascript; charset=utf-8" for p in STATIC.glob("chart-*.js")})
+ASSETS.update({p.name: "text/css; charset=utf-8" for p in STATIC.glob("chart-*.css")})
 # Pinned chart and scroll libraries for the write-up, served from static/vendor/ so the page works offline.
 VENDOR = {p.name for p in (STATIC / "vendor").glob("*.js")} if (STATIC / "vendor").is_dir() else set()
 SAMPLE = REPO / "data" / "synthetic"

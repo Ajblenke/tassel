@@ -1,0 +1,74 @@
+/* Shared design tokens for the write-up: clean charts in an enchanted forest.
+   Every worker builds from these. Read STYLE.md before changing a value here.
+   Section light: set data-sky="dawn|day|evening|night" on a section, and these tokens follow it. */
+
+:root {
+  /* Light of the day: the background of each full-width section band. */
+  --sky-dawn: #f6eadf;
+  --sky-day: #edf3ef;
+  --sky-evening: #f1dfcb;
+  --sky-night: #293440;
+
+  /* Type. Prose and chart text use the sans; headings and big numbers use the serif. */
+  --font-text: "Source Sans 3", system-ui, sans-serif;
+  --font-display: "Source Serif 4", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", monospace;
+  --chart-font-size: 14px;
+  --chart-label-size: 13px;
+  --measure: 38rem;            /* the widest a prose column may be */
+
+  /* Data colours. The same meaning keeps the same colour on the whole page. */
+  --data-design: #1f4d3a;      /* the design set, the default app, "ours" */
+  --data-heldout: #8a630d;     /* the held-out set, the second series */
+  --data-pass: #2f7a4f;        /* passed, allowed, kept */
+  --data-fail: #a3412f;        /* failed, blocked, harmful */
+  --data-other: #2f5d7c;       /* a third series, when one is needed */
+
+  /* Fantasy accent: only for annotations (arrows, circles, handwritten notes), never for data. */
+  --annotate: #7a3f79;
+}
+
+/* Per-section tokens. Ink and muted pass 4.5:1 on their own sky; context marks pass 3:1. */
+[data-sky="dawn"], [data-sky="day"], [data-sky="evening"] {
+  --ink: #232924;
+  --ink-muted: #545d56;
+  --mark-context: #857f75;      /* the grey of every mark that is not the focus of a step; 3:1 on each sky */
+  --mark-grid: rgba(35, 41, 36, .12);
+  --label-pass: #276b44;        /* text in the pass colour: darker, for 4.5:1 */
+  --label-fail: #a3412f;
+}
+[data-sky="dawn"]    { --sky: var(--sky-dawn);    --focus: #7a3f79; }
+[data-sky="day"]     { --sky: var(--sky-day);     --focus: #1f4d3a; }
+[data-sky="evening"] { --sky: var(--sky-evening); --focus: #8a4a1d; }
+[data-sky="night"] {
+  --sky: var(--sky-night);
+  --focus: #f2c14e;
+  --ink: #f3efe6;
+  --ink-muted: #c4c9cf;
+  --mark-context: #7d8895;
+  --mark-grid: rgba(243, 239, 230, .14);
+  --data-design: #8fd1a8;
+  --data-heldout: #f2c14e;
+  --data-pass: #8fd1a8;
+  --data-fail: #f29a85;
+  --data-other: #9cc3e6;
+  --label-pass: #8fd1a8;
+  --label-fail: #f29a85;
+  --annotate: #d9b8e6;
+}
+
+/* Base chart look: flat marks, thin axes, no box around the chart. */
+.chart { color: var(--ink); font: var(--chart-font-size)/1.35 var(--font-text); }
+.chart svg { display: block; max-width: 100%; height: auto; overflow: visible; background: none; }
+.chart text { fill: currentColor; font-family: var(--font-text); }
+.chart [aria-label="x-axis tick label"] text,
+.chart [aria-label="y-axis tick label"] text { fill: var(--ink-muted); font-size: var(--chart-label-size); }
+.chart [aria-label$="grid"] line { stroke: var(--mark-grid); }
+.chart .is-context { fill: var(--mark-context); stroke: var(--mark-context); }
+.chart-title { font: 700 1.25rem/1.2 var(--font-display); color: var(--ink); margin: 0 0 .25rem; }
+.chart-note { font-size: var(--chart-label-size); color: var(--ink-muted); margin: .5rem 0 0; }
+.chart-table-toggle { font: 600 var(--chart-label-size) var(--font-text); color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chart * { transition: none !important; animation: none !important; }
+}
