@@ -11,6 +11,7 @@
 <script src="static/writeup.js" defer></script>
 </head>
 <body>
+<div class="day-paper" aria-hidden="true"></div>
 <header class="top hd-b">
   <div class="hd-bar">
     <a class="hd-name" href="#start"><img src="static/favicon.svg" alt="" width="24" height="24">Tassel</a>
@@ -30,6 +31,7 @@
       </nav>
     </div>
     <div class="hd-right">
+      <time class="day-clock" datetime="07:45" aria-label="School day time">07:45</time>
       <nav class="hd-links" aria-label="Project links">
         <a href="https://github.com/Ajblenke/tassel" title="Code on GitHub"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
         <a href="https://ajblenke.github.io/tassel/" title="This write-up online"><span>Website</span></a>
@@ -101,6 +103,7 @@
 <section id="why" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">1 · Why it matters</p>
+    <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#why"></use></svg>
     <h2>Students already study with AI, and the usual design can hurt them</h2>
   </header>
   <div class="story" aria-label="The problem, with a figure that changes as you scroll">
@@ -163,6 +166,7 @@
 <section id="built" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">2 · What we built</p>
+    <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#built"></use></svg>
     <h2>A course assistant that knows the class and leaves the thinking to the student</h2>
   </header>
   <div class="wide">
@@ -376,6 +380,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 <section id="how" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">3 · How it works</p>
+    <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#how"></use></svg>
     <h2>One real question, followed through the system</h2>
   </header>
   <div class="wide compact-story">
@@ -458,6 +463,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 <section id="defenses" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">4 · Defenses</p>
+    <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#defenses"></use></svg>
     <h2>Five layers between a file and an action</h2>
     <p>A planted file can try two things: slip the agent an instruction, or feed it a false fact. No single layer stops both. Below, each layer says what it stops and what gets past it, and the next layer covers part of that gap.</p>
   </header>
@@ -562,6 +568,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 <section id="tests" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">5 · How we tested it</p>
+    <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#tests"></use></svg>
     <h2>A score hid what was wrong, so we read the answers</h2>
   </header>
   <div class="wide scorewrap">
@@ -784,6 +791,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 <section id="future" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">6 · Future work and limits</p>
+    <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#future"></use></svg>
     <h2>What we did not build, and what our tests cannot show</h2>
   </header>
   <div class="col">
@@ -810,6 +818,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 <section id="demo" class="chapter demo-ch">
   <div class="col center">
     <p class="ch-num">7 · Demo</p>
+    <svg class="chapter-doodle" viewBox="0 0 415 338" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#demo"></use></svg>
     <h2>Try it on five synthetic classes</h2>
     <p class="lead">Load the sample classes, ask about a deadline, ask it to do your homework, and see how it handles a file that claims to be a new syllabus. The Defenses card shows what the checks caught.</p>
     <a class="try large" href="demo">Open the demo</a>

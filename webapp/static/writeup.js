@@ -365,7 +365,7 @@
       s.cap.textContent = CAPS[scene] || "";
       s.part.textContent = PART[scene] || "";
       const at = s.steps.indexOf(step) + 1;
-      s.prog.style.width = (at / s.steps.length * 100) + "%";
+      s.prog.style.transform = `scaleX(${at / s.steps.length})`;
       // The line is labeled by this counter, so its meaning is clear at first look.
       s.count.textContent = `Step ${at} of ${s.steps.length}` + (at === 1 ? " · scroll to go on" : "");
       // These copies reuse the non-tabbable citations from the original story steps.
@@ -478,8 +478,58 @@
       }
     };
 
+    const paper = document.querySelector(".day-paper");
+    const clock = hdr.querySelector(".day-clock");
+    const minutes = [465, 540, 660, 780, 900, 1020, 1260];
+    const sheets = minutes.map(() => paper.appendChild(document.createElement("i")));
+    const doodles = chapters.map(chapter => chapter.querySelector(".chapter-doodle"));
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let stops = [];
+    let lastTime = "";
+
+    function measureDay() {
+      const max = doc.scrollHeight - innerHeight;
+      const inset = hdr.offsetHeight + 8;
+      stops = chapters.map(chapter => Math.max(0, Math.min(max,
+        chapter.getBoundingClientRect().top + scrollY - inset)));
+      paintDay();
+    }
+
+    function paintDay() {
+      const y = Math.max(0, scrollY);
+      let before = 0;
+      while (before < stops.length - 1 && y >= stops[before + 1] - 1) before++;
+      const after = Math.min(before + 1, stops.length - 1);
+      const span = stops[after] - stops[before];
+      const fraction = span > 0 ? Math.max(0, Math.min(1, (y - stops[before]) / span)) : 0;
+      const still = reducedMotion.matches;
+      const blend = still ? 0 : fraction;
+      sheets.forEach((sheet, index) => {
+        sheet.style.opacity = index === before ? 1 : index === after ? blend : 0;
+      });
+      doodles.forEach((doodle, index) => {
+        // A chapter drawing has its own slot, so the reveal cannot cover text or a figure.
+        const reveal = index === 0 ? 1 : Math.max(0, Math.min(1, (y - stops[index] + 160) / 160));
+        doodle.style.opacity = still ? 1 : reveal;
+        doodle.style.transform = still ? "" : `translateY(${(1 - reveal) * 12}px)`;
+      });
+      const time = Math.round(minutes[before] + blend * (minutes[after] - minutes[before]));
+      const display = [Math.floor(time / 60), time % 60].map(n => String(n).padStart(2, "0")).join(":");
+      if (display !== lastTime) {
+        clock.textContent = display;
+        clock.dateTime = display;
+        lastTime = display;
+      }
+    }
+
+    const dayLayout = new ResizeObserver(measureDay);
+    dayLayout.observe(document.querySelector("main"));
+    dayLayout.observe(hdr);
+    addEventListener("resize", measureDay);
+    reducedMotion.addEventListener("change", paintDay);
+
     let queued = false;
-    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; pick(); markTab(); }); } };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; paintDay(); pick(); markTab(); }); } };
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", () => {
       for (const s of S) if ((innerWidth < 640) !== s.fig.isNarrow()) { s.fig.build(); if (s.current) s.fig.show(s.current); }
@@ -493,5 +543,6 @@
     S.forEach(steady);
     markTab();
     placeTicks();
+    measureDay();
   }
 }
