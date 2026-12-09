@@ -4,14 +4,6 @@
 
 .doc-page { --doc-line: 30px; --doc-margin: 56px; background: var(--bg); }
 
-.doc-top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 2px solid var(--line); }
-.doc-bar { display: flex; align-items: center; gap: 1.2rem; max-width: 980px; margin: 0 auto; padding: .55rem 16px; font: 600 15px var(--sans); }
-.doc-bar a { color: var(--pencil); text-decoration: none; }
-.doc-bar a:hover { color: var(--teal-dark); text-decoration: underline; }
-.doc-home { display: inline-flex; align-items: center; gap: .45rem; font: 700 20px var(--serif); color: var(--teal-dark) !important; }
-.doc-crumbs { display: inline-flex; gap: .5rem; color: var(--muted); }
-.doc-source { margin-left: auto; font-size: 14px; color: var(--muted) !important; white-space: nowrap; }
-
 /* The sheet: blue rules every line, a red margin line, a soft shadow like the write-up's pages. */
 .doc-sheet {
   max-width: 900px; margin: 28px auto 0; padding: calc(var(--doc-line) * 1.5) 48px calc(var(--doc-line) * 2) calc(var(--doc-margin) + 28px);
@@ -59,8 +51,6 @@
 @media (max-width: 640px) {
   .doc-page { --doc-margin: 22px; }
   .doc-sheet { margin-top: 12px; padding: var(--doc-line) 16px calc(var(--doc-line) * 1.5) calc(var(--doc-margin) + 12px); }
-  .doc-bar { gap: .8rem; flex-wrap: wrap; }
-  .doc-source { margin-left: 0; }
   .doc h2 { font-size: 22px; }
 }
 

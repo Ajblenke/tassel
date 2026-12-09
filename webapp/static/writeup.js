@@ -3,39 +3,46 @@
 // The steps are empty scroll space; the active step's text is copied into the panel and its scene is drawn in the figure.
 // Styling lives in writeup.css; this file only builds shapes, moves them, and sets classes.
 // The page must work without it: <html> gets the "js" class only here, and without it the steps read as plain text.
-{
-  const platform = document.getElementById("install-platform");
-  const command = document.getElementById("install-command");
-  const copy = document.getElementById("install-copy");
-  const status = document.getElementById("install-status");
-
-  const showCommand = () => {
-    command.value = platform.value;
-    status.textContent = "";
-  };
-  platform.addEventListener("change", showCommand);
-  copy.addEventListener("click", async () => {
-    const selectedCommand = command.value;
-    status.textContent = "";
-    try {
-      await navigator.clipboard.writeText(selectedCommand);
-      if (selectedCommand === command.value) status.textContent = "Copied";
-    } catch {
-      if (selectedCommand !== command.value) return;
-      command.focus();
-      command.select();
-      if (document.execCommand("copy")) {
-        command.setSelectionRange(0, 0);
-        copy.focus();
-        status.textContent = "Copied";
-      } else {
-        status.textContent = "Command selected. Copy it with your keyboard.";
-      }
+const stopsMenu = document.querySelector(".site-stops");
+if (stopsMenu) {
+  const summary = stopsMenu.querySelector("summary");
+  stopsMenu.addEventListener("keydown", event => {
+    if (event.key === "Escape" && stopsMenu.open) {
+      stopsMenu.open = false;
+      summary.focus();
     }
   });
-  showCommand();
-  platform.disabled = false;
-  copy.disabled = false;
+  stopsMenu.addEventListener("click", event => {
+    if (event.target.closest("a")) stopsMenu.open = false;
+  });
+  document.addEventListener("click", event => {
+    if (!stopsMenu.contains(event.target)) stopsMenu.open = false;
+  });
+}
+
+const install = document.getElementById("install");
+if (install) {
+  const status = install.querySelector("#install-status");
+  for (const button of install.querySelectorAll("[data-copy]")) {
+    const command = document.getElementById(button.dataset.copy);
+    button.addEventListener("click", async () => {
+      status.textContent = "";
+      try {
+        await navigator.clipboard.writeText(command.value);
+      } catch {
+        command.focus({ preventScroll: true });
+        command.select();
+        if (!document.execCommand("copy")) {
+          status.textContent = "Command selected. Copy it with your keyboard.";
+          return;
+        }
+        command.setSelectionRange(0, 0);
+        button.focus({ preventScroll: true });
+      }
+      status.textContent = "Command copied.";
+    });
+    button.disabled = false;
+  }
 }
 
 {
@@ -442,61 +449,26 @@
       s.cap.style.minHeight = ch + "px";
     };
 
-    // Advance just under the sticky header so the short steps each get a turn.
+    // Give each short survey step a turn near the top of the viewport.
     const pick = () => {
       for (const s of S) {
-        const line = s.survey ? hdr.offsetHeight + 24 : innerHeight * 0.55;
+        const line = s.survey ? 24 : innerHeight * 0.55;
         let active = s.steps[0];
         for (const st of s.steps) if (st.getBoundingClientRect().top < line) active = st;
         if (active.dataset.scene !== s.current) show(s, active);
       }
     };
 
-    // Header: the section being read is the last numbered section whose top is above 30% of the window.
-    // The opening (#start) has no number, so the bar shows section 1 there.
-    const chapters = [...document.querySelectorAll(".hd-jump a[data-tab]")].map(a => document.getElementById(a.dataset.tab)).filter(Boolean);
-    const atEnd = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-    const readLine = () => innerHeight * 0.3;
-    const current = () => {
-      let now = chapters[0];
-      for (const c of chapters) if (c.getBoundingClientRect().top < readLine()) now = c;
-      return atEnd() ? chapters[chapters.length - 1] : now;
-    };
-    const hdr = document.querySelector(".hd-b");
-    const links = [...hdr.querySelectorAll(".hd-jump a[data-tab]")];
-    const btn = hdr.querySelector(".hd-now"), jump = document.getElementById("hd-jump");
-    const stepEl = hdr.querySelector(".hd-step"), titleEl = hdr.querySelector(".hd-title");
-    const line = hdr.querySelector(".hd-line"), fill = hdr.querySelector(".hd-fill");
+    const links = [...stopsMenu.querySelectorAll("ol a")];
+    const chapters = links.map(link => document.getElementById(link.hash.slice(1)));
     const doc = document.documentElement;
-    const setMenu = open => { jump.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
-    btn.addEventListener("click", () => setMenu(jump.hidden));
-    jump.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && !jump.hidden) { setMenu(false); btn.focus(); } });
-    document.addEventListener("click", e => { if (!jump.hidden && !hdr.contains(e.target)) setMenu(false); });
-    // A tick on the line where each section after the first becomes the current one.
-    const ticks = chapters.slice(1).map(() => line.appendChild(document.createElement("i")));
-    const placeTicks = () => {
-      const max = doc.scrollHeight - innerHeight;
-      chapters.slice(1).forEach((c, i) => {
-        const y = c.getBoundingClientRect().top + scrollY - readLine();
-        ticks[i].style.left = Math.min(100, Math.max(0, y / max * 100)) + "%";
-      });
-    };
-    addEventListener("load", placeTicks);
-    let tabNow = "";
     const markTab = () => {
-      const max = doc.scrollHeight - innerHeight;
-      fill.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
-      const now = current();
-      if (!now || now.id === tabNow) return;
-      tabNow = now.id;
-      const i = chapters.indexOf(now);
-      stepEl.textContent = `${i + 1}/${chapters.length}`;
-      for (const a of links) {
-        const on = a.dataset.tab === tabNow;
-        a.classList.toggle("on", on);
-        if (on) { a.setAttribute("aria-current", "location"); titleEl.textContent = a.textContent.replace(/^\d+/, ""); }
-        else a.removeAttribute("aria-current");
+      const atEnd = innerHeight + scrollY >= doc.scrollHeight - 4;
+      const current = atEnd ? chapters.at(-1) :
+        chapters.findLast(chapter => chapter.getBoundingClientRect().top < innerHeight * 0.3);
+      for (const link of links) {
+        if (link.hash === `#${current?.id}`) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
       }
     };
 
@@ -516,12 +488,12 @@
       return paper.appendChild(sheet);
     });
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    let stops = [];
+    let stopOffsets = [];
 
     function measureDay() {
       const max = doc.scrollHeight - innerHeight;
       const inset = parseFloat(getComputedStyle(doc).scrollPaddingTop);
-      stops = chapters.map(chapter => Math.max(0, Math.min(max,
+      stopOffsets = chapters.map(chapter => Math.max(0, Math.min(max,
         chapter.getBoundingClientRect().top + scrollY - inset)));
       paintDay();
     }
@@ -529,10 +501,10 @@
     function paintDay() {
       const y = Math.max(0, scrollY);
       let before = 0;
-      while (before < stops.length - 1 && y >= stops[before + 1] - 1) before++;
-      const after = Math.min(before + 1, stops.length - 1);
-      const span = stops[after] - stops[before];
-      const fraction = span > 0 ? Math.max(0, Math.min(1, (y - stops[before]) / span)) : 0;
+      while (before < stopOffsets.length - 1 && y >= stopOffsets[before + 1] - 1) before++;
+      const after = Math.min(before + 1, stopOffsets.length - 1);
+      const span = stopOffsets[after] - stopOffsets[before];
+      const fraction = span > 0 ? Math.max(0, Math.min(1, (y - stopOffsets[before]) / span)) : 0;
       const blend = reducedMotion.matches ? 0 : fraction;
       sheets.forEach((sheet, index) => {
         sheet.style.opacity = index === before ? 1 : index === after ? blend : 0;
@@ -545,7 +517,7 @@
 
     const dayLayout = new ResizeObserver(measureDay);
     dayLayout.observe(document.querySelector("main"));
-    dayLayout.observe(hdr);
+    dayLayout.observe(document.querySelector(".site-top"));
     addEventListener("resize", measureDay);
     reducedMotion.addEventListener("change", paintDay);
 
@@ -556,14 +528,12 @@
       for (const s of S) if ((innerWidth < 640) !== s.fig.isNarrow()) { s.fig.build(); if (s.current) s.fig.show(s.current); }
       S.forEach(steady);
       onScroll();
-      placeTicks();
     });
     addEventListener("load", () => S.forEach(steady));
     S.forEach(s => s.fig.build());
     pick();
     S.forEach(steady);
     markTab();
-    placeTicks();
     measureDay();
   }
 }
