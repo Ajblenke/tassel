@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="static/writeup.css">
 <link rel="stylesheet" href="static/forest.css">
 <link rel="stylesheet" href="static/forest-s2.css">
+<link rel="stylesheet" href="static/forest-s3.css">
 <script src="static/writeup.js" defer></script>
 </head>
 <body class="writeup">
@@ -840,28 +841,38 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
     <a class="doc-note" href="docs/input-realism-2026-12-08.html">More detail: Input realism check</a>
   </header>
   <div class="wide library-shelf">
-    <div class="open-book">
-      <div class="book-page">
-        <h3 class="fw-h">Not built yet</h3>
+    <div>
+      <svg class="touch-fireflies book-fireflies" viewBox="0 0 92 58" aria-hidden="true" focusable="false">
+        <use href="static/writeup-doodles.svg#firefly-cluster"></use>
+      </svg>
+      <div class="open-book">
+        <div class="book-page">
+          <h3 class="fw-h">Not built yet</h3>
+          <ul class="fw">
+            <li>Fact memory, with the student approving each memory write, was put off until after the gold work and is not built. <span class="fw-src"><code>docs/decisions.md</code>, rows Write approval and Fact memory</span></li>
+            <li>No-reader mode, the default, breaks the rule of two: the agent that reads upload text can also write, so more safety layers come next, starting with the guard screen, which is built but off. <span class="fw-src"><code>docs/decisions.md</code>, rows No-reader mode and Guard screen</span></li>
+            <li>Each class is set up from its syllabus and <code>AGENTS.md</code> the same way for every student. A next step is a meta-harness that learns from how each student uses the assistant and adapts the class setup to that student. <span class="fw-src">Joseph, 2026-12-08</span></li>
+            <li>The Sources line is written by the model, and code does not check it against the files the agent read; one answer named a file it never opened. <span class="fw-src">issue #35</span></li>
+            <li>The tool gate's refusals on the Defenses card are kept in memory, so they reset when the server restarts. <span class="fw-src">issue #27</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div>
+      <svg class="touch-fireflies catalogue-fireflies" viewBox="0 0 92 58" aria-hidden="true" focusable="false">
+        <use href="static/writeup-doodles.svg#firefly-cluster"></use>
+      </svg>
+      <div class="catalogue">
+        <div class="catalogue-handle" aria-hidden="true"></div>
+        <h3 class="fw-h">Limits of our tests</h3>
         <ul class="fw">
-          <li>Fact memory, with the student approving each memory write, was put off until after the gold work and is not built. <span class="fw-src"><code>docs/decisions.md</code>, rows Write approval and Fact memory</span></li>
-          <li>No-reader mode, the default, breaks the rule of two: the agent that reads upload text can also write, so more safety layers come next, starting with the guard screen, which is built but off. <span class="fw-src"><code>docs/decisions.md</code>, rows No-reader mode and Guard screen</span></li>
-          <li>Each class is set up from its syllabus and <code>AGENTS.md</code> the same way for every student. A next step is a meta-harness that learns from how each student uses the assistant and adapts the class setup to that student. <span class="fw-src">Joseph, 2026-12-08</span></li>
-          <li>The Sources line is written by the model, and code does not check it against the files the agent read; one answer named a file it never opened. <span class="fw-src">issue #35</span></li>
-          <li>The tool gate's refusals on the Defenses card are kept in memory, so they reset when the server restarts. <span class="fw-src">issue #27</span></li>
+          <li>The held-out set is now public, so a future held-out test needs a new set, written after the change it tests. <span class="fw-src"><code>data/README.md</code></span></li>
+          <li>Our test questions are shorter and cleaner than real student messages: a median of 8.5 to 13 words against 39, and 56% to 100% phrased as questions against 18%. <span class="fw-src"><code>docs/input-realism-2026-12-08.md</code></span></li>
+          <li>The 12 multi-turn scenario evals have not been run on the current version. <span class="fw-src"><code>docs/scenario-evals.md</code></span></li>
+          <li>We used part of AgentDojo's method (paired runs with and without an attack, and its attack templates), not its task suite. <span class="fw-src"><code>docs/attack-utility-2026-12-07.md</code></span></li>
+          <li>Every agent used one model, <code>gpt-5.6-luna</code>, so we cannot say whether the results hold for other models. <span class="fw-src"><code>docs/benchmark-2026-12-07.md</code></span></li>
         </ul>
       </div>
-      </div>
-    <div class="catalogue">
-      <div class="catalogue-handle" aria-hidden="true"></div>
-      <h3 class="fw-h">Limits of our tests</h3>
-      <ul class="fw">
-        <li>The held-out set is now public, so a future held-out test needs a new set, written after the change it tests. <span class="fw-src"><code>data/README.md</code></span></li>
-        <li>Our test questions are shorter and cleaner than real student messages: a median of 8.5 to 13 words against 39, and 56% to 100% phrased as questions against 18%. <span class="fw-src"><code>docs/input-realism-2026-12-08.md</code></span></li>
-        <li>The 12 multi-turn scenario evals have not been run on the current version. <span class="fw-src"><code>docs/scenario-evals.md</code></span></li>
-        <li>We used part of AgentDojo's method (paired runs with and without an attack, and its attack templates), not its task suite. <span class="fw-src"><code>docs/attack-utility-2026-12-07.md</code></span></li>
-        <li>Every agent used one model, <code>gpt-5.6-luna</code>, so we cannot say whether the results hold for other models. <span class="fw-src"><code>docs/benchmark-2026-12-07.md</code></span></li>
-      </ul>
     </div>
   </div>
 </section>
@@ -870,7 +881,12 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 <svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps"></use></svg>
 <section id="demo" class="chapter sky-night demo-ch" tabindex="-1">
   <div class="wide home-desk">
-    <svg class="desk-lamp" viewBox="0 0 174 196" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#lamp"></use></svg>
+    <div class="night-lamp">
+      <svg class="desk-lamp" viewBox="0 0 174 196" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#lamp"></use></svg>
+      <svg class="touch-leaf" viewBox="0 0 72 60" aria-hidden="true" focusable="false">
+        <use href="static/writeup-doodles.svg#leaf-sprig"></use>
+      </svg>
+    </div>
     <div class="center demo-sheet">
       <p class="day-stop"><time datetime="21:00">21:00</time><span>Homework at home</span></p>
       <h2>Try it on five synthetic classes</h2>
@@ -884,7 +900,15 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 </section>
 </main>
 
-<footer>
+<footer class="night-footer">
+  <div class="night-ending">
+    <svg class="tassel-constellation" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
+      <use href="static/writeup-doodles.svg#wk-stops-3-constellation"></use>
+    </svg>
+    <svg class="touch-griffin" viewBox="0 0 190 115" aria-hidden="true" focusable="false">
+      <use href="static/writeup-doodles.svg#griffin-sleeping"></use>
+    </svg>
+  </div>
   <div class="col">
     <p>Tassel by Joseph Blenke and Nico Kaplun-Muller, DATA 305, Fall 2026. Code: <a href="https://github.com/Ajblenke/tassel">github.com/Ajblenke/tassel</a>.</p>
     <p>Our numbers come from the run files in <code>evals/runs/</code> and the docs <code>docs/benchmark-2026-12-07.md</code>, <code>docs/guard-check-2026-12-07.md</code>, <code>docs/attack-utility-2026-12-07.md</code>, <code>docs/overfitting-2026-12-07.md</code> and <code>docs/input-realism-2026-12-08.md</code>, as of 2026-12-08. All course data in the demo and the tests is synthetic.</p>
