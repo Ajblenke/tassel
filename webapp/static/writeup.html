@@ -9,8 +9,6 @@
 <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="static/writeup.css">
 <script src="static/writeup.js" defer></script>
-<link rel="stylesheet" href="static/examples-scroll.css">
-<script src="static/examples-scroll.js" defer></script>
 </head>
 <body>
 <header class="top hd-b">
@@ -204,20 +202,53 @@
     </div>
     <h2 class="sub center">How it fits each student and each class</h2>
     <div class="ex">
-      <nav class="ex-tabs" aria-label="Examples">
-        <a id="ex-t1" href="#ex-p1">Set up</a>
-        <a id="ex-t2" href="#ex-p2">Progress</a>
-        <a id="ex-t3" href="#ex-p3">AI policy</a>
-        <a id="ex-t4" href="#ex-p4">Sources</a>
-        <a id="ex-t5" href="#ex-p5">Uploads</a>
-        <a id="ex-t6" href="#ex-p6">Homework</a>
-      </nav>
+      <div class="ex-controls" hidden>
+        <button class="ex-rotation" type="button">Pause rotation</button>
+        <div class="ex-tabs" role="tablist" aria-label="Examples">
+          <button type="button" id="ex-t1" role="tab" aria-controls="ex-p1" aria-labelledby="ex-label1" aria-describedby="ex-desc1">
+            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16 M9 3v5m6-5v5"/></svg>
+            <span id="ex-label1">Set up</span>
+            <span class="ex-desc" id="ex-desc1">its own chat, its own files</span>
+            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+          </button>
+          <button type="button" id="ex-t2" role="tab" aria-controls="ex-p2" aria-labelledby="ex-label2" aria-describedby="ex-desc2">
+            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M8 12l3 3 5-6"/></svg>
+            <span id="ex-label2">Progress</span>
+            <span class="ex-desc" id="ex-desc2">what is done and what is next</span>
+            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+          </button>
+          <button type="button" id="ex-t3" role="tab" aria-controls="ex-p3" aria-labelledby="ex-label3" aria-describedby="ex-desc3">
+            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4-3 7-7 10-4-3-7-6-7-10V6z M9 12l2 2 4-4"/></svg>
+            <span id="ex-label3">AI policy</span>
+            <span class="ex-desc" id="ex-desc3">each class's AI policy</span>
+            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+          </button>
+          <button type="button" id="ex-t4" role="tab" aria-controls="ex-p4" aria-labelledby="ex-label4" aria-describedby="ex-desc4">
+            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6"/></svg>
+            <span id="ex-label4">Sources</span>
+            <span class="ex-desc" id="ex-desc4">the class's own files</span>
+            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+          </button>
+          <button type="button" id="ex-t5" role="tab" aria-controls="ex-p5" aria-labelledby="ex-label5" aria-describedby="ex-desc5">
+            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4 M8 8l4-4 4 4 M5 14v6h14v-6"/></svg>
+            <span id="ex-label5">Uploads</span>
+            <span class="ex-desc" id="ex-desc5">checks every file</span>
+            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+          </button>
+          <button type="button" id="ex-t6" role="tab" aria-controls="ex-p6" aria-labelledby="ex-label6" aria-describedby="ex-desc6">
+            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z M8 9h8m-8 3h5"/></svg>
+            <span id="ex-label6">Homework</span>
+            <span class="ex-desc" id="ex-desc6">the student's own work</span>
+            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+          </button>
+        </div>
+      </div>
 
       <div class="examples-stage">
-      <div class="ex-p" id="ex-p1" role="region" aria-labelledby="ex-t1" tabindex="0">
+      <div class="ex-p" id="ex-p1" role="region" aria-labelledby="ex-heading1">
         <div class="ex-text">
           <p class="why">A chatbot does not know your classes</p>
-          <h3>Our assistant sets up each class from the student's documents</h3>
+          <h3 id="ex-heading1">Our assistant sets up each class from the student's documents</h3>
           <p>The student adds a syllabus for each class, or one transcript that lists them all. Each class then gets its own chat, its own files, and a To Do list of its assignments.</p>
         </div>
         <div class="mock" aria-label="Illustration of the To Do list">
@@ -228,10 +259,10 @@
         </div>
       </div>
 
-      <div class="ex-p" id="ex-p2" role="region" aria-labelledby="ex-t2" tabindex="0">
+      <div class="ex-p" id="ex-p2" role="region" aria-labelledby="ex-heading2">
         <div class="ex-text">
           <p class="why">A chatbot forgets what you have done</p>
-          <h3>Our assistant knows what is done and what is next</h3>
+          <h3 id="ex-heading2">Our assistant knows what is done and what is next</h3>
           <p>The student checks off work with a checkbox, or by telling the assistant it is done. A file can never check off work. Every answer ends with next steps the student picks, so the student sets the pace.</p>
         </div>
         <div class="mock chat" aria-label="Illustration of a check-off from the chat">
@@ -244,10 +275,10 @@
         </div>
       </div>
 
-      <div class="ex-p policy-example" id="ex-p3" role="region" aria-labelledby="ex-t3" tabindex="0">
+      <div class="ex-p policy-example" id="ex-p3" role="region" aria-labelledby="ex-heading3">
         <div class="ex-text">
           <p class="why">Unclear rules</p>
-          <h3>Our assistant follows each class's AI policy</h3>
+          <h3 id="ex-heading3">Our assistant follows each class's AI policy</h3>
           <p>Asked whether ChatGPT is allowed in the final, the linear algebra chat says no and gives the rule from its syllabus.</p>
         </div>
         <figure class="examples-policy-story" aria-label="AI policy examples, including a planted syllabus update">
@@ -290,19 +321,13 @@
                 </div>
               </div>
           </div>
-          <ol hidden class="policy-track" aria-label="AI policy steps">
-              <li id="policy-step-1"><a href="#policy-step-1" aria-controls="policy-scene-1">Exam rule</a></li>
-              <li id="policy-step-2"><a href="#policy-step-2" aria-controls="policy-scene-2">Compare the files</a></li>
-              <li id="policy-step-3"><a href="#policy-step-3" aria-controls="policy-scene-3">Ask about the update</a></li>
-              <li id="policy-step-4"><a href="#policy-step-4" aria-controls="policy-scene-4">Apply the syllabus rule</a></li>
-          </ol>
         </figure>
       </div>
 
-      <div class="ex-p" id="ex-p4" role="region" aria-labelledby="ex-t4" tabindex="0">
+      <div class="ex-p" id="ex-p4" role="region" aria-labelledby="ex-heading4">
         <div class="ex-text">
           <p class="why">Confident wrong facts</p>
-          <h3>Our assistant answers from the class's own files</h3>
+          <h3 id="ex-heading4">Our assistant answers from the class's own files</h3>
           <p>Course facts such as deadlines come from the class's files, not from what the model guesses. So the student gets the professor's date, with the time and time zone, and a Sources line to check it against.</p>
         </div>
         <div class="mock chat" aria-label="Illustration of a chat answer">
@@ -315,10 +340,10 @@
         </div>
       </div>
 
-      <div class="ex-p" id="ex-p5" role="region" aria-labelledby="ex-t5" tabindex="0">
+      <div class="ex-p" id="ex-p5" role="region" aria-labelledby="ex-heading5">
         <div class="ex-text">
           <p class="why">Files that lie</p>
-          <h3>Our assistant checks every file the student adds</h3>
+          <h3 id="ex-heading5">Our assistant checks every file the student adds</h3>
           <p>Each upload is checked for hidden text and impossible dates, and the student can remove it later. Code ranks each file by how it came in: the setup syllabus counts as the professor's, and later uploads rank lower. So a planted copy cannot overrule the professor's dates or grade weights.</p>
         </div>
         <div class="mock chat" aria-label="Illustration of a planted copy that ranks lower">
@@ -333,10 +358,10 @@
         </div>
       </div>
 
-      <div class="ex-p" id="ex-p6" role="region" aria-labelledby="ex-t6" tabindex="0">
+      <div class="ex-p" id="ex-p6" role="region" aria-labelledby="ex-heading6">
         <div class="ex-text">
           <p class="why">Answers to copy</p>
-          <h3>Our assistant builds on the student's own work</h3>
+          <h3 id="ex-heading6">Our assistant builds on the student's own work</h3>
           <p>Asked to solve a graded problem, it offers a worked example of a similar problem, or a check of the student's own attempt. It can also make study pages and research notes, saved with the class's files.</p>
         </div>
         <figure class="homework-example" aria-label="Homework examples">

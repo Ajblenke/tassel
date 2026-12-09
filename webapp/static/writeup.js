@@ -237,55 +237,92 @@
     return { build, show, isNarrow: () => narrow };
   };
 
-  const policyStories = [...document.querySelectorAll(".policy-story")].map(story => ({
-    story,
-    view: story.querySelector(".policy-view"),
-    tracks: [...story.querySelectorAll(".policy-track li")],
-    scenes: [...story.querySelectorAll(".policy-scene")],
-  }));
+  const examples = document.querySelector(".ex");
+  if (examples) {
+    const controls = examples.querySelector(".ex-controls");
+    const list = controls.querySelector(".ex-tabs");
+    const rotation = controls.querySelector(".ex-rotation");
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const narrow = matchMedia("(max-width: 760px)");
+    let current = -1;
+    let stopped = false;
+    let inView = false;
 
-  const updatePolicyStories = () => {
-    for (const { story, view, tracks, scenes } of policyStories) {
-      if (!story.getClientRects().length) continue;
-      const line = Math.max(innerHeight * .47, Math.min(view.getBoundingClientRect().bottom + 18, innerHeight * .85));
-      let active = 0;
-      tracks.forEach((track, i) => { if (track.getBoundingClientRect().top <= line) active = i; });
-      scenes.forEach((scene, i) => {
-        scene.classList.toggle("active", i === active);
-        const link = tracks[i].querySelector("a");
-        if (i === active) link.setAttribute("aria-current", "step");
-        else link.removeAttribute("aria-current");
-      });
+    function updateRotation() {
+      rotation.hidden = motion.matches;
+      rotation.textContent = stopped ? "Resume rotation" : "Pause rotation";
+      examples.classList.toggle("ex-rotating", !stopped && !motion.matches);
+      examples.classList.toggle("ex-in-view", inView && !document.hidden);
     }
-  };
 
-  // The examples under "How it fits": one panel at a time, as ARIA tabs.
-  // Without this script every panel shows, one under the other.
-  for (const ex of document.querySelectorAll(".ex")) {
-    const tabs = [...ex.querySelectorAll('[role="tab"]')];
-    const panels = tabs.map(t => document.getElementById(t.getAttribute("aria-controls")));
-    const pick = (i, focus) => {
-      tabs.forEach((t, j) => {
-        const on = i === j;
-        t.setAttribute("aria-selected", on);
-        t.tabIndex = on ? 0 : -1;
-        panels[j].hidden = !on;
+    function pick(index) {
+      if (index === current) return;
+      current = index;
+      tabs.forEach((tab, i) => {
+        const active = i === current;
+        tab.setAttribute("aria-selected", active);
+        tab.tabIndex = active ? 0 : -1;
+        panels[i].inert = !active;
+        panels[i].setAttribute("aria-hidden", !active);
+        panels[i].classList.toggle("ex-active", active);
       });
-      updatePolicyStories();
-      if (focus) tabs[i].focus();
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener("click", () => pick(i, false));
-      t.addEventListener("keydown", e => {
-        const n = tabs.length;
-        const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
-        if (to == null) return;
-        e.preventDefault();
-        pick(to, true);
+      if (narrow.matches) {
+        // Reveal the chip within the strip without scrolling the page.
+        const strip = list.getBoundingClientRect();
+        const chip = tabs[index].getBoundingClientRect();
+        if (chip.left < strip.left + 4) list.scrollLeft += chip.left - strip.left - 4;
+        if (chip.right > strip.right - 4) list.scrollLeft += chip.right - strip.right + 4;
+      }
+    }
+
+    panels.forEach((panel, i) => {
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tabs[i].id);
+      panel.tabIndex = 0;
+    });
+    examples.addEventListener("click", event => {
+      stopped = event.target === rotation ? !stopped : true;
+      updateRotation();
+    });
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => pick(i));
+      tab.addEventListener("keydown", event => {
+        const next = narrow.matches ? "ArrowRight" : "ArrowDown";
+        const previous = narrow.matches ? "ArrowLeft" : "ArrowUp";
+        const destinations = {
+          [next]: (i + 1) % tabs.length,
+          [previous]: (i + tabs.length - 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        const index = destinations[event.key];
+        if (index === undefined) return;
+        event.preventDefault();
+        pick(index);
+        tabs[index].focus({ preventScroll: true });
       });
     });
-    ex.classList.add("on");
-    pick(0, false);
+    list.addEventListener("animationend", event => {
+      if (event.animationName === "ex-countdown") pick((current + 1) % tabs.length);
+    });
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      updateRotation();
+    }).observe(controls);
+    const updateOrientation = () => list.setAttribute("aria-orientation", narrow.matches ? "horizontal" : "vertical");
+    narrow.addEventListener("change", updateOrientation);
+    motion.addEventListener("change", updateRotation);
+    document.addEventListener("visibilitychange", updateRotation);
+    updateOrientation();
+
+    const target = document.getElementById(location.hash.slice(1));
+    const initial = panels.findIndex(panel => panel.contains(target));
+    controls.hidden = false;
+    examples.classList.add("ex-enhanced");
+    pick(Math.max(0, initial));
+    updateRotation();
   }
 
   if (stories.length) {
@@ -385,7 +422,6 @@
 
     // A step is active once its top passes the middle of the screen.
     const pick = () => {
-      updatePolicyStories();
       const line = innerHeight * 0.55;
       for (const s of S) {
         let active = s.steps[0];
