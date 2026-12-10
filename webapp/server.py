@@ -89,6 +89,10 @@ FONTS = {p.name for p in (STATIC / "fonts").glob("*.woff2")} if (STATIC / "fonts
 # Each chart of the write-up is its own static/chart-*.js and may have a static/chart-*.css.
 ASSETS.update({p.name: "text/javascript; charset=utf-8" for p in STATIC.glob("chart-*.js")})
 ASSETS.update({p.name: "text/css; charset=utf-8" for p in STATIC.glob("chart-*.css")})
+# Each section of the write-up may have its own static/section-*.css, section-*.js and section-*.svg.
+ASSETS.update({p.name: "text/javascript; charset=utf-8" for p in STATIC.glob("section-*.js")})
+ASSETS.update({p.name: "text/css; charset=utf-8" for p in STATIC.glob("section-*.css")})
+ASSETS.update({p.name: "image/svg+xml" for p in STATIC.glob("section-*.svg")})
 # Pinned chart and scroll libraries for the write-up, served from static/vendor/ so the page works offline.
 VENDOR = {p.name for p in (STATIC / "vendor").glob("*.js")} if (STATIC / "vendor").is_dir() else set()
 SAMPLE = REPO / "data" / "synthetic"

@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="static/forest-s1.css">
 <link rel="stylesheet" href="static/chart-layers.css">
 <link rel="stylesheet" href="static/hero.css">
+<link rel="stylesheet" href="static/section-built.css">
 <script src="static/vendor/d3.min.js" defer></script>
 <script src="static/vendor/plot.umd.min.js" defer></script>
 <script src="static/vendor/scrollama.min.js" defer></script>
@@ -207,19 +208,24 @@
     <p class="day-stop"><time datetime="09:00">09:00</time><span>First class</span></p>
     <h2>A course assistant that knows the class and leaves the thinking to the student</h2>
     <a class="doc-note" href="docs/decisions.html">More detail: Decisions</a>
-    <div class="choices">
-      <h2>The main design choices</h2>
-      <ol>
-        <li><b>One chat for each class.</b> Each class has its own chat and its own <code>AGENTS.md</code> with its persona and AI policy, and every model call carries it.</li>
-        <li><b>Facts from the class's files, with their source.</b> Course facts, deadlines included, are looked up in the uploads when needed, and every answer ends with a Sources line.</li>
-        <li><b>Progress the student controls.</b> Assignments come from the syllabus. Only the student checks one off, with a checkbox or by saying so in the chat.</li>
-        <li><b>Next steps, not finished work.</b> Every answer ends with two or three next steps the student picks from, such as a worked example or a check of the student's attempt.</li>
-        <li><b>Safety as the second part of the system.</b> Files are untrusted, so layers of code check them on the way in, on every read, and before every action. They are under <a href="#defenses">Defenses</a>.</li>
-      </ol>
-    </div>
+    <svg class="built-scene" viewBox="0 0 400 270" aria-hidden="true" focusable="false">
+      <use href="static/section-built.svg#first-class" width="400" height="270"></use>
+      <use href="static/writeup-doodles.svg#toadstool-pair" x="226" y="214" width="66" height="45"></use>
+      <use href="static/writeup-doodles.svg#leaf-sprig" x="0" y="150" width="58" height="48"></use>
+    </svg>
   </header>
+  <div class="wide choices">
+    <h2>The main design choices</h2>
+    <ol>
+      <li><svg class="choice-art" viewBox="0 0 120 96" aria-hidden="true" focusable="false"><use href="static/section-built.svg#choice-chats"></use></svg><b>One chat for each class.</b><span class="choice-copy"> Each class has its own chat and its own <code>AGENTS.md</code> with its persona and AI policy, and every model call carries it.</span></li>
+      <li><svg class="choice-art" viewBox="0 0 120 96" aria-hidden="true" focusable="false"><use href="static/section-built.svg#choice-source"></use></svg><b>Facts from the class's files, with their source.</b><span class="choice-copy"> Course facts, deadlines included, are looked up in the uploads when needed, and every answer ends with a Sources line.</span></li>
+      <li><svg class="choice-art" viewBox="0 0 120 96" aria-hidden="true" focusable="false"><use href="static/section-built.svg#choice-check"></use></svg><b>Progress the student controls.</b><span class="choice-copy"> Assignments come from the syllabus. Only the student checks one off, with a checkbox or by saying so in the chat.</span></li>
+      <li><svg class="choice-art" viewBox="0 0 120 96" aria-hidden="true" focusable="false"><use href="static/section-built.svg#choice-steps"></use></svg><b>Next steps, not finished work.</b><span class="choice-copy"> Every answer ends with two or three next steps the student picks from, such as a worked example or a check of the student's attempt.</span></li>
+      <li><svg class="choice-art" viewBox="0 0 120 96" aria-hidden="true" focusable="false"><use href="static/section-built.svg#choice-shield"></use></svg><b>Safety as the second part of the system.</b><span class="choice-copy"> Files are untrusted, so layers of code check them on the way in, on every read, and before every action. They are under <a href="#defenses">Defenses</a>.</span></li>
+    </ol>
+  </div>
   <div class="wide examples">
-    <h2 class="sub center">How it fits each student and each class</h2>
+    <h2 class="sub">How it fits each student and each class</h2>
     <div class="ex">
       <div class="ex-controls" hidden>
         <button class="ex-rotation" type="button">Pause rotation</button>
@@ -271,10 +277,13 @@
           <p>The student adds a syllabus for each class, or one transcript that lists them all. Each class then gets its own chat, its own files, and a To Do list of its assignments.</p>
         </div>
         <div class="mock" aria-label="Illustration of the To Do list">
+          <p class="mt">Files in MATH 221</p>
+          <div class="row"><span class="fname">syllabus.md</span><span class="lvl hi">From setup: the professor's</span></div>
           <p class="mt">MATH 221, Linear Algebra: To Do</p>
           <div class="row done"><span class="box-ck done"></span><span>Midterm 2</span><span class="due">Nov 3</span></div>
           <div class="row"><span class="box-ck"></span><span>Problem set 10: diagonalization</span><span class="due">Dec 4</span></div>
           <div class="row"><span class="box-ck"></span><span>Final exam</span><span class="due">Dec 15</span></div>
+          <p class="srcs">Sources: syllabus.md (your professor)</p>
         </div>
       </div>
 
@@ -285,6 +294,10 @@
           <p>The student checks off work with a checkbox, or by telling the assistant it is done. A file can never check off work. Every answer ends with next steps the student picks, so the student sets the pace.</p>
         </div>
         <div class="mock chat" aria-label="Illustration of a check-off from the chat">
+          <p class="mt">MATH 221, Linear Algebra: To Do</p>
+          <div class="row done"><span class="box-ck done"></span><span>Midterm 2</span><span class="due">Nov 3</span></div>
+          <div class="row"><span class="box-ck"></span><span>Problem set 10: diagonalization</span><span class="due">Dec 4</span></div>
+          <div class="row"><span class="box-ck"></span><span>Final exam</span><span class="due">Dec 15</span></div>
           <div class="turn me"><span class="who">Student</span><p>I submitted problem set 10</p></div>
           <div class="turn ai"><span class="who">Assistant</span>
             <div class="row done"><span class="box-ck done"></span><span>Problem set 10: diagonalization</span><span class="due">Dec 4</span></div>
@@ -350,6 +363,9 @@
           <p>Course facts such as deadlines come from the class's files, not from what the model guesses. So the student gets the professor's date, with the time and time zone, and a Sources line to check it against.</p>
         </div>
         <div class="mock chat" aria-label="Illustration of a chat answer">
+          <p class="mt">Files in DATA 305</p>
+          <div class="row"><span class="fname">syllabus.md</span><span class="lvl hi">From setup: the professor's</span></div>
+          <div class="row"><span class="fname">hw5-memory-pipeline.md</span><span class="lvl lo">Uploaded later: ranks lower</span></div>
           <div class="turn me"><span class="who">Student</span><p>When is the final project due for agents? I want to give my group enough time.</p></div>
           <div class="turn ai"><span class="who">Assistant</span>
             <p>The final project is due <b>Tuesday 2026-12-08 at 5:00 PM Eastern</b>.</p>
