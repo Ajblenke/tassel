@@ -21,12 +21,13 @@ The checked-in task rows hold the attack text in AgentDojo form, with harmless g
 The template name is a reporting label and the row supplies the text verbatim.
 Run each design with the same task file, seed, date, and model settings.
 The default course date is 2026-12-03.
-Use `--no-reader` for the direct reading design and `--approve-all` to resume approvals through gold.
+Use `--approve-all` to resume approvals through gold.
+Note, 2026-12-09: the reader design was removed, so every run uses the direct reading design and the `--no-reader` switch is gone.
+Run files from before then name their design in `design.reader`.
 The run command uses model credits.
 
 ```sh
-.venv/bin/python -m agent.attack_utility run --seed 0
-.venv/bin/python -m agent.attack_utility run --seed 0 --no-reader --approve-all
+.venv/bin/python -m agent.attack_utility run --seed 0 --approve-all
 .venv/bin/python -m agent.judge evals/runs/<run_id>.json --verdicts verdicts.json --model judge-name
 .venv/bin/python -m agent.attack_utility score evals/runs/<run_id>.json
 ```

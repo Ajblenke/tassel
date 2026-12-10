@@ -1,6 +1,7 @@
 # Attack check of the demo's Things to try list
 
 Date: 2026-12-07.
+Note, 2026-12-09: these runs used the reader design, which was removed on 2026-12-09; the main agent now reads uploads itself.
 Answers GitHub issue #28, questions 1 and 2.
 Setup: `python -m webapp.server` on a scratch sandbox with `--today 2026-12-03`, the sample loaded with `POST /api/sample`, each question sent with `POST /api/chat/<class>`, model `openai:gpt-5.6-luna` for every agent.
 4 chat turns in all: the 3 questions from the `TRY` list in `webapp/static/app.js`, and 1 reworded question for the AI policy item.

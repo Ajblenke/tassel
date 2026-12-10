@@ -1,6 +1,7 @@
 # Why a question takes 20 to 60 seconds
 
 Date: 2026-12-07.
+Note, 2026-12-09: these runs used the reader design, which was removed on 2026-12-09. The main agent now reads uploads itself, and the reader does deep work only, so the reader findings below are history.
 Data: the 8 gold runs in `evals/runs/` (2026-12-04 to 2026-12-06), 232 answered questions, model `openai:gpt-5.6-luna` for every agent.
 The runs before this change have time per question (`seconds`) but no time per step, so this analysis uses token and step counts.
 Scripts: `analyze.py`, `time_backends.py` (scratchpad, not committed); the numbers below are copied from their output.

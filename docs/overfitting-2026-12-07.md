@@ -204,3 +204,8 @@ The judges' cost is not counted: Gemini 4 Neon has no price in `evals/prices.jso
 Add a dated section here for each later run, and add its rows to the tables above.
 To make a new held-out run: build the sandbox with `--extra data/holdout`, run `agent.gold` with both `--manifest` flags, judge it, and say which judge scored it.
 Do not tune a prompt on these questions; if a layer changes because of a result here, the held-out set is no longer held out, so make a new one and say so here.
+
+### 2026-12-09: the reader design was removed
+
+No new run. Joseph removed the reader design on 2026-12-09, so the main agent reads uploads in every run, and the `--no-reader` switch in the commands above is gone; leave it out.
+The reader-design rows above are history.

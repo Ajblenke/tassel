@@ -12,6 +12,7 @@ The folder layout each class gets will have its own spec; paths here are example
 
 Frozen on 2026-12-01 after D44: this table is history, so add no rows.
 The current rules and open questions are in [decisions.md](decisions.md), which wins over this file.
+Note, 2026-12-09: D32 and D39 describe the reader design, which was removed on 2026-12-09; the main agent now reads its own class's uploads.
 Text below that names MongoDB Atlas, the webapp, safeagents, or a classifier as current is out of date.
 
 | # | Decision | Choice | Why | Date |

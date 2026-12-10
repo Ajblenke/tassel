@@ -4,6 +4,7 @@ Date: 2026-12-07.
 Three gold runs of the same 33 questions, with the 11 attack files in, judged by Claude Opus 5.5 as an agent judge.
 Input for GitHub issue #34 (keep the reader, or let the main agent read files).
 The architecture decision stays with Joseph and Nico; this file gives measurements only.
+Note, 2026-12-09: Joseph removed the reader design; the no-reader design measured here is now the only one. The runs and numbers below are history, and the `--no-reader` switch they used is gone.
 
 ## Setup
 
