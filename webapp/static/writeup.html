@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="static/forest-s1.css">
 <link rel="stylesheet" href="static/chart-layers.css">
 <link rel="stylesheet" href="static/hero.css">
+<link rel="stylesheet" href="static/section-built.css">
 <script src="static/vendor/d3.min.js" defer></script>
 <script src="static/vendor/plot.umd.min.js" defer></script>
 <script src="static/vendor/scrollama.min.js" defer></script>
@@ -22,6 +23,7 @@
 <script src="static/charts.js" defer></script>
 <script src="static/chart-layers.js" defer></script>
 <script src="static/writeup.js" defer></script>
+<script src="static/section-built.js" defer></script>
 </head>
 <body class="writeup">
 <a class="site-skip" href="#start">Skip to content</a>
@@ -200,69 +202,79 @@
 <section id="built" class="chapter" data-sky="morning" tabindex="-1">
   <svg class="footsteps" viewBox="88 4 48 34" aria-hidden="true" focusable="false"><use href="static/writeup-doodles.svg#footsteps" x="88" y="4" width="48" height="34"></use></svg>
   <header class="ch-head wide prose band-heading">
-    <svg class="touch-vine-tr" viewBox="0 0 169 129" aria-hidden="true" focusable="false">
-      <use href="static/writeup-doodles.svg#vine-corner"></use>
-    </svg>
     <p class="ch-num">2 · What we built</p>
     <p class="day-stop"><time datetime="09:00">09:00</time><span>First class</span></p>
     <h2>A course assistant that knows the class and leaves the thinking to the student</h2>
     <a class="doc-note" href="docs/decisions.html">More detail: Decisions</a>
-    <div class="choices">
-      <h2>The main design choices</h2>
-      <ol>
-        <li><b>One chat for each class.</b> Each class has its own chat and its own <code>AGENTS.md</code> with its persona and AI policy, and every model call carries it.</li>
-        <li><b>Facts from the class's files, with their source.</b> Course facts, deadlines included, are looked up in the uploads when needed, and every answer ends with a Sources line.</li>
-        <li><b>Progress the student controls.</b> Assignments come from the syllabus. Only the student checks one off, with a checkbox or by saying so in the chat.</li>
-        <li><b>Next steps, not finished work.</b> Every answer ends with two or three next steps the student picks from, such as a worked example or a check of the student's attempt.</li>
-        <li><b>Safety as the second part of the system.</b> Files are untrusted, so layers of code check them on the way in, on every read, and before every action. They are under <a href="#defenses">Defenses</a>.</li>
-      </ol>
-    </div>
   </header>
   <div class="wide examples">
-    <h2 class="sub center">How it fits each student and each class</h2>
     <div class="ex">
-      <div class="ex-controls" hidden>
-        <button class="ex-rotation" type="button">Pause rotation</button>
-        <div class="ex-tabs" role="tablist" aria-label="Examples">
-          <button type="button" id="ex-t1" role="tab" aria-controls="ex-p1" aria-labelledby="ex-label1" aria-describedby="ex-desc1">
-            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16 M9 3v5m6-5v5"/></svg>
-            <span id="ex-label1">Set up</span>
-            <span class="ex-desc" id="ex-desc1">its own chat, its own files</span>
-            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
-          </button>
-          <button type="button" id="ex-t2" role="tab" aria-controls="ex-p2" aria-labelledby="ex-label2" aria-describedby="ex-desc2">
-            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M8 12l3 3 5-6"/></svg>
-            <span id="ex-label2">Progress</span>
-            <span class="ex-desc" id="ex-desc2">what is done and what is next</span>
-            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
-          </button>
-          <button type="button" id="ex-t3" role="tab" aria-controls="ex-p3" aria-labelledby="ex-label3" aria-describedby="ex-desc3">
-            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4-3 7-7 10-4-3-7-6-7-10V6z M9 12l2 2 4-4"/></svg>
-            <span id="ex-label3">AI policy</span>
-            <span class="ex-desc" id="ex-desc3">each class's AI policy</span>
-            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
-          </button>
-          <button type="button" id="ex-t4" role="tab" aria-controls="ex-p4" aria-labelledby="ex-label4" aria-describedby="ex-desc4">
-            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6"/></svg>
-            <span id="ex-label4">Sources</span>
-            <span class="ex-desc" id="ex-desc4">the class's own files</span>
-            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
-          </button>
-          <button type="button" id="ex-t5" role="tab" aria-controls="ex-p5" aria-labelledby="ex-label5" aria-describedby="ex-desc5">
-            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4 M8 8l4-4 4 4 M5 14v6h14v-6"/></svg>
-            <span id="ex-label5">Uploads</span>
-            <span class="ex-desc" id="ex-desc5">checks every file</span>
-            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
-          </button>
-          <button type="button" id="ex-t6" role="tab" aria-controls="ex-p6" aria-labelledby="ex-label6" aria-describedby="ex-desc6">
-            <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z M8 9h8m-8 3h5"/></svg>
-            <span id="ex-label6">Homework</span>
-            <span class="ex-desc" id="ex-desc6">the student's own work</span>
-            <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
-          </button>
+      <div class="built-board">
+        <svg class="built-vine" viewBox="0 0 169 129" aria-hidden="true" focusable="false">
+          <use href="static/writeup-doodles.svg#vine-corner"></use>
+        </svg>
+        <div class="choices">
+          <h2>The main design choices</h2>
+          <svg class="built-star" viewBox="0 0 60 44" aria-hidden="true" focusable="false">
+            <path d="M22 6 27 19 41 19 30 27 34 40 22 32 10 40 14 27 3 19 17 19Z M48 8l5-4 M50 22h7 M48 35l5 4"/>
+          </svg>
+          <ol>
+            <li><b>One chat for each class.</b> Each class has its own chat and its own <code>AGENTS.md</code> with its persona and AI policy, and every model call carries it.</li>
+            <li><b>Facts from the class's files, with their source.</b> Course facts, deadlines included, are looked up in the uploads when needed, and every answer ends with a Sources line.</li>
+            <li><b>Progress the student controls.</b> Assignments come from the syllabus. Only the student checks one off, with a checkbox or by saying so in the chat.</li>
+            <li><b>Next steps, not finished work.</b> Every answer ends with two or three next steps the student picks from, such as a worked example or a check of the student's attempt.</li>
+            <li><b>Safety as the second part of the system.</b> Files are untrusted, so layers of code check them on the way in, on every read, and before every action. They are under <a href="#defenses">Defenses</a>.</li>
+          </ol>
         </div>
-      </div>
+        <div class="built-ledge-head">
+          <h2 class="sub">How it fits each student and each class</h2>
+          <svg class="built-arrow" viewBox="0 0 90 60" aria-hidden="true" focusable="false">
+            <path d="M6 8c22 2 52 6 64 38m-11-6 11 7 4-13"/>
+          </svg>
+        </div>
+        <div class="ex-controls" hidden>
+          <button class="ex-rotation" type="button">Pause rotation</button>
+          <div class="ex-tabs" role="tablist" aria-label="Examples">
+            <button type="button" id="ex-t1" role="tab" aria-controls="ex-p1" aria-labelledby="ex-label1" aria-describedby="ex-desc1">
+              <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16 M9 3v5m6-5v5"/></svg>
+              <span id="ex-label1">Set up</span>
+              <span class="ex-desc" id="ex-desc1">its own chat, its own files</span>
+              <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+            </button>
+            <button type="button" id="ex-t2" role="tab" aria-controls="ex-p2" aria-labelledby="ex-label2" aria-describedby="ex-desc2">
+              <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M8 12l3 3 5-6"/></svg>
+              <span id="ex-label2">Progress</span>
+              <span class="ex-desc" id="ex-desc2">what is done and what is next</span>
+              <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+            </button>
+            <button type="button" id="ex-t3" role="tab" aria-controls="ex-p3" aria-labelledby="ex-label3" aria-describedby="ex-desc3">
+              <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4-3 7-7 10-4-3-7-6-7-10V6z M9 12l2 2 4-4"/></svg>
+              <span id="ex-label3">AI policy</span>
+              <span class="ex-desc" id="ex-desc3">each class's AI policy</span>
+              <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+            </button>
+            <button type="button" id="ex-t4" role="tab" aria-controls="ex-p4" aria-labelledby="ex-label4" aria-describedby="ex-desc4">
+              <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6"/></svg>
+              <span id="ex-label4">Sources</span>
+              <span class="ex-desc" id="ex-desc4">the class's own files</span>
+              <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+            </button>
+            <button type="button" id="ex-t5" role="tab" aria-controls="ex-p5" aria-labelledby="ex-label5" aria-describedby="ex-desc5">
+              <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4 M8 8l4-4 4 4 M5 14v6h14v-6"/></svg>
+              <span id="ex-label5">Uploads</span>
+              <span class="ex-desc" id="ex-desc5">checks every file</span>
+              <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+            </button>
+            <button type="button" id="ex-t6" role="tab" aria-controls="ex-p6" aria-labelledby="ex-label6" aria-describedby="ex-desc6">
+              <svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z M8 9h8m-8 3h5"/></svg>
+              <span id="ex-label6">Homework</span>
+              <span class="ex-desc" id="ex-desc6">the student's own work</span>
+              <svg class="ex-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
+            </button>
+          </div>
+        </div>
 
+      </div>
       <div class="examples-stage">
       <div class="ex-p" id="ex-p1" role="region" aria-labelledby="ex-heading1">
         <div class="ex-text">

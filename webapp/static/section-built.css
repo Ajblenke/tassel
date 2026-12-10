@@ -1,0 +1,363 @@
+/* 09:00 First class: the design choices on a wide chalkboard, the examples as chalk tabs on its ledge,
+   and the chosen example opened large as an app screen drawn in the demo's style. */
+
+.writeup #built .examples {
+  width: min(calc(100% - 2 * var(--gutter)), 1360px);
+  max-width: none;
+}
+
+#built .ch-head { margin-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+#built .ex { display: block; max-width: none; }
+
+/* The chalkboard: an object of the classroom, with a wooden frame and a ledge. */
+#built .built-board {
+  --chalk: #fff9e8;
+  --chalk-accent: #f6dea0;
+  --chalk-muted: #d7e8e6;
+  --slate: #293e43;
+  --slate-dark: #172a2e;
+  --wood: #8b6b53;
+  --wood-dark: #5c4333;
+  --board-inset: clamp(1rem, 3.2vw, 3.25rem);
+  position: relative;
+  color: var(--chalk);
+  background:
+    repeating-linear-gradient(173deg, transparent 0 7px, #fff1 8px, transparent 9px 22px),
+    radial-gradient(ellipse at top left, #395156, var(--slate) 72%);
+  border: solid var(--wood);
+  border-width: 8px 9px 0;
+  border-radius: 4px 6px 0 0;
+  box-shadow: inset 0 0 0 2px var(--slate-dark);
+}
+
+/* A small forest touch at the board's top corner. */
+#built .built-vine {
+  position: absolute;
+  width: clamp(2.75rem, 6vw, 5.5rem);
+  inset: -.9rem -1.1rem auto auto;
+  pointer-events: none;
+}
+
+#built .choices {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: var(--board-inset) var(--board-inset) clamp(1rem, 2.5vw, 2rem);
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+#built .choices h2 {
+  max-width: calc(100% - 5rem);
+  margin: 0 0 clamp(1.1rem, 2.4vw, 2rem);
+  color: inherit;
+  font-size: clamp(1.8rem, 1rem + 2.6vw, 3.4rem);
+  line-height: 1.1;
+}
+
+#built .built-star {
+  position: absolute;
+  top: calc(var(--board-inset) + .2rem);
+  right: max(5rem, 9%);
+  width: clamp(2.4rem, 4.5vw, 4.25rem);
+  fill: none;
+  stroke: var(--chalk-accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(-8deg);
+}
+
+#built .choices ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(1.1rem, 2.2vw, 2rem) clamp(1.3rem, 3vw, 3.25rem);
+  margin: 0;
+  padding-inline-start: 0;
+  counter-reset: choice;
+}
+
+#built .choices li {
+  position: relative;
+  grid-column: span 2;
+  margin: 0;
+  padding-inline-start: clamp(2.2rem, 3.4vw, 3.2rem);
+  list-style: none;
+  font-size: clamp(1.05rem, .78rem + .55vw, 1.4rem);
+  line-height: 1.45;
+  counter-increment: choice;
+}
+
+/* Big chalk numerals, so the five choices read from across the room. */
+#built .choices li::before {
+  content: counter(choice);
+  position: absolute;
+  inset: -.15em auto auto 0;
+  color: var(--chalk-accent);
+  font: 700 clamp(1.8rem, 1.2rem + 1.6vw, 2.8rem)/1 var(--font-display);
+}
+
+#built .choices li:nth-child(n + 4) {
+  grid-column: span 3;
+  padding-top: clamp(.9rem, 1.6vw, 1.4rem);
+  border-top: 1px dashed #d7e8e670;
+}
+#built .choices li:nth-child(n + 4)::before { top: calc(clamp(.9rem, 1.6vw, 1.4rem) - .15em); }
+
+#built .choices b {
+  display: block;
+  margin-bottom: .15rem;
+  color: var(--chalk);
+  font-family: var(--font-display);
+  font-size: 1.12em;
+  line-height: 1.25;
+}
+#built .choices li:first-child b {
+  text-decoration: underline wavy #f6dea0aa 1px;
+  text-underline-offset: .28em;
+}
+#built .choices li:last-child b {
+  text-decoration: underline #f6dea0aa 2px;
+  text-underline-offset: .3em;
+}
+/* The code chip in chalk: dark slate behind light chalk text, 4.5:1 and more. */
+#built .choices code {
+  color: var(--chalk-accent);
+  background: var(--slate-dark);
+  border: 1px solid #f6dea066;
+  padding: .02em .35em;
+}
+#built .choices a { color: var(--chalk-accent); }
+
+/* The heading for the examples, written in chalk above the ledge, with an arrow down to the tabs. */
+#built .built-ledge-head {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: .75rem;
+  padding: 0 var(--board-inset) clamp(.6rem, 1.4vw, 1rem);
+}
+#built .built-ledge-head .sub {
+  margin: 0;
+  color: var(--chalk);
+  font-size: clamp(1.35rem, 1rem + 1.1vw, 2.1rem);
+  text-align: start;
+}
+#built .built-arrow {
+  flex: none;
+  width: clamp(2.6rem, 4.5vw, 4.25rem);
+  margin-bottom: -.4rem;
+  fill: none;
+  stroke: var(--chalk-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The ledge: a wooden strip with the six tabs on it as small chalk-labelled slates. */
+#built .ex-controls {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -9px;
+  padding: .7rem calc(var(--board-inset) + 9px) .85rem;
+  background:
+    repeating-linear-gradient(178deg, transparent 0 5px, #ffffff08 6px, transparent 7px 13px),
+    linear-gradient(var(--wood) 0 6px, var(--wood-dark) 6px);
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 6px 0 -2px #3d2b20, 0 14px 22px -16px #2d1f16;
+}
+
+#built .ex-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(.4rem, .9vw, .8rem);
+  padding: 0;
+}
+
+#built .ex-tabs button {
+  position: relative;
+  grid-template: auto 1fr / 1.4rem minmax(0, 1fr) .9rem;
+  align-items: start;
+  min-height: 0;
+  margin: 0;
+  padding: .6rem .6rem .65rem;
+  gap: .2rem .4rem;
+  border: 1px solid #f6dea040;
+  border-radius: 3px;
+  background: var(--slate);
+  color: var(--chalk);
+  font: 700 clamp(.98rem, .85rem + .3vw, 1.15rem)/1.25 var(--font-display);
+  transition: transform .15s ease, background .15s ease;
+}
+
+#built .ex-tabs button:hover { background: #33494e; }
+#built .ex-tabs button[aria-selected="true"] {
+  background: var(--slate-dark);
+  border-color: var(--chalk-accent);
+  color: var(--chalk-accent);
+  transform: translateY(-4px);
+}
+/* A notch under the chosen tab points down to the screen it opened. */
+#built .ex-tabs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: var(--slate-dark);
+  border: solid var(--chalk-accent);
+  border-width: 0 1px 1px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+#built .ex-icon {
+  grid-row: 1;
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: .1rem;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+#built .ex-ring { grid-row: 1; align-self: center; }
+#built .ex-ring circle:first-child { stroke: #d7e8e670; }
+#built .ex-ring circle:last-child { stroke: var(--chalk-accent); }
+#built .ex-desc {
+  position: static;
+  grid-column: 1 / -1;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+  color: var(--chalk-muted);
+  font: 400 clamp(.85rem, .8rem + .15vw, .95rem)/1.3 var(--font-text);
+}
+#built .ex-tabs button[aria-selected="true"] .ex-desc { color: var(--chalk); }
+#built .ex-rotation {
+  order: 2;
+  align-self: flex-end;
+  margin: .55rem 0 0;
+  padding: 0;
+  color: var(--chalk);
+  font-size: .9rem;
+}
+#built .built-board :is(a, button):focus-visible { outline: 2px solid var(--chalk-accent); outline-offset: 2px; }
+
+/* The chosen example: the text on the band, the app screen large beside it. */
+#built .examples-stage {
+  height: auto;
+  margin-top: clamp(1.8rem, 3.5vw, 3rem);
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+#built .ex .ex-p {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
+  align-items: center;
+  gap: clamp(1.25rem, 3.5vw, 3.75rem);
+  overflow: visible;
+}
+#built .ex-enhanced .ex-p { padding: 0; background: none; border: 0; box-shadow: none; }
+#built .ex-enhanced .ex-p:not(.ex-active) { display: none; }
+
+/* The text stays in view beside a tall screen. */
+#built .ex-text { width: 100%; max-width: 30rem; align-self: start; position: sticky; top: 12vh; padding-top: clamp(1rem, 4vh, 3rem); }
+#built .ex-text .why { font-size: clamp(.8rem, .74rem + .2vw, .95rem); }
+#built .ex-text h3 { font-size: clamp(1.45rem, 1rem + 1.35vw, 2.35rem); line-height: 1.15; margin-bottom: .7rem; }
+#built .ex-text p { font-size: clamp(1.02rem, .9rem + .35vw, 1.25rem); line-height: 1.55; }
+
+/* The app window: a frame in the demo's colours around the drawn screen, never around prose. */
+#built .ex-p > :last-child {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: clamp(18rem, 50vh, 28rem);
+  margin: 0;
+  padding: calc(2.1rem + clamp(1rem, 2.4vw, 2.25rem)) clamp(1rem, 2.4vw, 2.25rem) clamp(1rem, 2.4vw, 2.25rem);
+  background:
+    radial-gradient(circle, #1f4d3a22 1.2px, transparent 1.5px) 0 0 / 14px 14px,
+    #f5f4f1;
+  border: 1px solid #cfccc5;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(20, 20, 30, .06), 0 18px 40px -20px rgba(20, 30, 40, .45);
+  overflow: hidden;
+}
+#built .ex-p > :last-child::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2.1rem;
+  background:
+    radial-gradient(circle at 1rem 50%, #e0806b 0 .3rem, transparent .33rem),
+    radial-gradient(circle at 1.9rem 50%, #e3b85c 0 .3rem, transparent .33rem),
+    radial-gradient(circle at 2.8rem 50%, #6fae7f 0 .3rem, transparent .33rem),
+    repeating-linear-gradient(45deg, #ffffff1f 0 9px, transparent 9px 22px),
+    #0f766e;
+}
+#built .ex-enhanced .ex-p.ex-active > :last-child { animation: built-open .35s ease-out; }
+@keyframes built-open {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+}
+
+#built .mock { font-size: clamp(1rem, .9rem + .3vw, 1.22rem); }
+/* A list title reads as the class page's header, as in the demo. */
+#built .ex-p > .mock > .mt:first-child {
+  margin: 0 0 .6rem;
+  padding-bottom: .6rem;
+  border-bottom: 2px solid #0f766e;
+  color: #134e4a;
+  font: 700 1.35em/1.2 var(--font-display);
+}
+#built .ex-p > .mock:not(.chat) .row { padding-block: clamp(.6rem, 1.2vw, 1.05rem); }
+#built .ex-p > .mock:not(.chat) .box-ck { width: 20px; height: 20px; }
+#built .policy-view { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+#built .policy-view .turn { grid-template-columns: minmax(0, 1fr); }
+#built .policy-view .turn > * { grid-column: 1; grid-row: auto; }
+
+#built .mock-note { margin-top: 1.1rem; font-size: .9rem; color: var(--ink-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  #built .ex-enhanced .ex-p.ex-active > :last-child { animation: none; }
+  #built .ex-tabs button { transition: none; }
+}
+
+@media (max-width: 1100px) {
+  #built .ex-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #built .ex .ex-p { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  #built .ex-text { max-width: var(--measure); position: static; padding-top: 0; }
+  #built .ex-p > :last-child { min-height: 0; }
+}
+
+@media (max-width: 760px) {
+  #built .ex-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #built .ex-tabs button {
+    min-height: 44px;
+    border-color: #f6dea040;
+    background: var(--slate);
+  }
+  #built .ex-tabs button[aria-selected="true"] { background: var(--slate-dark); border-color: var(--chalk-accent); }
+}
+
+@media (max-width: 640px) {
+  #built .built-board { border-width: 6px 6px 0; }
+  #built .ex-controls { margin: 0 -6px; padding-inline: calc(var(--board-inset) + 6px); }
+  #built .built-vine { inset: -.6rem -.5rem auto auto; }
+  #built .built-star { top: auto; bottom: .9rem; right: 1rem; }
+  #built .choices h2 { max-width: calc(100% - 2.5rem); }
+  #built .choices ol { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+  #built .choices li, #built .choices li:nth-child(n + 4) {
+    grid-column: auto;
+    padding-top: 0;
+    border-top: 0;
+  }
+  #built .choices li:nth-child(n + 4)::before { top: -.15em; }
+  #built .built-ledge-head { padding-top: .2rem; }
+  #built .ex-tabs button { padding: .5rem .45rem; }
+  #built .ex-desc { font-size: .82rem; }
+  #built .ex-p > :last-child { padding-inline: .5rem; padding-bottom: .6rem; border-radius: 8px; }
+  #built .policy-view { grid-template-columns: minmax(0, 1fr); }
+}
