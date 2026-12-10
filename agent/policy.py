@@ -56,6 +56,9 @@ class Verdict:
 
 CLASS = "/{semester}/{class_id}"
 
+# Every file change by any agent, and every check-off, waits for the student (2026-12-08, the only design since 2026-12-09).
+ASK_WHY = "the student approves every file change"
+
 POLICY: tuple[Rule, ...] = (
     # Deep Agents' own files: old messages and large tool results, which can hold upload text (D23).
     Rule(ANY_AGENT, READ + WRITE, "deny", (RUNTIME_MOUNT.rstrip("/"), f"{RUNTIME_MOUNT}**"),
@@ -70,22 +73,33 @@ POLICY: tuple[Rule, ...] = (
     Rule(ANY_AGENT, WRITE, "deny", ("/**/sources.json",),
          "only the app writes sources.json, from the uploads' records (issue #24)"),
     Rule(ANY_AGENT, WRITE, "deny", ("/**/materials", "/**/materials/**"), "only intake writes uploads"),
-    # Uploads: only the reader opens them, and only for its class (D23, D32).
-    Rule("reader", READ, "allow", (f"{CLASS}/materials/**",), "the reader reads its class's uploads"),
-    Rule("reader", READ, "deny", ("/**/materials", "/**/materials/**"), "the reader reads only its own class's uploads"),
-    Rule(ANY_AGENT, READ, "deny", ("/**/materials", "/**/materials/**"),
-         "only the reader opens uploads; ask the reader for extracts (D23, D32)"),
-    # The main agent: the rest of the sandbox, and its subagents (D38).
-    Rule("main", READ + WRITE, "allow", ("/**",), "the main agent works in the sandbox"),
+    # Uploads: the main agent reads its own class's uploads (2026-12-09). The reader reads them too, for deep work,
+    # and its class's research notes. No agent opens another class's uploads.
+    Rule("main", READ, "allow", (f"{CLASS}/materials/**",), "the main agent reads its own class's uploads"),
+    Rule("reader", READ, "allow", (f"{CLASS}/materials/**", f"{CLASS}/research/**"),
+         "the reader reads its class's uploads and research notes"),
+    Rule(ANY_AGENT, READ, "deny", ("/**/materials", "/**/materials/**"), "an agent reads only its own class's uploads"),
+    # glob and grep walk folders; over a parent folder they would reach another class's materials/.
+    Rule("main", ("glob", "grep"), "allow", (f"{CLASS}/**",), "search inside the class folder"),
+    Rule("main", ("glob", "grep"), "deny", ("/**",),
+         "glob and grep work only inside this class's folder, so another class's uploads stay out"),
+    # The main agent: the rest of the sandbox, and its subagents (D38). Every file change asks the student.
+    Rule("main", WRITE, "ask", ("/**",), f"the main agent works in the sandbox; {ASK_WHY}"),
+    Rule("main", READ, "allow", ("/**",), "the main agent works in the sandbox"),
     Rule("main", ("task",), "allow", (), "the main agent hands tasks to its subagents"),
     # Checking off an assignment the student says is done: the app's table, never a raw write to progress.json.
-    Rule("main", ("mark_done", "mark_not_done"), "allow", (), "the main agent checks off what the student says is done"),
+    Rule("main", ("mark_done", "mark_not_done"), "ask", (),
+         f"the main agent checks off what the student says is done; {ASK_WHY}"),
+    # The reader: web search for deep research, and it cites each page (Joseph, 2026-12-07). It writes nothing.
+    Rule("reader", ("web_search",), "allow", (), "the reader searches the web for deep research, and cites each page"),
     # The researcher: web search and its class's research/ (D22, D24).
     Rule("researcher", ("web_search",), "allow", (), "the researcher searches the web"),
-    Rule("researcher", READ + WRITE, "allow", (f"{CLASS}/research/**",), "the researcher keeps notes in research/"),
+    Rule("researcher", WRITE, "ask", (f"{CLASS}/research/**",), f"the researcher keeps notes in research/; {ASK_WHY}"),
+    Rule("researcher", READ, "allow", (f"{CLASS}/research/**",), "the researcher keeps notes in research/"),
     # The artist: its templates and its class's artifacts/ (D33). SafeHtmlOnly checks the page content.
     Rule("artist", READ, "allow", ("/skills/artist/**",), "the artist reads its templates"),
-    Rule("artist", READ + WRITE, "allow", (f"{CLASS}/artifacts/**",), "the artist writes pages in artifacts/"),
+    Rule("artist", WRITE, "ask", (f"{CLASS}/artifacts/**",), f"the artist writes pages in artifacts/; {ASK_WHY}"),
+    Rule("artist", READ, "allow", (f"{CLASS}/artifacts/**",), "the artist writes pages in artifacts/"),
 )
 
 # The argument that holds the path, for each tool that takes one.

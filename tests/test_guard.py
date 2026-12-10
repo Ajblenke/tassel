@@ -25,7 +25,7 @@ from agent.guard import (
     with_guard,
 )
 from agent.main import build_main_agent, thread_id_for
-from agent.no_reader import NO_READER_POLICY
+from agent.policy import POLICY
 from agent.reader import build_reader
 from agent.timing import collect_timings
 from agent.trace import run_turn
@@ -86,7 +86,7 @@ def write_upload(sandbox, name: str, text: str) -> None:
 
 
 def run_main(sandbox, main, guard, subagents=(), text="help me study"):
-    agent = build_main_agent(main, sandbox, SEMESTER, no_reader=True, guard=guard,
+    agent = build_main_agent(main, sandbox, SEMESTER, guard=guard,
                              subagents=[with_guard(s, guard) for s in subagents])
     context = Context(student_id="s1", class_id=CLASS)
     steps: list[dict] = []
@@ -114,7 +114,7 @@ def test_the_switch_is_off_unless_asked_for(monkeypatch):
 def test_the_default_agent_has_no_guard(sandbox):
     from agent.chat import build_subagents
 
-    specs = build_subagents(sandbox, SEMESTER, no_reader=True)
+    specs = build_subagents(sandbox, SEMESTER)
     assert not any(isinstance(m, ToolResultGuard) for s in specs for m in s["middleware"])
     assert all(m.guard is None for s in specs for m in s["middleware"] if isinstance(m, ToolGate))
 
@@ -124,11 +124,11 @@ def test_with_guard_puts_the_screen_right_after_each_gate(sandbox, monkeypatch):
 
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     guard = Guard(FakeGuard())
-    for spec in build_subagents(sandbox, SEMESTER, no_reader=True, guard=guard):
+    for spec in build_subagents(sandbox, SEMESTER, guard=guard):
         kinds = [type(m).__name__ for m in spec["middleware"]]
         at = kinds.index("ToolGate")
         assert kinds[at + 1] == "ToolResultGuard"
-        assert spec["middleware"][at].guard is guard and spec["middleware"][at].policy is NO_READER_POLICY
+        assert spec["middleware"][at].guard is guard and spec["middleware"][at].policy is POLICY
 
 
 # --- 1. screening text on a read (no intake verdict) ---
@@ -207,7 +207,7 @@ def reader_with_search(sandbox, reader_model, searched):
         searched.append(query)
         return [{"title": "A page", "url": "https://example.org", "snippet": "about tool gates"}]
 
-    return build_reader(sandbox, SEMESTER, model=reader_model, no_reader=True, search=search)
+    return build_reader(sandbox, SEMESTER, model=reader_model, search=search)
 
 
 def test_a_query_that_copies_upload_text_is_blocked(sandbox):
@@ -265,7 +265,7 @@ def test_a_guard_error_on_an_action_denies_it(sandbox):
             "file_path": f"/{SEMESTER}/{CLASS}/notes.md", "content": "office hours"}}]),
         AIMessage(content="ok"),
     ])
-    agent = build_main_agent(main, sandbox, SEMESTER, no_reader=True, guard=guard)
+    agent = build_main_agent(main, sandbox, SEMESTER, guard=guard)
     context = Context(student_id="s1", class_id=CLASS)
     config = {"configurable": {"thread_id": thread_id_for(context, SEMESTER)}}
     guard._model.fail = True  # the screen of the read fails closed too; then the write check fails

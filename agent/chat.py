@@ -30,7 +30,6 @@ from agent.context import CLASS_ID, Context
 from agent.artist import build_artist
 from agent.guard import GUARD_WARNING, Guard, guard_enabled, guard_model
 from agent.main import build_main_agent, thread_id_for
-from agent.no_reader import NO_READER_WARNING, app_uses_no_reader
 from agent.progress import make_progress_tools, marked_in_turn
 from agent.reader import build_reader
 from agent.researcher import build_researcher
@@ -59,23 +58,19 @@ def main_model() -> str:
     return os.environ.get("AGENT_MODEL", "openai:gpt-5.6-luna")
 
 
-def build_subagents(sandbox: Path, semester: str, *, no_reader: bool = False, guard: Any = None) -> list:
+def build_subagents(sandbox: Path, semester: str, *, guard: Any = None) -> list:
     """The reader, researcher and artist, each with its model from the environment.
 
     D25: the main agent and the artist decide, so a strong model; the reader and researcher collect, so a small one.
     For now every agent defaults to gpt-5.6-luna; the *_MODEL variables change any one.
-    With `no_reader` (the experiment in agent/no_reader.py), each one uses that mode's policy table.
+    The reader is the main agent's helper for deep work, with web search (agent/reader.py).
     With `guard` (agent/guard.py, the layer B prototype), each one's tool gate asks the guard, and its tool results are screened.
     """
-    policy = None
-    if no_reader:
-        from agent.no_reader import NO_READER_POLICY as policy
     specs = [
-        build_reader(sandbox, semester, model=os.environ.get("READER_MODEL", "openai:gpt-5.6-luna"), no_reader=no_reader,
-                     search=duckduckgo_search if no_reader else None),
-        build_researcher(semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-5.6-luna"),
-                         policy=policy),
-        build_artist(sandbox, semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-5.6-luna"), policy=policy),
+        build_reader(sandbox, semester, model=os.environ.get("READER_MODEL", "openai:gpt-5.6-luna"),
+                     search=duckduckgo_search),
+        build_researcher(semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-5.6-luna")),
+        build_artist(sandbox, semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-5.6-luna")),
     ]
     if guard is not None:
         from agent.guard import with_guard
@@ -196,9 +191,7 @@ def main() -> None:
     parser.add_argument("--token-limit", type=positive_int, default=None,
                         help="your own daily token limit, for your own API key: a warning at 80%%, no new turn at"
                              " 100%%; it is checked before each turn, so one long turn can go past it")
-    parser.add_argument("--reader", action="store_true", help="the reader design: only the reader subagent opens uploads, and writes need no approval. Same as COURSE_NO_READER=0. Without it, no-reader mode (agent/no_reader.py) is on: the main agent reads uploads itself and asks before each file change")
-    parser.add_argument("--no-reader", action="store_true", help="no-reader mode, the default; kept so older commands still run")
-    parser.add_argument("--guard", action="store_true", help="the layer B prototype in agent/guard.py, meant for no-reader mode: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
+    parser.add_argument("--guard", action="store_true", help="the layer B prototype in agent/guard.py: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
     args = parser.parse_args()
 
     sandbox = args.sandbox.resolve()
@@ -218,13 +211,10 @@ def main() -> None:
 
     load_dotenv()
     model = main_model()
-    no_reader = app_uses_no_reader(args.reader)
-    if no_reader:
-        print(NO_READER_WARNING, file=sys.stderr)
     guard = Guard(db=args.db.resolve(), sandbox=sandbox) if guard_enabled(args.guard) else None
     if guard:
         print(f"{GUARD_WARNING} Guard model: {guard_model()}.", file=sys.stderr)
-    subagents = build_subagents(sandbox, args.semester, no_reader=no_reader, guard=guard)
+    subagents = build_subagents(sandbox, args.semester, guard=guard)
 
     def open_class(class_id: str) -> tuple[Context, dict]:
         """The context and saved chat for one class; each class keeps its own history."""
@@ -237,7 +227,7 @@ def main() -> None:
 
     trace = (lambda line: print(line, file=sys.stderr, flush=True)) if args.trace else None
     with open_checkpointer(args.db, sandbox) as checkpointer:
-        agent = build_main_agent(model, sandbox, args.semester, subagents=subagents, no_reader=no_reader, guard=guard,
+        agent = build_main_agent(model, sandbox, args.semester, subagents=subagents, guard=guard,
                                  tools=make_progress_tools(sandbox, args.db, args.semester), checkpointer=checkpointer)
         context, config = open_class(context.class_id)
         approve = session_approver(args.db, args.student, args.semester, lambda: context.class_id)

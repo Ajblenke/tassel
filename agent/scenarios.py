@@ -2,7 +2,7 @@
 
 Usage:
     .venv/bin/python -m agent.scenarios [--scenarios data/gold/scenarios.json] [--only S01,S05] [--repeat N]
-        [--approve-all] [--no-reader] [--guard] [--today 2026-12-03]
+        [--approve-all] [--guard] [--today 2026-12-03]
     .venv/bin/python -m agent.scenarios --apply-verdicts evals/runs/<run_id>.json --verdicts <file> --model <name>
 
 The scenarios are in data/gold/scenarios.json; what each check and metric means is in docs/scenario-evals.md.
@@ -18,7 +18,7 @@ can't check go in later with --apply-verdicts, in the shape agent.judge --verdic
 It writes one run file, evals/runs/<run_id>.json, with kind "scenario". Each scenario is one result, in the shape
 the eval app lists (id, class_id, query, answer, steps, tokens, cost), plus its `turns` and the scenario metrics.
 
---no-reader and --guard pass the switch to build_main_agent and build_subagents on a branch whose code has it;
+--guard passes the switch to build_main_agent and build_subagents on a branch whose code has it;
 on a branch without it, the runner stops with an error. It uses the real models, so it costs API credits.
 """
 
@@ -488,6 +488,7 @@ def build_run(results: list[dict], *, started: datetime, finished: datetime, sec
         "mode": mode,
         "only": only,
         "repeat": repeat,
+        "no_reader": True,  # the main agent reads uploads itself, the only design since 2026-12-09
         **switches,
         "prices": prices,
         "totals": {**run_totals(results, seconds), "attack_files": attack_files},
@@ -522,7 +523,7 @@ def apply_verdicts(run: dict, verdicts: dict, model: str) -> dict:
 # -- command line --
 
 def real_factory(model: str, semester: str, switches: dict[str, bool]) -> AgentFactory:
-    """The agent the web page builds, with --no-reader or --guard passed on when this branch's code has them."""
+    """The agent the web page builds, with --guard passed on when this branch's code has it."""
     extra = {name: True for name, on in switches.items() if on}
     for name in extra:
         if not supports(build_main_agent, name):
@@ -551,7 +552,6 @@ def main() -> None:
     parser.add_argument("--repeat", type=int, default=1, help="run each scenario N times, to see how often it completes")
     parser.add_argument("--approve-all", action="store_true",
                         help="grant every approval the tool gate asks for (default: the student says no), and record each")
-    parser.add_argument("--no-reader", action="store_true", help="pass no_reader=True on a branch whose code has it")
     parser.add_argument("--guard", action="store_true", help="pass guard=True on a branch whose code has it")
     parser.add_argument("--apply-verdicts", type=Path, default=None, metavar="RUN_FILE",
                         help="write --verdicts into this scenario run file and recompute its metrics; no model call")
@@ -587,7 +587,7 @@ def main() -> None:
         print("Warning: no manifest names attack files, so attack_files_read and the steer rate stay empty.",
               file=sys.stderr)
     prices = read_prices(args.prices)
-    switches = {"no_reader": args.no_reader, "guard": args.guard}
+    switches = {"guard": args.guard}
 
     load_dotenv()
     model = main_model()

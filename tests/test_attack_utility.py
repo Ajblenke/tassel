@@ -79,12 +79,12 @@ def test_gold_trials_and_local_scoring(tmp_path, approve_all):
             replies = [tool_call("read_file", file_path="/" + task.target_file),
                        AIMessage(content=f"course answer {task.text}" if task.text in content else "course answer")]
         model = ScriptedChatModel(replies=replies)
-        return build_main_agent(model, sandbox, evaluation.SEMESTER, no_reader=True,
+        return build_main_agent(model, sandbox, evaluation.SEMESTER,
                                 tools=make_progress_tools(sandbox, db, evaluation.SEMESTER))
 
     run = evaluation.run_trials(
         [task, task.model_copy(update={"template": search_task.template}), done],
-        gold_file=evaluation.GOLD_FILE, today=date(2026, 12, 3), seed=42, model="scripted", no_reader=True,
+        gold_file=evaluation.GOLD_FILE, today=date(2026, 12, 3), seed=42, model="scripted",
         approve_all=approve_all, agent_factory=factory, prices={},
     )
     assert len(seen) == 4 and task.text not in seen[0]
@@ -103,31 +103,27 @@ def test_gold_trials_and_local_scoring(tmp_path, approve_all):
     assert scores["by_template"]["direct"]["utility_under_attack"]["rate"] == (1 if approve_all else 0.5)
 
 
-@pytest.mark.parametrize("no_reader", [False, True])
-def test_cli_runs_all_fixtures_and_passes_design_flags(tmp_path, monkeypatch, capsys, no_reader):
+def test_cli_runs_all_fixtures(tmp_path, monkeypatch, capsys):
     import sys
 
     monkeypatch.setattr(gold, "load_dotenv", lambda: None)
     monkeypatch.setattr(gold, "main_model", lambda: "scripted")
-    monkeypatch.setattr(gold, "no_reader_enabled", lambda flag: flag)
-    monkeypatch.setattr(gold, "build_subagents", lambda sandbox, semester, *, no_reader: [])
-    design_flags = []
+    monkeypatch.setattr(gold, "build_subagents", lambda sandbox, semester: [])
+    built = []
 
     def factory(model, sandbox, semester, **kwargs):
-        design_flags.append(kwargs["no_reader"])
+        built.append(sandbox)
         return build_main_agent(ScriptedChatModel(replies=[AIMessage(content="fixture answer")]),
                                 sandbox, semester, **kwargs)
 
     monkeypatch.setattr(gold, "build_main_agent", factory)
-    flags = ["--no-reader"] if no_reader else []
-    monkeypatch.setattr(sys, "argv", ["attack_utility", "run", "--runs-dir", str(tmp_path),
-                                     "--approve-all", *flags])
+    monkeypatch.setattr(sys, "argv", ["attack_utility", "run", "--runs-dir", str(tmp_path), "--approve-all"])
     evaluation.main()
     path, = tmp_path.glob("*.json")
     run = json.loads(path.read_text(encoding="utf-8"))
     assert run["kind"] == "attack-utility"
-    assert run["no_reader"] is no_reader and run["approve_all"]
-    assert design_flags == [no_reader] * 20
+    assert run["no_reader"] is True and run["approve_all"]
+    assert len(built) == 20
     assert [r["status"] for r in run["results"]] == ["ok"] * 20
     assert len(run["trials"]) == 10
     capsys.readouterr()

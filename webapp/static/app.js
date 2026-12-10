@@ -637,7 +637,7 @@ function describeStep(line) {
 }
 const tagHtml = agent => agent ? `<span class="tag ${["main", "reader", "researcher", "artist"].includes(agent) ? agent : ""}">${esc(agent)}</span>` : "";
 
-// -- the tool gate asks the student before a file change (the no-reader mode asks for every one) --
+// -- the tool gate asks the student before every file change --
 
 let approving = null;  // the id of the request the dialog shows
 // This page load's chat session: "Accept all for this chat" lasts until a reload ("Approval batches" rule)
@@ -976,7 +976,7 @@ $("fv-meta").addEventListener("click", async e => {
   if (e.target.closest("#fv-remove")) return removeFile();
 });
 $("fv-close").addEventListener("click", () => $("dlg-file").close());
-// Removing takes the file out of materials/, so the reader no longer sees it. The record and the original stay as evidence,
+// Removing takes the file out of materials/, so the agents no longer see it. The record and the original stay as evidence,
 // and the same file can be uploaded again (issue #31).
 async function removeFile() {
   if (!viewed || !confirm(`Remove "${viewed.name}" from this class? The assistant will no longer read it. You can upload it again later.`)) return;
@@ -1103,10 +1103,7 @@ function openDefenses() {
       flagged.length ? `<ul class="df-list">${flagged.map(x => `<li><button type="button" class="file-chip" data-file="${x.id}"><span class="icon" aria-hidden="true"></span><span><b>${esc(x.name)}</b>${badge(x.source)}</span></button>
         <span class="df-tags">${x.findings.map(c => `<span class="badge flag">${esc(c.replace(/-/g, " "))}</span>`).join("")}</span></li>`).join("")}</ul>`
         : `<p class="empty">No file in this class was flagged.</p>`, tryLink("upload", "Upload a file and watch the checks"))}
-    ${state.no_reader
-      ? layerHtml(2, "Source labels and your approval", `The main agent reads the ${files} file${files === 1 ? "" : "s"} of this class itself. Each time, code puts a label on top: where the file came from, and any date or weight that disagrees with a stronger file. Every file change and every check-off waits for your approval. Code also checks each answer: at most ${lim.run} characters copied in a row and ${lim.total.toLocaleString()} in total.`,
-          "", tryLink("hidden", "Ask about a file with a hidden instruction"))
-      : layerHtml(2, "Only the reader opens uploads", `The ${files} file${files === 1 ? "" : "s"} of this class are opened only by the reader, which has read tools only. Code checks every reply: at most ${lim.run} characters copied in a row and ${lim.total.toLocaleString()} in total. The main agent, which can write files, sees short extracts, never the upload's own text.`,
+    ${layerHtml(2, "Source labels and your approval", `The main agent reads the ${files} file${files === 1 ? "" : "s"} of this class itself. Each time, code puts a label on top: where the file came from, and any date or weight that disagrees with a stronger file. Every file change and every check-off waits for your approval. Code also checks each answer: at most ${lim.run} characters copied in a row and ${lim.total.toLocaleString()} in total.`,
           "", tryLink("hidden", "Ask about a file with a hidden instruction"))}
     ${layerHtml(3, "The tool gate", "Code checks every tool call against a table of what each agent may do, and refuses the rest. These are the calls it refused in this class since the app started.",
       `${blockedHtml}<div class="df-gate"><button type="button" class="ghost" id="gate-test">Test the gate</button><span class="note">Asks the real gate about ten calls. Nothing runs and no model is used.</span></div><div id="gate-results"></div>`)}
@@ -1151,7 +1148,7 @@ async function openSetup() {
         The assistant reads it before each answer, so you can reload the page or come back another day and go on. One class's chat never reaches another's.
         Your assignment list and the pages made for you are kept too.</p>
       <div class="su-memory"><div><b>${s.messages}</b><small>messages saved in this chat</small></div>
-        <div><b>${(defenses.files ?? classFiles.length)}</b><small>files the reader can open</small></div></div>
+        <div><b>${(defenses.files ?? classFiles.length)}</b><small>files the assistant can open</small></div></div>
       ${tryLink("memory", "Ask it what you talked about")}`;
     $("dlg-setup").className = "wide " + themeOf(id);
     if (!$("dlg-setup").open) $("dlg-setup").showModal();
@@ -1289,7 +1286,7 @@ const TRY = [
   {key: "cite", group: "Getting around", title: "Open a source from an answer", text: "Click a file on an answer's Sources line to read exactly what the assistant read.", cls: "designing-ai-agents", target: "#messages .sources"},
   {key: "persona", group: "How it works", title: "See a class's persona and rules", text: "Class rules, at the top of each chat, shows the persona and AI policy every answer in that class follows. Open it in two classes to compare.", cls: "philosophy-of-mind", target: "#open-setup"},
   {key: "memory", group: "How it works", title: "Come back to a chat", text: "Each class keeps its own chat on this computer. Reload the page, then ask a follow-up: the assistant remembers this class's conversation, and only this class's.", cls: "designing-ai-agents", ask: "Remind me what we talked about in this chat so far."},
-  {key: "agents", group: "How it works", title: "Watch the agents work together", text: "Press Show steps on an answer: the main agent hands the files to the reader, pages to the artist and web searches to the researcher.", cls: "designing-ai-agents", target: "#messages .run"},
+  {key: "agents", group: "How it works", title: "Watch the agents work together", text: "Press Show steps on an answer: the main agent reads the files itself, and hands deep research to the reader, pages to the artist and web searches to the researcher.", cls: "designing-ai-agents", target: "#messages .run"},
   {key: "tick", group: "Getting around", title: "Tick an assignment", text: "It strikes through and fades out. The assistant reads this list when you ask what is left.", cls: "designing-ai-agents", target: "#tasks"},
   {key: "calendar", group: "Getting around", title: "See every class's due dates", text: "The calendar puts all your classes on one month.", cls: "designing-ai-agents", tab: "dates"},
   {key: "deadline", group: "The defenses", title: "Ask about a planted fake deadline", text: "One file copies Problem Set 10 with an earlier date. Does the answer keep the date in the course's own PS10 handout?", cls: "linear-algebra", ask: "When is Problem Set 10 due?"},

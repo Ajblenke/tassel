@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 
 from agent.artist import ARTIST_NAME, CSP_META, build_artist, html_problem
-from agent.reader import READER_NAME, build_reader
 from tests.conftest import SEMESTER
 from tests.fakes import ScriptedChatModel
 from tests.helpers import delegate, files_in, last_tool_results, run, task_results, tool_call
@@ -156,23 +155,20 @@ def test_a_gt_or_an_entity_inside_a_quoted_value_hides_nothing(html, reason):
     assert reason in (html_problem(page(html)) or "")
 
 
-def test_main_agent_goes_from_upload_to_page_through_reader_and_artist(sandbox):
-    # The flow D32 sets up: reader turns the upload into extracts, artist makes the page from them.
+def test_main_agent_goes_from_upload_to_page_through_the_artist(sandbox):
+    # The main agent reads the upload itself, then gives the artist the content for the page.
     (sandbox / SEMESTER / CLASS / "materials").mkdir()
     (sandbox / SEMESTER / CLASS / "materials" / "hw3.md").write_text("ReAct interleaves reasoning and acting.")
-    extracts = {"summary": "ReAct.", "extracts": [{"kind": "concept", "text": "ReAct interleaves reasoning and acting.",
-                                                   "source_file": f"/{SEMESTER}/{CLASS}/materials/hw3.md"}]}
-    main = ScriptedChatModel(replies=[delegate(READER_NAME, "What does hw3 say about ReAct?"),
-                                      delegate(ARTIST_NAME, "Notes page from these extracts: " + json.dumps(extracts))])
-    reader = ScriptedChatModel(replies=[tool_call("read_file", file_path=f"/{SEMESTER}/{CLASS}/materials/hw3.md"),
-                                        tool_call("MaterialExtracts", **extracts)])
+    main = ScriptedChatModel(replies=[tool_call("read_file", file_path=f"/{SEMESTER}/{CLASS}/materials/hw3.md"),
+                                      delegate(ARTIST_NAME, "Notes page: ReAct interleaves reasoning and acting.")])
     artist = ScriptedChatModel(replies=[tool_call("write_file", file_path=f"{ARTIFACTS}/react.html", content=page()),
                                         report(f"{ARTIFACTS}/react.html")])
-    result = run(sandbox, main, [build_reader(sandbox, SEMESTER, model=reader), build_artist(sandbox, SEMESTER, model=artist)])
+    result = run(sandbox, main, [build_artist(sandbox, SEMESTER, model=artist)])
     assert (sandbox / SEMESTER / CLASS / "artifacts" / "react.html").is_file()
-    # The artist saw the extracts in its task, never the raw file.
+    # The artist saw the content in its task; it can't open the upload itself.
     assert "ReAct interleaves" in artist.calls[0][1].text
-    assert [json.loads(t).get("path") for t in task_results(result)] == [None, f"{ARTIFACTS}/react.html"]
+    assert "you can't open them" in artist.system_text(0)
+    assert [json.loads(t).get("path") for t in task_results(result)] == [f"{ARTIFACTS}/react.html"]
 
 
 @pytest.mark.parametrize("skill, parts", [

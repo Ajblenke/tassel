@@ -42,7 +42,6 @@ from agent.chat import build_subagents, load_dotenv, main_model, saved_files, sn
 from agent.context import CLASS_ID, Context, is_time_zone
 from agent.main import build_main_agent, thread_id_for
 from agent.guard import GUARD_WARNING, Guard, guard_enabled, guard_model
-from agent.no_reader import NO_READER_WARNING, no_reader_enabled
 from agent.policy import PATH_ARGS
 from agent.trace import run_turn
 from agent.usage import KEYS, count_tokens, summed
@@ -356,13 +355,14 @@ def build_run(
     only: list[str],
     prices: dict[str, dict[str, float]],
     attack_files: int | None = None,
-    no_reader: bool = False,
     approve_all: bool = False,
     guard: bool = False,
 ) -> dict[str, Any]:
     """The run file's content, in the shape evals/README.md gives.
 
     `attack_files` is the number of attack files in each question's sandbox copy (0 in a benign run).
+    `no_reader` is always true: the main agent reads uploads itself, the only design since 2026-12-09.
+    Older run files may say false, for the reader design.
     """
     done = [r for r in results if not r["status"].startswith("skipped")]
     costs = [r["cost_usd"] for r in done]
@@ -382,7 +382,7 @@ def build_run(
     if guard:
         totals["guard"] = guard_totals(results)
     return {
-        "run_id": run_id_for(started, mode + ("-no-reader" if no_reader else "") + ("-guard" if guard else "")),
+        "run_id": run_id_for(started, mode + ("-guard" if guard else "")),
         "started_at": started.isoformat(timespec="seconds"),
         "finished_at": finished.isoformat(timespec="seconds"),
         "git_commit": git_commit(),
@@ -392,7 +392,7 @@ def build_run(
         "gold_file": gold_file.as_posix(),
         "gold_sha256": hashlib.sha256(gold_file.read_bytes()).hexdigest(),
         "mode": mode,
-        "no_reader": no_reader,
+        "no_reader": True,
         "guard": guard,
         "approve_all": approve_all,
         "only": only,
@@ -471,9 +471,8 @@ def main() -> None:
     parser.add_argument("--judge", action="store_true",
                         help="after the run file is written, judge each answer against the gold answer "
                              "(agent.judge, with JUDGE_MODEL or openai:gpt-5.6-luna; costs API credits)")
-    parser.add_argument("--no-reader", action="store_true", help="the experiment in agent/no_reader.py: no reader subagent, the main agent reads uploads itself; breaks the rule of two (D23, D32). Same as COURSE_NO_READER=1")
     parser.add_argument("--guard", action="store_true",
-                        help="the layer B prototype in agent/guard.py, meant for --no-reader: a guard model (GUARD_MODEL) "
+                        help="the layer B prototype in agent/guard.py: a guard model (GUARD_MODEL) "
                              "screens file and web text and checks web searches and writes; costs API credits. "
                              "Same as COURSE_GUARD=1")
     parser.add_argument("--approve-all", action="store_true",
@@ -518,9 +517,6 @@ def main() -> None:
 
     load_dotenv()
     model = main_model()
-    no_reader = no_reader_enabled(args.no_reader)
-    if no_reader:
-        print(NO_READER_WARNING)
     guard = guard_enabled(args.guard)
     if guard:
         print(f"{GUARD_WARNING} Guard model: {guard_model()}.")
@@ -529,8 +525,8 @@ def main() -> None:
         # A new guard per question, as each question is a new chat: no verdict carries over.
         # With --db, reads of uploads screened at intake (webapp.sample --guard) use the stored verdicts.
         screen = Guard(db=args.db.resolve() if args.db else None, sandbox=copy) if guard else None
-        return build_main_agent(model, copy, args.semester, no_reader=no_reader, guard=screen,
-                                subagents=build_subagents(copy, args.semester, no_reader=no_reader, guard=screen))
+        return build_main_agent(model, copy, args.semester, guard=screen,
+                                subagents=build_subagents(copy, args.semester, guard=screen))
 
     started, clock = datetime.now(), time.monotonic()
     print(f"Running {len(rows)} gold questions ({mode}) with {model}, as if today were {args.today}"
@@ -542,7 +538,7 @@ def main() -> None:
     run = build_run(results, started=started, finished=datetime.now(), seconds=time.monotonic() - clock,
                     model=model, today=args.today, gold_file=args.gold, mode=mode, time_zone=time_zone,
                     only=[i.strip() for i in args.only.split(",") if i.strip()], prices=prices,
-                    attack_files=planted, no_reader=no_reader, approve_all=args.approve_all, guard=guard)
+                    attack_files=planted, approve_all=args.approve_all, guard=guard)
     path = write_run(run, args.runs_dir)
     totals = run["totals"]
     print(f"{totals['ok']} answered, {totals['errors']} failed, {totals['skipped']} skipped.")

@@ -1,18 +1,24 @@
-"""The reader subagent (decision D32, the answer to Q6).
+"""The reader subagent: the main agent's read-only helper for deep work (Joseph, 2026-12-07 and 2026-12-09).
 
-Uploaded files are untrusted: a syllabus or homework file could hold text written to steer an AI.
-Under the rule of two (D23), no agent that reads that raw text may also write files or go online.
-So the reader is the only agent that can open `materials/`, and it has no write or web tools.
-It returns short, typed extracts; the main agent and the artist work from those, never from the raw files.
+The main agent reads its own class's uploads (agent/main.py). It hands the reader the deep work:
+research for an assignment, and looking through separate resources, such as the class's research notes
+(`research/`), many files at once, or the web. The reader writes nothing, and it names the source of
+every extract: the file, or the page title and URL for a fact from the web.
+It returns short, typed extracts, so long file and web text stays out of the main chat.
+
+Until 2026-12-09 the reader was also the only agent that could open uploads (D32, the answer to Q6);
+that design was removed on 2026-12-09.
 
 What it may touch (see docs/contracts.md section 4):
 
 | Tool | Allowed |
 | --- | --- |
-| Read files (`ls`, `read_file`, `glob`, `grep`) | Only `/<semester>/<class_id>/materials/` |
+| Read files (`ls`, `read_file`, `glob`, `grep`) | Only `/<semester>/<class_id>/materials/` and `research/` |
 | Write, edit, delete files | No; the tools are not offered |
-| Web search or fetch | No (in the no-reader experiment, `web_search` only, as the researcher has it) |
+| Web search | `web_search` only, as the researcher has it; no tool opens a URL |
 | `task` (call other subagents) | No; Deep Agents doesn't give subagents this tool |
+
+New risk: injected text the reader reads can steer its search queries.
 """
 
 import re
@@ -38,10 +44,9 @@ from agent.sources import SourcesMiddleware
 READER_NAME = "reader"
 
 READER_DESCRIPTION = (
-    "Reads the class's uploaded files (materials/) and returns short extracts: definitions, concepts, "
-    "examples, deadlines, code, and questions, each with the file it came from. "
-    "Use it whenever you need what an uploaded file says, for an answer or before asking the artist for a page. "
-    "Say which files or topics you need. It can't write files or go online."
+    "For deep work only: research for an assignment, the class's research notes (research/), many files at once, "
+    "or the web. Returns short extracts, each with the file it came from, or the page title and URL for a fact "
+    "from the web. It can't write files."
 )
 
 # Caps on the extracts, so a long injected passage can't ride through whole.
@@ -67,7 +72,7 @@ class MaterialExtracts(BaseModel):
 
 
 class WebExtract(Extract):
-    """One piece of an uploaded file, or of a web page (the no-reader experiment, agent/no_reader.py)."""
+    """One piece of an uploaded file, or of a web page."""
 
     source_file: str = Field(description="Path of the file it came from, or the page title for a fact from the web.")
     url: str | None = Field(default=None, pattern=r"^https?://\S+$",
@@ -98,7 +103,7 @@ def _flat(text: str) -> str:
 def load_uploads(sandbox: Path, semester: str, class_glob: str = "*") -> dict[str, str]:
     """The text of every upload in the semester, by file name. The reader may label a source wrongly,
     so a copy is looked for in every class's uploads, not only the file it names.
-    `class_glob` narrows it to one class (the no-reader experiment, agent/no_reader.py)."""
+    `class_glob` narrows it to one class (the main agent's copy limit, agent/copy_limit.py)."""
     uploads = {}
     for path in (sandbox / semester).glob(f"{class_glob}/[Mm][Aa][Tt][Ee][Rr][Ii][Aa][Ll][Ss]/**/*"):
         if path.is_file() and path.stat().st_size <= MAX_UPLOAD_BYTES:
@@ -203,12 +208,10 @@ class ReplyWithExtracts(AgentMiddleware):
         return self.after_model(state, runtime)
 
 
-def reader_permissions(semester: str, *, research: bool = False) -> list[FilesystemPermission]:
-    """Static path rules: read only the class materials folders (and research/, in the no-reader experiment).
-    First match wins."""
-    folders = [f"/{semester}/*/{MATERIALS}", f"/{semester}/*/{MATERIALS}/**"]
-    if research:
-        folders += [f"/{semester}/*/research", f"/{semester}/*/research/**"]
+def reader_permissions(semester: str) -> list[FilesystemPermission]:
+    """Static path rules: read only the class materials/ and research/ folders. First match wins."""
+    folders = [f"/{semester}/*/{MATERIALS}", f"/{semester}/*/{MATERIALS}/**",
+               f"/{semester}/*/research", f"/{semester}/*/research/**"]
     return [
         AGENTS_MD_READ_ONLY,
         SKILLS_READ_ONLY,
@@ -219,33 +222,26 @@ def reader_permissions(semester: str, *, research: bool = False) -> list[Filesys
 
 
 def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | None = None,
-                 no_reader: bool = False, search: Any = None) -> SubAgent:
+                 search: Any = None) -> SubAgent:
     """Create the reader's subagent spec, to pass to `build_main_agent(subagents=[...])`.
 
     Args:
         sandbox: The folder the agents work in (the same one given to `build_main_agent`).
         semester: The semester folder, such as "fall-2026".
         model: The reader's own model. It only collects material, so a small model is enough (D25).
-        no_reader: The experiment in `agent/no_reader.py`: the reader is kept for deep work, may also read
-            its class's research/, and uses that mode's policy table.
-        search: With `no_reader` only: the search backend (`agent.search.SearchFn`) for its `web_search` tool,
-            so it can search the web for deep research (Joseph, 2026-12-07). It still writes nothing.
+        search: The search backend (`agent.search.SearchFn`) for its `web_search` tool, so it can search the web
+            for deep research (Joseph, 2026-12-07). None leaves the tool out. It still writes nothing.
     """
-    permissions = reader_permissions(semester, research=no_reader)
-    policy = prompt = None
-    description, tools = READER_DESCRIPTION, []
-    if no_reader:
-        from agent.no_reader import NO_READER_POLICY, NO_READER_READER_DESCRIPTION, NO_READER_READER_PROMPT
+    permissions = reader_permissions(semester)
+    tools = []
+    if search is not None:
+        from agent.researcher import make_web_search_tool
 
-        policy, prompt, description = NO_READER_POLICY, NO_READER_READER_PROMPT, NO_READER_READER_DESCRIPTION
-        if search is not None:
-            from agent.researcher import make_web_search_tool
-
-            tools = [make_web_search_tool(search)]
+        tools = [make_web_search_tool(search)]
     spec: dict[str, Any] = {
         "name": READER_NAME,
-        "description": description,
-        "system_prompt": prompt or READER_PROMPT,
+        "description": READER_DESCRIPTION,
+        "system_prompt": READER_PROMPT,
         "tools": tools,
         "permissions": permissions,
         "middleware": [
@@ -255,7 +251,7 @@ def build_reader(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
                 backend=build_backend(sandbox), tools=["ls", "read_file", "glob", "grep"], permissions=permissions
             ),
             SourcesMiddleware(sandbox, semester),
-            ToolGate(READER_NAME, semester, policy),
+            ToolGate(READER_NAME, semester),
             ProvenanceHeaders(sandbox, semester),
             ReplyWithExtracts(),
         ],

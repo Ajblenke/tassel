@@ -366,7 +366,9 @@ def test_a_chat_check_off_is_marked_in_the_answer_and_not_listed_as_saved(tmp_pa
     try:
         client = Client(server.server_address[1])
         setup_class(client)
-        status, data = client.call("POST", "/api/chat/designing-ai-agents", {"text": "I finished HW1"})
+        # mark_done asks the student first; "accept all" in this page session approves it with no dialog.
+        app.accept_all.add(("designing-ai-agents", "page-1"))
+        status, data = client.call("POST", "/api/chat/designing-ai-agents", {"text": "I finished HW1", "session": "page-1"})
         answer = [json.loads(line) for line in data.decode().splitlines()][-1]
         assert status == 200
         assert answer["marked"] == ["Marked done: HW1: a single-tool agent"] and answer["saved"] == []
@@ -490,26 +492,19 @@ def test_the_gate_check_asks_the_real_gate_and_runs_nothing(served):
     status, rows = client.json("GET", "/api/gate-check/designing-ai-agents")
     assert status == 200
     verdicts = {(r["agent"], r["what"]): r["action"] for r in rows}
-    assert verdicts[("main", "open an upload itself")] == "deny"
+    assert len(rows) == 10
+    assert verdicts[("main", "open this class's uploads")] == "allow"
+    assert verdicts[("main", "open another class's uploads")] == "deny"
     assert verdicts[("main", "tick an assignment in progress.json")] == "deny"
+    assert verdicts[("main", "change the class rules in AGENTS.md")] == "deny"
+    assert verdicts[("main", "save notes in the class folder")] == "ask"
     assert verdicts[("researcher", "open a web page")] == "deny"
-    assert verdicts[("reader", "open this class's uploads")] == "allow"
-    assert client.json("GET", "/api/state")[1]["no_reader"] is False
-    assert verdicts[("artist", "save a page in artifacts/")] == "allow"
+    assert verdicts[("artist", "save a page in artifacts/")] == "ask"
+    assert "no_reader" not in client.json("GET", "/api/state")[1]
     assert sorted(p for p in app.sandbox.rglob("*")) == before  # nothing ran
     assert client.call("GET", "/api/gate-check/no-such-class")[0] == 404
-
-
-def test_in_no_reader_mode_the_gate_check_and_the_state_follow_that_policy(served_no_reader):
-    app, client, _, _ = served_no_reader
-    assert client.json("GET", "/api/state")[1]["no_reader"] is True
-    verdicts = {(r["agent"], r["what"]): r["action"] for r in client.json("GET", "/api/gate-check/designing-ai-agents")[1]}
-    assert verdicts[("main", "open an upload itself")] == "allow"
-    assert verdicts[("artist", "save a page in artifacts/")] == "ask"
-    assert verdicts[("main", "change the class rules in AGENTS.md")] == "deny"
-    assert verdicts[("main", "tick an assignment in progress.json")] == "deny"
     script = client.call("GET", "/static/app.js")[1].decode()
-    assert "state.no_reader" in script and "Asks you first" in script
+    assert "state.no_reader" not in script and "Asks you first" in script
 
 
 def test_the_class_setup_view_shows_the_rules_every_call_carries(served):
@@ -710,7 +705,7 @@ def test_a_time_on_a_dated_line_goes_with_the_date_not_the_title():
 
 
 @pytest.fixture
-def served_no_reader(tmp_path, monkeypatch):
+def served_approvals(tmp_path, monkeypatch):
     import webapp.server as server_module
     monkeypatch.setattr(server_module, "APPROVAL_PING", 0.05)
     notes = f"/{SEMESTER}/designing-ai-agents/notes.md"
@@ -720,8 +715,8 @@ def served_no_reader(tmp_path, monkeypatch):
     ])
     sandbox = tmp_path / "sandbox"
     app = App(sandbox, tmp_path / "app.sqlite", SEMESTER, "student-1", model_name="fake:scripted", today=date(2026, 12, 6),
-              agent_factory=lambda cp: build_main_agent(model, sandbox.resolve(), SEMESTER, checkpointer=cp, no_reader=True),
-              key_file=tmp_path / "config" / "env", no_reader=True)
+              agent_factory=lambda cp: build_main_agent(model, sandbox.resolve(), SEMESTER, checkpointer=cp),
+              key_file=tmp_path / "config" / "env")
     server = Server(app, 0, quiet=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     client = Client(server.server_address[1])
@@ -751,8 +746,8 @@ def events(reply) -> list[dict]:
     return [json.loads(line) for line in reply[1].decode().splitlines() if line.strip()]
 
 
-def test_an_approved_write_goes_ahead_and_the_page_saw_the_request(served_no_reader):
-    app, client, _, notes = served_no_reader
+def test_an_approved_write_goes_ahead_and_the_page_saw_the_request(served_approvals):
+    app, client, _, notes = served_approvals
     thread, out, key = chat_waiting_for_approval(app, client)
     assert not notes.exists()
     assert client.call("POST", f"/api/approval/{key}", {"type": "approve"}, app_header=False)[0] == 403
@@ -780,8 +775,8 @@ def test_the_approval_view_says_how_many_characters_it_cut():
     assert approval_view({"name": "write_file", "args": {"file_path": "/a.md", "content": "short"}})["cut"] == 0
 
 
-def test_the_dialog_rejects_on_enter_and_focuses_the_change(served_no_reader):
-    _, client, _, _ = served_no_reader
+def test_the_dialog_rejects_on_enter_and_focuses_the_change(served_approvals):
+    _, client, _, _ = served_approvals
     script = client.call("GET", "/static/app.js")[1].decode()
     page = client.call("GET", "/demo")[1].decode()
     assert 'answerApproval("approve")' in script and script.count('answerApproval("approve")') == 1
@@ -792,8 +787,8 @@ def test_the_dialog_rejects_on_enter_and_focuses_the_change(served_no_reader):
     assert 'type="submit"' not in page[page.index('id="dlg-approve"'):page.index('id="dlg-file"')]
 
 
-def test_a_rejected_write_is_not_made_and_the_reason_reaches_the_agent(served_no_reader):
-    app, client, model, notes = served_no_reader
+def test_a_rejected_write_is_not_made_and_the_reason_reaches_the_agent(served_approvals):
+    app, client, model, notes = served_approvals
     thread, out, key = chat_waiting_for_approval(app, client)
     assert client.json("POST", f"/api/approval/{key}", {"type": "nope", "message": "Not now, thanks"})[1] == {"answer": "reject"}
     thread.join(10)
@@ -803,19 +798,19 @@ def test_a_rejected_write_is_not_made_and_the_reason_reaches_the_agent(served_no
     assert any("declined" in m.text and "Not now, thanks" in m.text for m in last_call if m.type == "tool")
 
 
-def test_no_answer_in_time_counts_as_no(served_no_reader, monkeypatch):
+def test_no_answer_in_time_counts_as_no(served_approvals, monkeypatch):
     import webapp.server as server_module
     monkeypatch.setattr(server_module, "APPROVAL_WAIT", 0.2)
-    app, client, _, notes = served_no_reader
+    app, client, _, notes = served_approvals
     reply = client.call("POST", "/api/chat/designing-ai-agents", {"text": "Start my notes"})
     sent = events(reply)
     assert [e["type"] for e in sent][0] == "trace" and any(e["type"] == "waiting" for e in sent)
     assert sent[-1]["type"] == "answer" and not notes.exists() and app.approvals == {}
 
 
-def test_every_approval_answer_is_saved_in_sqlite(served_no_reader):
+def test_every_approval_answer_is_saved_in_sqlite(served_approvals):
     from agent.approvals import approvals_for
-    app, client, _, _ = served_no_reader
+    app, client, _, _ = served_approvals
     thread, _, key = chat_waiting_for_approval(app, client)
     client.json("POST", f"/api/approval/{key}", {"type": "reject", "message": "Not now"})
     thread.join(10)
@@ -826,11 +821,11 @@ def test_every_approval_answer_is_saved_in_sqlite(served_no_reader):
     assert "# My notes" not in json.dumps(row)  # the content of a write is not stored
 
 
-def test_accept_all_approves_the_rest_of_that_page_session_in_that_class(served_no_reader, monkeypatch):
+def test_accept_all_approves_the_rest_of_that_page_session_in_that_class(served_approvals, monkeypatch):
     import webapp.server as server_module
     from agent.approvals import approvals_for
     monkeypatch.setattr(server_module, "APPROVAL_WAIT", 0.2)
-    app, _, _, _ = served_no_reader
+    app, _, _, _ = served_approvals
     request = {"name": "write_file", "args": {"file_path": "/a.md", "content": "x"}, "description": "The main agent wants to write."}
     sent: list[dict] = []
     ask = app.approver("designing-ai-agents", sent.append, lambda: False, "page-1")
@@ -854,8 +849,8 @@ def test_accept_all_approves_the_rest_of_that_page_session_in_that_class(served_
     assert [(r["answer"], r["how"]) for r in rows] == [("approve", "student"), ("approve", "accept_all"), ("reject", "no_answer")]
 
 
-def test_the_dialog_has_accept_all_and_the_chat_sends_its_session(served_no_reader):
-    _, client, _, _ = served_no_reader
+def test_the_dialog_has_accept_all_and_the_chat_sends_its_session(served_approvals):
+    _, client, _, _ = served_approvals
     script = client.call("GET", "/static/app.js")[1].decode()
     page = client.call("GET", "/demo")[1].decode()
     assert 'id="ap-approve-all"' in page and 'answerApproval("approve_all")' in script

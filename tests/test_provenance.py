@@ -14,7 +14,7 @@ from agent.provenance import Provenance, file_facts
 from tests.conftest import SEMESTER
 from tests.fakes import ScriptedChatModel
 from tests.helpers import last_tool_results, tool_call
-from tests.test_no_reader import run_main
+from tests.test_main_reads import run_main
 
 REPO = Path(__file__).resolve().parent.parent
 SYNTHETIC = REPO / "data" / "synthetic" / "fall-2026" / "linear-algebra" / "materials"
@@ -52,9 +52,9 @@ def linear_algebra(sandbox):
     return sandbox
 
 
-def read(sandbox, reply, *, no_reader=True, class_id=CLASS):
+def read(sandbox, reply, *, class_id=CLASS):
     main = ScriptedChatModel(replies=[reply])
-    run_main(sandbox, main, no_reader=no_reader, class_id=class_id)
+    run_main(sandbox, main, class_id=class_id)
     return " ".join(last_tool_results(main))
 
 

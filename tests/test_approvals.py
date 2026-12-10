@@ -2,10 +2,9 @@
 
 from agent.approvals import approvals_for, record_approval
 from agent.chat import session_approver
-from agent.no_reader import ENV_VAR, app_uses_no_reader
 
 REQUEST = {"name": "edit_file", "args": {"file_path": "/fall-2026/c/notes.md", "old_string": "a", "new_string": "b"},
-           "description": "The main agent wants to use edit_file: the student approves every file change in this mode."}
+           "description": "The main agent wants to use edit_file: the student approves every file change."}
 
 
 def test_yes_to_all_asks_once_per_class_and_saves_every_answer(tmp_path):
@@ -44,13 +43,3 @@ def test_any_answer_but_approve_is_saved_as_reject(tmp_path):
                     student_id="s1", semester="fall-2026", class_id="c")
     assert approvals_for(db, "s1", "fall-2026")[0]["answer"] == "reject"
 
-
-def test_the_page_and_the_terminal_chat_use_no_reader_mode_unless_told_not_to(monkeypatch):
-    monkeypatch.delenv(ENV_VAR, raising=False)
-    assert app_uses_no_reader()
-    assert not app_uses_no_reader(reader_flag=True)
-    for off in ("0", "false", "no"):
-        monkeypatch.setenv(ENV_VAR, off)
-        assert not app_uses_no_reader()
-    monkeypatch.setenv(ENV_VAR, "1")
-    assert app_uses_no_reader()

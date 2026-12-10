@@ -51,26 +51,34 @@ CASES = [
     ("reader", "read_file", {"file_path": f"{C}/materials/hw3.md"}, "allow"),
     ("reader", "ls", {"path": f"{C}/materials"}, "allow"),
     ("reader", "read_file", {"file_path": f"{OTHER}/materials/hw3.md"}, "deny"),
-    ("reader", "read_file", {"file_path": f"{C}/research/notes.md"}, "deny"),
-    ("main", "read_file", {"file_path": f"{C}/materials/hw3.md"}, "deny"),
+    ("reader", "read_file", {"file_path": f"{C}/research/notes.md"}, "allow"),
+    ("reader", "read_file", {"file_path": f"{C}/notes.md"}, "deny"),
+    ("main", "read_file", {"file_path": f"{C}/materials/hw3.md"}, "allow"),
+    ("main", "read_file", {"file_path": f"{OTHER}/materials/hw3.md"}, "deny"),
     ("artist", "grep", {"path": f"{C}/materials", "pattern": "x"}, "deny"),
-    # Main agent.
-    ("main", "write_file", {"file_path": f"{C}/notes.md"}, "allow"),
+    # Main agent: glob and grep stay in the class folder, and every write asks.
+    ("main", "grep", {"path": C, "pattern": "x"}, "allow"),
+    ("main", "glob", {"path": f"/{SEMESTER}", "pattern": "*"}, "deny"),
+    ("main", "write_file", {"file_path": f"{C}/notes.md"}, "ask"),
     ("main", "ls", {}, "allow"),
     ("main", "task", {"description": "x", "subagent_type": "reader"}, "allow"),
     ("main", "web_search", {"query": "x"}, "deny"),
-    ("main", "mark_done", {"assignment": "HW5"}, "allow"),
-    ("main", "mark_not_done", {"assignment": "HW5"}, "allow"),
+    ("main", "mark_done", {"assignment": "HW5"}, "ask"),
+    ("main", "mark_not_done", {"assignment": "HW5"}, "ask"),
     ("reader", "mark_done", {"assignment": "HW5"}, "deny"),
+    # Reader: web search for deep work.
+    ("reader", "web_search", {"query": "x"}, "allow"),
     # Researcher.
     ("researcher", "web_search", {"query": "x"}, "allow"),
-    ("researcher", "write_file", {"file_path": f"{C}/research/notes.md"}, "allow"),
+    ("researcher", "write_file", {"file_path": f"{C}/research/notes.md"}, "ask"),
+    ("researcher", "read_file", {"file_path": f"{C}/research/notes.md"}, "allow"),
     ("researcher", "write_file", {"file_path": f"{OTHER}/research/notes.md"}, "deny"),
     ("researcher", "task", {"description": "x", "subagent_type": "reader"}, "deny"),
     # Artist.
     ("artist", "read_file", {"file_path": "/skills/artist/quiz/SKILL.md"}, "allow"),
     ("artist", "write_file", {"file_path": "/skills/artist/quiz/SKILL.md"}, "deny"),
-    ("artist", "write_file", {"file_path": f"{C}/artifacts/quiz.html"}, "allow"),
+    ("artist", "write_file", {"file_path": f"{C}/artifacts/quiz.html"}, "ask"),
+    ("artist", "read_file", {"file_path": f"{C}/artifacts/quiz.html"}, "allow"),
     ("artist", "write_file", {"file_path": f"{C}/notes.md"}, "deny"),
     ("artist", "web_search", {"query": "x"}, "deny"),
 ]
@@ -105,11 +113,12 @@ def test_bypasses_of_the_agents_md_rule_are_denied(path):
 
 @pytest.mark.parametrize(
     "path",
-    [f"{C}/Materials/hw3.md", f"{C}/research/../materials/hw3.md", f"{C}/MATERIALS"],
+    [f"{OTHER}/Materials/hw3.md", f"{C}/research/../../linear-algebra/materials/hw3.md", f"{OTHER}/MATERIALS"],
     ids=["capital", "dot-dot", "folder-itself"],
 )
 def test_bypasses_of_the_uploads_rule_are_denied(path):
     assert judge("main", "read_file", file_path=path).action == "deny"
+    assert judge("researcher", "read_file", file_path=path.replace(OTHER, C)).action == "deny"
 
 
 @pytest.mark.parametrize(

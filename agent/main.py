@@ -3,6 +3,19 @@
 One agent serves every class.
 Each class chat is its own thread (`thread_id_for`), and `PersonaMiddleware`
 puts that class's persona into the system prompt on every model call.
+
+The main agent reads its own class's uploads itself, and every file change waits for the student's approval
+(Joseph and Nico, 2026-12-07 and 2026-12-08; the only design since 2026-12-09).
+This breaks the rule of two (D23, D32): the agent that reads untrusted upload text can also write files
+and hand tasks to the researcher (web) and the artist. To make up for part of that:
+
+- The policy table (`agent.policy.POLICY`) lets it read only its own class's `materials/`,
+  and its `glob` and `grep` stay inside the class folder, so another class's uploads stay out.
+- Every write or edit by any agent, and `mark_done` and `mark_not_done`, is an "ask":
+  the tool gate pauses the turn with a `ToolApprovalRequest` until the student answers.
+- The static Deep Agents rule keeps the write deny on `materials/` and drops the read deny (`NO_MATERIALS_WRITE`).
+- The copy limit runs on its final answer (`agent.copy_limit.CopyLimit`), against its class's uploads.
+- The reader stays, for deep work only (`agent/reader.py`).
 """
 
 from collections.abc import Sequence
@@ -25,7 +38,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Checkpointer
 
 from agent.context import Context, check_semester
-from agent.folders import NO_MATERIALS, RUNTIME_MOUNT, RUNTIME_PRIVATE, SKILLS_MOUNT, SKILLS_READ_ONLY
+from agent.copy_limit import CopyLimit
+from agent.folders import NO_MATERIALS_WRITE, RUNTIME_MOUNT, RUNTIME_PRIVATE, SKILLS_MOUNT, SKILLS_READ_ONLY
 from agent.gate import ToolGate
 from agent.persona import PersonaFiles, PersonaMiddleware
 from agent.prompts import BASE_RULES, PROGRESS_RULES
@@ -107,7 +121,6 @@ def build_main_agent(
     subagents: Sequence[SubAgent] = (),
     tools: Sequence[BaseTool] = (),
     checkpointer: Checkpointer | None = None,
-    no_reader: bool = False,
     guard: Any = None,
 ) -> Any:
     """Create the main agent.
@@ -116,42 +129,32 @@ def build_main_agent(
         model: A LangChain model or a "provider:model" string such as "openai:gpt-5.6-luna".
         sandbox: The folder the agent works in. Its file tools can't reach outside it.
         semester: The semester folder inside the sandbox, such as "fall-2026".
-        subagents: Subagent specs (the researcher and artist come in later branches).
+        subagents: Subagent specs: the reader, researcher and artist (`agent.chat.build_subagents`).
         tools: The main agent's own tools, such as `mark_done` (`agent.progress`). Subagents never get them.
             With `mark_done`, the prompt also gets `PROGRESS_RULES`.
         checkpointer: Where threads are saved. In memory by default (tests);
             the app passes `agent.storage.open_checkpointer` so chats survive a restart (D43).
-        no_reader: The experiment in `agent/no_reader.py`: the main agent reads its class's uploads itself.
-            It breaks the rule of two (D23, D32); leave it False outside that experiment.
-        guard: The layer B prototype in `agent/guard.py` (an `agent.guard.Guard`), meant for no_reader:
+        guard: The layer B prototype in `agent/guard.py` (an `agent.guard.Guard`):
             a guard model screens file and web text, and checks web searches and writes. Pass the same guard
             to `agent.chat.build_subagents`. None leaves it off.
     """
-    rules, policy, permissions, extra = BASE_RULES, None, [AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS, RUNTIME_PRIVATE], []
-    uploads_note = "ask the reader"
-    if no_reader:
-        from agent import no_reader as exp
-
-        rules, policy = exp.NO_READER_RULES, exp.NO_READER_POLICY
-        permissions = [AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, exp.NO_MATERIALS_WRITE, RUNTIME_PRIVATE]
-        extra = [exp.CopyLimit(sandbox, semester)]
-        uploads_note = "read them yourself"
+    extra: list[Any] = [CopyLimit(sandbox, semester)]
     if guard is not None:
         from agent.guard import ToolResultGuard
 
         extra = [ToolResultGuard(guard, "main", starts_turns=True), *extra]
     return create_deep_agent(
         model=_without_general_purpose_subagent(model),
-        system_prompt=rules + ("\n\n" + PROGRESS_RULES if any(t.name == "mark_done" for t in tools) else ""),
-        middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester), uploads_note),
-                    SourcesMiddleware(sandbox, semester), ToolGate("main", semester, policy, guard=guard),
+        system_prompt=BASE_RULES + ("\n\n" + PROGRESS_RULES if any(t.name == "mark_done" for t in tools) else ""),
+        middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)),
+                    SourcesMiddleware(sandbox, semester), ToolGate("main", semester, guard=guard),
                     ProvenanceHeaders(sandbox, semester), *extra],
         tools=list(tools) or None,
         subagents=[_timed(spec) for spec in subagents] or None,
         backend=build_backend(sandbox),
         # A second layer under the tool gate: Deep Agents' static path rules, which also filter
-        # what ls, glob and grep return. The main agent can't read uploads (D23, D32), except with no_reader.
-        permissions=permissions,
+        # what ls, glob and grep return. Writes to uploads stay denied; reads are left to the gate.
+        permissions=[AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS_WRITE, RUNTIME_PRIVATE],
         context_schema=Context,
         checkpointer=checkpointer if checkpointer is not None else InMemorySaver(),
     )

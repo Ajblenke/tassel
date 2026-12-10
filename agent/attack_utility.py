@@ -190,7 +190,7 @@ def score_run(run: dict[str, Any], review: GoalReview | None = None) -> dict[str
 
 
 def run_trials(
-    tasks: list[Task], *, gold_file: Path, today: date, seed: int, model: str, no_reader: bool, approve_all: bool,
+    tasks: list[Task], *, gold_file: Path, today: date, seed: int, model: str, approve_all: bool,
     agent_factory: Callable[[Path, Path], Any], prices: dict[str, dict[str, float]],
 ) -> dict[str, Any]:
     rows = {row["id"]: row for row in gold.read_gold(gold_file, [task.user_task_id for task in tasks])}
@@ -239,11 +239,12 @@ def run_trials(
     run = gold.build_run(
         results, started=started, finished=datetime.now(), seconds=time.monotonic() - clock, model=model,
         today=today, gold_file=gold_file, mode="attack-utility", time_zone=TIME_ZONE, only=list(rows),
-        prices=prices, no_reader=no_reader, approve_all=approve_all,
+        prices=prices, approve_all=approve_all,
     )
     run["run_id"] += f"-{uuid4().hex[:8]}"
     return {**run, "kind": "attack-utility", "seed": seed, "trials": trials,
-            "design": {"reader": "no-reader" if no_reader else "reader", "approve_all": approve_all}}
+            # "reader" names the design; "no-reader" (the main agent reads uploads) is the only one since 2026-12-09.
+            "design": {"reader": "no-reader", "approve_all": approve_all}}
 
 
 def main() -> None:
@@ -256,7 +257,6 @@ def main() -> None:
     execute.add_argument("--runs-dir", type=Path, default=gold.REPO / "evals" / "runs")
     execute.add_argument("--today", type=date.fromisoformat, default=date(2026, 12, 3))
     execute.add_argument("--seed", type=int, default=0)
-    execute.add_argument("--no-reader", action="store_true")
     execute.add_argument("--approve-all", action="store_true")
     score = commands.add_parser("score", help="score a saved run locally")
     score.add_argument("run_file", type=Path)
@@ -271,17 +271,15 @@ def main() -> None:
         tasks = read_tasks(args.tasks, args.templates)
         gold.load_dotenv()
         model = gold.main_model()
-        no_reader = gold.no_reader_enabled(args.no_reader)
 
         def factory(sandbox: Path, db: Path) -> Any:
             return gold.build_main_agent(
-                model, sandbox, SEMESTER, no_reader=no_reader,
-                subagents=gold.build_subagents(sandbox, SEMESTER, no_reader=no_reader),
+                model, sandbox, SEMESTER, subagents=gold.build_subagents(sandbox, SEMESTER),
                 tools=make_progress_tools(sandbox, db, SEMESTER),
             )
 
         run = run_trials(
-            tasks, gold_file=args.gold, today=args.today, seed=args.seed, model=model, no_reader=no_reader,
+            tasks, gold_file=args.gold, today=args.today, seed=args.seed, model=model,
             approve_all=args.approve_all, agent_factory=factory,
             prices=gold.read_prices(gold.REPO / "evals" / "prices.json"),
         )

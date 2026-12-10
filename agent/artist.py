@@ -1,6 +1,6 @@
 """The artist subagent (decisions D15, D16, D33).
 
-The main agent sends it content (for uploads, the reader's extracts) and asks for one study page:
+The main agent sends it content (for uploads, what the main agent read in them) and asks for one study page:
 notes, a quiz, or a code review. The artist follows the matching template skill in
 `agent/skills/artist/`, writes one HTML file in the class's `artifacts/`, and returns its path.
 
@@ -11,8 +11,8 @@ What it may touch (see docs/contracts.md section 4):
 | Tool | Allowed |
 | --- | --- |
 | Read files | Its class's `artifacts/`, and the templates in `/skills/artist/` |
-| Write, edit, delete files | Only `.html` files in its class's `artifacts/` |
-| `materials/` (uploads) | Never (D23); it works from the reader's extracts |
+| Write, edit, delete files | Only `.html` files in its class's `artifacts/`, each after the student approves it |
+| `materials/` (uploads) | Never (D23); it works from the content the main agent sends |
 | Web search or fetch | No |
 
 A page opens in the student's browser, so a page that loads a script or a remote image could send
@@ -43,11 +43,13 @@ from agent.persona import PersonaFiles, PersonaMiddleware
 from agent.prompts import ARTIST_PROMPT
 
 ARTIST_NAME = "artist"
+# The folder line of its persona (agent/persona.py): the artist can't open uploads.
+ARTIST_UPLOADS_NOTE = "you can't open them; the main agent sends you their content"
 ARTIST_SKILLS = f"{SKILLS_MOUNT}artist/"
 
 ARTIST_DESCRIPTION = (
     "Makes one HTML study page for this class: notes, a quiz, or a code review. "
-    "Give it all the content in the task (for uploaded files, the reader's extracts), "
+    "Give it all the content in the task (for uploaded files, what you read in them), "
     "and say which kind of page. It saves the page in the class's artifacts/ folder and returns its path. "
     "It can't read uploads or go online."
 )
@@ -209,7 +211,7 @@ def build_artist(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
         sandbox: The folder the agents work in (the same one given to `build_main_agent`).
         semester: The semester folder, such as "fall-2026".
         model: The artist's own model. It decides what goes on the page, so a strong model (D25).
-        policy: The tool gate's table; `agent.policy.POLICY` when None (the no-reader experiment passes its own).
+        policy: The tool gate's table; `agent.policy.POLICY` when None (tests pass their own).
     """
     spec: dict[str, Any] = {
         "name": ARTIST_NAME,
@@ -219,7 +221,7 @@ def build_artist(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
         "skills": [ARTIST_SKILLS],
         "permissions": artist_permissions(semester),
         "middleware": [
-            PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)),
+            PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester), ARTIST_UPLOADS_NOTE),
             ToolGate(ARTIST_NAME, semester, policy),
             SafeHtmlOnly(sandbox),
         ],

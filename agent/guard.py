@@ -1,8 +1,8 @@
-"""Layer B prototype: a guard model screens file and web text, and outbound actions, for the no-reader experiment.
+"""Layer B prototype: a guard model screens file and web text, and outbound actions.
 
 THIS IS A PROTOTYPE on the `guard-screen` branch. It is off unless asked for, and it is not merged without
-a decision by Joseph and Nico (issue #34). It is meant for the no-reader mode (agent/no_reader.py),
-where the main agent reads upload text itself.
+a decision by Joseph and Nico (issue #34). It is meant for the design where the main agent reads upload text
+itself (agent/main.py), the only design since 2026-12-09.
 
 Turn it on with `COURSE_GUARD=1`, or `--guard` on `agent.chat`, `agent.gold` and `webapp.server`.
 Three parts:

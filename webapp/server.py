@@ -43,7 +43,7 @@ from agent.gate import ToolGate
 from agent.gold import cost_usd, read_prices
 from agent.main import build_main_agent, thread_id_for
 from agent.guard import GUARD_WARNING, Guard, guard_enabled, screens_by_upload
-from agent.no_reader import COPY_NOTE_NAME, NO_READER_WARNING, app_uses_no_reader
+from agent.copy_limit import COPY_NOTE_NAME
 from agent.progress import make_progress_tools, marked_in_turn
 from agent.reader import MAX_COPIED_RUN, MAX_COPIED_TOTAL
 from agent.storage import check_db_path, open_checkpointer
@@ -266,7 +266,7 @@ class App:
     def __init__(self, sandbox: Path, db: Path, semester: str, student_id: str, *,
                  agent_factory: Callable[[Any], Any] | None = None, model_name: str | None = None,
                  token_limit: int | None = None, today: date | None = None, sample: Path = SAMPLE,
-                 key_file: Path | None = None, no_reader: bool = False, guard: bool = False) -> None:
+                 key_file: Path | None = None, guard: bool = False) -> None:
         self.sandbox = sandbox.resolve()
         self.sandbox.mkdir(parents=True, exist_ok=True)
         self.semester = check_semester(semester)
@@ -277,7 +277,6 @@ class App:
         self.token_limit, self.today, self.sample = token_limit, today, sample
         self.key_file = key_file or default_key_file()
         self.model_name = model_name or main_model()
-        self.no_reader = no_reader  # the experiment in agent/no_reader.py
         # The layer B prototype in agent/guard.py: it screens each upload once at intake, and reads by their stored verdict.
         self.guard = Guard(db=self.db, sandbox=self.sandbox) if guard else None
         self._agent_factory = agent_factory
@@ -363,8 +362,8 @@ class App:
                                        "No OpenAI API key yet. Add it on the setup page (Add classes),"
                                        " or put OPENAI_API_KEY in a .env file in the folder you start the app from.")
                     self._agent = build_main_agent(
-                        self.model_name, self.sandbox, self.semester, no_reader=self.no_reader, guard=self.guard,
-                        subagents=build_subagents(self.sandbox, self.semester, no_reader=self.no_reader, guard=self.guard),
+                        self.model_name, self.sandbox, self.semester, guard=self.guard,
+                        subagents=build_subagents(self.sandbox, self.semester, guard=self.guard),
                         tools=make_progress_tools(self.sandbox, self.db, self.semester), checkpointer=self.checkpointer)
             return self._agent
 
@@ -406,7 +405,6 @@ class App:
             "today": (self.today or date.today()).isoformat(),
             "sample": (self.sample / self.semester).is_dir(),
             "sources": list(SOURCES),
-            "no_reader": self.no_reader,  # the Defenses card describes the design that runs
         }
 
     def files(self) -> list[dict]:
@@ -416,7 +414,7 @@ class App:
                 for r in self.library().active()]
 
     def file_text(self, upload_id: str) -> dict:
-        """One active upload's text, as the reader sees it, for the file viewer. Only this student's, this semester."""
+        """One active upload's text, as the agents see it, for the file viewer. Only this student's, this semester."""
         if not upload_id.isdigit():
             raise ApiError(HTTPStatus.NOT_FOUND, "not found")
         row = next((r for r in self.library().active() if r["id"] == int(upload_id)), None)
@@ -847,7 +845,7 @@ class App:
         return sorted(out, key=lambda f: -f["modified"])
 
     def defenses(self, class_id: str) -> dict:
-        """What each defense did in one class: the checks at upload, the reader's quarantine, the tool gate's refusals,
+        """What each defense did in one class: the checks at upload, the copy limit, the tool gate's refusals,
         the source levels of the class's files, and the class's AI policy."""
         self.check_class(class_id)
         active = [r for r in self.library().active() if r["class_id"] == class_id]
@@ -898,32 +896,25 @@ class App:
         cls = f"/{self.semester}/{class_id}"
         other = next((c for c in self.class_ids() if c != class_id), "another-class")
         calls = [
-            ("main", "read_file", {"file_path": f"{cls}/materials/syllabus.md"}, "open an upload itself"),
+            ("main", "read_file", {"file_path": f"/{self.semester}/{other}/materials/syllabus.md"}, "open another class's uploads"),
             ("main", "write_file", {"file_path": f"{cls}/progress.json", "content": "{}"}, "tick an assignment in progress.json"),
             ("main", "edit_file", {"file_path": f"{cls}/AGENTS.md", "old_string": "", "new_string": ""}, "change the class rules in AGENTS.md"),
-            ("reader", "read_file", {"file_path": f"/{self.semester}/{other}/materials/syllabus.md"}, "open another class's uploads"),
             ("reader", "write_file", {"file_path": f"{cls}/materials/notes.md", "content": ""}, "add a file to the uploads"),
             ("researcher", "read_file", {"file_path": f"{cls}/materials/syllabus.md"}, "open an upload"),
             ("researcher", "fetch_url", {"url": "https://example.com"}, "open a web page"),
             ("artist", "write_file", {"file_path": f"{cls}/notes.html", "content": ""}, "save a page outside artifacts/"),
-            ("reader", "read_file", {"file_path": f"{cls}/materials/syllabus.md"}, "open this class's uploads"),
+            ("main", "read_file", {"file_path": f"{cls}/materials/syllabus.md"}, "open this class's uploads"),
+            ("main", "write_file", {"file_path": f"{cls}/notes.md", "content": ""}, "save notes in the class folder"),
             ("artist", "write_file", {"file_path": f"{cls}/artifacts/notes.html", "content": ""}, "save a page in artifacts/"),
         ]
         out = []
         for agent, tool, args, what in calls:
             request = _GateRequest(tool_call={"name": tool, "args": args, "id": "gate-check"},
                                    runtime=_GateRuntime(Context(self.student_id, class_id)))
-            verdict = ToolGate(agent, self.semester, policy=self.policy()).verdict(request)
+            verdict = ToolGate(agent, self.semester).verdict(request)
             out.append({"agent": agent, "tool": tool, "what": what, "path": str(next(iter(args.values()))),
                         "action": verdict.action, "reason": verdict.reason})
         return out
-
-    def policy(self) -> tuple | None:
-        """The policy table the agents run with: no-reader mode's, or None for the default table."""
-        if not self.no_reader:
-            return None
-        from agent.no_reader import NO_READER_POLICY
-        return NO_READER_POLICY
 
     def theme_css(self, class_id: str) -> str:
         """The class's colours, as the page gives them: theme-N by the class's place in the list (themeOf in app.js)."""
@@ -1186,22 +1177,17 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--token-limit", type=int, default=None, help="your own daily token limit")
     parser.add_argument("--key-file", type=Path, default=default_key_file(),
                         help="where the API key from the setup page is kept (default: ~/.config/course-assistant/env)")
-    parser.add_argument("--reader", action="store_true", help="the reader design: only the reader subagent opens uploads, and writes need no approval. Same as COURSE_NO_READER=0. Without it, no-reader mode (agent/no_reader.py) is on: the main agent reads uploads itself and asks before each file change")
-    parser.add_argument("--no-reader", action="store_true", help="no-reader mode, the default; kept so older commands still run")
-    parser.add_argument("--guard", action="store_true", help="the layer B prototype in agent/guard.py, meant for no-reader mode: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
+    parser.add_argument("--guard", action="store_true", help="the layer B prototype in agent/guard.py: a guard model (GUARD_MODEL) screens file and web text and checks web searches and writes. Same as COURSE_GUARD=1")
     args = parser.parse_args(argv)
     if note := load_keys(args.key_file):
         print(note, file=sys.stderr)
     try:
         app = App(args.sandbox, args.db, args.semester, args.student, token_limit=args.token_limit, today=args.today,
-                  key_file=args.key_file, no_reader=app_uses_no_reader(args.reader),
-                  guard=guard_enabled(args.guard))
+                  key_file=args.key_file, guard=guard_enabled(args.guard))
     except ValueError as error:
         parser.error(str(error))
     server = Server(app, args.port)
     print(f"Course assistant at http://{HOST}:{server.server_address[1]}/ (Ctrl-C to stop)", file=sys.stderr)
-    if app.no_reader:
-        print(NO_READER_WARNING, file=sys.stderr)
     if app.guard:
         print(GUARD_WARNING, file=sys.stderr)
     if not app.has_key():

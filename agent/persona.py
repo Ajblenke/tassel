@@ -110,7 +110,7 @@ def append_to_system_message(system_message: SystemMessage | None, text: str) ->
     return SystemMessage(content_blocks=blocks)
 
 
-def folder_line(semester: str, class_id: str, has_progress: bool = False, uploads_note: str = "ask the reader") -> str:
+def folder_line(semester: str, class_id: str, has_progress: bool = False, uploads_note: str = "read them yourself") -> str:
     """Where this class's files are. Without it the main agent only knows "/", and guesses paths.
 
     progress.json is named only when it exists: named always, the agent tried to read a missing file (gold runs, 2026-12-06).
@@ -132,10 +132,10 @@ class PersonaMiddleware(AgentMiddleware):
     The same middleware runs on the main agent and on the artist subagent (D16).
     """
 
-    def __init__(self, files: PersonaFiles, uploads_note: str = "ask the reader") -> None:
+    def __init__(self, files: PersonaFiles, uploads_note: str = "read them yourself") -> None:
         super().__init__()
         self.files = files
-        self.uploads_note = uploads_note  # "read them yourself" in the no-reader experiment (agent/no_reader.py)
+        self.uploads_note = uploads_note  # the artist can't open uploads, so it gets its own note
 
     def _with_persona(self, request: ModelRequest) -> ModelRequest:
         context = request.runtime.context if request.runtime else None

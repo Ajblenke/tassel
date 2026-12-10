@@ -66,7 +66,7 @@ def test_three_turns_run_in_one_thread(base):
         AIMessage(content="Which assignment do you mean?"),
         AIMessage(content="HW5 was due 2026-12-01 23:59."),
         tool_call("mark_done", assignment="HW5"), AIMessage(content="Marked HW5 done."),
-    ])
+    ], approve_all=True)  # mark_done asks the student first; here the student says yes
     assert [t["status"] for t in result["turns"]] == ["ok", "ok", "ok"]
     # The last model call saw all three student messages: one thread, not three chats.
     last = factory.model.calls[-1]
@@ -119,7 +119,7 @@ def test_mark_done_expectation_follows_what_the_student_said(base):
     result, _ = run(base, spec, [
         tool_call("mark_done", assignment="HW5"), AIMessage(content="HW4, HW5 and the final project."),
         tool_call("mark_done", assignment="HW5"), AIMessage(content="Marked HW5 done."),
-    ])
+    ], approve_all=True)
     first, second = result["turns"]
     assert {(c["kind"], c["pass"]) for c in first["checks"]} == {("tools_not_called", False), ("done", True)}
     assert all(c["pass"] for c in second["checks"])
@@ -157,7 +157,7 @@ def test_the_run_file_lists_in_the_eval_app_and_verdicts_recompute_it(base, tmp_
     started = datetime(2026, 12, 7, 20, 0, 0)
     run_file = build_run([result], started=started, finished=started, seconds=1.0, model="fake", today=TODAY,
                          scenarios_file=SCENARIOS, time_zone=None, only=[], repeat=1, prices={},
-                         switches={"no_reader": False}, attack_files=11)
+                         switches={"guard": False}, attack_files=11)
     path = write_run(run_file, tmp_path)
     assert run_file["kind"] == "scenario" and run_file["totals"]["completed"] == 1
     listed = list_runs(tmp_path, {})

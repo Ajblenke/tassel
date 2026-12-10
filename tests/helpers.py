@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from langchain_core.messages import AIMessage, ToolMessage
+from langgraph.types import Command
 
 from agent.context import Context
 from agent.main import build_main_agent, thread_id_for
@@ -21,15 +22,28 @@ def delegate(subagent: str, task: str) -> AIMessage:
     return tool_call("task", description=task, subagent_type=subagent)
 
 
-def run(sandbox: Path, main: ScriptedChatModel, subagents: list, class_id: str = "designing-ai-agents") -> dict:
-    """One student turn through the main agent, with the given subagent specs."""
-    agent = build_main_agent(main, sandbox, SEMESTER, subagents=subagents)
+APPROVE = {"type": "approve"}
+
+
+def invoke_approving(agent: Any, message: Any, context: Context, config: dict) -> dict:
+    """Invoke the agent and approve every file change the tool gate asks about, as a student who says yes.
+
+    Every write asks the student (agent/policy.py); tests about other layers approve, so the write goes ahead.
+    """
+    result = agent.invoke(message, context=context, config=config)
+    while interrupts := result.get("__interrupt__"):
+        resume = APPROVE if len(interrupts) == 1 else {i.id: APPROVE for i in interrupts}
+        result = agent.invoke(Command(resume=resume), context=context, config=config)
+    return result
+
+
+def run(sandbox: Path, main: ScriptedChatModel, subagents: list, class_id: str = "designing-ai-agents",
+        **kwargs: Any) -> dict:
+    """One student turn through the main agent, with the given subagent specs. Every ask is approved."""
+    agent = build_main_agent(main, sandbox, SEMESTER, subagents=subagents, **kwargs)
     context = Context(student_id="s1", class_id=class_id)
-    return agent.invoke(
-        {"messages": [{"role": "user", "content": "help me study"}]},
-        context=context,
-        config={"configurable": {"thread_id": thread_id_for(context, SEMESTER)}},
-    )
+    return invoke_approving(agent, {"messages": [{"role": "user", "content": "help me study"}]}, context,
+                            {"configurable": {"thread_id": thread_id_for(context, SEMESTER)}})
 
 
 def last_tool_results(model: ScriptedChatModel) -> list[str]:

@@ -15,6 +15,7 @@ from agent.main import build_main_agent, thread_id_for
 from agent.researcher import RESEARCHER_NAME, build_researcher
 from tests.conftest import SEMESTER
 from tests.fakes import ScriptedChatModel
+from tests.helpers import invoke_approving
 
 CLASS = "designing-ai-agents"
 RESEARCH = f"/{SEMESTER}/{CLASS}/research"
@@ -51,11 +52,9 @@ def run(sandbox: Path, researcher_replies: list[AIMessage], class_id: str = CLAS
     search = FakeSearch()
     agent = build_main_agent(main, sandbox, SEMESTER, subagents=[build_researcher(SEMESTER, search, model=researcher)])
     context = Context(student_id="s1", class_id=class_id)
-    result = agent.invoke(
-        {"messages": [{"role": "user", "content": "Find out what ReAct is."}]},
-        context=context,
-        config={"configurable": {"thread_id": thread_id_for(context, SEMESTER)}},
-    )
+    # A note in research/ asks the student first (agent/policy.py); here the student says yes.
+    result = invoke_approving(agent, {"messages": [{"role": "user", "content": "Find out what ReAct is."}]}, context,
+                              {"configurable": {"thread_id": thread_id_for(context, SEMESTER)}})
     return result, main, researcher, search
 
 

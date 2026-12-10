@@ -34,11 +34,17 @@ def _any_case(name: str) -> str:
 # No agent may write the shipped skills.
 SKILLS_READ_ONLY = FilesystemPermission(operations=["write"], paths=[f"{SKILLS_MOUNT}**"], mode="deny")
 
-# Uploads stay out of every agent except the reader (D23, D32).
+# Uploads: only intake writes them. The main agent and the reader read them; the tool gate keeps each to its class.
+# The artist and the researcher never open them (NO_MATERIALS).
 # Any letter case, because macOS and Windows treat "Materials" and "materials" as the same folder.
 MATERIALS = _any_case("materials")
 NO_MATERIALS = FilesystemPermission(
     operations=["read", "write"], paths=[f"/**/{MATERIALS}", f"/**/{MATERIALS}/**"], mode="deny"
+)
+# The main agent's static rule keeps the write deny and drops the read deny, because static rules
+# can't know the class; the tool gate does the per-class check alone.
+NO_MATERIALS_WRITE = FilesystemPermission(
+    operations=["write"], paths=[f"/**/{MATERIALS}", f"/**/{MATERIALS}/**"], mode="deny"
 )
 
 

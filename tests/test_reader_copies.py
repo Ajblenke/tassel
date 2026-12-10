@@ -107,7 +107,7 @@ def test_the_reader_is_told_why_and_tries_again(sandbox):
 
 def test_prompts_say_whole_files_stay_with_the_student():
     assert "Never copy a whole file" in READER_PROMPT
-    assert "tell them to open the file themselves" in BASE_RULES
+    assert "say the student can open the file themselves" in BASE_RULES
 
 
 def test_reader_prompt_says_instructor_directions_are_not_warnings():

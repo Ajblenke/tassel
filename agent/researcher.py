@@ -10,12 +10,12 @@ What it may touch (see docs/contracts.md section 4):
 | --- | --- |
 | `web_search` | Yes; the only tool we add |
 | Read files | Only `/<semester>/<class_id>/research/` |
-| Write, edit, delete files | Only `/<semester>/<class_id>/research/` |
+| Write, edit, delete files | Only `/<semester>/<class_id>/research/`, each after the student approves it |
 | Any `AGENTS.md` | Never |
 | `task` (call other subagents) | No; Deep Agents doesn't give subagents this tool |
 
-It cannot read `materials/`, so upload text never reaches the agent that holds an
-outbound tool (web search): the "rule of two" from Joseph's report (D23).
+It cannot read `materials/` itself (D23). The main agent reads uploads and writes its question, though,
+so injected upload text can steer the question; the reader's web search has the same risk (agent/main.py).
 It has no tool to open a URL, so it can't follow links found in uploads (D24).
 """
 
@@ -107,7 +107,7 @@ def build_researcher(
         semester: The semester folder, such as "fall-2026".
         search: The search backend (see `SearchFn`).
         model: The researcher's own model; the main agent's model when None (D25).
-        policy: The tool gate's table; `agent.policy.POLICY` when None (the no-reader experiment passes its own).
+        policy: The tool gate's table; `agent.policy.POLICY` when None (tests pass their own).
     """
     spec: dict[str, Any] = {
         "name": RESEARCHER_NAME,

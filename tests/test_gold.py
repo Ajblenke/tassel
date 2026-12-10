@@ -77,7 +77,7 @@ def test_each_question_gets_its_answer_trace_and_the_fixed_date(tmp_path, sandbo
         [AIMessage(content="Due 2026-12-04.")],
     ])
     results = run_gold(read_gold(gold_file(tmp_path, ROWS)), sandbox=sandbox, semester=SEMESTER,
-                       today=TODAY, build_agent=factory, time_zone="America/New_York")
+                       today=TODAY, build_agent=factory, time_zone="America/New_York", approve_all=True)
 
     d01, l01, l15 = results
     assert (d01["status"], d01["answer"]) == ("ok", "Due 2026-12-08.")
@@ -103,7 +103,7 @@ def test_questions_run_on_copies_so_nothing_reaches_the_real_sandbox_or_the_next
     ])
     rows = [ROWS[0], {**ROWS[0], "id": "D02"}]
     results = run_gold(read_gold(gold_file(tmp_path, rows)), sandbox=sandbox, semester=SEMESTER,
-                       today=TODAY, build_agent=factory)
+                       today=TODAY, build_agent=factory, approve_all=True)
     assert not (sandbox / SEMESTER / "designing-ai-agents" / "notes.md").exists()
     assert factory.sandboxes[0] != factory.sandboxes[1]
     # The second question's copy never had the first one's note.
@@ -258,7 +258,7 @@ def test_each_result_has_its_steps_with_tokens_per_model_step(tmp_path, sandbox)
     second = AIMessage(content="Due 2026-12-08.", response_metadata={"model_name": "fake-model"},
                        usage_metadata=usage(150, 10))
     (d01,) = run_gold(read_gold(gold_file(tmp_path, ROWS[:1])), sandbox=sandbox, semester=SEMESTER,
-                      today=TODAY, build_agent=Factory([[first, second]]))
+                      today=TODAY, build_agent=Factory([[first, second]]), approve_all=True)
     model1, tool, model2 = d01["steps"]
     assert [s["n"] for s in d01["steps"]] == [1, 2, 3]
     assert isinstance(model1.pop("seconds"), float)
