@@ -3,7 +3,6 @@
 }
 
 .layer-stage {
-  --layer-rail-width: 1.5rem;
   margin: 0;
   min-width: 0;
 }
@@ -29,7 +28,6 @@
   grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
   gap: .45rem;
   align-items: center;
-  padding-inline-start: var(--layer-rail-width);
 }
 
 .layer-key {
@@ -40,17 +38,6 @@
 .layer-diagram {
   position: relative;
   margin-block: .4rem;
-}
-
-.layer-rail {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--layer-rail-width);
-  pointer-events: none;
-}
-
-.layer-stage .layer-rail > svg {
-  max-height: none;
 }
 
 .layer-rows {
@@ -67,10 +54,6 @@
 
 .layer-row:last-child {
   border-block-end: 1px solid var(--mark-grid);
-}
-
-.layer-row.is-focus > b {
-  color: var(--focus);
 }
 
 .layer-status {
@@ -101,10 +84,13 @@
   --status-label: var(--label-fail);
 }
 
-.layer-off,
-.layer-row.is-muted .layer-status {
+.layer-off {
   --status-mark: var(--mark-context);
   --status-label: var(--ink-muted);
+}
+
+.layer-outcomes {
+  color: var(--label-pass);
 }
 
 .layer-examples {
@@ -112,10 +98,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .65rem;
   margin-block: .65rem;
-}
-
-.layer-outcomes {
-  color: var(--label-pass);
 }
 
 .layer-example p,
@@ -154,31 +136,55 @@
   cursor: pointer;
 }
 
-.layer-diagram:not(:has(svg)) .layer-rail::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 50%;
-  border-inline-start: 1px solid var(--mark-context);
-}
-
-.layer-diagram:not(:has(svg)) .layer-row {
-  position: relative;
-}
-
-.layer-diagram:not(:has(svg)) .layer-row::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: calc(var(--layer-rail-width) / 2 - .2rem);
-  top: calc(50% - .2rem);
-  width: .4rem;
-  height: .4rem;
-  border-radius: 50%;
-  background: var(--mark-context);
-}
-
 @media (max-width: 760px) {
   .layer-story.is-scrolling .chart-steps {
     display: grid;
     row-gap: 58svh;
   }
+}
+
+.layer-stage .chart-title,
+.layer-evidence td {
+  overflow-wrap: anywhere;
+}
+
+.layer-stage .layer-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-inline-start: 0;
+}
+
+.layer-stage .layer-row[aria-current] > b {
+  color: var(--focus);
+}
+
+.layer-story.is-scrolling .layer-row:not([aria-current]) .layer-status {
+  --status-mark: var(--mark-context);
+  --status-label: var(--ink-muted);
+}
+
+.layer-quote {
+  margin: .6rem 0;
+  padding-inline-start: .8rem;
+  border-inline-start: 2px solid var(--mark-context);
+}
+
+.layer-quote p {
+  margin: .35em 0;
+}
+
+.layer-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.75rem, 3vw, 2rem);
+  max-width: var(--measure);
+}
+
+.layer-results h3,
+.layer-results p {
+  margin-block: 0 .6rem;
+}
+
+.layer-background {
+  max-width: var(--measure);
+  margin-block: 1rem;
 }
