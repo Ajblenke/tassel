@@ -93,20 +93,23 @@
     } else {
       const bars = rows.filter(row => row.end !== undefined);
       const plain = rows.filter(row => row.end === undefined);
-      const exam = name === "exam";
+      // Practice and exam share one scale, from the exam drop to the hint tutor gain, with no AI at zero.
+      const below = row => row.end < 0;
       marks = [
-        exam && Plot.ruleX([0], { stroke: "var(--ink-muted)", strokeWidth: 1.5 }),
+        Plot.ruleX([0], { stroke: "var(--ink-muted)", strokeWidth: 1.5 }),
         Plot.barX(bars, { y: "label", x1: 0, x2: "end", fill: color, insetTop: inset, insetBottom: inset }),
-        Plot.text(rows, {
-          y: "label", text: "label", fontSize: textSize, fill: "var(--ink)",
-          ...(exam ? { frameAnchor: "right", textAnchor: "end", dx: -12, dy: labelDy } : { frameAnchor: "left", dy: labelDy }),
-        }),
-        Plot.text(bars, {
-          x: "end", y: "label", text: "value", fill: "var(--ink)", ...big,
-          textAnchor: exam ? "end" : "start", dx: exam ? -14 : 14,
-        }),
+        // Plot takes textAnchor and dx as constants, so each side of zero gets its own mark.
+        ...[[row => !below(row), "start", 1], [below, "end", -1]].flatMap(([side, textAnchor, sign]) => [
+          Plot.text(rows.filter(side), {
+            x: 0, y: "label", text: "label", fontSize: textSize, fill: "var(--ink)",
+            dy: labelDy, textAnchor, dx: sign * 8,
+          }),
+          Plot.text(bars.filter(side), {
+            x: "end", y: "label", text: "value", fill: "var(--ink)", ...big, textAnchor, dx: sign * 14,
+          }),
+        ]),
         Plot.text(plain, {
-          x: 0, y: "label", text: "value", textAnchor: "end", dx: -14, fill: "var(--ink)",
+          x: 0, y: "label", text: "value", textAnchor: "start", dx: 14, fill: "var(--ink)",
           className: "survey-big", fontSize: Math.round(bigSize * .5), fontWeight: 700,
         }),
       ].filter(Boolean);
@@ -120,9 +123,9 @@
       style: { fontSize: `${textSize}px` },
       marginTop,
       marginBottom,
-      marginLeft: name === "exam" ? 6 : 2,
-      marginRight: isStudy ? Math.round(bigSize * (compact ? 6 : 5.4)) : name === "exam" ? 6 : room,
-      x: { axis: null, domain: isStudy ? [0, 100] : name === "exam" ? [-127, 0] : [0, 127] },
+      marginLeft: isStudy ? 2 : room,
+      marginRight: isStudy ? Math.round(bigSize * (compact ? 6 : 5.4)) : room,
+      x: { axis: null, domain: isStudy ? [0, 100] : [-17, 127] },
       y: { axis: null, domain: rows.map(row => row.label), padding: 0 },
       marks,
     });
