@@ -219,12 +219,29 @@
 }
 
 #built .policy-view {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+}
+
+#built .policy-view {
+  gap: .4rem;
 }
 
 #built .policy-scene {
-  padding: .9em 1.1em;
+  padding: .6em .9em;
   font-size: inherit;
+}
+
+#built .policy-scene h4 {
+  margin-bottom: .2em;
+  font-size: 1em;
+}
+
+#built .policy-card .turn {
+  padding-block: .35em;
+}
+
+#built .policy-card p {
+  margin-bottom: .25em;
 }
 
 #built .ex-p .policy-card > .mock {
@@ -254,7 +271,8 @@
      between tabs. A shorter tab keeps its text size; its screen fills the frame and its content sits in the middle. */
   #built .ex-enhanced .examples-stage {
     display: grid;
-    grid-template: auto / minmax(0, 1fr);
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    height: clamp(34rem, calc(100vh - 8.5rem), 48rem);
   }
 
   #built .ex-enhanced .examples-stage > .ex-p {
@@ -262,6 +280,7 @@
     flex-direction: column;
     align-items: stretch;
     gap: 1rem;
+    min-height: 0;
   }
 
   #built .ex-enhanced .examples-stage > .ex-p:not(.ex-active) {
@@ -275,16 +294,18 @@
   #built .ex-enhanced .examples-stage > .ex-p > :last-child {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
     flex: 1 1 auto;
+    min-height: 0;
     margin: 0;
+    overflow: auto;
   }
 
   #built .ex-enhanced .examples-stage > .homework-example > .mock {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
   }
 
   #built .ex-enhanced .examples-stage .policy-view {
@@ -352,5 +373,29 @@
   #built .ex-p .turn > * {
     grid-column: 1;
     grid-row: auto;
+  }
+}
+
+#built .ex-p .chat > .mt:first-child {
+  margin-top: 0;
+}
+
+#built .ex-p .mock > .row + .mt,
+#built .ex-p .mock > .row + .turn {
+  margin-top: .9em;
+}
+
+/* Rows and turns of an app screen keep app spacing: room between rows, not bigger text. */
+@media (min-width: 761px) {
+  #built .ex-enhanced .examples-stage > .ex-p > .mock .row {
+    padding-block: .8em;
+  }
+
+  #built .ex-enhanced .examples-stage > .ex-p > .mock .turn {
+    padding-block: 1.1em;
+  }
+
+  #built .ex-enhanced .examples-stage > .ex-p > .mock .turn .row {
+    padding-block: 0 .3em;
   }
 }
