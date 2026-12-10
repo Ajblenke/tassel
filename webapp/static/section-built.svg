@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- 09:00 First class (#built): pencil-and-marker scenes for the five design choices and the heading.
+       Same pencil filter and hatch as writeup-doodles.svg; colours are the kit's paper fills and the data colours of theme.css. -->
+  <defs>
+    <pattern id="bh" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M-2 2L2-2M-1 8L8-1M5 9L9 5M1 0L6 7" fill="none" stroke="#625d55" stroke-width=".65" opacity=".36"/>
+    </pattern>
+    <filter id="bp" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency=".095" numOctaves="3" seed="11" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <!-- 01 One chat for each class: two class chats, each with its own header colour. -->
+  <symbol id="choice-chats" viewBox="0 0 120 96">
+    <g filter="url(#bp)" stroke="#232924" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M42 8h64q5 0 5 5v40q0 5-5 5H42q-5 0-5-5V13q0-5 5-5Z" fill="#fff6de"/>
+      <path d="M42 8h64q5 0 5 5v6H37v-6q0-5 5-5Z" fill="#8a630d" fill-opacity=".55"/>
+      <path d="M14 28h62q5 0 5 5v46q0 5-5 5H14q-5 0-5-5V33q0-5 5-5Z" fill="#fff6de" transform="translate(2 2)" stroke="none" opacity=".5"/>
+      <path d="M14 28h62q5 0 5 5v46q0 5-5 5H14q-5 0-5-5V33q0-5 5-5Z" fill="#fff6de"/>
+      <path d="M14 28h62q5 0 5 5v6H9v-6q0-5 5-5Z" fill="#1f4d3a" fill-opacity=".8"/>
+      <path d="M17 47h30q4 0 4 4v4q0 4-4 4H27l-7 6v-6h-3q-4 0-4-4v-4q0-4 4-4Z" fill="#1f4d3a" fill-opacity=".2"/>
+      <path d="M17 47h30q4 0 4 4v4q0 4-4 4H27l-7 6v-6h-3q-4 0-4-4v-4q0-4 4-4Z" fill="url(#bh)"/>
+      <path d="M44 64h26q4 0 4 4v3q0 4-4 4h-2v5l-6-5H44q-4 0-4-4v-3q0-4 4-4Z" fill="#2f5d7c" fill-opacity=".22"/>
+      <path d="M20 52h22M48 69h18" fill="none" stroke-width="1.2" opacity=".7"/>
+      <path d="M88 31h14m-14 6h10" fill="none" stroke="#232924" stroke-width="1.2" opacity=".6"/>
+    </g>
+  </symbol>
+
+  <!-- 02 Facts from the class's files, with their source: a syllabus page, one line marked, a lens, and a source tag. -->
+  <symbol id="choice-source" viewBox="0 0 120 96">
+    <g filter="url(#bp)" stroke="#232924" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6h44l14 14v68H18Z" fill="#fff6de"/>
+      <path d="M62 6v14h14" fill="none"/>
+      <path d="M26 46h42" stroke="#8a630d" stroke-width="7" opacity=".45"/>
+      <path d="M26 24h28M26 34h40M26 46h38M26 58h34M26 70h40" fill="none" stroke-width="1.2" opacity=".7"/>
+      <circle cx="84" cy="52" r="15" fill="#2f5d7c" fill-opacity=".14"/>
+      <circle cx="84" cy="52" r="15" fill="url(#bh)"/>
+      <path d="M95 63l14 14" stroke-width="4.5"/>
+      <path d="M68 80q12 6 22 0" fill="none" stroke="#7a3f79" stroke-width="1.6"/>
+      <path d="M86 74l6 6-7 3" fill="none" stroke="#7a3f79" stroke-width="1.6"/>
+      <path d="M90 84h22v10H90l-4-5Z" fill="#1f4d3a" fill-opacity=".75"/>
+    </g>
+  </symbol>
+
+  <!-- 03 Progress the student controls: a clipboard To Do list, one box ticked, and the student's pencil. -->
+  <symbol id="choice-check" viewBox="0 0 120 96">
+    <g filter="url(#bp)" stroke="#232924" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 10h60v82H16Z" fill="#dcaa75"/>
+      <path d="M16 10h60v82H16Z" fill="url(#bh)"/>
+      <path d="M22 18h48v68H22Z" fill="#fff6de"/>
+      <path d="M36 6h20v10H36Z" fill="#625d55" fill-opacity=".55"/>
+      <path d="M28 30h10v10H28ZM28 50h10v10H28ZM28 70h10v10H28Z" fill="#fff6de"/>
+      <path d="M27 34l5 5 10-13" fill="none" stroke="#2f7a4f" stroke-width="3.4"/>
+      <path d="M44 35h20M44 55h18M44 75h14" fill="none" stroke-width="1.2" opacity=".7"/>
+      <path d="M44 35h20" stroke-width="1.2" opacity=".7"/>
+      <path d="M82 84l26-58 8 4-26 58-9 6Z" fill="#8a630d" fill-opacity=".65"/>
+      <path d="M82 84l8 4-9 6Z" fill="#fff6de"/>
+      <path d="M106 25l2-5q2-3 5-1l3 2q2 2 0 5l-1 4Z" fill="#a3412f" fill-opacity=".6"/>
+    </g>
+  </symbol>
+
+  <!-- 04 Next steps, not finished work: stepping stones up to a signpost with two ways on. -->
+  <symbol id="choice-steps" viewBox="0 0 120 96">
+    <g filter="url(#bp)" stroke="#232924" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 88q20-6 48-4t64 2" fill="none" stroke="#53624c" stroke-width="1.3" opacity=".7"/>
+      <ellipse cx="18" cy="82" rx="11" ry="5" fill="#857f75" fill-opacity=".45"/>
+      <ellipse cx="40" cy="72" rx="10" ry="4.5" fill="#857f75" fill-opacity=".45"/>
+      <ellipse cx="60" cy="62" rx="9" ry="4" fill="#857f75" fill-opacity=".45"/>
+      <path d="M86 90V22" stroke="#625d55" stroke-width="3.2"/>
+      <path d="M84 20h28l7 7-7 7H84Z" fill="#1f4d3a" fill-opacity=".8"/>
+      <path d="M88 40H62l-7 7 7 7h26Z" fill="#2f5d7c" fill-opacity=".7"/>
+      <path d="M90 27h16M66 47h16" fill="none" stroke="#fff6de" stroke-width="1.6"/>
+      <path d="M8 66q4-8 9-2M66 36q2-6 6-1" fill="none" stroke="#53624c" stroke-width="1.2" opacity=".75"/>
+      <path d="M98 90q6-12 14-12M100 90q-2-9 4-14" fill="none" stroke="#53624c" stroke-width="1.3"/>
+    </g>
+  </symbol>
+
+  <!-- 05 Safety as the second part of the system: files come in behind a shield, and a planted one is crossed out. -->
+  <symbol id="choice-shield" viewBox="0 0 120 96">
+    <g filter="url(#bp)" stroke="#232924" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 22h30l8 8v42H8Z" fill="#fff6de"/>
+      <path d="M14 36h22M14 46h26M14 56h18" fill="none" stroke-width="1.1" opacity=".6"/>
+      <path d="M20 10h30l8 8v42H20Z" fill="#fff6de"/>
+      <path d="M26 24h22M26 34h26M26 44h20" fill="none" stroke-width="1.1" opacity=".6"/>
+      <path d="M28 52l16 14M44 52L28 66" fill="none" stroke="#a3412f" stroke-width="3.2"/>
+      <path d="M84 8q12 8 28 8-1 46-28 72-27-26-28-72 16 0 28-8Z" fill="#1f4d3a" fill-opacity=".22"/>
+      <path d="M84 8q12 8 28 8-1 46-28 72-27-26-28-72 16 0 28-8Z" fill="url(#bh)"/>
+      <path d="M71 44l9 10 18-20" fill="none" stroke="#2f7a4f" stroke-width="4"/>
+    </g>
+  </symbol>
+
+  <!-- Heading: the first class of the morning in the forest, a tree-stump desk with an open notebook, a stack of books, and the sun. -->
+  <symbol id="first-class" viewBox="0 0 400 270">
+    <g filter="url(#bp)" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="250" cy="64" r="34" fill="#ffecb1" stroke="#8a630d" stroke-width="1.4"/>
+      <path d="M250 14v-8M296 30l6-6M312 64h8M204 30l-6-6M188 64h-8M296 98l6 6M204 98l-6 6" fill="none" stroke="#8a630d" stroke-width="1.6" opacity=".7"/>
+      <path d="M346 266q-6-70 2-150" fill="none" stroke="#625d55" stroke-width="14"/>
+      <path d="M346 266q-6-70 2-150" fill="none" stroke="#dcaa75" stroke-width="10"/>
+      <path d="M338 200q-2-20 2-40M352 230q2-24-1-50" fill="none" stroke="#625d55" stroke-width="1.2" opacity=".6"/>
+      <path d="M300 128q-30-10-18-40 4-30 36-34 20-26 50-8 30 2 30 34 12 30-18 46-20 14-46 6-20 10-34-4Z" fill="#99a666" stroke="#4c5644" stroke-width="1.6"/>
+      <path d="M300 128q-30-10-18-40 4-30 36-34 20-26 50-8 30 2 30 34 12 30-18 46-20 14-46 6-20 10-34-4Z" fill="url(#bh)"/>
+      <path d="M318 88q10-14 24-10M350 66q14-6 24 4M330 116q12 4 22-4" fill="none" stroke="#4c5644" stroke-width="1.2" opacity=".75"/>
+      <path d="M10 262q90-12 200-6t190 4" fill="none" stroke="#53624c" stroke-width="1.6"/>
+      <path d="M30 262q2-12 8-16M36 262q4-10 2-18M284 260q2-14 10-18M292 260q-2-12 4-18" fill="none" stroke="#53624c" stroke-width="1.3"/>
+      <path d="M86 196v54q60 14 128 0v-54Z" fill="#dcaa75" stroke="#625d55" stroke-width="1.8"/>
+      <path d="M86 196v54q60 14 128 0v-54Z" fill="url(#bh)"/>
+      <path d="M104 210v34M128 214v38M178 214v38M198 210v34" fill="none" stroke="#625d55" stroke-width="1.1" opacity=".7"/>
+      <ellipse cx="150" cy="196" rx="64" ry="14" fill="#fff6de" stroke="#625d55" stroke-width="1.8"/>
+      <ellipse cx="150" cy="196" rx="38" ry="8" fill="none" stroke="#dcaa75" stroke-width="1.4"/>
+      <ellipse cx="150" cy="196" rx="18" ry="4" fill="none" stroke="#dcaa75" stroke-width="1.2"/>
+      <path d="M120 194l32-6v-30l-32 6Z" fill="#fff6de" stroke="#232924" stroke-width="1.6"/>
+      <path d="M152 188l34 6v-30l-34-6Z" fill="#fff6de" stroke="#232924" stroke-width="1.6"/>
+      <path d="M126 172l20-4M126 180l20-4M158 166l22 4M158 174l14 2" fill="none" stroke="#232924" stroke-width="1" opacity=".6"/>
+      <path d="M170 182l4 4 8-10" fill="none" stroke="#2f7a4f" stroke-width="2.6"/>
+      <path d="M190 190l34-30 5 5-34 30-8 3Z" fill="#8a630d" fill-opacity=".65" stroke="#232924" stroke-width="1.4"/>
+      <path d="M44 236h50v14H44Z" fill="#2f5d7c" fill-opacity=".75" stroke="#232924" stroke-width="1.6"/>
+      <path d="M48 222h46v14H48Z" fill="#8a630d" fill-opacity=".6" stroke="#232924" stroke-width="1.6"/>
+      <path d="M42 208h48v14H42Z" fill="#1f4d3a" fill-opacity=".8" stroke="#232924" stroke-width="1.6"/>
+      <path d="M50 215h30M56 229h28M52 243h32" fill="none" stroke="#fff6de" stroke-width="1.4" opacity=".85"/>
+      <path d="M56 204q-2-10 8-14 10 0 10 10-8 6-18 4Z" fill="#a3412f" fill-opacity=".7" stroke="#232924" stroke-width="1.4"/>
+      <path d="M66 190q0-6 4-8" fill="none" stroke="#53624c" stroke-width="1.6"/>
+    </g>
+  </symbol>
+</svg>
