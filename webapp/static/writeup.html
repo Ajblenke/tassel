@@ -16,12 +16,14 @@
 <link rel="stylesheet" href="static/chart-layers.css">
 <link rel="stylesheet" href="static/hero.css">
 <link rel="stylesheet" href="static/section-built.css">
+<link rel="stylesheet" href="static/chart-survey.css">
 <script src="static/vendor/d3.min.js" defer></script>
 <script src="static/vendor/plot.umd.min.js" defer></script>
 <script src="static/vendor/scrollama.min.js" defer></script>
 <script src="static/vendor/rough.js" defer></script>
 <script src="static/charts.js" defer></script>
 <script src="static/chart-layers.js" defer></script>
+<script src="static/chart-survey.js" defer></script>
 <script src="static/writeup.js" defer></script>
 </head>
 <body class="writeup">
@@ -122,64 +124,210 @@
       <a class="doc-note" href="docs/research.html">More detail: Research</a>
       <a class="transit-link" href="#sources">Sources</a>
     </div>
-    <div class="commute-edge" aria-hidden="true">
-      <svg class="touch-leaf" viewBox="0 0 72 60" aria-hidden="true" focusable="false">
-        <use href="static/writeup-doodles.svg#leaf-sprig"></use>
-      </svg>
-      <svg class="touch-griffin" viewBox="-8 0 206 170" aria-hidden="true" focusable="false">
-        <use href="static/writeup-doodles.svg#griffin-crooked-cap"></use>
-      </svg>
-    </div>
   </header>
-  <div class="wide story chart-story" aria-label="The problem, with figures that follow the steps">
-    <div class="stage chart-stage" aria-hidden="true">
-      <div class="part"><span class="fig-part"></span><span class="progress" aria-hidden="true"><span class="fig-prog"></span></span><span class="fig-step"></span></div>
-      <figure class="survey-fig chart" hidden>
-        <figcaption>If 100 U.S. college students sat in one room</figcaption>
-        <svg class="survey-people" viewBox="0 0 220 260" focusable="false" aria-hidden="true">
-          <defs>
-            <g id="survey-person">
-              <circle cx="10" cy="6" r="4.4"/>
-              <path d="M2 23v-4.5C2 14.4 5.6 12 10 12s8 2.4 8 6.5V23z"/>
+  <div class="survey-margin survey-margin-left" aria-hidden="true">
+    <img class="survey-trees" src="static/fantasy-forest.svg" alt="" width="1040" height="640">
+    <svg class="touch-leaf" viewBox="0 0 72 60" aria-hidden="true" focusable="false">
+      <use href="static/writeup-doodles.svg#leaf-sprig"></use>
+    </svg>
+    <svg class="touch-fireflies" viewBox="0 0 92 58" aria-hidden="true" focusable="false">
+      <use href="static/writeup-doodles.svg#firefly-cluster"></use>
+    </svg>
+    <svg class="touch-toadstools" viewBox="0 0 88 60" aria-hidden="true" focusable="false">
+      <use href="static/writeup-doodles.svg#toadstool-pair"></use>
+    </svg>
+  </div>
+  <div class="survey-margin survey-margin-right" aria-hidden="true">
+    <img class="survey-trees" src="static/fantasy-forest.svg" alt="" width="1040" height="640">
+    <svg class="touch-griffin" viewBox="-8 0 206 170" aria-hidden="true" focusable="false">
+      <use href="static/writeup-doodles.svg#griffin-crooked-cap"></use>
+    </svg>
+    <svg class="touch-pressed-leaf" viewBox="0 0 94 66" aria-hidden="true" focusable="false">
+      <use href="static/writeup-doodles.svg#pressed-leaf"></use>
+    </svg>
+    <svg class="touch-leaf" viewBox="0 0 72 60" aria-hidden="true" focusable="false">
+      <use href="static/writeup-doodles.svg#leaf-sprig"></use>
+    </svg>
+  </div>
+  <div class="wide chart-story survey-story" aria-label="The problem, with figures that follow the steps">
+    <div class="chart-stage">
+      <div class="survey-panel" data-panel="survey">
+        <figure class="chart" id="survey-grid">
+          <figcaption class="chart-title">If 100 U.S. college students sat in one room</figcaption>
+          <p class="survey-reading"><strong>52%</strong> <span>say some classes have no clear AI policy</span></p>
+          <svg class="survey-grid" viewBox="0 0 220 260" focusable="false" aria-hidden="true">
+            <defs>
+              <g id="survey-person">
+                <circle cx="10" cy="6" r="4.4"/>
+                <path d="M2 23v-4.5C2 14.4 5.6 12 10 12s8 2.4 8 6.5V23z"/>
+              </g>
+            </defs>
+            <g transform="translate(1 1)">
+              <use href="#survey-person" x="0" class="is-focus"/>            <use href="#survey-person" x="22" class="is-focus"/>            <use href="#survey-person" x="44" class="is-focus"/>            <use href="#survey-person" x="66" class="is-focus"/>            <use href="#survey-person" x="88" class="is-focus"/>
+              <use href="#survey-person" x="110" class="is-focus"/>            <use href="#survey-person" x="132" class="is-focus"/>            <use href="#survey-person" x="154" class="is-focus"/>            <use href="#survey-person" x="176" class="is-focus"/>            <use href="#survey-person" x="198" class="is-focus"/>
             </g>
-          </defs>
-        </svg>
-        <p class="survey-key">Each icon is 1 student in 100.</p>
-      </figure>
-      <div class="card-fig chart"><svg class="fig" viewBox="0 0 800 500" preserveAspectRatio="xMidYMin meet"></svg></div>
-      <p class="fig-cap"></p>
+            <g transform="translate(1 27)">
+              <use href="#survey-person" x="0" class="is-focus"/>            <use href="#survey-person" x="22" class="is-focus"/>            <use href="#survey-person" x="44" class="is-focus"/>            <use href="#survey-person" x="66" class="is-focus"/>            <use href="#survey-person" x="88" class="is-focus"/>
+              <use href="#survey-person" x="110" class="is-focus"/>            <use href="#survey-person" x="132" class="is-focus"/>            <use href="#survey-person" x="154" class="is-focus"/>            <use href="#survey-person" x="176" class="is-focus"/>            <use href="#survey-person" x="198" class="is-focus"/>
+            </g>
+            <g transform="translate(1 53)">
+              <use href="#survey-person" x="0" class="is-focus"/>            <use href="#survey-person" x="22" class="is-focus"/>            <use href="#survey-person" x="44" class="is-focus"/>            <use href="#survey-person" x="66" class="is-focus"/>            <use href="#survey-person" x="88" class="is-focus"/>
+              <use href="#survey-person" x="110" class="is-focus"/>            <use href="#survey-person" x="132" class="is-focus"/>            <use href="#survey-person" x="154" class="is-focus"/>            <use href="#survey-person" x="176" class="is-focus"/>            <use href="#survey-person" x="198" class="is-focus"/>
+            </g>
+            <g transform="translate(1 79)">
+              <use href="#survey-person" x="0" class="is-focus"/>            <use href="#survey-person" x="22" class="is-focus"/>            <use href="#survey-person" x="44" class="is-focus"/>            <use href="#survey-person" x="66" class="is-focus"/>            <use href="#survey-person" x="88" class="is-focus"/>
+              <use href="#survey-person" x="110" class="is-focus"/>            <use href="#survey-person" x="132" class="is-focus"/>            <use href="#survey-person" x="154" class="is-focus"/>            <use href="#survey-person" x="176" class="is-focus"/>            <use href="#survey-person" x="198" class="is-focus"/>
+            </g>
+            <g transform="translate(1 105)">
+              <use href="#survey-person" x="0" class="is-focus"/>            <use href="#survey-person" x="22" class="is-focus"/>            <use href="#survey-person" x="44" class="is-focus"/>            <use href="#survey-person" x="66" class="is-focus"/>            <use href="#survey-person" x="88" class="is-focus"/>
+              <use href="#survey-person" x="110" class="is-focus"/>            <use href="#survey-person" x="132" class="is-focus"/>            <use href="#survey-person" x="154" class="is-focus"/>            <use href="#survey-person" x="176" class="is-focus"/>            <use href="#survey-person" x="198" class="is-focus"/>
+            </g>
+            <g transform="translate(1 131)">
+              <use href="#survey-person" x="0" class="is-focus"/>            <use href="#survey-person" x="22" class="is-focus"/>            <use href="#survey-person" x="44"/>            <use href="#survey-person" x="66"/>            <use href="#survey-person" x="88"/>
+              <use href="#survey-person" x="110"/>            <use href="#survey-person" x="132"/>            <use href="#survey-person" x="154"/>            <use href="#survey-person" x="176"/>            <use href="#survey-person" x="198"/>
+            </g>
+            <g transform="translate(1 157)">
+              <use href="#survey-person" x="0"/>            <use href="#survey-person" x="22"/>            <use href="#survey-person" x="44"/>            <use href="#survey-person" x="66"/>            <use href="#survey-person" x="88"/>
+              <use href="#survey-person" x="110"/>            <use href="#survey-person" x="132"/>            <use href="#survey-person" x="154"/>            <use href="#survey-person" x="176"/>            <use href="#survey-person" x="198"/>
+            </g>
+            <g transform="translate(1 183)">
+              <use href="#survey-person" x="0"/>            <use href="#survey-person" x="22"/>            <use href="#survey-person" x="44"/>            <use href="#survey-person" x="66"/>            <use href="#survey-person" x="88"/>
+              <use href="#survey-person" x="110"/>            <use href="#survey-person" x="132"/>            <use href="#survey-person" x="154"/>            <use href="#survey-person" x="176"/>            <use href="#survey-person" x="198"/>
+            </g>
+            <g transform="translate(1 209)">
+              <use href="#survey-person" x="0"/>            <use href="#survey-person" x="22"/>            <use href="#survey-person" x="44"/>            <use href="#survey-person" x="66"/>            <use href="#survey-person" x="88"/>
+              <use href="#survey-person" x="110"/>            <use href="#survey-person" x="132"/>            <use href="#survey-person" x="154"/>            <use href="#survey-person" x="176"/>            <use href="#survey-person" x="198"/>
+            </g>
+            <g transform="translate(1 235)">
+              <use href="#survey-person" x="0"/>            <use href="#survey-person" x="22"/>            <use href="#survey-person" x="44"/>            <use href="#survey-person" x="66"/>            <use href="#survey-person" x="88"/>
+              <use href="#survey-person" x="110"/>            <use href="#survey-person" x="132"/>            <use href="#survey-person" x="154"/>            <use href="#survey-person" x="176"/>            <use href="#survey-person" x="198"/>
+            </g>
+          </svg>
+          <p class="chart-note">Each icon is 1 student in 100.</p>
+        </figure>
+        <details class="survey-table">
+          <summary class="chart-table-toggle">Show as a table</summary>
+          <div class="survey-table-content">
+            <table id="survey-grid-data">
+              <thead><tr><th scope="col">Measure</th><th scope="col">Result</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Use AI for coursework at least weekly</th><td>57%</td></tr>
+                <tr><th scope="row">Use AI every day</th><td>1 in 5</td></tr>
+                <tr><th scope="row">Think more AI will harm critical thinking</th><td>70%</td></tr>
+                <tr><th scope="row">Say some classes have no clear AI policy</th><td>52%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      <div class="survey-panel" data-panel="practice">
+        <figure class="chart" id="survey-practice">
+          <figcaption class="chart-title">The hint tutor gave the biggest practice gain over no AI</figcaption>
+          <div class="survey-plot" hidden></div>
+          <div class="survey-static">
+            <div class="survey-line"><span>Plain GPT-4</span><strong>+48%</strong></div>
+            <svg viewBox="-17 0 144 10" preserveAspectRatio="none" aria-hidden="true"><rect width="48" height="10" class="survey-context"/></svg>
+            <div class="survey-line"><span>Hint tutor</span><strong>+127%</strong></div>
+            <svg viewBox="-17 0 144 10" preserveAspectRatio="none" aria-hidden="true"><rect width="127" height="10" class="survey-pass"/></svg>
+          </div>
+        </figure>
+        <details class="survey-table">
+          <summary class="chart-table-toggle">Show as a table</summary>
+          <div class="survey-table-content">
+            <table id="survey-practice-data">
+              <thead><tr><th scope="col">Measure</th><th scope="col">Result</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Plain GPT-4</th><td>+48%</td></tr>
+                <tr><th scope="row">Hint tutor</th><td>+127%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      <div class="survey-panel" data-panel="exam">
+        <figure class="chart" id="survey-exam">
+          <figcaption class="chart-title">After AI was taken away, the plain GPT-4 group scored below the no-AI group</figcaption>
+          <div class="survey-plot" hidden></div>
+          <div class="survey-static">
+            <div class="survey-line"><span>Plain GPT-4</span><strong>−17%</strong></div>
+            <svg viewBox="-17 0 144 10" preserveAspectRatio="none" aria-hidden="true"><rect x="-17" width="17" height="10" class="survey-fail"/></svg>
+            <div class="survey-line"><span>Hint tutor</span><strong>About the same as no AI</strong></div>
+          </div>
+        </figure>
+        <details class="survey-table">
+          <summary class="chart-table-toggle">Show as a table</summary>
+          <div class="survey-table-content">
+            <table id="survey-exam-data">
+              <thead><tr><th scope="col">Measure</th><th scope="col">Result</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Plain GPT-4</th><td>−17%</td></tr>
+                <tr><th scope="row">Hint tutor</th><td>About the same as no AI</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      <div class="survey-panel" data-panel="study">
+        <figure class="chart" id="survey-study">
+          <figcaption class="chart-title">Models lost the student on just 3% of turns when told what the student knew</figcaption>
+          <div class="survey-plot" hidden></div>
+          <div class="survey-static">
+            <div class="survey-line"><span>Spotted the gap</span><strong>79% to 89%</strong></div>
+            <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="79" width="10" height="10" class="survey-context"/></svg>
+            <div class="survey-line"><span>Lost the student</span><strong>39% to 61%</strong></div>
+            <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="39" width="22" height="10" class="survey-context"/></svg>
+            <div class="survey-line"><span>Lost the student when told</span><strong>3%</strong></div>
+            <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect x="2.4" width="1.2" height="10" class="survey-pass"/></svg>
+          </div>
+        </figure>
+        <details class="survey-table">
+          <summary class="chart-table-toggle">Show as a table</summary>
+          <div class="survey-table-content">
+            <table id="survey-study-data">
+              <thead><tr><th scope="col">Measure</th><th scope="col">Result</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Spotted the gap</th><td>79% to 89%</td></tr>
+                <tr><th scope="row">Lost the student</th><td>39% to 61%</td></tr>
+                <tr><th scope="row">Lost the student when told</th><td>3%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
     </div>
-    <div class="steps chart-steps">
+    <div class="chart-steps">
       <div class="survey-steps">
-        <article class="step chart-step" data-scene="use"><div class="box">
-          <b class="num">57%</b>
-          <p>of U.S. college students use AI for coursework at least once a week.<sup><a href="#r1">1</a></sup></p>
+        <article class="chart-step" data-scene="use"><div class="box">
+          <p><b>57%</b> of U.S. college students use AI for coursework at least once a week.<sup><a href="#r1">1</a></sup></p>
         </div></article>
-        <article class="step chart-step" data-scene="daily"><div class="box">
-          <b class="num">1 in 5</b>
-          <p>use it every day, mostly to understand hard material, not to skip work.<sup><a href="#r1">1</a></sup></p>
+        <article class="chart-step" data-scene="daily"><div class="box">
+          <p><b>1 in 5</b> use it every day, mostly to understand hard material, not to skip work.<sup><a href="#r1">1</a></sup></p>
         </div></article>
-        <article class="step chart-step" data-scene="worry"><div class="box">
-          <b class="num bad">70%</b>
-          <p>of college students think more AI for schoolwork will harm critical thinking.<sup><a href="#r2">2</a></sup></p>
+        <article class="chart-step" data-scene="worry"><div class="box">
+          <p><b>70%</b> of college students think more AI for schoolwork will harm critical thinking.<sup><a href="#r2">2</a></sup></p>
         </div></article>
-        <article class="step chart-step" data-scene="policy"><div class="box">
-          <b class="num bad">52%</b>
-          <p>say at least some of their classes have no clear AI policy, so they guess what is allowed.<sup><a href="#r1">1</a></sup></p>
+        <article class="chart-step" data-scene="policy"><div class="box">
+          <p><b>52%</b> say at least some of their classes have no clear AI policy, so they guess what is allowed.<sup><a href="#r1">1</a></sup></p>
         </div></article>
       </div>
-      <article class="step chart-step" data-scene="practice"><div class="box">
+      <article class="chart-step" data-scene="practice"><div class="box">
         <h3>Is the worry right?</h3>
         <p>About 1,000 high school math students practised with plain GPT-4, with a tutor that gives hints instead of answers, or with no AI. AI raised practice scores: by 48% with plain GPT-4, and by 127% with the hint tutor.<sup><a href="#r3">3</a></sup></p>
       </div></article>
-      <article class="step chart-step" data-scene="exam"><div class="box">
+      <article class="chart-step" data-scene="exam"><div class="box">
         <h3>Then the AI was taken away</h3>
         <p>On the exam, the plain GPT-4 group scored 17% below students who never had AI. The hint tutor group scored about the same as them.<sup><a href="#r3">3</a></sup></p>
         <p class="belief">Our view: the same model with a different design gave a different result. The fix is better design, not a ban.</p>
       </div></article>
-      <article class="step chart-step" data-scene="tom"><div class="box">
+      <article class="chart-step" data-scene="gap"><div class="box">
         <h3>Models see the gap, then lose the student</h3>
-        <p>In a 2026-12-04 study, frontier models acting as teachers spotted what a simulated student did not know 79% to 89% of the time. They still lost the student on 39% to 61% of turns. When told what the student knew, they lost them on only 3%.<sup><a href="#r4">4</a></sup></p>
+        <p>In a 2026-12-04 study, frontier models acting as teachers spotted what a simulated student did not know 79% to 89% of the time.</p>
+      </div></article>
+      <article class="chart-step" data-scene="lost"><div class="box">
+        <p>They still lost the student on 39% to 61% of turns.</p>
+      </div></article>
+      <article class="chart-step" data-scene="told"><div class="box">
+        <p>When told what the student knew, they lost them on only 3%.<sup><a href="#r4">4</a></sup></p>
         <p class="belief">Our view: start from what the student has tried, not from the answer.</p>
       </div></article>
     </div>

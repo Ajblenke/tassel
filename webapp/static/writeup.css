@@ -1294,7 +1294,6 @@ footer li { margin-bottom: .3rem; overflow-wrap: anywhere; }
   margin: 0 0 1.5rem auto;
   transform: none;
 }
-#why .commute-edge { margin-top: 1.5rem; }
 #why .sources ol { padding-inline-start: 1.3rem; overflow-wrap: anywhere; }
 #built .choices { padding: 0; margin: 2rem 0; background: none; border: 0; box-shadow: none; }
 #built .examples-stage { height: auto; background: none; border: 0; padding: 0; }
