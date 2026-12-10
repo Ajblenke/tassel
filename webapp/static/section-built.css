@@ -1,0 +1,324 @@
+/* 09:00 First class (#built): wide design choices on the band, then the feature tabs beside a large app screen.
+   section-built.js sizes the screen and fits the type of each tab's screen to fill it on wide screens. */
+
+#built > :is(.choices, .examples, .ch-head) {
+  width: min(calc(100% - 2 * var(--gutter)), 84rem);
+  max-width: none;
+  padding-inline: 0;
+  margin-inline: auto;
+}
+
+#built > .ch-head h2 {
+  max-width: min(100%, 46rem);
+}
+
+/* The design choices: 3 + 2 across the band, 5 in a row on very wide screens, no card. */
+#built > .choices {
+  margin: clamp(1.5rem, 3.5vh, 2.75rem) auto clamp(2.5rem, 6vh, 4.5rem);
+}
+
+#built .choices ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vh, 2.25rem) clamp(1.25rem, 3vw, 3rem);
+  padding: 0;
+  counter-reset: choice;
+}
+
+#built .choices li {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-content: start;
+  align-items: center;
+  column-gap: .65rem;
+  grid-column: span 2;
+  max-width: var(--measure);
+  margin: 0;
+  counter-increment: choice;
+}
+
+#built .choices li:nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+#built .choices li::before {
+  content: counter(choice, decimal-leading-zero);
+  color: var(--focus);
+  font: 700 1.05rem/1 var(--font-display);
+}
+
+#built .choices li b {
+  grid-column: 1 / -1;
+  margin-top: .55rem;
+  font-family: var(--font-display);
+  font-size: 1.12em;
+  line-height: 1.3;
+}
+
+#built .choice-copy {
+  grid-column: 1 / -1;
+  margin-top: .2rem;
+}
+
+#built .choice-icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  fill: var(--teal-wash);
+  stroke: var(--ink);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#built .choice-icon path + path {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 1.9;
+}
+
+/* The feature tabs on the left, the app screen on about 70% of the width. */
+#built .ex {
+  max-width: none;
+}
+
+#built .ex-enhanced {
+  grid-template-columns: minmax(0, 28fr) minmax(0, 72fr);
+  align-items: stretch;
+  gap: clamp(1.25rem, 3vw, 3rem);
+}
+
+#built .ex-controls {
+  display: flex;
+  flex-direction: column;
+}
+
+#built .ex-controls[hidden] {
+  display: none;
+}
+
+#built .ex-tabs {
+  flex: 1;
+  grid-auto-rows: minmax(60px, 1fr);
+  align-content: stretch;
+}
+
+#built .ex-tabs button {
+  align-content: center;
+  font-size: 1.05rem;
+}
+
+#built .ex-desc {
+  font-size: .9rem;
+}
+
+#built .ex-p {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  overflow: visible;
+}
+
+#built .ex-text {
+  justify-self: start;
+  max-width: var(--measure);
+  margin-inline: 0;
+}
+
+/* The screen is the last child of each panel: a mock, the policy figure, or the homework figure.
+   Every size inside it is in em, so one font size scales the whole screen. */
+#built .ex-p > :last-child {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+#built .ex-p .mock {
+  padding: 1.1em 1.4em;
+  font-size: inherit;
+}
+
+#built .ex-p > .mock .row {
+  padding-block: .6em;
+}
+
+#built .ex-p .mock .box-ck {
+  width: 1em;
+  height: 1em;
+}
+
+#built .ex-p .turn {
+  grid-template-columns: 5.6em minmax(0, 1fr);
+  column-gap: .9em;
+  padding-block: .8em;
+}
+
+#built .ex-p .turn > .who {
+  font-size: .68em;
+  padding-top: .3em;
+}
+
+#built .ex-p .mock :is(.srcs, .fname) {
+  font-size: .85em;
+}
+
+#built .ex-p .mock .lvl {
+  font-size: .78em;
+}
+
+#built .ex-p .mock .nexts span {
+  font-size: .85em;
+  padding: .15em .6em;
+}
+
+#built .ex-p .homework-example pre {
+  font-size: .8em;
+}
+
+#built .ex-p .homework-alt {
+  font-size: .9em;
+}
+
+#built .policy-view {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#built .policy-scene {
+  padding: .9em 1.1em;
+  font-size: inherit;
+}
+
+#built .policy-card > .mock {
+  padding: 0;
+}
+
+#built .policy-card .turn {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#built .policy-card .turn > * {
+  grid-column: 1;
+  grid-row: auto;
+}
+
+#built .mock-note {
+  text-align: start;
+}
+
+@media (min-width: 761px) {
+  #built .ch-head > .touch-vine-tr {
+    float: right;
+    margin: 0 0 1.5rem 1.5rem;
+  }
+
+  /* With the script, every panel shares one frame the height of the script's fit, so the page does not jump between tabs. */
+  #built .ex-enhanced .examples-stage.is-fitted {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  #built .ex-enhanced .is-fitted > .ex-p {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    min-height: 0;
+  }
+
+  #built .ex-enhanced .is-fitted > .ex-p > .ex-text {
+    align-self: flex-start;
+  }
+
+  #built .ex-enhanced .is-fitted > .ex-p > :last-child {
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  /* A short screen spreads its rows over the frame instead of leaving the bottom empty. */
+  #built .ex-enhanced .is-fitted > .ex-p > .mock {
+    justify-content: space-evenly;
+  }
+
+  #built .ex-enhanced .is-fitted > .homework-example > .mock {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+  }
+
+  #built .ex-enhanced .is-fitted .policy-view {
+    flex: 1 1 auto;
+    align-content: stretch;
+  }
+
+  #built .ex-enhanced .is-fitted .policy-scene {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #built .ex-enhanced .is-fitted .policy-card {
+    flex: 1;
+  }
+
+  #built .ex-enhanced .is-fitted > .ex-p:not(.ex-active) {
+    display: flex;
+  }
+}
+
+@media (min-width: 1440px) {
+  #built .choices ol {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  #built .choices li:nth-child(n) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  #built .choices ol,
+  #built .ex-enhanced,
+  #built .policy-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #built .choices li:nth-child(n) {
+    grid-column: auto;
+  }
+
+  #built .ex-enhanced {
+    gap: .85rem;
+  }
+
+  #built .ex-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    padding-inline: 0;
+  }
+
+  #built .ex-tabs button {
+    grid-template-columns: 1.45rem minmax(0, 1fr) 1rem;
+    font-size: var(--t-sm);
+  }
+
+  #built .ex-p > :last-child {
+    font-size: .95rem;
+  }
+
+  #built .ex-p .mock {
+    padding: .9em .8em;
+  }
+
+  #built .ex-p .turn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #built .ex-p .turn > * {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

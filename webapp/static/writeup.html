@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="static/forest-s1.css">
 <link rel="stylesheet" href="static/chart-layers.css">
 <link rel="stylesheet" href="static/hero.css">
+<link rel="stylesheet" href="static/section-built.css">
 <script src="static/vendor/d3.min.js" defer></script>
 <script src="static/vendor/plot.umd.min.js" defer></script>
 <script src="static/vendor/scrollama.min.js" defer></script>
@@ -22,6 +23,7 @@
 <script src="static/charts.js" defer></script>
 <script src="static/chart-layers.js" defer></script>
 <script src="static/writeup.js" defer></script>
+<script src="static/section-built.js" defer></script>
 </head>
 <body class="writeup">
 <a class="site-skip" href="#start">Skip to content</a>
@@ -207,19 +209,19 @@
     <p class="day-stop"><time datetime="09:00">09:00</time><span>First class</span></p>
     <h2>A course assistant that knows the class and leaves the thinking to the student</h2>
     <a class="doc-note" href="docs/decisions.html">More detail: Decisions</a>
-    <div class="choices">
-      <h2>The main design choices</h2>
-      <ol>
-        <li><b>One chat for each class.</b> Each class has its own chat and its own <code>AGENTS.md</code> with its persona and AI policy, and every model call carries it.</li>
-        <li><b>Facts from the class's files, with their source.</b> Course facts, deadlines included, are looked up in the uploads when needed, and every answer ends with a Sources line.</li>
-        <li><b>Progress the student controls.</b> Assignments come from the syllabus. Only the student checks one off, with a checkbox or by saying so in the chat.</li>
-        <li><b>Next steps, not finished work.</b> Every answer ends with two or three next steps the student picks from, such as a worked example or a check of the student's attempt.</li>
-        <li><b>Safety as the second part of the system.</b> Files are untrusted, so layers of code check them on the way in, on every read, and before every action. They are under <a href="#defenses">Defenses</a>.</li>
-      </ol>
-    </div>
   </header>
+  <div class="wide choices">
+    <h2>The main design choices</h2>
+    <ol>
+      <li><svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5 Q10 3 21 5 L20 16 L10 16 L5 21 L5 16 L3 16Z"/><path d="M7 8 L17 8 M7 12 L14 12"/></svg><b>One chat for each class.</b><span class="choice-copy"> Each class has its own chat and its own <code>AGENTS.md</code> with its persona and AI policy, and every model call carries it.</span></li>
+      <li><svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3 L15 3 L20 8 L19 21 L5 21Z"/><path d="M15 3 L15 8 L20 8 M8 12 L16 12 M8 16 L14 16"/></svg><b>Facts from the class's files, with their source.</b><span class="choice-copy"> Course facts, deadlines included, are looked up in the uploads when needed, and every answer ends with a Sources line.</span></li>
+      <li><svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4 L20 5 L19 20 L4 20Z"/><path d="M7 12 L10 15 L17 8"/></svg><b>Progress the student controls.</b><span class="choice-copy"> Assignments come from the syllabus. Only the student checks one off, with a checkbox or by saying so in the chat.</span></li>
+      <li><svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17 Q8 7 20 9"/><path d="M15 4 L21 9 L15 14"/></svg><b>Next steps, not finished work.</b><span class="choice-copy"> Every answer ends with two or three next steps the student picks from, such as a worked example or a check of the student's attempt.</span></li>
+      <li><svg class="choice-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 Q16 6 21 6 Q20 16 12 22 Q4 17 3 6 Q8 6 12 3Z"/><path d="M8 12 L11 15 L16 9"/></svg><b>Safety as the second part of the system.</b><span class="choice-copy"> Files are untrusted, so layers of code check them on the way in, on every read, and before every action. They are under <a href="#defenses">Defenses</a>.</span></li>
+    </ol>
+  </div>
   <div class="wide examples">
-    <h2 class="sub center">How it fits each student and each class</h2>
+    <h2 class="sub">How it fits each student and each class</h2>
     <div class="ex">
       <div class="ex-controls" hidden>
         <button class="ex-rotation" type="button">Pause rotation</button>
