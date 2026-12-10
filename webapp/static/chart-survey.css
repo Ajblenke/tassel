@@ -1,3 +1,12 @@
+#why {
+  position: relative;
+  --survey-gutter: clamp(2rem, 5vw, 5rem);
+}
+
+#why .survey-margin {
+  display: none;
+}
+
 #why .chart-stage {
   min-width: 0;
   color: var(--ink);
@@ -22,11 +31,18 @@
 
 #why .survey-reading {
   margin: .35rem 0;
+  color: var(--survey-focus);
+  font-size: clamp(1rem, 1.35vw, 1.35rem);
 }
 
 #why .survey-reading strong {
-  margin-inline-end: .25em;
-  font: 700 1.65rem var(--font-display);
+  display: block;
+  font: 700 clamp(2.75rem, 7vw, 7rem)/1 var(--font-display);
+  white-space: nowrap;
+}
+
+#why #survey-grid {
+  --survey-focus: var(--focus);
 }
 
 #why .survey-grid {
@@ -34,10 +50,9 @@
   height: min(31svh, 282px);
   max-width: 100%;
   margin: .5rem auto;
-  --survey-focus: var(--focus);
 }
 
-#why :is([data-reading="worry"], [data-reading="policy"], #survey-grid:not([data-reading])) .survey-grid {
+#why #survey-grid:is([data-reading="worry"], [data-reading="policy"], :not([data-reading])) {
   --survey-focus: var(--data-fail);
 }
 
@@ -59,6 +74,10 @@
   fill: var(--data-fail);
 }
 
+#why .survey-plot .survey-big text {
+  font-family: var(--font-display);
+}
+
 #why .survey-static {
   margin-block: .75rem;
 }
@@ -72,7 +91,7 @@
 
 #why .survey-static svg {
   width: 100%;
-  height: .5rem;
+  height: 1.5rem;
 }
 
 #why .survey-table {
@@ -110,19 +129,129 @@
   font-family: var(--font-display);
 }
 
-@media (max-width: 760px) {
-  #why .survey-story.is-scrolling .chart-steps {
-    margin-block-start: 52svh;
+@media (min-width: 761px) {
+  #why .survey-story.is-scrolling {
+    width: calc(100% - 2 * var(--survey-gutter));
+    max-width: none;
+    grid-template-columns: minmax(0, 12fr) minmax(0, 7fr);
+    gap: 5%;
+  }
+
+  #why .is-scrolling .chart-stage {
+    top: calc(max(1rem, var(--top)) + 1rem);
+  }
+
+  #why .is-scrolling .survey-panel {
+    max-width: none;
+  }
+
+  #why .is-scrolling .chart-title {
+    font-size: clamp(1.25rem, 2vw, 1.8rem);
+  }
+
+  #why .is-scrolling #survey-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+  }
+
+  #why .is-scrolling #survey-grid figcaption {
+    grid-column: 1 / -1;
+  }
+
+  #why .is-scrolling .survey-reading {
+    grid-area: 2 / 2;
+  }
+
+  #why .is-scrolling .survey-grid {
+    grid-area: 2 / 1;
+    width: 100%;
+    height: min(70svh, calc(100svh - var(--top) - 8rem));
+    margin: .75rem 0;
+  }
+
+  #why .is-scrolling .chart-steps {
+    margin-inline: 0;
+  }
+
+  #why .is-scrolling .chart-step {
+    min-height: 50svh;
+    padding-block-start: clamp(1rem, 5svh, 3rem);
+  }
+
+  #why .is-scrolling .chart-steps > .chart-step:last-child {
+    min-height: 60svh;
   }
 }
 
-/* The old commute accent sat by itself when the timetable was removed. */
-#why .commute-edge::before {
-  content: none;
+@media (min-width: 1050px) {
+  #why .survey-margin {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    width: calc(var(--survey-gutter) - 1.5rem);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #why .survey-margin-left {
+    left: 0;
+  }
+
+  #why .survey-margin-right {
+    right: 0;
+  }
+
+  #why .survey-margin svg {
+    position: absolute;
+    left: 50%;
+    max-width: 100%;
+    margin: 0;
+    transform: translateX(-50%);
+  }
+
+  #why .survey-margin-left .touch-leaf { top: 30%; }
+  #why .survey-margin-left .touch-fireflies { top: 52%; }
+  #why .survey-margin-left .touch-toadstools { top: auto; bottom: 3rem; }
+  #why .survey-margin-right .touch-griffin { top: 24%; }
+  #why .survey-margin-right .touch-pressed-leaf { top: 46%; right: auto; width: 100%; transform: translateX(-50%) rotate(11deg); }
+  #why .survey-margin-right .touch-leaf { top: 70%; transform: translateX(-50%) scaleX(-1); }
+
+  #why .survey-trees {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: min(60svh, 30rem);
+    object-fit: cover;
+    opacity: .18;
+    mask-image: linear-gradient(#000 30%, transparent);
+  }
+
+  #why .survey-margin-left .survey-trees {
+    object-position: left;
+  }
+
+  #why .survey-margin-right .survey-trees {
+    object-position: right;
+  }
 }
 
 @media (max-width: 760px) {
+  #why .survey-story.is-scrolling .chart-steps {
+    margin-block-start: 54svh;
+  }
+
   #why .survey-story.is-scrolling .chart-step {
-    min-height: calc(60svh + 15rem);
+    min-height: 60svh;
+  }
+
+  #why .is-scrolling .survey-reading strong {
+    font-size: clamp(2.75rem, 12vw, 4rem);
+  }
+
+  #why .is-scrolling .survey-grid {
+    width: 100%;
+    height: 34svh;
   }
 }

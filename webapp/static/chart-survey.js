@@ -39,6 +39,7 @@
 
   let scene;
   let renderedWidth;
+  let renderedViewportHeight;
   const color = row => `var(${row.color || "--mark-context"})`;
   const caption = panel => panel.querySelector("figcaption").textContent;
 
@@ -50,38 +51,94 @@
     host.hidden = false;
     panel.querySelector(".survey-static").hidden = true;
     renderedWidth = host.clientWidth;
+    renderedViewportHeight = window.innerHeight;
+    const compact = matchMedia("(max-width: 760px)").matches;
+
+    // Fill the sticky stage: the viewport less the title, the table toggle, and the stage offset.
+    const title = panel.querySelector("figcaption").offsetHeight;
+    const height = compact
+      ? Math.max(rows.length * 84, Math.round(renderedViewportHeight * .4))
+      : Math.max(rows.length * 120, renderedViewportHeight - title - 150);
+    const marginTop = compact ? 8 : 16;
+    const marginBottom = compact ? 4 : 8;
+    const band = (height - marginTop - marginBottom) / rows.length;
+    const thickness = Math.round(Math.min(band * (compact ? .34 : .36), compact ? 30 : 96));
+    const inset = (band - thickness) / 2;
+    const textSize = compact ? 15 : Math.round(Math.min(24, Math.max(17, renderedWidth / 42)));
+    const bigSize = compact ? 26 : Math.round(Math.min(isStudy ? 50 : 64, Math.max(32, renderedWidth / (isStudy ? 18 : 14))));
+    // The style sheet sets the display face through this class: a font-family attribute loses to .chart text.
+    const big = { className: "survey-big", fontSize: bigSize, fontWeight: 700 };
+    const labelDy = -(thickness / 2 + textSize * .9);
+    const fill = row => color(!isStudy || row.id === name ? row : {});
+    // The step's own value takes its row's colour, in the darker text shade for pass.
+    const valueColor = row => row.id !== name ? "var(--ink-muted)"
+      : row.color === "--data-pass" ? "var(--label-pass)" : color(row);
+
+    let marks;
+    if (isStudy) {
+      // Ranges on a 0 to 100 track; the step's own row takes its data colour, the rest stay grey.
+      const ranges = rows.filter(row => row.high !== undefined);
+      const point = rows.filter(row => row.high === undefined);
+      marks = [
+        Plot.ruleY(rows, { y: "label", x1: 0, x2: 100, stroke: "var(--mark-grid)", strokeWidth: 2 }),
+        Plot.tickX(rows.flatMap(row => [{ ...row, at: 0 }, { ...row, at: 100 }]), {
+          y: "label", x: "at", stroke: "var(--mark-grid)", strokeWidth: 2, insetTop: inset, insetBottom: inset,
+        }),
+        Plot.barX(ranges, { y: "label", x1: "low", x2: "high", fill, insetTop: inset, insetBottom: inset }),
+        Plot.tickX(point, { y: "label", x: "low", stroke: fill, strokeWidth: compact ? 6 : 10, insetTop: inset, insetBottom: inset }),
+        Plot.text(rows, { y: "label", text: "label", frameAnchor: "left", dy: labelDy, fontSize: textSize, fill: "var(--ink)" }),
+        // Every value sits in one column just past the 100 end of its track, beside its own range.
+        Plot.text(rows, { x: 100, y: "label", text: "value", textAnchor: "start", dx: 16, fill: valueColor, ...big }),
+      ];
+    } else {
+      const bars = rows.filter(row => row.end !== undefined);
+      const plain = rows.filter(row => row.end === undefined);
+      const exam = name === "exam";
+      marks = [
+        exam && Plot.ruleX([0], { stroke: "var(--ink-muted)", strokeWidth: 1.5 }),
+        Plot.barX(bars, { y: "label", x1: 0, x2: "end", fill: color, insetTop: inset, insetBottom: inset }),
+        Plot.text(rows, {
+          y: "label", text: "label", fontSize: textSize, fill: "var(--ink)",
+          ...(exam ? { frameAnchor: "right", textAnchor: "end", dx: -12, dy: labelDy } : { frameAnchor: "left", dy: labelDy }),
+        }),
+        Plot.text(bars, {
+          x: "end", y: "label", text: "value", fill: "var(--ink)", ...big,
+          textAnchor: exam ? "end" : "start", dx: exam ? -14 : 14,
+        }),
+        Plot.text(plain, {
+          x: 0, y: "label", text: "value", textAnchor: "end", dx: -14, fill: "var(--ink)",
+          className: "survey-big", fontSize: Math.round(bigSize * .5), fontWeight: 700,
+        }),
+      ].filter(Boolean);
+    }
+
+    // Leave room beside the bars for the big value labels.
+    const room = Math.round(bigSize * (compact ? 3.7 : 2.9));
     const svg = Tassel.plot(host, {
       ariaLabel: `${caption(panel)}. ${rows.map(row => `${row.label}, ${row.value}`).join("; ")}.`,
-      height: rows.length * 52 + 16,
-      marginTop: 16,
-      marginBottom: 0,
-      marginLeft: 6,
-      marginRight: 8,
+      height,
+      style: { fontSize: `${textSize}px` },
+      marginTop,
+      marginBottom,
+      marginLeft: name === "exam" ? 6 : 2,
+      marginRight: isStudy ? Math.round(bigSize * (compact ? 6 : 5.4)) : name === "exam" ? 6 : room,
       x: { axis: null, domain: isStudy ? [0, 100] : name === "exam" ? [-127, 0] : [0, 127] },
-      y: { axis: null, domain: rows.map(row => row.label) },
-      marks: [
-        isStudy
-          ? Plot.ruleY(rows.filter(row => row.high !== undefined), {
-              y: "label", x1: "low", x2: "high", strokeWidth: 8,
-              stroke: row => color(row.id === name ? row : {}),
-            })
-          : Plot.barX(rows.filter(row => row.end !== undefined), {
-              y: "label", x: "end", fill: color, insetTop: 16, insetBottom: 16,
-            }),
-        isStudy && Plot.dot(rows.filter(row => row.high === undefined), {
-          x: "low", y: "label", r: 4, fill: row => color(row.id === name ? row : {}),
-        }),
-        Plot.text(rows, { y: "label", text: "label", frameAnchor: "left", dy: -15 }),
-        Plot.text(rows, { y: "label", text: "value", frameAnchor: "right", dy: -15, fontWeight: 700 }),
-      ].filter(Boolean),
+      y: { axis: null, domain: rows.map(row => row.label), padding: 0 },
+      marks,
     });
 
-    // Keep the annotation on the reported exam drop, with the qualitative result above it.
+    // The theme's .chart text rule sets fill in CSS, which beats Plot's fill attribute; carry the colour over.
+    for (const text of svg.querySelectorAll(".survey-big text")) {
+      const fill = text.closest("[fill]")?.getAttribute("fill");
+      if (fill) text.style.fill = fill;
+    }
+
+    // Keep the annotation on the reported exam drop.
     if (name === "exam" && window.rough) {
       const bar = svg.querySelector('[aria-label="bar"] rect');
       if (bar) {
-        const { x, y, width, height } = bar.getBBox();
-        Tassel.annotate(svg, { x: x + width / 2 - 18, y, width: 36, height }, "underline");
+        const { x, y, width, height: barHeight } = bar.getBBox();
+        Tassel.annotate(svg, { x, y, width, height: barHeight }, "underline");
       }
     }
   }
@@ -113,8 +170,12 @@
   }
 
   Tassel.steps(story, ({ element }) => show(element.dataset.scene));
-  new ResizeObserver(() => {
+  function resizePlot() {
     const host = story.querySelector(".survey-panel:not([hidden]) .survey-plot:not([hidden])");
-    if (host && host.clientWidth !== renderedWidth) show(scene);
-  }).observe(story.querySelector(".chart-stage"));
+    if (host && (host.clientWidth !== renderedWidth || window.innerHeight !== renderedViewportHeight)) {
+      show(scene);
+    }
+  }
+  new ResizeObserver(resizePlot).observe(story.querySelector(".chart-stage"));
+  window.addEventListener("resize", resizePlot);
 })();
