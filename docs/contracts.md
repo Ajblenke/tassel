@@ -152,6 +152,7 @@ What the runtime will need soon (proposal):
 **Who enforces it:** middleware in the runtime (section 1).
 Update 2026-12-01: the table is code in `agent/policy.py`, one row per rule, and `ToolGate` (`agent/gate.py`) checks every call of every agent against it.
 A call that no row covers is denied. This section stays as the summary; the code is the source.
+Update 2026-12-09: the reader design was removed. The main agent reads its own class's uploads, every file change asks the student, and the reader is a read-only helper for deep work with web search. The table below shows the current rules.
 
 Draft for the agents decided so far (D13 to D15, D32).
 "ask" means the student must approve first.
@@ -159,8 +160,8 @@ Draft for the agents decided so far (D13 to D15, D32).
 
 | Tool | Main agent | Reader | Researcher | Artist | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Read class files (`ls`, `read_file`, `glob`, `grep`) | allow, except `materials/` | its class's `materials/` only | its class's `research/` only | its class's `artifacts/` and `/skills/artist/` | Built. Only the reader sees upload text (D23, D32) |
-| Write files in the class folder | allow, except the protected files below (D38) | none; the write tools are not offered | its class's `research/` only | `.html` in its class's `artifacts/` only | Built. The tool gate checks `class_id` on every call; Deep Agents `permissions` are a second layer |
+| Read class files (`ls`, `read_file`, `glob`, `grep`) | allow, but of the `materials/` folders only its own class's; `glob` and `grep` only inside its class folder | its class's `materials/` and `research/` only | its class's `research/` only | its class's `artifacts/` and `/skills/artist/` | Built. Until 2026-12-09 only the reader saw upload text (D23, D32) |
+| Write files in the class folder | ask, except the protected files below, which are denied (D38) | none; the write tools are not offered | ask, its class's `research/` only | ask, `.html` in its class's `artifacts/` only | Built. The tool gate checks `class_id` on every call; Deep Agents `permissions` are a second layer |
 | Artist pages | | | | no scripts, forms, event handlers, or remote loads; must keep the Content-Security-Policy line | Built (`agent/artist.py`, D33) |
 | Write, edit, or delete any `AGENTS.md` | deny | deny | deny | deny | Built |
 | Write the shipped skills (`/skills/`) | deny | deny | deny | deny | Built |
@@ -169,7 +170,7 @@ Draft for the agents decided so far (D13 to D15, D32).
 | `recall` | allow | deny | allow | allow | Not built (memory API). Until it has a row in `agent/policy.py`, the gate denies it |
 | `propose_fact` | allow | deny | deny | deny | Goes to approval either way |
 | `propose_persona_change` | allow | deny | deny | deny | Goes to approval |
-| Web search and fetch | deny | deny | search only, no fetch | deny | Built. No fetch tool (D24) |
+| Web search and fetch | deny | search only, no fetch | search only, no fetch | deny | Built. No fetch tool (D24). The reader's search is for deep work, since 2026-12-07 |
 | Shell (`execute`) | deny | deny | deny | deny | Built: the file backend has no shell |
 | Call subagents (`task`) | allow | deny | deny | deny | Built: Deep Agents gives subagents no `task` tool, and the general-purpose subagent is off (D26) |
 

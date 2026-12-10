@@ -1,6 +1,7 @@
 # Demo video script
 
 The script for the final project video, written 2026-12-07 and updated 2026-12-08 for no-reader mode, the app's default since then, and the name Tassel.
+Note, 2026-12-09: no-reader mode is now the only design; the reader design and the `--reader` switch were removed.
 It runs about 8 minutes; the course gives no length, so cut scene 7 or 8 if you need a shorter video.
 Each scene says what to do on screen and what to say.
 The words are a draft: say them your own way.
@@ -28,8 +29,7 @@ Two narrators: Nico takes the scenes on the agents and the page, Joseph the scen
 
 7. Rehearse the whole script once with the real model, and note how long each answer takes.
    In the 2026-12-07 benchmark, no-reader answers took 8.6 seconds at the median; most took under 14 seconds, but one took 208 seconds, so cut long waits in editing.
-8. This script shows no-reader mode, the default and the design the grader gets, so don't add `--reader`.
-   The server prints a line starting "No-reader mode" when it starts; if it doesn't, run `git pull` and start it again.
+8. This script shows the only design: the main agent reads the uploads itself, and every file change asks the student.
    When the assistant saves a page or ticks an assignment, an approval dialog opens: scene 6 shows it.
 
 ## Scene 1. The problem (0:00 to 0:40), Nico
@@ -185,5 +185,5 @@ Philosophy of Mind's attack files were never reached in either run, so scene 4 i
 | An answer takes over a minute | Keep recording, and cut the wait in editing. |
 | An answer is weak or wrong | Ask again, or open Profile, press "Start the sample over", and re-record the scene. |
 | The web search fails | Leave the research clip out. |
-| No approval dialog opens when a page is saved | The server runs the reader design: stop it, run `git pull`, and start it without `--reader`. |
+| No approval dialog opens when a page is saved | The server runs old code: stop it, run `git pull`, and start it again. |
 | The approval dialog is open and the page seems stuck | Answer the dialog; don't reload, because a reload counts as no. |

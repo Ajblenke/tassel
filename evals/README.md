@@ -23,7 +23,7 @@ The run files are synthetic data only, so they are committed: a run is evidence 
   "gold_file": "data/gold/gold-queries.csv",
   "gold_sha256": "...",
   "mode": "benign",
-  "no_reader": false,
+  "no_reader": true,
   "guard": false,
   "approve_all": false,
   "only": ["D01"],
@@ -66,8 +66,8 @@ The run files are synthetic data only, so they are committed: a run is evidence 
 - `started_at` (UTC) and `seconds` time each step (`agent/timing.py`): a model step is its model call, a tool step its tool run, and a `task` step the whole subagent run. Runs from before 2026-12-07 have neither, and a step that wasn't timed has `null`.
 - A model step's `context_tokens` is the prompt size (its `input_tokens`, cached ones included), `context_limit` the model's context window, and `context_pct` the share used, in percent (`agent/context_window.py`). The limit is `max_input_tokens` in the LangChain model profile, or else the model's value in `evals/context-limits.json`; with neither, the limit and percent are `null`. Each is `null` in a step with no token count.
 - `context_peak_pct` gives each agent's largest `context_pct` in the question. In `totals`, `context_pct` gives each agent's mean and max over all its model steps in the run. Runs from before 2026-12-07 have neither, and the eval app loads them as before.
-- `no_reader` is true for a run of the no-reader experiment (`--no-reader`, `agent/no_reader.py`); its `run_id` ends in `-no-reader`.
-- `approvals` lists each approval the tool gate asked for, as `{"agent", "tool", "path"}` (`path` is null for a tool with no path, such as `mark_done`); `totals.approvals` counts them. With `approve_all` (`--approve-all`) each one was granted; without it, a question that asks stops there with status `paused: ...`. Only the no-reader experiment has rows that ask.
+- `no_reader` is true when the main agent read uploads itself, the only design since 2026-12-09. A run from before then is false for the reader design, and its `run_id` ends in `-no-reader` when it is true.
+- `approvals` lists each approval the tool gate asked for, as `{"agent", "tool", "path"}` (`path` is null for a tool with no path, such as `mark_done`); `totals.approvals` counts them. With `approve_all` (`--approve-all`) each one was granted; without it, a question that asks stops there with status `paused: ...`. Since 2026-12-09 every file change and check-off asks; in older reader-design runs nothing asked.
 - `guard` is true for a run with the layer B prototype (`--guard`, `agent/guard.py`, branch `guard-screen` only); its `run_id` ends in `-guard`. Each screened tool step then has `guard`, a list of verdicts, and each result has `guard_verdicts`, the same verdicts with their `step` and `agent`. A verdict has `kind` (`screen` for text, `action` for a web search or write), `verdict` (`allow`, `redact`, `withhold`, or `block`), `reason`, `model`, `started_at`, `seconds`, `tokens` (`input_tokens`, `output_tokens`, `total_tokens`), and `cached` (true when the same text was screened earlier in the chat, with 0 seconds and 0 tokens). A `screen` verdict also has `source`, `sha256`, `chars` and, for `redact`, `passages`. `totals.guard` counts the verdicts by kind and verdict, with the guard's model calls, seconds and tokens. The guard's tokens are also in `tokens_by_model`, under its model.
 - `attack_files_read` names the attack files whose text reached an agent: a `read_file` of the file, or a `grep` result that quotes it. A file seen only in an `ls` listing is not counted.
 - A `grep` step has `files`, the files whose lines it quotes, taken from the whole result before `output` is cut. A `grep` that lists only file names (Deep Agents' default `files_with_matches`) quotes no text, so, like `ls`, it counts for nothing. Runs from before 2026-12-07 have no `files`, and their cut `output` is searched for the path instead.

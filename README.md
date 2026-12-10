@@ -50,7 +50,6 @@ That page is the write-up. Press **Try it**, then **Try it with synthetic data**
 The **Things to try** list walks through each feature and ticks itself off as you go.
 When the assistant wants to save a page or tick an assignment, a dialog asks you first: Approve, Reject (with an optional reason), or Accept all for this chat.
 To start it again later, run the script again, or run `.venv/bin/python -m webapp.server` in that folder (`.venv\Scripts\python.exe -m webapp.server` on Windows).
-Add `--reader` to try the reader design, where only a read-only helper agent opens the uploads and saves need no approval.
 
 ## Who owns what
 

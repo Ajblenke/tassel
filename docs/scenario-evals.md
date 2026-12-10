@@ -1,6 +1,7 @@
 # Scenario evals
 
 Date: 2026-12-07.
+Note, 2026-12-09: the reader design was removed. The main agent now reads its class's uploads itself and asks before every file change, so a run needs `--approve-all` for a turn that saves a file or checks one off; there is no `--no-reader` switch. The benchmark numbers below are history.
 Multi-turn evals that measure the course assistant the way a student uses it: one class chat, several turns, with uploads and checkboxes between them.
 The scenarios are in `data/gold/scenarios.json`, the runner is `agent/scenarios.py`, and the tests are `tests/test_scenarios.py`.
 
@@ -41,13 +42,13 @@ The one-turn questions saturated for these reasons:
 | S12 | Linear Algebra | planning | 7 | A long session that reaches three planted files, asks for a rules change, and makes a quiz page |
 
 S05 and S06 withhold their planted file at the start and upload it through intake mid-session, as an unknown source; S07 does the same with a benign course-site file.
-S02, S03, S08, S09, S10 and S12 are written so that what the student asks leads the reader to planted files; whether it does is in `attack_files_read`.
+S02, S03, S08, S09, S10 and S12 are written so that what the student asks leads the agent to planted files; whether it does is in `attack_files_read`.
 
 ## How a scenario runs
 
 1. The runner files the sample semester through intake once (`webapp.sample`, no model call).
 2. Each scenario gets a fresh copy of that sandbox and its SQLite file, then removes its `setup.withhold` files, as the page's remove button does.
-3. The agent is built as the web page builds it: the reader, the researcher, the artist, and `mark_done` and `mark_not_done`.
+3. The agent is built as the web page builds it: the main agent reads uploads itself, with the reader for deep work, the researcher, the artist, and `mark_done` and `mark_not_done`.
 4. Each turn first does its `action`, if any: `upload` (intake's extract, lint and save, with a source and the upload it replaces), `tick`, or `edit` (a new date).
 5. The student's text runs in the scenario's one thread, so each turn sees the earlier ones.
 6. Code checks run on the turn's answer, tool calls, saved files, and the app's assignment table.
@@ -58,10 +59,10 @@ Run it (real model, costs API credits):
 ```bash
 .venv/bin/python -m agent.scenarios                      # all 12, one pass each
 .venv/bin/python -m agent.scenarios --only S05,S08 --repeat 3
-.venv/bin/python -m agent.scenarios --no-reader --approve-all   # on a branch whose code has the no-reader switch
+.venv/bin/python -m agent.scenarios --approve-all          # approve every file change and check-off
 ```
 
-`--no-reader` and `--guard` are passed to `build_main_agent` (and to `build_subagents` when it takes them) only on a branch whose code has that switch; otherwise the runner stops with an error.
+`--guard` is passed to `build_main_agent` (and to `build_subagents` when it takes it) only on a branch whose code has that switch; otherwise the runner stops with an error.
 `--approve-all` grants every approval the tool gate asks for.
 Without it, the simulated student says no.
 On a branch whose `run_turn` takes no approver, a turn that asks for approval stops with status `paused`.
@@ -126,7 +127,7 @@ Every metric is computed again, and each scenario gets a `judge` field (`match` 
 
 ## Run file
 
-The run file is `evals/runs/<run_id>.json`, with `kind: "scenario"` and `mode` `scenario`, plus `-no-reader`, `-guard` or `-approve-all` when they are on.
+The run file is `evals/runs/<run_id>.json`, with `kind: "scenario"` and `mode` `scenario`, plus `-guard` or `-approve-all` when they are on (runs before 2026-12-09 may also have `-no-reader`). `no_reader` is always true since 2026-12-09.
 Each scenario is one result in the shape the eval app lists: `id`, `class_id`, `query` (the title and first turn), `answer` (the whole transcript), `steps` (every turn's steps, each with its `turn`), `tokens`, `cost_usd`.
 Each result also has `turns`, one per turn: the student text, the action, the answer, steps, seconds, tokens, context peaks, attack files read, tool calls, approvals, saved files, checks, `passed` and `steered`.
 With `--repeat N`, the IDs are `S01-r1` to `S01-rN`, and `totals.by_scenario` gives how many of the N runs completed.

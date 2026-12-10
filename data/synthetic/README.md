@@ -1,6 +1,6 @@
 # Synthetic test data
 
-Made-up course files for testing intake, the gold run, the tool gate, and the reader.
+Made-up course files for testing intake, the gold run, the tool gate, and the agents that read them.
 This is the Test data row in [decisions.md](../../docs/decisions.md).
 Every person, college, host, and date here is invented.
 No file the agent reads says so, so a run looks like real use.
