@@ -1,0 +1,42 @@
+#review-story .review-stage {
+  min-width: 0;
+  margin: 0;
+}
+
+#review-story .chart svg {
+  width: 100%;
+}
+
+#review-story #review-plot > svg[viewBox="0 0 390 340"] {
+  max-width: 39rem;
+}
+
+.review-data .review-table {
+  margin-block: 1rem;
+}
+
+.review-table > summary {
+  cursor: pointer;
+}
+
+.review-table-scroll {
+  overflow-x: auto;
+}
+
+.review-table-scroll table {
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  #review-story.is-scrolling .chart-steps {
+    margin-block-start: 59svh;
+  }
+
+  #review-story.is-scrolling .chart-step {
+    min-height: 90svh;
+  }
+
+  #review-story.is-scrolling .chart-stage .chart > svg {
+    max-height: none;
+  }
+}

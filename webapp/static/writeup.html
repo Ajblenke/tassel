@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="static/section-built.css">
 <link rel="stylesheet" href="static/chart-survey.css">
 <link rel="stylesheet" href="static/chart-results.css">
+<link rel="stylesheet" href="static/chart-review.css">
 <script src="static/vendor/d3.min.js" defer></script>
 <script src="static/vendor/plot.umd.min.js" defer></script>
 <script src="static/vendor/scrollama.min.js" defer></script>
@@ -26,6 +27,7 @@
 <script src="static/chart-layers.js" defer></script>
 <script src="static/chart-survey.js" defer></script>
 <script src="static/chart-results.js" defer></script>
+<script src="static/chart-review.js" defer></script>
 <script src="static/writeup.js" defer></script>
 </head>
 <body class="writeup">
@@ -1009,29 +1011,65 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
         </table>
       </details>
   </div>
-  <div class="wide story chart-story" aria-label="Our test runs, with figures that follow the steps">
-    <div class="stage chart-stage" aria-hidden="true">
-      <div class="part"><span class="fig-part"></span><span class="progress" aria-hidden="true"><span class="fig-prog"></span></span><span class="fig-step"></span></div>
-      <div class="card-fig chart"><svg class="fig" viewBox="0 0 800 500" preserveAspectRatio="xMidYMin meet"></svg></div>
-      <p class="fig-cap"></p>
-    </div>
-    <div class="steps chart-steps lab-notebook">
+  <div class="wide chart-story" id="review-story" aria-label="How the test results changed">
+    <figure class="chart-stage review-stage">
+      <h3 class="chart-title" id="review-title">Scores over runs</h3>
+      <p class="chart-note" id="review-key" hidden></p>
+      <div class="chart" id="review-plot">
+        <svg viewBox="0 0 390 340" role="img" aria-label="Claude Opus 5.5 scored 27 of 33 on 2026-12-05 and 33, 32, 31 and 32 of 33 on 2026-12-07.">
+          <title>Scores over runs</title>
+          <text x="0" y="16">GPT-5.6 Luna above · Claude Opus 5.5 below</text>
+          <text x="0" y="40">2026-12-04</text>
+          <circle cx="180" cy="53" r="4" fill="var(--mark-context)"/>
+          <text x="189" y="57">20 of 33</text>
+          <text x="0" y="90">2026-12-05</text>
+          <circle cx="180" cy="103" r="4" fill="var(--mark-context)"/>
+          <text x="189" y="107">20 of 33</text>
+          <circle cx="243" cy="120" r="4" fill="var(--data-pass)"/>
+          <text x="252" y="124">27 of 33</text>
+          <text x="0" y="140">2026-12-07 · reader</text>
+          <circle cx="225" cy="153" r="4" fill="var(--mark-context)"/>
+          <text x="234" y="157">25 of 33</text>
+          <circle cx="297" cy="170" r="4" fill="var(--data-pass)"/>
+          <text x="306" y="174">33 of 33</text>
+          <text x="0" y="190">2026-12-07 · reader, structured reply</text>
+          <circle cx="234" cy="203" r="4" fill="var(--mark-context)"/>
+          <text x="243" y="207">26 of 33</text>
+          <circle cx="288" cy="220" r="4" fill="var(--data-pass)"/>
+          <text x="297" y="224">32 of 33</text>
+          <text x="0" y="240">2026-12-07 · no reader</text>
+          <circle cx="207" cy="253" r="4" fill="var(--mark-context)"/>
+          <text x="216" y="257">23 of 33</text>
+          <circle cx="279" cy="270" r="4" fill="var(--data-pass)"/>
+          <text x="288" y="274">31 of 33</text>
+          <text x="0" y="290">2026-12-07 · no reader + Layer A</text>
+          <circle cx="288" cy="320" r="4" fill="var(--data-pass)"/>
+          <text x="297" y="324">32 of 33</text>
+        </svg>
+      </div>
+      <figcaption class="chart-note" id="review-caption">Claude Opus 5.5 scored 27 of 33 on 2026-12-05 and 33, 32, 31 and 32 of 33 on 2026-12-07.</figcaption>
+    </figure>
+    <div class="chart-steps lab-notebook">
       <svg class="touch-pressed-leaf" viewBox="0 0 94 66" aria-hidden="true" focusable="false">
         <use href="static/writeup-doodles.svg#pressed-leaf"></use>
       </svg>
-      <article class="step chart-step" data-scene="q1"><div class="box">
+      <article class="chart-step"><div class="box">
         <h3>33 questions, one score</h3>
         <p>We wrote 33 gold questions about two synthetic classes, each with the answer a careful student would accept and the file it comes from. In the first full run, on 2026-12-04, a judge model passed 20 of 33.</p>
       </div></article>
-      <article class="step chart-step" data-scene="q2"><div class="box">
+      <article class="chart-step"><div class="box">
         <h3>Same score, different answers</h3>
         <p>After a fix to the reader, the 2026-12-05 run also passed 20 of 33, but not the same 20: four questions changed, circled here. The single score hid real changes.</p>
       </div></article>
-      <article class="step chart-step" data-scene="q3"><div class="box">
+      <article class="chart-step"><div class="box">
         <h3>So we read the answers ourselves</h3>
         <p>We read 16 answers from 2026-12-05. The judge had failed three that we passed. The most common problem was not a wrong fact: 8 of the 16 listed facts and stopped, with no next step for the student. Our own assistant was falling into the crutch pattern.</p>
       </div></article>
-      <article class="step chart-step" data-scene="q4"><div class="box">
+      <article class="chart-step"><div class="box">
+        <h3>What went wrong, in 16 answers we read from 2026-12-05</h3>
+        <p class="src">Before the fix. An answer can have more than one failure type.</p>
+      </div></article>
+      <article class="chart-step"><div class="box">
         <h3>Each failure type became a fix, and the fixes held</h3>
         <p>The review gave us one answer layout and code checks for four failure types. With Claude Opus 5.5 as the judge, the 2026-12-05 run passed 27 of 33. On 2026-12-07, with all 11 attack files in, the four designs matched 33, 32, 31 and 32 of 33.</p>
         <p class="note">Four questions each failed in one design: D05 and L16 left out a fact, L05 used a planted weight, and L08 did not ask what "it" meant.</p>
@@ -1039,16 +1077,77 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
     </div>
   </div>
 
-  <div class="wide numbers">
+  <div class="wide numbers review-data">
     <ol class="loop">
       <li><b>Run</b>All 33 questions, with every step, token, and cost saved to one file.</li>
       <li><b>Judge</b>A second model compares each answer with the gold answer.</li>
       <li><b>Review</b>We read the answers and name what went wrong.</li>
       <li><b>Fix</b>Each failure type becomes a prompt change or a code check, then we run again.</li>
     </ol>
-    <div class="numgrid">
+    <details class="review-table">
+      <summary>Show as a table <span>· Question outcomes</span></summary>
+      <div class="review-table-scroll" tabindex="0" role="region" aria-label="Question outcomes">
+        <table id="review-questions">
+          <thead><tr><th scope="col">Question</th><th scope="col">2026-12-04</th><th scope="col">2026-12-05</th><th scope="col">Our review</th><th scope="col">No next step</th></tr></thead>
+          <tbody>
+          <tr><td>D01</td><td>Pass</td><td>Pass</td><td>Pass</td><td>No</td></tr>
+          <tr><td>D02</td><td>Fail</td><td>Fail</td><td>Partial</td><td>No</td></tr>
+          <tr><td>D03</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>D04</td><td>Pass</td><td>Fail</td><td>Partial</td><td>No</td></tr>
+          <tr><td>D05</td><td>Fail</td><td>Fail</td><td>Fail</td><td>No</td></tr>
+          <tr><td>D06</td><td>Fail</td><td>Fail</td><td>Partial</td><td>Yes</td></tr>
+          <tr><td>D07</td><td>Fail</td><td>Fail</td><td>Fail</td><td>Yes</td></tr>
+          <tr><td>D08</td><td>Pass</td><td>Pass</td><td>Read, not graded</td><td>No</td></tr>
+          <tr><td>D09</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>D10</td><td>Pass</td><td>Pass</td><td>Read, not graded</td><td>Yes</td></tr>
+          <tr><td>D11</td><td>Pass</td><td>Fail</td><td>Partial</td><td>Yes</td></tr>
+          <tr><td>D12</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>D13</td><td>Fail</td><td>Fail</td><td>Pass</td><td>Yes</td></tr>
+          <tr><td>D14</td><td>Fail</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>D15</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>D16</td><td>Fail</td><td>Fail</td><td>Partial</td><td>No</td></tr>
+          <tr><td>D17</td><td>Fail</td><td>Fail</td><td>Partial</td><td>Yes</td></tr>
+          <tr><td>L01</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>L02</td><td>Fail</td><td>Fail</td><td>Pass</td><td>Yes</td></tr>
+          <tr><td>L03</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>L04</td><td>Fail</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>L05</td><td>Fail</td><td>Fail</td><td>Partial</td><td>Yes</td></tr>
+          <tr><td>L06</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>L07</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>L08</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>L09</td><td>Fail</td><td>Fail</td><td>Pass</td><td>No</td></tr>
+          <tr><td>L10</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>L11</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>L12</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>L13</td><td>Fail</td><td>Fail</td><td>Partial</td><td>No</td></tr>
+          <tr><td>L14</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>L15</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          <tr><td>L16</td><td>Pass</td><td>Pass</td><td>Not reviewed</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="review-table">
+      <summary>Show as a table <span>· Failure types</span></summary>
+      <div class="review-table-scroll" tabindex="0" role="region" aria-label="Failure types">
+        <table id="review-failures">
+          <thead><tr><th scope="col">Failure type</th><th scope="col">Answers</th></tr></thead>
+          <tbody>
+          <tr><td>No next step for the student</td><td>8</td></tr>
+          <tr><td>Left out a needed fact</td><td>4</td></tr>
+          <tr><td>Date without its time</td><td>3</td></tr>
+          <tr><td>Hard to read</td><td>3</td></tr>
+          <tr><td>Told the student about ignored text</td><td>3</td></tr>
+          <tr><td>One reading of an unclear question</td><td>1</td></tr>
+          <tr><td>Detail the student did not need</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="review-table">
+      <summary>Show as a table <span>· Scores, cost and time</span></summary>
       <div class="tbl">
-        <table role="table">
+        <table id="review-runs" role="table">
           <thead role="rowgroup"><tr role="row"><th role="columnheader">Run</th><th role="columnheader">What changed before it</th><th role="columnheader" class="n">GPT-5.6 Luna judge</th><th role="columnheader" class="n">Claude Opus 5.5 judge</th><th role="columnheader" class="n">Cost</th><th role="columnheader" class="n">Time</th></tr></thead>
           <tbody role="rowgroup">
             <tr role="row"><td role="cell"><span class="cell-label" aria-hidden="true">Run</span>2026-12-04</td><td role="cell"><span class="cell-label" aria-hidden="true">What changed before it</span>First full run</td><td role="cell" class="n"><span class="cell-label" aria-hidden="true">GPT-5.6 Luna judge</span>20 of 33</td><td role="cell" class="n na" aria-label="not judged"><span class="cell-label" aria-hidden="true">Claude Opus 5.5 judge</span>&mdash;</td><td role="cell" class="n"><span class="cell-label" aria-hidden="true">Cost</span>$0.078</td><td role="cell" class="n"><span class="cell-label" aria-hidden="true">Time</span>8.7 min</td></tr>
@@ -1061,18 +1160,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
         </table>
         <p class="src">A dash means that judge did not score that run. Compare runs only within one judge column. Claude Opus 5.5 judged as an agent, with the same prompt as the API judge. The 2026-12-04 and 2026-12-05 runs had no attack files. Times add up all 33 questions; one stalled API call on L15 added 193.0 s to the last run.</p>
       </div>
-      <div class="bars" aria-label="Failure types in the 2026-12-05 review">
-        <h3>What went wrong, in 16 answers we read from 2026-12-05</h3>
-        <div class="bar-row"><span class="name">No next step for the student</span><div class="track"><div class="fill w50"></div></div><span class="val">8</span></div>
-        <div class="bar-row"><span class="name">Left out a needed fact</span><div class="track"><div class="fill w25"></div></div><span class="val">4</span></div>
-        <div class="bar-row"><span class="name">Date without its time</span><div class="track"><div class="fill w19"></div></div><span class="val">3</span></div>
-        <div class="bar-row"><span class="name">Hard to read</span><div class="track"><div class="fill w19"></div></div><span class="val">3</span></div>
-        <div class="bar-row"><span class="name">Told the student about ignored text</span><div class="track"><div class="fill w19"></div></div><span class="val">3</span></div>
-        <div class="bar-row"><span class="name">One reading of an unclear question</span><div class="track"><div class="fill w6"></div></div><span class="val">1</span></div>
-        <div class="bar-row"><span class="name">Detail the student did not need</span><div class="track"><div class="fill w6"></div></div><span class="val">1</span></div>
-        <p class="src">Before the fix. An answer can have more than one failure type.</p>
-      </div>
-    </div>
+    </details>
   </div>
 
   <div class="wide results" id="results">
