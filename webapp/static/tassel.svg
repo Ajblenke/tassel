@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title">
   <title id="title">Tassel · Starlight and a graduation cord</title>
-  <g fill="#ffe0a2">
+  <g fill="#173b64">
     <path d="M6 17H48C49 21 52 24 56 25V36H52Q49 23 39 23H37V57Q37 64 47 64V68H15V64Q25 64 25 57V23H23Q13 23 10 36H6Z"/>
     <path d="M61 1Q62 16 76 17Q62 19 61 33Q59 19 46 17Q59 16 61 1Z"/>
     <path d="M59 33H63V46A5 5 0 0 1 64 55L73 69Q66 74 56 74L58 55A5 5 0 0 1 59 46Z"/>
   </g>
-  <path fill="#a0dafa" d="M10 43Q11 50 18 51Q11 52 10 59Q9 52 2 51Q9 50 10 43ZM74 30Q75 35 80 36Q75 37 74 42Q73 37 68 36Q73 35 74 30Z"/>
+  <path fill="#3376a0" d="M10 43Q11 50 18 51Q11 52 10 59Q9 52 2 51Q9 50 10 43ZM74 30Q75 35 80 36Q75 37 74 42Q73 37 68 36Q73 35 74 30Z"/>
 </svg>
