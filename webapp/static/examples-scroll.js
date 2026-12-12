@@ -27,6 +27,19 @@ for (const group of document.querySelectorAll("[data-switch]")) {
   }
   buttons.forEach((button, i) => button.addEventListener("click", () => select(i)));
   nodes.forEach((button, i) => button.addEventListener("click", () => select(i)));
+  // Arrow through related choices without taking them out of the tab order.
+  for (const choices of [buttons, nodes]) {
+    choices.forEach((button, i) => button.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const next = {ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1,
+        ArrowUp: i - 1, Home: 0, End: choices.length - 1}[event.key];
+      if (!Number.isInteger(next)) return;
+      event.preventDefault();
+      const index = (next + choices.length) % choices.length;
+      select(index);
+      choices[index].focus();
+    }));
+  }
   select(0);
   addEventListener("hashchange", followLink);
   followLink();

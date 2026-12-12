@@ -28,6 +28,7 @@
 <script src="static/examples-scroll.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#start">Skip to research</a>
 <header class="top hd-b">
   <div class="hd-bar">
     <a class="hd-name" href="#start"><img src="static/tassel.svg" alt="" width="46" height="46">Tassel</a>
@@ -42,12 +43,14 @@
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <nav id="hd-jump" class="hd-jump" aria-label="Sections" hidden>
+          <a href="#case"><b>§</b>Compare cases</a>
           <a href="#why" data-tab="why"><b>1</b>Why it matters</a>
           <a href="#built" data-tab="built"><b>2</b>What we built</a>
           <a href="#how" data-tab="how"><b>3</b>How it works</a>
           <a href="#defenses" data-tab="defenses"><b>4</b>Defenses</a>
           <a href="#tests" data-tab="tests"><b>5</b>How we tested it</a>
           <a href="#future" data-tab="future"><b>6</b>Future work and limits</a>
+          <a href="#sources"><b>※</b>Sources</a>
         </nav>
       </div>
     </div>
@@ -61,7 +64,7 @@
 
 <main>
 
-<section id="start">
+<section id="start" tabindex="-1">
   <div class="hero wrap">
     <div class="intro">
       <p class="eyebrow">AI in education · Research</p>
@@ -77,7 +80,109 @@
       </div>
       <p class="setup"><a href="https://twitter.com/intent/tweet?text=When+should+an+AI+tutor+show+a+worked+solution%3F+One+sample+course+banned+it.+Another+allowed+it+with+disclosure.+Tassel+held+back+in+both.+Here%E2%80%99s+what+the+team+learned.&amp;url=https%3A%2F%2Fajblenke.github.io%2Ftassel%2F" target="_blank" rel="noopener noreferrer">Share on X</a> &nbsp; · &nbsp; <a href="https://github.com/Ajblenke/tassel/blob/main/README.md#install-and-try-it">Installation guide</a></p>
     </div>
-    <img class="campus" src="static/campus.webp" width="1536" height="1024" alt="">
+    <svg class="campus" viewBox="0 0 660 600" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop stop-color="#091638"/><stop offset=".43" stop-color="#234c86"/>
+          <stop offset=".65" stop-color="#718db1"/><stop offset=".76" stop-color="#ffca91"/>
+        </linearGradient>
+        <radialGradient id="halo">
+          <stop stop-color="#fff3bf" stop-opacity=".64"/><stop offset="1" stop-color="#ffd895" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bronze">
+          <stop stop-color="#ffda95"/><stop offset=".35" stop-color="#6485a3"/><stop offset="1" stop-color="#11284d"/>
+        </linearGradient>
+        <linearGradient id="lake" x2="0" y2="1">
+          <stop stop-color="#3c668d"/><stop offset="1" stop-color="#07132c"/>
+        </linearGradient>
+        <pattern id="dust" width="137" height="111" patternUnits="userSpaceOnUse" fill="#ecfaff">
+          <circle cx="14" cy="33" r=".8"/><circle cx="57" cy="81" r="1.2"/><circle cx="103" cy="28" r="1"/>
+          <path d="M26 63h1m64 18h1M63 8h1m69 44h1M40 18h1m-9 83h1m77-3h1" stroke="#c5e7ff"/>
+        </pattern>
+        <pattern id="windows" width="17" height="26" patternUnits="userSpaceOnUse">
+          <path d="M4 18V9a3 3 0 0 1 6 0v9Z" fill="#ffdb92"/>
+          <path d="M7 5v14m-4-8h8" stroke="#785f49" stroke-width=".9"/>
+        </pattern>
+        <clipPath id="disc"><circle cx="330" cy="300" r="246"/></clipPath>
+        <path id="ray" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13" fill="#ffe1a6"/>
+        <path id="fir" d="M0 0l-9 33 5-3-11 28 7-4-13 30 9-3-14 26h52L12 81l9 3L8 54l7 4L4 30l5 3Z"/>
+        <g id="grove">
+          <use href="#fir" transform="translate(0 30) scale(.75)"/><use href="#fir" x="24"/>
+          <use href="#fir" transform="translate(44 43) scale(.63)"/><use href="#fir" x="66" y="16"/>
+        </g>
+        <g id="hall">
+          <path fill="#112746" d="M0 0h136v70H0z"/><path fill="url(#windows)" d="M0 0h136v50H0z"/>
+          <path fill="#0b1b3b" stroke="#a0c0d9" d="M-4 0l21-26h103l20 26Z"/>
+          <path stroke="#eab676" d="M0 3h136M0 26h136"/>
+        </g>
+      </defs>
+      <!-- The graduated rim and ecliptic surround the campus. -->
+      <g fill="none" stroke="#dcbb80" stroke-width=".85">
+        <circle cx="330" cy="300" r="270" opacity=".56"/>
+        <circle cx="330" cy="300" r="262" pathLength="360" stroke-dasharray=".18 1.82" stroke-width="6" opacity=".64"/>
+        <circle cx="330" cy="300" r="262" pathLength="360" stroke-dasharray=".2 14.8" stroke-width="14"/>
+        <ellipse cx="330" cy="300" rx="329" ry="111" transform="rotate(-25 330 300)" opacity=".72"/>
+        <path d="M330 7v54m0 478v54M36 300h61m466 0h61"/>
+      </g>
+      <g clip-path="url(#disc)">
+        <path fill="url(#sky)" d="M80 50h500v500H80z"/>
+        <path fill="url(#dust)" d="M80 50h500v320H80z"/>
+        <circle cx="244" cy="225" r="151" fill="url(#halo)"/>
+        <circle cx="244" cy="225" r="57" fill="#ffedbf"/>
+        <circle cx="244" cy="225" r="65" stroke="#ffedbf" fill="none" opacity=".48"/>
+        <path d="M98 253h120l-44 4h90m-34-14h61m118 40h130l-54-5h97M95 311h104" stroke="#ffe0ad" opacity=".7"/>
+        <path fill="#426292" d="M65 310l70-22 44 29 64-17 81 37 103-31 58 10 67-45 50 25v148H65Z"/>
+        <path fill="#233f69" d="M70 303l96 32 42-6 109 53 97-30 67-6 110-39v143H70Z"/>
+        <g fill="#16335a"><use href="#grove" x="119" y="309"/><use href="#grove" x="466" y="305"/></g>
+        <use href="#hall" x="169" y="364"/><use href="#hall" x="356" y="364"/>
+        <!-- Clock tower -->
+        <g transform="translate(231 260)">
+          <path fill="#0b1b36" stroke="#e4c696" d="M-24 27L0-52 24 27Z"/>
+          <path fill="#516988" d="M-24 27L0-52-10 27Z"/>
+          <path stroke="#182647" d="M0-69v28"/><circle cy="-55" r="3" fill="#172742"/>
+          <path fill="#1a3154" d="M-20 27h40v134h-40z"/>
+          <path fill="#334f70" d="M-20 27h10v134h-10z"/>
+          <circle cy="47" r="13" fill="#ffdc90" stroke="#081931" stroke-width="3"/>
+          <path stroke="#152849" stroke-width="2" d="M0 38v9l6 3"/>
+          <path stroke="#ffd692" stroke-width="2" d="M-24 27h48m-47 38h46m-46 28h46"/>
+          <path fill="url(#windows)" d="M-17 68h34v89h-34z"/>
+        </g>
+        <!-- Observatory dome and colonnade -->
+        <g transform="translate(367 321)">
+          <path fill="url(#bronze)" stroke="#ffe1a5" d="M-61 0a61 61 0 0 1 122 0Z"/>
+          <path stroke="#132948" fill="none" d="M-45 0q0-59 45-61Q-23-58-23 0M44 0q0-59-44-61Q22-58 22 0M0-61V0"/>
+          <path fill="#102342" stroke="#efc689" d="M-10-61v-12l10-10 10 10v12ZM0-83v-16M-67 0H67v7H-67Z"/>
+          <path fill="#0b1d3d" d="M-58 7H58v103H-58Z"/>
+          <path fill="url(#windows)" d="M-52 7H52v22H-52Z"/>
+          <path fill="#243e61" stroke="#ffda9c" stroke-width="2" d="M-79 50L0 20l79 30Z"/>
+          <circle cy="37" r="5" fill="#ffcd82"/>
+          <path fill="#ffda91" d="M-10 100V77a10 10 0 0 1 20 0v23Z"/>
+          <path stroke="url(#bronze)" stroke-width="9" d="M-67 53v46m19-46v46m21-46v46m54-46v46m21-46v46m19-46v46"/>
+          <path stroke="#a0b7cf" stroke-width="2" d="M-76 54H76M-75 99H75m-154 5H79m-162 5H83"/>
+        </g>
+        <g fill="#07152e"><use href="#grove" x="109" y="327"/><use href="#grove" x="473" y="332"/>
+          <path d="M80 410q124 27 208 22h148l145-20v58H80Z"/>
+        </g>
+        <path fill="url(#lake)" d="M80 443H580V555H80Z"/>
+        <path stroke="#9abedb" opacity=".65" d="M203 451h93m113 15h78m-282 12h61m12 11h54m-40 21h54m39-12h44m-83-45h124"/>
+        <path stroke="#ffcf85" stroke-width="2" d="M215 446h33m-26 6h16m-10 7h20m-27 6h10m114-17h48m-38 7h20m-24 5h31m-23 8h18m-23 7h11m-4 12h17m-11 19h6"/>
+        <path fill="#07152e" d="M67 431l194 34-44 4 76 25-85 11H60m510-65-115 32 53-1-96 45 158-10Z"/>
+      </g>
+      <circle cx="330" cy="300" r="246" fill="none" stroke="#fada9d"/>
+      <g stroke="#c9e5ff" fill="none" opacity=".8">
+        <path d="M350 151l64-48 46 63 54-11-37 68-17-57-110-15 77 44 50 28"/>
+        <path d="M41 231l69-50 39 22 30-72 66-16M512 494l67-36 36-77"/>
+      </g>
+      <g fill="#e8f8ff">
+        <circle cx="414" cy="103" r="3"/><circle cx="514" cy="155" r="3"/><circle cx="427" cy="195" r="3"/>
+        <circle cx="41" cy="231" r="3"/><circle cx="149" cy="203" r="3"/><circle cx="179" cy="131" r="3"/>
+        <circle cx="512" cy="494" r="3"/><circle cx="615" cy="381" r="3"/>
+      </g>
+      <use href="#ray" x="330" y="30"/><use href="#ray" x="330" y="570"/>
+      <use href="#ray" x="110" y="181"/><use href="#ray" x="245" y="115"/>
+      <use href="#ray" x="350" y="151"/><use href="#ray" x="477" y="223"/>
+      <use href="#ray" x="579" y="458"/><use href="#ray" transform="translate(460 166) scale(1.6)"/>
+    </svg>
   </div>
   <div id="case">
     <div class="wrap">
