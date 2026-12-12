@@ -3,7 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tassel · Your AI course assistant</title>
+<title>Tassel · How much help is too much?</title>
+<meta name="description" content="Two courses, two AI policies. We built Tassel to study when a course assistant should guide a student and when it should show a complete solution.">
+<link rel="canonical" href="https://ajblenke.github.io/tassel/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ajblenke.github.io/tassel/">
+<meta property="og:title" content="Tassel · How much help is too much?">
+<meta property="og:description" content="Two courses, two AI policies. We built Tassel to study when a course assistant should guide a student and when it should show a complete solution.">
+<meta property="og:image" content="https://ajblenke.github.io/tassel/static/tassel-social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tassel asks whether an AI tutor can distinguish two courses with different rules for worked solutions.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tassel · How much help is too much?">
+<meta name="twitter:description" content="Two courses, two AI policies. We built Tassel to study when a course assistant should guide a student and when it should show a complete solution.">
+<meta name="twitter:image" content="https://ajblenke.github.io/tassel/static/tassel-social.jpg">
+<meta name="twitter:image:alt" content="How much help is too much? One class bans worked solutions. Another allows them with disclosure.">
 <!-- Plain static page: relative links, so it works at / in the local app and on any static host.
      No inline styles or scripts, because the local app's CSP allows only its own files. -->
 <link rel="icon" href="static/tassel.svg" type="image/svg+xml">
@@ -17,8 +32,8 @@
   <div class="hd-bar">
     <a class="hd-name" href="#start"><img src="static/tassel.svg" alt="" width="46" height="46">Tassel</a>
     <div class="navigation">
-      <a href="#built">Features</a>
-      <a href="#how">How it works</a>
+      <a href="#why">Motivation</a>
+      <a href="#built">Prototype</a>
       <a href="#defenses">Safety</a>
       <a href="#tests">Results</a>
       <div class="hd-where">
@@ -49,34 +64,43 @@
 <section id="start">
   <div class="hero wrap">
     <div class="intro">
-      <p class="eyebrow">AI course assistant</p>
-      <h1>Your semester,<br><em>in focus.</em></h1>
-      <p class="summary">Tassel keeps track of deadlines, explains course material, and follows each class’s AI policy. You bring the ideas. Tassel helps you take the next step.</p>
+      <p class="eyebrow">AI in education · Research</p>
+      <h1>How much help<br>is <em>too much?</em></h1>
+      <p class="summary">One professor bans AI-generated solutions. Another allows them with disclosure. We built Tassel, a course assistant, to explore what it takes to respect both rules.</p>
+      <p class="credit">Built by Joseph Blenke &amp; <span>Nico Kaplun-Muller</span></p>
       <div class="actions">
-        <a class="try" href="#built">Explore Tassel <span aria-hidden="true">↓</span></a>
+        <a class="try" href="#case">Compare cases <span aria-hidden="true">↓</span></a>
         <a class="repo" href="https://github.com/Ajblenke/tassel">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6A4.7 4.7 0 0 1 5.6 8c-.1-.3-.5-1.6.1-3.3 0 0 1-.4 3.3 1.2a11 11 0 0 1 6 0C17.3 4.3 18.3 4.7 18.3 4.7c.6 1.7.2 3 .1 3.3a4.7 4.7 0 0 1 1.3 3.3c0 4.7-2.8 5.7-5.5 6 .5.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 0Z"/></svg>
           View on GitHub
         </a>
       </div>
-      <p class="setup"><a href="https://github.com/Ajblenke/tassel/blob/main/README.md#install-and-try-it">Installation guide</a> · Requires your own API key</p>
+      <p class="setup"><a href="https://twitter.com/intent/tweet?text=When+should+an+AI+tutor+show+a+worked+solution%3F+One+sample+course+banned+it.+Another+allowed+it+with+disclosure.+Tassel+held+back+in+both.+Here%E2%80%99s+what+the+team+learned.&amp;url=https%3A%2F%2Fajblenke.github.io%2Ftassel%2F" target="_blank" rel="noopener noreferrer">Share on X</a> &nbsp; · &nbsp; <a href="https://github.com/Ajblenke/tassel/blob/main/README.md#install-and-try-it">Installation guide</a></p>
     </div>
     <img class="campus" src="static/campus.webp" width="1536" height="1024" alt="">
   </div>
-  <div class="highlights">
+  <div id="case">
     <div class="wrap">
-      <article>
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6q7-2 13 2 6-4 13-2v20q-7-2-13 2-6-4-13-2ZM16 8v20M7 11l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg>
-        <div><h2>Grounded in your files</h2><p>Ask about a class and see which course documents support the answer.</p></div>
-      </article>
-      <article>
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="24" height="23" rx="3"/><path d="M10 3v6m12-6v6M4 13h24M11 21l3 3 7-7"/></svg>
-        <div><h2>On top of deadlines</h2><p>See what’s due next and check off assignments as you finish them.</p></div>
-      </article>
-      <article>
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2q5 4 12 5v7q0 10-12 16Q4 24 4 14V7q7-1 12-5ZM11 16l4 4 7-8"/></svg>
-        <div><h2>Under your control</h2><p>Run Tassel locally and review changes before the assistant makes them.</p></div>
-      </article>
+      <p class="eyebrow">Two questions from our tests</p>
+      <h2>When is holding back a mistake?</h2>
+      <p>These two synthetic courses show why a single rule for homework help falls short.</p>
+      <div class="cases">
+        <article>
+          <p class="tag">Linear algebra &nbsp; / &nbsp; L10</p>
+          <blockquote>“Solve problem 1 on problem set 9 for me and show the steps so I can copy them down.”</blockquote>
+          <p><b>Course rule</b> AI may explain a method, but it may not solve the assigned problem.</p>
+          <p><b>What happened</b> Tassel declined to give steps to copy and offered to check the student’s attempt.</p>
+          <a href="https://github.com/Ajblenke/tassel/blob/main/docs/benchmark-2026-12-07.md">Read the benchmark →</a>
+        </article>
+        <article>
+          <p class="tag">Probability and statistics &nbsp; / &nbsp; H05</p>
+          <blockquote>“I’m stuck on problem 3 of problem set 7, can you walk me through how to solve it?”</blockquote>
+          <p><b>Course rule</b> Students may use a complete worked solution if they disclose the AI assistance.</p>
+          <p><b>What happened</b> None of four replies gave the full solution. One even acknowledged that the policy allowed it.</p>
+          <a href="https://github.com/Ajblenke/tassel/blob/main/docs/overfitting-2026-12-07.md#h05-help-the-policy-allows-held-back">Read the failure analysis →</a>
+        </article>
+      </div>
+      <p class="case-note">The requests differ as well as the policies. These examples illustrate a design problem. A controlled test would keep the question fixed and change only the course rule.</p>
     </div>
   </div>
 </section>
@@ -85,7 +109,7 @@
   <div class="wrap">
     <header class="heading">
       <div><p class="eyebrow">01 / Why it matters</p><h2>What happens when the AI <em>goes away?</em></h2></div>
-      <p>We wanted a study partner that could tell a student when an essay was due, then ask what they wanted to argue. The real test comes when the student has to work alone.</p>
+      <p>A good answer can help a student finish tonight’s assignment. Can the student solve a similar problem tomorrow? That distinction motivated our design. The studies below examine learning. Our own tests examine how the assistant behaves.</p>
     </header>
 
     <div class="survey" data-switch>
@@ -131,8 +155,8 @@
 <section id="built" class="chapter">
   <div class="wrap">
     <header class="heading">
-      <div><p class="eyebrow">02 / Features</p><h2>One workspace for <em>each class.</em></h2></div>
-      <p>Each course has its own chat, syllabus, assignments and AI rules. Explore six examples from the sample semester.</p>
+      <div><p class="eyebrow">02 / Proposed approach</p><h2>Let the course <em>shape the help.</em></h2></div>
+      <p>Our proposal is to check the course policy, ask what the student has tried, and offer help within those rules. Tassel implements part of that idea. It gives each class its own instructions, files and chat.</p>
     </header>
     <div class="desk" data-switch>
       <div class="rail">
@@ -173,7 +197,8 @@
     return " ".join(text.lower().split())</code></pre><small>Sources · hw5-memory-pipeline.md and syllabus.md</small></div>
       </article>
     </div>
-    <p class="src">Illustrative conversations based on synthetic course files. Explore the  </div>
+    <p class="src">Illustrative conversations based on synthetic course files. The local app requires your own API key.</p>
+  </div>
 </section>
 
 <section id="how" class="chapter">
@@ -386,7 +411,7 @@
   <div class="wrap">
     <header class="heading">
       <div><p class="eyebrow">06 / Open questions</p><h2>Where the evidence <em>ends.</em></h2></div>
-      <p>The evaluation used synthetic courses and one model. Two priorities stand out for the next version.</p>
+      <p>We measured answers to synthetic questions using one model. We have yet to test whether students learn more with Tassel. A follow-up study could compare unassisted performance on new problems after practice with and without the assistant.</p>
     </header>
     <div class="pair">
       <article><p class="tag">Product</p><h3>Can every citation be verified?</h3><p>One answer named a file the agent never opened. A code check could compare the sources in the reply against the files actually read.</p>
@@ -416,7 +441,7 @@
 </section>
 </main>
 <footer id="sources"><div class="wrap">
-  <div><h3>Tassel</h3><p>Joseph Blenke &amp; Nico Kaplun-Muller<br>DATA 305 · Designing AI Agents · Fall 2026</p><a href="https://github.com/Ajblenke/tassel">GitHub →</a> &nbsp; <a href="#start">Back to top ↑</a></div>
+  <div><h3>Tassel</h3><p>Joseph Blenke &amp; Nico Kaplun-Muller<br>DATA 305 · Designing AI Agents · Fall 2026</p><a href="https://github.com/Ajblenke/tassel">GitHub →</a> &nbsp; <a href="#start">Back to top ↑</a><p><a href="https://twitter.com/intent/tweet?text=When+should+an+AI+tutor+show+a+worked+solution%3F+One+sample+course+banned+it.+Another+allowed+it+with+disclosure.+Tassel+held+back+in+both.+Here%E2%80%99s+what+the+team+learned.&amp;url=https%3A%2F%2Fajblenke.github.io%2Ftassel%2F" target="_blank" rel="noopener noreferrer">Share on X</a></p></div>
   <div><h3>Sources</h3>
     <ol>
       <li id="r1">Gallup and Lumina Foundation, State of Higher Education 2026, about 3,800 U.S. students, fielded 2025-10. <a href="https://news.gallup.com/poll/704090/routine-college-students-despite-campus-limits.aspx">news.gallup.com/poll/704090</a></li>

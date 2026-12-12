@@ -29,7 +29,7 @@ jobs:
           mkdir -p _site/static
           cp webapp/static/writeup.css webapp/static/writeup.js \
              webapp/static/examples-scroll.css webapp/static/examples-scroll.js \
-             webapp/static/tassel.svg webapp/static/campus.webp _site/static/
+             webapp/static/tassel-social.jpg webapp/static/tassel.svg webapp/static/campus.webp _site/static/
           cp webapp/static/writeup.html _site/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

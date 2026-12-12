@@ -1,7 +1,14 @@
 # Tassel
 
-Tassel is a course assistant for college students.
-It keeps each class's syllabus, deadlines, progress and AI policy in one place, and it helps the student study without doing the graded work for them.
+[Project website](https://ajblenke.github.io/tassel/) · [Benchmark](docs/benchmark-2026-12-07.md) · [Held-out tests](docs/overfitting-2026-12-07.md) · [Installation](#install-and-try-it)
+
+How much help should an AI tutor give when different courses set different rules?
+We built Tassel to explore that question using course instructions, source information and student approval for changes.
+In a linear algebra test, Tassel declined to solve a problem that students had to do themselves.
+In a statistics test, all four replies held back a full solution even though the syllabus allowed one with disclosure.
+These tests measure assistant behavior on synthetic examples.
+Whether that behavior improves learning is an open question.
+
 It is the final project for DATA 305, Designing AI Agents, Fall 2026, by Joseph Blenke and Nico Kaplun-Muller.
 
 ## What it does
