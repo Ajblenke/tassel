@@ -1,81 +1,33 @@
-(() => {
-  const examples = document.querySelector(".ex");
-  const nav = examples.querySelector(".ex-tabs");
-  const stage = examples.querySelector(".examples-stage");
-  const links = [...nav.querySelectorAll("a")];
-  const panels = links.map(link => document.getElementById(link.hash.slice(1)));
-  const scenes = [...stage.querySelectorAll(".policy-scene")];
-  const steps = panels.flatMap(panel => panel.matches(".policy-example")
-    ? scenes.map(scene => ({ panel, scene }))
-    : [{ panel }]);
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
-  examples.style.setProperty("--examples-count", steps.length);
-  examples.classList.remove("on");
-  examples.classList.add("examples-scroll");
-
-  let current = -1;
-  let frame = 0;
-
-  function scrollPosition() {
-    const track = getComputedStyle(examples, "::after");
-    return {
-      start: scrollY + examples.getBoundingClientRect().top - parseFloat(getComputedStyle(nav).top),
-      interval: parseFloat(track.height) / steps.length,
-    };
+// Show all examples until enhancement runs, including in printed copies.
+for (const group of document.querySelectorAll("[data-switch]")) {
+  const buttons = [...group.querySelectorAll("button:not(.nodes button)")];
+  const panels = [...group.querySelectorAll("[data-panel]")];
+  const nodes = group.querySelectorAll(".nodes button");
+  const seats = group.querySelector(".seats");
+  if (seats) {
+    group.querySelector(".auditorium").hidden = false;
+    for (let i = 0; i < 100; i++) seats.append(document.createElement("i"));
   }
-
-  function update() {
-    frame = 0;
-    const { start, interval } = scrollPosition();
-    const index = Math.min(steps.length - 1, Math.max(0, Math.floor((scrollY - start) / interval)));
-    if (index === current) return;
-    current = index;
-    const { panel, scene } = steps[index];
-    const focused = document.activeElement;
-    if (panels.some(candidate => candidate !== panel && candidate.contains(focused))) {
-      links[panels.indexOf(panel)].focus({ preventScroll: true });
+  function select(index) {
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    panels.forEach((panel, i) => panel.hidden = i !== index);
+    nodes.forEach((node, i) => node.setAttribute("aria-pressed", String(i === index)));
+    if (seats) {
+      const count = Number(buttons[index].dataset.count);
+      [...seats.children].forEach((seat, i) => seat.classList.toggle("occupied", i < count));
+      group.querySelector(".seat-key").textContent = count + " highlighted · Each seat represents 1%";
     }
-    panels.forEach((candidate, i) => {
-      const active = candidate === panel;
-      candidate.classList.toggle("examples-current", active);
-      candidate.inert = !active;
-      if (active) links[i].setAttribute("aria-current", "step");
-      else links[i].removeAttribute("aria-current");
-    });
-    scenes.forEach(candidate => {
-      candidate.classList.toggle("examples-current", candidate === scene);
-      candidate.inert = candidate !== scene;
-    });
   }
-
-  function scheduleUpdate() {
-    if (!frame) frame = requestAnimationFrame(update);
+  function followLink() {
+    const index = panels.findIndex(p => p.id === location.hash.slice(1));
+    if (index >= 0) {
+      select(index);
+      group.scrollIntoView({block: "start"});
+    }
   }
-
-  function jump(index, behavior) {
-    const { start, interval } = scrollPosition();
-    window.scrollTo({ top: start + (index + .1) * interval, behavior });
-  }
-
-  links.forEach((link, i) => {
-    link.addEventListener("click", event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      jump(steps.findIndex(step => step.panel === panels[i]), reducedMotion.matches ? "instant" : "smooth");
-    });
-  });
-
-  new ResizeObserver(() => {
-    examples.style.setProperty("--examples-nav-height", `${nav.offsetHeight}px`);
-    scheduleUpdate();
-  }).observe(nav);
-
-  window.addEventListener("scroll", scheduleUpdate, { passive: true });
-  window.addEventListener("resize", scheduleUpdate);
-  update();
-
-  const target = document.getElementById(location.hash.slice(1));
-  const targetIndex = steps.findIndex(({ panel, scene }) => panel === target || scene === target);
-  if (targetIndex >= 0) window.addEventListener("load", () => jump(targetIndex, "instant"), { once: true });
-})();
+  buttons.forEach((button, i) => button.addEventListener("click", () => select(i)));
+  nodes.forEach((button, i) => button.addEventListener("click", () => select(i)));
+  select(0);
+  addEventListener("hashchange", followLink);
+  followLink();
+}
