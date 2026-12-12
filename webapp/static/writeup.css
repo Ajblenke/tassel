@@ -180,23 +180,21 @@ h2 { font-size:25px; }
 .matrix tr.issue {background:#fff7ee}
 .study-figure .dot,.study-figure .miss { display:inline-block; width:12px; height:12px; border-radius:50%; background:#bdd3e5; vertical-align:middle; }
 .study-figure .miss { background:#a33b12; border-radius:2px; }
-.route { display:flex; list-style:none; padding:0; margin:0; gap:32px; }
-.route li { flex:1; position:relative; border-top:3px solid #276193; padding:12px 0 0; margin:0; }
-.route strong { display:block; margin-bottom:6px; }
-.route li+li::before { content:'→'; position:absolute; left:-27px; top:6px; color:#276193; font-size:21px; }
-
-
-
-
-
-
+#day blockquote { margin:12px 0 22px; padding:4px 0 4px 20px; border-left:3px solid #417ba8; color:var(--deep); }
+.context dl { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin:18px 0 0; }
+.context dl div { padding:12px 0; border-top:2px solid #417ba8; }
+.context dt { font:600 16px/1.35 var(--sans); margin:0 0 7px; }
+.context .next { background:#edf4fa; padding:14px 18px; margin:0; }
+.context .next strong { display:block; margin-bottom:4px; }
+@media(max-width:680px) {
+  .context dl { grid-template-columns:1fr; gap:0; }
+  .context dl div { border-top:1px solid var(--line); }
+  .context dt { margin-bottom:3px; }
+}
 @media(max-width:560px) {
  .matrix {font-size:14px;}
  .matrix thead th {font-size:12px;}
  .matrix tr>*:first-child {width:42%;}
- .route {flex-direction:column; gap:16px;}
- .route li {padding:0 0 0 14px; border-top:0; border-left:3px solid #276193;}
- .route li+li::before {content:'↓'; top:-19px; left:-7px; font-size:16px;}
 
 
 }

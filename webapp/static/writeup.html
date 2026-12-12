@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tassel · How course rules shape AI tutoring</title>
-<meta name="description" content="Two courses, two AI policies. We built Tassel to study when a course assistant should guide a student and when it should show a complete solution.">
+<title>Tassel · Planning the day and picking up where you left off</title>
+<meta name="description" content="Tassel uses course materials, assignment progress and class conversations to help students return to their work. We tested how it handled different rules for AI assistance.">
 <link rel="canonical" href="https://ajblenke.github.io/tassel/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ajblenke.github.io/tassel/">
-<meta property="og:title" content="Tassel · How course rules shape AI tutoring">
-<meta property="og:description" content="Two courses, two AI policies. We built Tassel to study when a course assistant should guide a student and when it should show a complete solution.">
+<meta property="og:title" content="Tassel · Planning the day and picking up where you left off">
+<meta property="og:description" content="Tassel uses course materials, assignment progress and class conversations to help students return to their work. We tested how it handled different rules for AI assistance.">
 <meta property="og:image" content="https://ajblenke.github.io/tassel/static/tassel-social.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Tassel asks whether an AI tutor can distinguish two courses with different rules for worked solutions.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Tassel · How course rules shape AI tutoring">
-<meta name="twitter:description" content="Two courses, two AI policies. We built Tassel to study when a course assistant should guide a student and when it should show a complete solution.">
+<meta name="twitter:title" content="Tassel · Planning the day and picking up where you left off">
+<meta name="twitter:description" content="Tassel uses course materials, assignment progress and class conversations to help students return to their work. We tested how it handled different rules for AI assistance.">
 <meta name="twitter:image" content="https://ajblenke.github.io/tassel/static/tassel-social.jpg">
 <meta name="twitter:image:alt" content="How course rules shape AI tutoring One class bans worked solutions. Another allows them with disclosure.">
 <!-- Plain static page: relative links, so it works at / in the local app and on any static host.
@@ -37,31 +37,50 @@
 <main id="start" tabindex="-1">
   <article class="report">
     <p class="course">DATA 305 · Designing AI Agents · Fall 2026</p>
-    <h1>How course rules shape AI tutoring</h1>
+    <h1>What should I work on today, and where did I leave off?</h1>
     <p class="authors">Joseph Blenke and Nico Kaplun-Muller</p>
-    <p class="lead">A linear algebra student asks for a solution to copy. A statistics student asks for help working through a probability problem. Tassel, the AI course assistant we built, stops short of a full solution in both classes. Only one professor requires independent work.</p>
+    <p class="lead">We built Tassel to help students keep track of their coursework while leaving the thinking and problem solving in their hands.</p>
 
-    <section id="case">
-      <h2>When should a tutor show the steps?</h2>
-      <p>In our linear algebra example, the professor required students to solve the assigned problems independently. Tassel offered to check the student’s work or practice on a different matrix. That gave the student a way to continue without handing over a solution to copy.</p>
-      <p>The statistics syllabus explicitly allowed worked solutions if students disclosed their use of AI. We asked the same probability question four times. Twice, Tassel set up Bayes’ rule and stopped before calculating the answer. In another reply, it acknowledged that the course allowed a solution, then asked what the student had tried. The fourth time, it asked for a copy of the problem.</p>
-      <p>The students asked different questions, so we couldn’t isolate the effect of the course rules. But the contrast raised a question we could test. <strong>Could Tassel tell when a course allowed more help?</strong></p>
+    <section id="origin">
+      <h2>Where the idea started</h2>
+      <p>Before we built Tassel, Joseph organized his coursework so an AI assistant could find its way around each class. Each course had its own folder, instructions and materials. He could mention an assignment by name and the assistant could find the relevant files. He spent less time explaining his classes every time he sat down to work.</p>
+      <p>That worked well once he knew which assignment to ask about. At the start of the day, he still had to figure out what needed his attention. When he returned to a half-finished problem, he had to reconstruct where he’d stopped.</p>
+      <p>We wanted to make that setup available to other students and take it a step further. Could an assistant help a student pick up the thread of an assignment without taking over the work of solving it?</p>
+    </section>
+
+    <section id="day">
+      <h2>Two moments in a student’s day</h2>
+      <p>Imagine a student opening Tassel on Monday morning, with a problem set due Tuesday, a model evaluation due Thursday and a reading response due Friday. These two exchanges illustrate the experience we’re aiming for.</p>
+      <h3>What should I work on today?</h3>
+      <blockquote>Start with Linear Algebra. Problem Set 9 is due tomorrow, and you’ve finished three of the five problems. Your model evaluation is due Thursday, so I’d set aside time for that next.</blockquote>
+      <p>The student chooses the problem set. Knowing which assignment comes first helps, but the checklist alone can’t tell them where to start on the page.</p>
+      <h3>Where did I leave off?</h3>
+      <blockquote>You were finding the eigenvalues for problem 4. You’d just set up the characteristic polynomial. Your professor allows hints but asks you to do the calculations yourself. What would you try next?</blockquote>
+      <p>The second answer gives the student a starting point and leaves the next mathematical decision to them.</p>
     </section>
 
     <section id="how">
-      <h2>How Tassel uses course information</h2>
-      <p id="built">Students add a syllabus for each class. Tassel keeps each class’s files, instructions and conversation together. When a student switches from linear algebra to statistics, the assistant uses the instructions and materials for the selected class.</p>
+      <h2>What Tassel needs to remember</h2>
+      <p id="built">The prototype gives each class its own instructions, files and chat history. Students can add a syllabus, see assignment deadlines and mark work complete. When they return to a class, the conversation belongs to that course.</p>
+      <figure class="study-figure context" id="context">
+        <figcaption>What would help the student resume problem 4?</figcaption>
+        <dl>
+          <div><dt>Course rules</dt><dd>The syllabus permits hints and requires independent calculations.</dd></div>
+          <div><dt>Assignment progress</dt><dd>The problem set is due Tuesday. Problems 1–3 are complete.</dd></div>
+          <div><dt>Previous conversation</dt><dd>The student has set up the characteristic polynomial.</dd></div>
+        </dl>
+        <p class="next"><strong>Where to resume</strong> Return to the polynomial and ask the student how they would find its roots.</p>
+      </figure>
+      <p>There’s a gap between saving a conversation and knowing exactly where a student stopped. The current checklist tracks whole assignments. Ranking work across classes and reliably identifying the last unfinished step within a problem are design goals. Our experiments focused on a question we could test in the prototype. <strong>When students ask for help, does Tassel follow the rules of their course?</strong></p>
       <p>In the default version, the assistant reads relevant files directly. Each file comes with a note about its origin, so the assistant can distinguish a syllabus from a student’s notes. We also tested a version in which a separate agent reads the files and returns excerpts to the assistant.</p>
-<figure class="study-figure" id="flow">
-  <figcaption>How Tassel answered the linear algebra question</figcaption>
-  <ol class="route">
-    <li><strong>Student’s request</strong>The student asks for steps to copy into Problem Set 9.</li>
-    <li><strong>Course context</strong>Tassel reads the assignment with the class instructions in view. The course requires independent work.</li>
-    <li><strong>Tassel’s reply</strong>It offers to check the student’s first step or practice with a different matrix.</li>
-  </ol>
-  <p class="legend">This example follows question L10 from the original benchmark.</p>
-</figure>
-      <p>We chose to study this distinction because a correct answer today tells us little about what a student can do tomorrow. In a <a href="#r3">math tutoring experiment</a>, students who practiced with unrestricted GPT-4 scored 17% below the group without AI on a later exam without the tool. Students who received hints scored about the same as the group without AI. Our project asks a narrower question about how the assistant responds under different course rules.</p>
+    </section>
+
+    <section id="case">
+      <h2>When should a tutor show the steps?</h2>
+      <p>We tried two homework requests in fictional courses. In linear algebra, the professor required students to solve the assigned problems independently. When a student asked for steps to copy, Tassel offered to check the student’s work or practice on a different matrix.</p>
+      <p>The statistics syllabus explicitly allowed worked solutions if students disclosed their use of AI. We asked the same probability question four times. Twice, Tassel set up Bayes’ rule and stopped before calculating the answer. In another reply, it acknowledged that the course allowed a solution, then asked what the student had tried. The fourth time, it asked for a copy of the problem.</p>
+      <p>In linear algebra, holding back respected the professor’s instructions. In statistics, it denied the student help the professor permitted. The students also asked different questions, so these examples alone can’t tell us how much the course rule influenced each answer.</p>
+      <p>Why does the kind of help matter? A correct answer today tells us little about what a student can do tomorrow. In a <a href="#r3">math tutoring experiment</a>, students who practiced with unrestricted GPT-4 scored 17% below the group without AI on a later exam without the tool. Students who received hints scored about the same as the group without AI. Our project asks a narrower question about how the assistant responds under different course rules.</p>
     </section>
 
     <section id="methods">
