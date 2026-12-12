@@ -74,6 +74,7 @@ def default_key_file() -> Path:
     return Path(base) / "course-assistant" / "env"
 ASSETS = {"app.js": "text/javascript; charset=utf-8", "app.css": "text/css; charset=utf-8",
           "writeup.css": "text/css; charset=utf-8", "favicon.svg": "image/svg+xml",
+          "campus.webp": "image/webp",
           "writeup.js": "text/javascript; charset=utf-8",
           "examples-scroll.css": "text/css; charset=utf-8",
           "examples-scroll.js": "text/javascript; charset=utf-8",

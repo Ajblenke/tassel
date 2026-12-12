@@ -407,14 +407,14 @@
     const hdr = document.querySelector(".hd-b");
     const links = [...hdr.querySelectorAll(".hd-jump a[data-tab]")];
     const btn = hdr.querySelector(".hd-now"), jump = document.getElementById("hd-jump");
-    const stepEl = hdr.querySelector(".hd-step"), titleEl = hdr.querySelector(".hd-title");
+    const shortcuts = hdr.querySelectorAll(".navigation > a");
     const line = hdr.querySelector(".hd-line"), fill = hdr.querySelector(".hd-fill");
     const doc = document.documentElement;
     const setMenu = open => { jump.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
     btn.addEventListener("click", () => setMenu(jump.hidden));
     jump.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !jump.hidden) { setMenu(false); btn.focus(); } });
-    document.addEventListener("click", e => { if (!jump.hidden && !hdr.contains(e.target)) setMenu(false); });
+    document.addEventListener("click", e => { if (!jump.hidden && !btn.contains(e.target)) setMenu(false); });
     // A tick on the line where each section after the first becomes the current one.
     const ticks = chapters.slice(1).map(() => line.appendChild(document.createElement("i")));
     const placeTicks = () => {
@@ -432,12 +432,10 @@
       const now = current();
       if (!now || now.id === tabNow) return;
       tabNow = now.id;
-      const i = chapters.indexOf(now);
-      stepEl.textContent = `${i + 1}/${chapters.length}`;
-      for (const a of links) {
-        const on = a.dataset.tab === tabNow;
+      for (const a of [...links, ...shortcuts]) {
+        const on = a.hash === "#" + tabNow;
         a.classList.toggle("on", on);
-        if (on) { a.setAttribute("aria-current", "location"); titleEl.textContent = a.textContent.replace(/^\d+/, ""); }
+        if (on) a.setAttribute("aria-current", "location");
         else a.removeAttribute("aria-current");
       }
     };

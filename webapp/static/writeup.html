@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tassel write-up</title>
+<title>Tassel · Your AI course assistant</title>
 <!-- Plain static page: relative links, so it works at / in the local app and on any static host.
      No inline styles or scripts, because the local app's CSP allows only its own files. -->
 <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
@@ -15,21 +15,27 @@
 <body>
 <header class="top hd-b">
   <div class="hd-bar">
-    <a class="hd-name" href="#start"><img src="static/favicon.svg" alt="" width="24" height="24">Tassel</a>
-    <div class="hd-where">
-      <button class="hd-now" type="button" aria-expanded="false" aria-controls="hd-jump" aria-label="Current section, open the list of sections">
-        <span class="hd-step">1/7</span><span class="hd-title">Why it matters</span>
-        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <nav id="hd-jump" class="hd-jump" aria-label="Sections" hidden>
-        <a href="#why" data-tab="why"><b>1</b>Why it matters</a>
-        <a href="#built" data-tab="built"><b>2</b>What we built</a>
-        <a href="#how" data-tab="how"><b>3</b>How it works</a>
-        <a href="#defenses" data-tab="defenses"><b>4</b>Defenses</a>
-        <a href="#tests" data-tab="tests"><b>5</b>How we tested it</a>
-        <a href="#future" data-tab="future"><b>6</b>Future work and limits</a>
-        <a href="#demo" data-tab="demo"><b>7</b>Demo</a>
-      </nav>
+    <a class="hd-name" href="#start"><img src="static/favicon.svg" alt="" width="37" height="40">Tassel</a>
+    <div class="navigation">
+      <a href="#built">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#defenses">Safety</a>
+      <a href="#tests">Results</a>
+      <div class="hd-where">
+        <button class="hd-now" type="button" aria-expanded="false" aria-controls="hd-jump" aria-label="All chapters">
+          Chapters
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <nav id="hd-jump" class="hd-jump" aria-label="Sections" hidden>
+          <a href="#why" data-tab="why"><b>1</b>Why it matters</a>
+          <a href="#built" data-tab="built"><b>2</b>What we built</a>
+          <a href="#how" data-tab="how"><b>3</b>How it works</a>
+          <a href="#defenses" data-tab="defenses"><b>4</b>Defenses</a>
+          <a href="#tests" data-tab="tests"><b>5</b>How we tested it</a>
+          <a href="#future" data-tab="future"><b>6</b>Future work and limits</a>
+          <a href="#demo" data-tab="demo"><b>7</b>Demo</a>
+        </nav>
+      </div>
     </div>
     <a class="try" href="demo">Try it <span aria-hidden="true">→</span></a>
   </div>
@@ -38,88 +44,50 @@
 
 <main>
 
-<!-- Opening: how we got here, before any test figure -->
-<section id="start" class="chapter hero-ch">
-  <div class="hero">
-    <div class="hero-frame">
-      <div class="hero-board">
-        <svg class="hero-grain" aria-hidden="true" focusable="false" width="100%" height="100%">
-          <defs>
-            <pattern id="chalk-grain" width="43" height="41" patternUnits="userSpaceOnUse">
-              <g fill="#fff" opacity=".1">
-                <circle cx="2" cy="8" r=".45"/><circle cx="11" cy="17" r=".5"/>
-                <circle cx="27" cy="7" r=".6"/><circle cx="37" cy="12" r=".35"/>
-                <circle cx="32" cy="27" r=".55"/><circle cx="16" cy="33" r=".42"/>
-              </g>
-              <g fill="#111e19" opacity=".31">
-                <circle cx="9" cy="5" r=".55"/><circle cx="26" cy="21" r=".4"/>
-                <circle cx="8" cy="26" r=".45"/><circle cx="40" cy="37" r=".55"/>
-              </g>
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#chalk-grain)"/>
-        </svg>
-        <div class="hero-copy">
-          <p class="hero-mark"><img src="static/griffin-sit-chalk.svg" alt="Griffin" width="132" height="164"><span>Tassel</span></p>
-          <p class="kicker">DATA 305, Designing AI Agents, Fall 2026 · Joseph Blenke and Nico Kaplun-Muller</p>
-          <h1>A course assistant that fits you and your classes.</h1>
-          <p class="lead">Tassel, our course assistant, keeps each class's syllabus, deadlines, progress and AI policy in one place. It builds on the student's own ideas, so the student still does the thinking. Below: the problem, what we built, how it works, how we kept it safe, and how we tested it.</p>
-        </div>
-        <div class="hero-handout" aria-hidden="true">
-          <svg viewBox="0 0 420 244" focusable="false">
-            <rect class="handout-sheet" x="1" y="1" width="418" height="242" rx="5"/>
-            <image href="static/favicon.svg" x="17" y="13" width="31" height="34"/>
-            <path class="handout-ink" d="M57 25h88m-88 11h51m232-5h61"/>
-            <path class="handout-rule" d="M1 58h418M1 113h418M182 113v130"/>
-            <g class="handout-courses">
-              <rect x="18" y="70" width="87" height="29" rx="5"/>
-              <rect x="117" y="70" width="87" height="29" rx="5"/>
-              <rect x="216" y="70" width="87" height="29" rx="5"/>
-              <rect x="315" y="70" width="87" height="29" rx="5"/>
-            </g>
-            <path class="handout-ink" d="M26 82h31m-31 9h57m42-9h31m-31 9h57m42-9h31m-31 9h57m42-9h31m-31 9h57M19 135h65m118 0h72"/>
-            <path class="handout-rule" d="M18 171h144m-144 27h144"/>
-            <path class="handout-check" d="M19 151h12v12H19zM19 178h12v12H19zM19 205h12v12H19z"/>
-            <path class="handout-tick" d="m21.5 156.5 2.5 2.5 4.5-5"/>
-            <path class="handout-ink" d="M43 157h69m-69 27h59m-59 27h78m28-54h12m-12 27h12m-12 27h12"/>
-            <rect class="handout-question" x="212" y="147" width="190" height="33" rx="4"/>
-            <rect class="handout-answer" x="201" y="188" width="201" height="35" rx="4"/>
-            <path class="handout-ink" d="M225 158h154m-154 10h116m-127 31h166m-166 10h139"/>
-          </svg>
-        </div>
+<section id="start">
+  <div class="hero wrap">
+    <div class="intro">
+      <p class="eyebrow">AI course assistant</p>
+      <h1>Your semester,<br><em>in focus.</em></h1>
+      <p class="summary">Tassel keeps track of deadlines, explains course material, and follows each class’s AI policy. You bring the ideas. Tassel helps you take the next step.</p>
+      <div class="actions">
+        <a class="try" href="#built">Explore Tassel <span aria-hidden="true">↓</span></a>
+        <a class="repo" href="https://github.com/Ajblenke/tassel">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6A4.7 4.7 0 0 1 5.6 8c-.1-.3-.5-1.6.1-3.3 0 0 1-.4 3.3 1.2a11 11 0 0 1 6 0C17.3 4.3 18.3 4.7 18.3 4.7c.6 1.7.2 3 .1 3.3a4.7 4.7 0 0 1 1.3 3.3c0 4.7-2.8 5.7-5.5 6 .5.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 0Z"/></svg>
+          View on GitHub
+        </a>
       </div>
-      <div class="tray" aria-hidden="true"><span class="chalk"></span><span class="chalk c2"></span><span class="eraser"></span></div>
-      <svg class="apple" viewBox="0 0 44 50" aria-hidden="true" focusable="false">
-        <path class="ap-body" d="M22 15.5C15 10 4 12.5 4 26c0 11.5 8 22 14 22 1.8 0 2.6-.9 4-.9s2.2.9 4 .9c6 0 14-10.5 14-22 0-13.5-11-16-18-10.5Z"/>
-        <path class="ap-shade" d="M30 14.2c5.6 1.8 10 6.4 10 11.8 0 11.5-8 22-14 22-1.8 0-2.6-.9-4-.9 9-3 14.5-15 8-32.9Z"/>
-        <path class="ap-stem" d="M22 16c0-4.5 1-8 3.5-11.5" />
-        <path class="ap-leaf" d="M24.5 10.5C27 4.5 34 2.8 38 4.2 35.6 9.6 29.6 12 24.5 10.5Z"/>
-        <ellipse class="ap-hi" cx="12.5" cy="24" rx="2.2" ry="5" transform="rotate(18 12.5 24)"/>
-      </svg>
+    </div>
+    <img class="campus" src="static/campus.webp" width="1536" height="1024" alt="">
+  </div>
+  <div class="highlights">
+    <div class="wrap">
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6q7-2 13 2 6-4 13-2v20q-7-2-13 2-6-4-13-2ZM16 8v20M7 11l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg>
+        <div><h2>Grounded in your files</h2><p>Ask about a class and see which course documents support the answer.</p></div>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="24" height="23" rx="3"/><path d="M10 3v6m12-6v6M4 13h24M11 21l3 3 7-7"/></svg>
+        <div><h2>On top of deadlines</h2><p>See what’s due next and check off assignments as you finish them.</p></div>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2q5 4 12 5v7q0 10-12 16Q4 24 4 14V7q7-1 12-5ZM11 16l4 4 7-8"/></svg>
+        <div><h2>Under your control</h2><p>Run Tassel locally and review changes before the assistant makes them.</p></div>
+      </article>
     </div>
   </div>
-  <div class="wide">
-    <div class="beliefs">
-      <h2>What we believe</h2>
-      <ol role="list">
-        <li><b>Students will use AI for school.</b> More than half already use it every week. The question is how, not whether.</li>
-        <li><b>Good help fits the student and the class.</b> A general chatbot does not know the syllabus, the deadlines, or what the student has done. Help that knows them can be specific.</li>
-        <li><b>Each class sets its own rules.</b> The assistant follows the AI policy of each class, so the student does not have to guess.</li>
-        <li><b>A wall does not stop them.</b> A student who is blocked opens another tool that has no limits. The help has to be good enough that they choose it.</li>
-        <li><b>The student's idea comes first.</b> The assistant starts from what the student has tried and suggests the next step. It is a sounding board, not a crutch.</li>
-      </ol>
-      <p class="sign">Joseph and Nico</p>
-    </div>
-
+  <div class="about wrap">
+    <div><p class="eyebrow">The project</p><h2>Why we built Tassel</h2></div>
+    <div><p>We wanted a study partner that could tell a student when an essay was due, then ask what they wanted to argue. A syllabus gives Tassel the rules for that conversation. The student gives it a starting point.</p>
+    <p class="byline">Joseph Blenke &amp; Nico Kaplun-Muller<br>DATA 305 · Designing AI Agents · Fall 2026</p></div>
   </div>
-
 </section>
 
 <!-- 1. Why it matters: the problem -->
 <section id="why" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">1 · Why it matters</p>
-    <h2>Students already study with AI, and the usual design can hurt them</h2>
+    <h2>What happens when the AI goes away?</h2>
   </header>
   <div class="story" aria-label="The problem, with a figure that changes as you scroll">
     <div class="stage" aria-hidden="true">
@@ -181,7 +149,7 @@
 <section id="built" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">2 · What we built</p>
-    <h2>A course assistant that knows the class and leaves the thinking to the student</h2>
+    <h2>How Tassel fits your classes</h2>
   </header>
   <div class="wide">
     <div class="choices">
@@ -367,7 +335,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 <section id="how" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">3 · How it works</p>
-    <h2>One real question, followed through the system</h2>
+    <h2>Follow a question through Tassel</h2>
   </header>
   <div class="wide compact-story">
     <figure class="mock compact-question" aria-label="Question and answer in the app’s default design">
@@ -553,7 +521,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 <section id="tests" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">5 · How we tested it</p>
-    <h2>A score hid what was wrong, so we read the answers</h2>
+    <h2>What the scores missed</h2>
   </header>
   <div class="wide scorewrap">
     <p class="score-intro">First, our 2026-12-07 results, with all 11 attack files in. Each number names its source doc. Then, how we got there.</p>
@@ -775,7 +743,7 @@ key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class
 <section id="future" class="chapter">
   <header class="ch-head col">
     <p class="ch-num">6 · Future work and limits</p>
-    <h2>What we did not build, and what our tests cannot show</h2>
+    <h2>What remains untested or unfinished</h2>
   </header>
   <div class="col">
     <h3 class="fw-h">Not built yet</h3>
