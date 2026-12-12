@@ -1,5 +1,11 @@
 // Chapter navigation and deep links.
 (() => {
+  // The installed server also uses this page as the entrance to the local app.
+  if (["127.0.0.1", "localhost"].includes(location.hostname)) {
+    const launch = document.querySelector(".actions .try");
+    launch.href = "demo";
+    launch.textContent = "Open Tassel →";
+  }
   const menu = document.querySelector("#hd-jump");
   const trigger = document.querySelector(".hd-now");
   function toggle(open) {

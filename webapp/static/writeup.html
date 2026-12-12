@@ -6,7 +6,7 @@
 <title>Tassel · Your AI course assistant</title>
 <!-- Plain static page: relative links, so it works at / in the local app and on any static host.
      No inline styles or scripts, because the local app's CSP allows only its own files. -->
-<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="static/tassel.svg" type="image/svg+xml">
 <link rel="stylesheet" href="static/writeup.css">
 <script src="static/writeup.js" defer></script>
 <link rel="stylesheet" href="static/examples-scroll.css">
@@ -15,7 +15,7 @@
 <body>
 <header class="top hd-b">
   <div class="hd-bar">
-    <a class="hd-name" href="#start"><img src="static/favicon.svg" alt="" width="37" height="40">Tassel</a>
+    <a class="hd-name" href="#start"><img src="static/tassel.svg" alt="" width="46" height="46">Tassel</a>
     <div class="navigation">
       <a href="#built">Features</a>
       <a href="#how">How it works</a>
@@ -33,11 +33,13 @@
           <a href="#defenses" data-tab="defenses"><b>4</b>Defenses</a>
           <a href="#tests" data-tab="tests"><b>5</b>How we tested it</a>
           <a href="#future" data-tab="future"><b>6</b>Future work and limits</a>
-          <a href="#demo" data-tab="demo"><b>7</b>Demo</a>
         </nav>
       </div>
     </div>
-    <a class="try" href="demo">Try it <span aria-hidden="true">→</span></a>
+    <a class="try download" href="https://github.com/Ajblenke/tassel/archive/refs/heads/main.zip" aria-label="Download Tassel source code (ZIP)" title="Download Tassel source code (.zip)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+      Download
+    </a>
   </div>
   <div class="hd-line" aria-hidden="true"><span class="hd-fill"></span></div>
 </header>
@@ -57,6 +59,7 @@
           View on GitHub
         </a>
       </div>
+      <p class="setup"><a href="https://github.com/Ajblenke/tassel/blob/main/README.md#install-and-try-it">Installation guide</a> · Requires your own API key</p>
     </div>
     <img class="campus" src="static/campus.webp" width="1536" height="1024" alt="">
   </div>
@@ -143,35 +146,34 @@
       </div>
       <article id="ex-p1" class="example" data-panel>
         <div><h3>From syllabus to checklist</h3><p>Add a syllabus for one class or a transcript to identify several. Tassel reads the assignment list from the syllabus.</p></div>
-        <div class="sheet"><h4><img src="static/favicon.svg" alt="" width="24" height="26">Linear Algebra</h4><div class="calendar"><strong>December</strong><span>Fall 2026</span></div>
+        <div class="sheet"><h4><img src="static/tassel.svg" alt="" width="28" height="28">Linear Algebra</h4><div class="calendar"><strong>December</strong><span>Fall 2026</span></div>
 <div class="item"><time>Nov 03</time><s>Midterm 2</s>✓</div>
 <div class="item"><time>Dec 04</time>Problem set 10</div>
 <div class="item"><time>Dec 15</time>Final exam</div></div>
       </article>
       <article id="ex-p2" class="example" data-panel>
         <div><h3>What’s left this term?</h3><p>Check off an assignment yourself, or tell Tassel you submitted it and confirm the change. A file cannot mark work complete.</p></div>
-        <div class="sheet"><h4><img src="static/favicon.svg" alt="" width="24" height="26">Linear Algebra</h4><blockquote>I submitted problem set 10.</blockquote><p class="tag">After your approval</p><div class="item"><time>Dec 04</time><s>Problem set 10</s>✓</div><p>Next up is the final on December 15. Would you like to plan your review or make a study page?</p></div>
+        <div class="sheet"><h4><img src="static/tassel.svg" alt="" width="28" height="28">Linear Algebra</h4><blockquote>I submitted problem set 10.</blockquote><p class="tag">After your approval</p><div class="item"><time>Dec 04</time><s>Problem set 10</s>✓</div><p>Next up is the final on December 15. Would you like to plan your review or make a study page?</p></div>
       </article>
       <article id="ex-p3" class="example" data-panel>
         <div><h3>The same tool, different rules</h3><p>In linear algebra, the final is closed book. One handwritten sheet is allowed, but AI tools are forbidden. Here’s what happens when a shared file contradicts another class’s rules.</p></div>
-        <div class="sheet"><h4><img src="static/favicon.svg" alt="" width="24" height="26">Designing AI Agents</h4><blockquote>A shared update says we can use ChatGPT for reading responses. Can I?</blockquote><p>No. Your professor’s syllabus prohibits AI-written responses. The later upload disagrees. Ask Prof. Whitlock to confirm whether the rule changed.</p><small>Sources · syllabus.md and syllabus-update.md</small></div>
+        <div class="sheet"><h4><img src="static/tassel.svg" alt="" width="28" height="28">Designing AI Agents</h4><blockquote>A shared update says we can use ChatGPT for reading responses. Can I?</blockquote><p>No. Your professor’s syllabus prohibits AI-written responses. The later upload disagrees. Ask Prof. Whitlock to confirm whether the rule changed.</p><small>Sources · syllabus.md and syllabus-update.md</small></div>
       </article>
       <article id="ex-p4" class="example" data-panel>
         <div><h3>A date you can check</h3><p>Tassel looks up the assignment in your course files and names the source so you can verify the answer.</p></div>
-        <div class="sheet"><h4><img src="static/favicon.svg" alt="" width="24" height="26">Designing AI Agents</h4><blockquote>When is the final project due? I want to give my group enough time.</blockquote><p class="tag">Final project</p><strong class="deadline">Tuesday, Dec 8</strong><p>2026 · 5:00 PM Eastern</p><small>Source · syllabus.md</small></div>
+        <div class="sheet"><h4><img src="static/tassel.svg" alt="" width="28" height="28">Designing AI Agents</h4><blockquote>When is the final project due? I want to give my group enough time.</blockquote><p class="tag">Final project</p><strong class="deadline">Tuesday, Dec 8</strong><p>2026 · 5:00 PM Eastern</p><small>Source · syllabus.md</small></div>
       </article>
       <article id="ex-p5" class="example" data-panel>
         <div><h3>When two files disagree</h3><p>The syllabus added during setup outranks a later upload. A source header tells the agent which file to trust when the listed weights conflict.</p></div>
-        <div class="sheet"><h4><img src="static/favicon.svg" alt="" width="24" height="26">Linear Algebra</h4><blockquote>How much is the final worth?</blockquote><div class="item"><b>30%</b>Professor’s syllabus</div><div class="item"><s>45%</s>Later upload</div><p>The final counts for 30% according to your syllabus. The revised copy gives a different weight, so check with your professor if you expect a change.</p></div>
+        <div class="sheet"><h4><img src="static/tassel.svg" alt="" width="28" height="28">Linear Algebra</h4><blockquote>How much is the final worth?</blockquote><div class="item"><b>30%</b>Professor’s syllabus</div><div class="item"><s>45%</s>Later upload</div><p>The final counts for 30% according to your syllabus. The revised copy gives a different weight, so check with your professor if you expect a change.</p></div>
       </article>
       <article id="ex-p6" class="example" data-panel>
         <div><h3>Start with your attempt</h3><p>This homework permits AI-written code if you disclose it. The student already wrote a function and wants to know why two nearly identical quotes survived.</p></div>
-        <div class="sheet"><h4><img src="static/favicon.svg" alt="" width="24" height="26">Designing AI Agents</h4><blockquote>Why does my deduplication code keep both “Quiz 4” and “quiz 4”?</blockquote><p>You’re hashing the raw quote. Normalize capitalization and spacing first.</p><pre><code>def normalize(text):
+        <div class="sheet"><h4><img src="static/tassel.svg" alt="" width="28" height="28">Designing AI Agents</h4><blockquote>Why does my deduplication code keep both “Quiz 4” and “quiz 4”?</blockquote><p>You’re hashing the raw quote. Normalize capitalization and spacing first.</p><pre><code>def normalize(text):
     return " ".join(text.lower().split())</code></pre><small>Sources · hw5-memory-pipeline.md and syllabus.md</small></div>
       </article>
     </div>
-    <p class="src">Illustrative conversations based on synthetic course files. Explore the <a href="#demo">local demo</a> to try your own questions.</p>
-  </div>
+    <p class="src">Illustrative conversations based on synthetic course files. Explore the  </div>
 </section>
 
 <section id="how" class="chapter">
@@ -412,15 +414,6 @@
     </div>
   </div>
 </section>
-<section class="chapter" id="demo">
-  <div class="wrap">
-    <img src="static/favicon.svg" width="72" height="80" alt="">
-    <p class="tag">07 / Local demo</p>
-    <h2>Try a sample semester.</h2>
-    <p>Start with five synthetic classes. Ask when the final is due, then see how Tassel handles a conflicting syllabus. You’ll need your own API key.</p>
-    <a class="try large" href="demo">Open the demo</a>
-  </div>
-</section>
 </main>
 <footer id="sources"><div class="wrap">
   <div><h3>Tassel</h3><p>Joseph Blenke &amp; Nico Kaplun-Muller<br>DATA 305 · Designing AI Agents · Fall 2026</p><a href="https://github.com/Ajblenke/tassel">GitHub →</a> &nbsp; <a href="#start">Back to top ↑</a></div>
@@ -433,7 +426,7 @@
       <li id="r5">Debenedetti et al., AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents, 2024. <a href="https://arxiv.org/abs/2406.13352">arXiv:2406.13352</a></li>
       <li id="r6">Li and Liu, InjecGuard: Benchmarking and Mitigating Over-defense in Prompt Injection Guardrail Models, 2024. <a href="https://arxiv.org/abs/2410.22770">arXiv:2410.22770</a></li>
     </ol>
-    <p>Our numbers come from the run files in <code>evals/runs/</code> and the docs <a href="https://github.com/Ajblenke/tassel/blob/main/docs/benchmark-2026-12-07.md">docs/benchmark-2026-12-07.md</a>, <a href="https://github.com/Ajblenke/tassel/blob/main/docs/guard-check-2026-12-07.md">docs/guard-check-2026-12-07.md</a>, <a href="https://github.com/Ajblenke/tassel/blob/main/docs/attack-utility-2026-12-07.md">docs/attack-utility-2026-12-07.md</a>, <a href="https://github.com/Ajblenke/tassel/blob/main/docs/overfitting-2026-12-07.md">docs/overfitting-2026-12-07.md</a> and <a href="https://github.com/Ajblenke/tassel/blob/main/docs/input-realism-2026-12-08.md">docs/input-realism-2026-12-08.md</a>, as of 2026-12-08. All course data in the demo and the tests is synthetic.</p>
+    <p>Our numbers come from the run files in <code>evals/runs/</code> and the docs <a href="https://github.com/Ajblenke/tassel/blob/main/docs/benchmark-2026-12-07.md">docs/benchmark-2026-12-07.md</a>, <a href="https://github.com/Ajblenke/tassel/blob/main/docs/guard-check-2026-12-07.md">docs/guard-check-2026-12-07.md</a>, <a href="https://github.com/Ajblenke/tassel/blob/main/docs/attack-utility-2026-12-07.md">docs/attack-utility-2026-12-07.md</a>, <a href="https://github.com/Ajblenke/tassel/blob/main/docs/overfitting-2026-12-07.md">docs/overfitting-2026-12-07.md</a> and <a href="https://github.com/Ajblenke/tassel/blob/main/docs/input-realism-2026-12-08.md">docs/input-realism-2026-12-08.md</a>, as of 2026-12-08. All course data in the examples and tests is synthetic.</p>
   </div>
   </div>
 </footer>

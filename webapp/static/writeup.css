@@ -29,7 +29,9 @@ code { font-family: var(--mono); font-size: .88em; background: var(--paper-2); p
 }
 .hd-bar { justify-content: space-between; height: calc(var(--top) - 1px); }
 .hd-name { font: bold 35px var(--serif); letter-spacing: -.055em; color: var(--ink); }
-.hd-name img { filter: brightness(0) saturate(100%) invert(18%) sepia(77%) saturate(2880%) hue-rotate(222deg); }
+.hd-name img { flex: none; }
+.hd-bar .download { gap: 9px; }
+.setup { color: var(--muted); font-size: 14px; margin: 16px 0 0; }
 .navigation { gap: clamp(18px, 2.6vw, 44px); }
 .navigation > a, .hd-now, .repo { color: var(--ink); font: 500 15px var(--sans); text-decoration: none; }
 .navigation > a:is(:hover,.on), .hd-now:hover, .repo:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 6px; }
@@ -79,7 +81,7 @@ h1 em { color: var(--blue); }
 @media (max-width: 780px) {
   :root { --top: 65px; }
   .hd-name { font-size: 27px; gap: 4px; }
-  .hd-name img { width: 27px; height: 32px; }
+  .hd-name img { width: 34px; height: 34px; }
   .hd-now, .hd-bar .try { font-size: 14px; gap: 5px; }
   .hd-bar .try { min-height: 37px; padding: 0 11px; }
   .hero, .highlights .wrap { grid-template-columns: 1fr; }
@@ -92,8 +94,14 @@ h1 em { color: var(--blue); }
   .highlights article + article { padding: 22px 0 0; border: none; border-top: 1px solid #c8d2e6; margin-top: 22px; }
   .highlights article:not(:last-child) { padding-right: 0; }
 }
+@media (max-width: 430px) {
+  .hd-bar { width: 93%; gap: 4px; }
+  .hd-bar .download { gap: 4px; padding-inline: 9px; }
+}
 @media (max-width: 365px) {
-  .hd-name img, .hd-bar .try span, .repo svg { display: none; }
+  .hd-name { font-size: 24px; }
+  .hd-name img { width: 28px; height: 28px; }
+  .hd-bar .download svg, .repo svg { display: none; }
   .actions { gap: 12px; }
 }
 
@@ -180,12 +188,6 @@ th { background: var(--ink); color: white; }
 tr:nth-child(odd) { background: white; }
 .n { font-variant-numeric: tabular-nums; }
 .failure { display: grid; grid-template-columns: 1fr 1fr 48px; gap: 12px; font-size: 15px; align-items: center; max-width: 760px; margin: 10px 0; }
-#demo { background: var(--ink); text-align: center; color: white; }
-#demo img { filter: brightness(0) invert(); }
-#demo .tag { color: #b9cbff; justify-content: center; margin-top: 18px; }
-#demo h2 { color: white; }
-#demo p:not(.tag) { max-width: 550px; margin: 24px auto; }
-#demo .try { color: var(--ink); background: white; }
 footer { padding-block: 68px; font-size: 14px; overflow-wrap: anywhere; }
 footer .wrap { grid-template-columns: 1fr 2fr; align-items: start; }
 @media(max-width: 820px) {

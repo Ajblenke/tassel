@@ -46,7 +46,7 @@ irm https://raw.githubusercontent.com/Ajblenke/tassel/main/install.ps1 | iex
 ```
 
 The script puts the app in `data305-course-assistant` in your home folder, installs Python 3.11 or newer through `uv` if needed, and opens http://127.0.0.1:8306/ in your browser.
-That page is the write-up. Press **Try it**, then **Try it with synthetic data**: it fills the app with five made-up classes, and you can chat, tick assignments, and upload files.
+That page is the write-up. Press **Open Tassel**, then **Try it with synthetic data**: it fills the app with five made-up classes, and you can chat, tick assignments, and upload files.
 The **Things to try** list walks through each feature and ticks itself off as you go.
 When the assistant wants to save a page or tick an assignment, a dialog asks you first: Approve, Reject (with an optional reason), or Accept all for this chat.
 To start it again later, run the script again, or run `.venv/bin/python -m webapp.server` in that folder (`.venv\Scripts\python.exe -m webapp.server` on Windows).

@@ -1,6 +1,4 @@
 # Publishes the write-up (webapp/static/writeup.html) to GitHub Pages on each push to main.
-# The demo needs the local server and a student's own key, so on the hosted copy
-# its "Try it" buttons become "Install it" and open the install steps in the README.
 name: Publish the write-up
 
 on:
@@ -31,14 +29,8 @@ jobs:
           mkdir -p _site/static
           cp webapp/static/writeup.css webapp/static/writeup.js \
              webapp/static/examples-scroll.css webapp/static/examples-scroll.js \
-             webapp/static/favicon.svg webapp/static/campus.webp _site/static/
-          # The demo links go straight to the README's install steps, and their text says so.
-          sed -e 's#href="demo">Try it <span#href="https://github.com/Ajblenke/tassel/blob/main/README.md\#install-and-try-it">Install it <span#' \
-              -e 's#href="demo">Open the demo<#href="https://github.com/Ajblenke/tassel/blob/main/README.md\#install-and-try-it">Install it on your computer<#' \
-              -e 's#href="demo"#href="https://github.com/Ajblenke/tassel/blob/main/README.md\#install-and-try-it"#g' \
-            webapp/static/writeup.html > _site/index.html
-          if grep -q 'href="demo"' _site/index.html; then echo "a demo link was not replaced"; exit 1; fi
-          if grep -q '>Try it <span\|>Open the demo<' _site/index.html; then echo "a demo button kept its text"; exit 1; fi
+             webapp/static/tassel.svg webapp/static/campus.webp _site/static/
+          cp webapp/static/writeup.html _site/index.html
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
