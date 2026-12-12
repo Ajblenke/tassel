@@ -1,7 +1,8 @@
 // Chapter navigation and deep links.
 (() => {
   // The installed server also uses this page as the entrance to the local app.
-  if (["127.0.0.1", "localhost"].includes(location.hostname)) {
+  if (["127.0.0.1", "localhost"].includes(location.hostname) &&
+      ["/", "/index.html"].includes(location.pathname)) {
     const launch = document.querySelector(".actions .try");
     launch.href = "demo";
     launch.textContent = "Open Tassel →";
@@ -25,7 +26,7 @@
   document.addEventListener("focusin", e => {
     if (!e.target.closest(".hd-where")) toggle(false);
   });
-  const chapters = [...document.querySelectorAll("main > section")];
+  const chapters = [...document.querySelectorAll("main > section, #case, #sources")];
   const links = document.querySelectorAll(".navigation a");
   const fill = document.querySelector(".hd-fill");
   let previous;
@@ -56,6 +57,17 @@
     });
   });
   reveal();
+
+  // Include the full evidence in print and restore the reader's place afterwards.
+  let closed = [];
+  addEventListener("beforeprint", () => {
+    closed = [...document.querySelectorAll("details:not([open])")];
+    closed.forEach(detail => detail.open = true);
+  });
+  addEventListener("afterprint", () => {
+    closed.forEach(detail => detail.open = false);
+    closed = [];
+  });
 
   // Derive the chart from the accompanying table so the two cannot drift.
   const chart = document.querySelector("#chart");

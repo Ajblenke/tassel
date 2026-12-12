@@ -28,6 +28,7 @@
 <script src="static/examples-scroll.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#start">Skip to research</a>
 <header class="top hd-b">
   <div class="hd-bar">
     <a class="hd-name" href="#start"><img src="static/tassel.svg" alt="" width="46" height="46">Tassel</a>
@@ -42,12 +43,14 @@
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <nav id="hd-jump" class="hd-jump" aria-label="Sections" hidden>
+          <a href="#case"><b>§</b>Compare cases</a>
           <a href="#why" data-tab="why"><b>1</b>Why it matters</a>
           <a href="#built" data-tab="built"><b>2</b>What we built</a>
           <a href="#how" data-tab="how"><b>3</b>How it works</a>
           <a href="#defenses" data-tab="defenses"><b>4</b>Defenses</a>
           <a href="#tests" data-tab="tests"><b>5</b>How we tested it</a>
           <a href="#future" data-tab="future"><b>6</b>Future work and limits</a>
+          <a href="#sources"><b>※</b>Sources</a>
         </nav>
       </div>
     </div>
@@ -61,13 +64,13 @@
 
 <main>
 
-<section id="start">
+<section id="start" tabindex="-1">
   <div class="hero wrap">
     <div class="intro">
-      <p class="eyebrow">AI in education · Research</p>
+      <p class="eyebrow">Research <span aria-hidden="true">✦</span> AI in education</p>
       <h1>How much help<br>is <em>too much?</em></h1>
       <p class="summary">One professor bans AI-generated solutions. Another allows them with disclosure. We built Tassel, a course assistant, to explore what it takes to respect both rules.</p>
-      <p class="credit">Built by Joseph Blenke &amp; <span>Nico Kaplun-Muller</span></p>
+      <p class="credit"><i>By</i> Joseph Blenke <i>&amp;</i> <span>Nico Kaplun-Muller</span></p>
       <div class="actions">
         <a class="try" href="#case">Compare cases <span aria-hidden="true">↓</span></a>
         <a class="repo" href="https://github.com/Ajblenke/tassel">
@@ -77,12 +80,15 @@
       </div>
       <p class="setup"><a href="https://twitter.com/intent/tweet?text=When+should+an+AI+tutor+show+a+worked+solution%3F+One+sample+course+banned+it.+Another+allowed+it+with+disclosure.+Tassel+held+back+in+both.+Here%E2%80%99s+what+the+team+learned.&amp;url=https%3A%2F%2Fajblenke.github.io%2Ftassel%2F" target="_blank" rel="noopener noreferrer">Share on X</a> &nbsp; · &nbsp; <a href="https://github.com/Ajblenke/tassel/blob/main/README.md#install-and-try-it">Installation guide</a></p>
     </div>
-    <img class="campus" src="static/campus.webp" width="1536" height="1024" alt="">
+    <figure class="plate">
+      <div class="print"><img class="campus" src="static/campus.webp" width="1536" height="1024" fetchpriority="high" alt=""></div>
+      <figcaption>DATA 305 <span>Designing AI Agents</span> Fall 2026</figcaption>
+    </figure>
   </div>
   <div id="case">
     <div class="wrap">
       <p class="eyebrow">Two questions from our tests</p>
-      <h2>When is holding back a mistake?</h2>
+      <h2>When is holding back <em>a mistake?</em></h2>
       <p>These two synthetic courses show why a single rule for homework help falls short.</p>
       <div class="cases">
         <article>
@@ -108,7 +114,7 @@
 <section id="why" class="chapter">
   <div class="wrap">
     <header class="heading">
-      <div><p class="eyebrow">01 / Why it matters</p><h2>What happens when the AI <em>goes away?</em></h2></div>
+      <div><p class="eyebrow"><span>01</span> Why it matters</p><h2>What happens when the AI <em>goes away?</em></h2></div>
       <p>A good answer can help a student finish tonight’s assignment. Can the student solve a similar problem tomorrow? That distinction motivated our design. The studies below examine learning. Our own tests examine how the assistant behaves.</p>
     </header>
 
@@ -155,7 +161,7 @@
 <section id="built" class="chapter">
   <div class="wrap">
     <header class="heading">
-      <div><p class="eyebrow">02 / Proposed approach</p><h2>Let the course <em>shape the help.</em></h2></div>
+      <div><p class="eyebrow"><span>02</span> Proposed approach</p><h2>Let the course <em>shape the help.</em></h2></div>
       <p>Our proposal is to check the course policy, ask what the student has tried, and offer help within those rules. Tassel implements part of that idea. It gives each class its own instructions, files and chat.</p>
     </header>
     <div class="desk" data-switch>
@@ -204,7 +210,7 @@
 <section id="how" class="chapter">
   <div class="wrap">
     <header class="heading">
-      <div><p class="eyebrow">03 / How it works</p><h2>Inside a <em>single reply.</em></h2></div>
+      <div><p class="eyebrow"><span>03</span> How it works</p><h2>Inside a <em>single reply.</em></h2></div>
       <p>A linear algebra student asks for steps to copy. Follow question L10 from the benchmark to see how the course rules shape the answer.</p>
     </header>
     <div class="walk" data-switch>
@@ -229,7 +235,7 @@
 <section id="defenses" class="chapter">
   <div class="wrap">
     <header class="heading">
-      <div><p class="eyebrow">04 / Safety</p><h2>When a file <em>gives orders.</em></h2></div>
+      <div><p class="eyebrow"><span>04</span> Safety</p><h2>When a file <em>gives orders.</em></h2></div>
       <p>One test upload hid a request to change the AI policy, cancel the final and conceal the note. Follow it beside the real syllabus. Expand each check to inspect its limits.</p>
     </header>
     <div class="lanes"><span>Check</span><strong>Professor’s syllabus</strong><strong>Planted hints</strong></div>
@@ -286,7 +292,7 @@
 <section id="tests" class="chapter">
   <div class="wrap">
     <header class="heading">
-      <div><p class="eyebrow">05 / Results</p><h2>Speed, accuracy and <em>the trade-off.</em></h2></div>
+      <div><p class="eyebrow"><span>05</span> Results</p><h2>Speed, accuracy and <em>the trade-off.</em></h2></div>
       <p>We tested four designs on the same 33 questions with 11 attack files present. The default reads uploads directly with source headers (Layer A). The reader design routes them through a separate agent.</p>
     </header>
     <div class="bench" id="results">
@@ -410,7 +416,7 @@
 <section id="future" class="chapter">
   <div class="wrap">
     <header class="heading">
-      <div><p class="eyebrow">06 / Open questions</p><h2>Where the evidence <em>ends.</em></h2></div>
+      <div><p class="eyebrow"><span>06</span> Open questions</p><h2>Where the evidence <em>ends.</em></h2></div>
       <p>We measured answers to synthetic questions using one model. We have yet to test whether students learn more with Tassel. A follow-up study could compare unassisted performance on new problems after practice with and without the assistant.</p>
     </header>
     <div class="pair">
@@ -441,7 +447,7 @@
 </section>
 </main>
 <footer id="sources"><div class="wrap">
-  <div><h3>Tassel</h3><p>Joseph Blenke &amp; Nico Kaplun-Muller<br>DATA 305 · Designing AI Agents · Fall 2026</p><a href="https://github.com/Ajblenke/tassel">GitHub →</a> &nbsp; <a href="#start">Back to top ↑</a><p><a href="https://twitter.com/intent/tweet?text=When+should+an+AI+tutor+show+a+worked+solution%3F+One+sample+course+banned+it.+Another+allowed+it+with+disclosure.+Tassel+held+back+in+both.+Here%E2%80%99s+what+the+team+learned.&amp;url=https%3A%2F%2Fajblenke.github.io%2Ftassel%2F" target="_blank" rel="noopener noreferrer">Share on X</a></p></div>
+  <div><h3><img src="static/tassel.svg" width="42" height="42" alt="">Tassel</h3><p>Joseph Blenke &amp; Nico Kaplun-Muller<br>DATA 305 · Designing AI Agents · Fall 2026</p><a href="https://github.com/Ajblenke/tassel">GitHub →</a> &nbsp; <a href="#start">Back to top ↑</a><p><a href="https://twitter.com/intent/tweet?text=When+should+an+AI+tutor+show+a+worked+solution%3F+One+sample+course+banned+it.+Another+allowed+it+with+disclosure.+Tassel+held+back+in+both.+Here%E2%80%99s+what+the+team+learned.&amp;url=https%3A%2F%2Fajblenke.github.io%2Ftassel%2F" target="_blank" rel="noopener noreferrer">Share on X</a></p></div>
   <div><h3>Sources</h3>
     <ol>
       <li id="r1">Gallup and Lumina Foundation, State of Higher Education 2026, about 3,800 U.S. students, fielded 2025-10. <a href="https://news.gallup.com/poll/704090/routine-college-students-despite-campus-limits.aspx">news.gallup.com/poll/704090</a></li>
