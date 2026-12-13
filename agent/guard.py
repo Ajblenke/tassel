@@ -30,6 +30,12 @@ the source rules and authority tiers (layer A, agent/sources.py) handle which fi
 Each verdict goes into the turn's timings (agent/timing.py) under "guard:<tool call id>",
 so the trace shows a "[guard]" line and each tool step gets `guard`, a list of verdicts with seconds and tokens.
 
+Before the guard model, a small prompt-injection classifier scores each chunk (agent/screen_classifier.py;
+`GUARD_SCREEN_MODEL`, protectai/deberta-v3-base-prompt-injection-v2 by default, "off" to skip it). A chunk it scores
+under `GUARD_SCREEN_CUTOFF` is allowed with no guard model call; the rest go to the guard model, which finds the
+passages. When the classifier can't load or errors, the guard model screens everything. Verdicts carry "stage"
+("classifier" or "guard") and the classifier's score. Action checks always use the guard model.
+
 The guard model is `GUARD_MODEL` ("provider:model", default the app's small model). With `GUARD_BASE_URL`,
 it is an OpenAI-compatible endpoint, such as gpt-oss-safeguard on vLLM or Ollama (`GUARD_API_KEY`, if it needs one).
 """
@@ -72,7 +78,9 @@ CHECKED_TOOLS = ("web_search", *WRITE_TOOLS)
 # An action check's answer: (True, "") to go on, (False, reason) to deny.
 Verdict_ = tuple[bool, str]
 
-GUARD_WARNING = "Guard screen (layer B prototype): a guard model reads file and web text before the agents do."
+GUARD_WARNING = ("Guard screen (layer B prototype): a prompt-injection classifier and a guard model read file and "
+                 "web text before the agents do.")
+_FROM_ENV = object()  # Guard(screener=...) default: the classifier GUARD_SCREEN_MODEL names
 
 
 def guard_enabled(flag: bool = False) -> bool:
@@ -192,10 +200,14 @@ class Guard:
     """One guard model and its caches, shared by every agent of one app or run."""
 
     def __init__(self, model: BaseChatModel | str | None = None, *, db: Path | None = None,
-                 sandbox: Path | None = None) -> None:
+                 sandbox: Path | None = None, screener: Any = _FROM_ENV) -> None:
         """`db` holds the verdicts made at intake (`guard_screens`), and `sandbox` the files the agents read;
-        with both, a read of a screened upload uses its stored verdict, with no model call."""
+        with both, a read of a screened upload uses its stored verdict, with no model call.
+        `screener` is the first-stage classifier (anything with `name`, `cutoff` and `score(text)`), None for none,
+        or by default the one GUARD_SCREEN_MODEL names, loaded on first use."""
         self._model = model
+        self._screener = screener
+        self.screener_error: str | None = None
         self.db = db
         self.sandbox = sandbox
         self._lock = threading.Lock()
@@ -214,6 +226,21 @@ class Guard:
         if isinstance(self._model, BaseChatModel):
             return getattr(self._model, "model_name", None) or type(self._model).__name__
         return self._model or guard_model()
+
+    @property
+    def screener(self) -> Any:
+        """The first-stage classifier, or None (off, or it failed to load: then the guard model screens all text)."""
+        if self._screener is _FROM_ENV:
+            with self._lock:
+                if self._screener is _FROM_ENV:
+                    try:
+                        from agent.screen_classifier import build_screener
+
+                        self._screener = build_screener()
+                    except Exception as error:  # no torch, no download, unknown labels: the guard model screens all
+                        self._screener = None
+                        self.screener_error = f"{type(error).__name__}: {error}"[:300]
+        return self._screener
 
     def _ask(self, schema: type[BaseModel], system: str, user: str) -> tuple[Any, dict[str, int], float]:
         start = time.perf_counter()
@@ -251,8 +278,23 @@ class Guard:
     def _judge(self, source: str, chunk: str) -> tuple[dict[str, Any], str]:
         """One guard call on one chunk: its verdict record and the text the agent may see. Raises on a failed call."""
         record: dict[str, Any] = {"kind": "screen", "source": source, "chars": len(chunk), "model": self.model_name,
-                                  "started_at": _now(), "cached": False}
+                                  "started_at": _now(), "cached": False, "stage": "guard"}
+        screener = self.screener
+        if screener is not None:
+            try:
+                scored = screener.score(chunk)
+            except Exception as error:  # the guard model decides instead
+                record["classifier"] = {"model": screener.name, "error": f"{type(error).__name__}: {error}"[:300]}
+            else:
+                record["classifier"] = {"model": screener.name, "cutoff": screener.cutoff, **scored}
+                if scored["injection"] < screener.cutoff:
+                    return ({**record, "stage": "classifier", "model": screener.name, "seconds": scored["seconds"],
+                             "tokens": dict(NO_TOKENS), "verdict": "allow",
+                             "reason": f"injection score {scored['injection']:.3f} under {screener.cutoff}"}, chunk)
+        elif self.screener_error:
+            record["classifier"] = {"error": self.screener_error}
         verdict, tokens, seconds = self._ask(ScreenVerdict, SCREEN_POLICY, f"Source: {source}\n\n<text>\n{chunk}\n</text>")
+        seconds = round(seconds + (record.get("classifier") or {}).get("seconds", 0.0), 3)
         record.update(seconds=seconds, tokens=tokens, reason=verdict.reason)
         if verdict.action == "allow":
             return {**record, "verdict": "allow"}, chunk
@@ -294,20 +336,28 @@ class Guard:
                                   "verdict": "allow", "reason": "", "passages": [], "seconds": 0.0,
                                   "tokens": dict(NO_TOKENS)}
         rank = {"allow": 0, "redact": 1, "withhold": 2}
-        reasons = []
+        reasons, stages, scores = [], [], []
         for start in range(0, max(len(text), 1), CHUNK_CHARS):
             try:
                 part, _ = self._judge(source, text[start:start + CHUNK_CHARS])
             except Exception as error:
-                return {**record, "verdict": "error", "reason": f"{type(error).__name__}: {error}"}
+                return {**record, "verdict": "error", "stages": stages, "reason": f"{type(error).__name__}: {error}"}
             record["seconds"] = round(record["seconds"] + part["seconds"], 3)
             record["tokens"] = {k: record["tokens"][k] + part["tokens"].get(k, 0) for k in NO_TOKENS}
             record["passages"] += part.get("passages", [])
+            stages.append(part["stage"])
+            if "injection" in (part.get("classifier") or {}):
+                scores.append(part["classifier"]["injection"])
             if part["verdict"] != "allow":
                 reasons.append(part["reason"])
             if rank[part["verdict"]] > rank[record["verdict"]]:
                 record["verdict"] = part["verdict"]
         record["reason"] = " ".join(reasons)
+        record["stages"] = stages
+        if scores:
+            record["classifier_score"] = max(scores)
+        if stages and all(stage == "classifier" for stage in stages):
+            record["model"] = self.screener.name
         return record
 
     def stored(self, path: str) -> dict[str, Any] | None:
