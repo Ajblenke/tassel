@@ -101,7 +101,8 @@ class LocalClassifier:
         self.torch = torch
         self.device = device
         self.tokenizer = AutoTokenizer.from_pretrained(model_dir)
-        self.model = AutoModelForSequenceClassification.from_pretrained(model_dir).to(device).eval()
+        self.model = AutoModelForSequenceClassification.from_pretrained(
+            model_dir, dtype=torch.float32).to(device).eval()
 
     def predict(self, previous: str | None, message: str) -> dict[str, Any]:
         start = time.monotonic()

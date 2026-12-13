@@ -58,7 +58,7 @@ The code is `agent/classifier.py`. On your desktop, from the repo folder:
 
 1. Install the classifier group: `uv sync --group classifier`.
 2. RTX 50-series cards need a CUDA 12.8 or newer torch build. If `python -c "import torch; print(torch.cuda.is_available())"` prints False, install torch from that index: `uv pip install torch --index-url https://download.pytorch.org/whl/cu128`.
-3. Train: `uv run python -m agent.classifier train`. It uses the GPU when there is one. The defaults are DeBERTa-v3-small, 5 epochs, learning rate 3e-5, batch 16, seed 0, and 20% of each (label, class) group for validation.
+3. Train: `uv run python -m agent.classifier train`. It uses the GPU when there is one, always in float32: the base model is saved in float16, and training it in float16 turns the loss into NaN. If the loss is ever NaN or infinite, training stops with an error and saves nothing. The defaults are DeBERTa-v3-small, 5 epochs, learning rate 3e-5, batch 16, seed 0, and 20% of each (label, class) group for validation.
 4. Evaluate: `uv run python -m agent.classifier eval`. It runs on CPU, as the app does. Add `--fallback` to send messages under the cutoff to the API model; that costs API credits.
 
 Label fixes from review go in `evals/review-labels.json` under `"classifier"`, keyed by row id. Both commands apply them; pass `--labels` to use another file.

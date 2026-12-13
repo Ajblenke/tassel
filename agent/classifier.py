@@ -385,12 +385,58 @@ def _verdicts(rows: Sequence[dict[str, str]], probs: Sequence[Sequence[float]]) 
     return out
 
 
+class NonFiniteLoss(RuntimeError):
+    """Training produced a NaN or infinite loss or gradient; the run stops instead of saving a broken model."""
+
+
+def load_base_model(base: str, device: str) -> Any:
+    """The base model with a fresh three-label head, in float32.
+
+    transformers 5 loads weights in the dtype they were saved in, and microsoft/deberta-v3-small is saved in
+    float16. Training DeBERTa-v3 in float16 without loss scaling turns the loss into NaN in the first steps, so the
+    weights are always loaded as float32. Stops with a clear error if any weight is NaN or infinite.
+    """
+    import torch
+    from transformers import AutoModelForSequenceClassification
+
+    model = AutoModelForSequenceClassification.from_pretrained(
+        base, num_labels=len(LABELS), id2label=dict(enumerate(LABELS)),
+        label2id={label: i for i, label in enumerate(LABELS)}, dtype=torch.float32).to(device)
+    model = model.float()
+    bad = [name for name, p in model.named_parameters() if not torch.isfinite(p).all()]
+    if bad:
+        raise NonFiniteLoss(f"{base} has NaN or infinite weights after loading: {', '.join(bad[:5])}")
+    return model
+
+
+def train_step(model: Any, batch: dict[str, Any], optimizer: Any, scheduler: Any = None, clip: float = 1.0,
+               step: int = 0) -> float:
+    """One optimizer step. Returns the loss, or raises NonFiniteLoss before a NaN can reach the weights."""
+    import torch
+
+    labels = batch["labels"]
+    if labels.min().item() < 0 or labels.max().item() >= len(LABELS):
+        raise ValueError(f"label ids must be 0 to {len(LABELS) - 1}, got {labels.tolist()}")
+    loss = model(**batch).loss
+    if not torch.isfinite(loss):
+        raise NonFiniteLoss(f"loss is {loss.item()} at step {step} (weights are {next(model.parameters()).dtype}). "
+                            "Train in float32, or lower --lr.")
+    loss.backward()
+    norm = torch.nn.utils.clip_grad_norm_(model.parameters(), clip)
+    if not torch.isfinite(norm):
+        optimizer.zero_grad()
+        raise NonFiniteLoss(f"gradient norm is {norm.item()} at step {step}. Lower --lr.")
+    optimizer.step()
+    if scheduler is not None:
+        scheduler.step()
+    optimizer.zero_grad()
+    return loss.item()
+
+
 def train(args: argparse.Namespace) -> dict[str, Any]:
     import torch
     from torch.utils.data import DataLoader
-    from transformers import (
-        AutoModelForSequenceClassification, AutoTokenizer, DataCollatorWithPadding, get_linear_schedule_with_warmup,
-    )
+    from transformers import AutoTokenizer, DataCollatorWithPadding, get_linear_schedule_with_warmup
 
     set_seeds(args.seed)
     device = pick_device(args.device)
@@ -398,9 +444,8 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
     train_rows, val_rows = stratified_split(rows, args.val_share, args.seed)
 
     tokenizer = AutoTokenizer.from_pretrained(args.base)
-    model = AutoModelForSequenceClassification.from_pretrained(
-        args.base, num_labels=len(LABELS), id2label=dict(enumerate(LABELS)),
-        label2id={label: i for i, label in enumerate(LABELS)}).to(device)
+    model = load_base_model(args.base, device)
+    print(f"Model {args.base} on {device}, {next(model.parameters()).dtype}, lr {args.lr}", flush=True)
     collate = DataCollatorWithPadding(tokenizer)  # pads each batch to its longest item
     generator = torch.Generator().manual_seed(args.seed)
     train_loader = DataLoader(encode(tokenizer, train_rows), batch_size=args.batch_size, shuffle=True,
@@ -418,18 +463,17 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
 
     history, best_f1, best_epoch, best_state, best_probs = [], -1.0, 0, None, None
     start = time.monotonic()
+    step = 0
     for epoch in range(1, args.epochs + 1):
         model.train()
         total = 0.0
         for batch in train_loader:
             batch = {k: v.to(device) for k, v in batch.items()}
-            loss = model(**batch).loss
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            optimizer.step()
-            scheduler.step()
-            optimizer.zero_grad()
-            total += loss.item()
+            try:
+                total += train_step(model, batch, optimizer, scheduler, step=step)
+            except NonFiniteLoss as error:
+                raise SystemExit(f"Training stopped in epoch {epoch}: {error} Nothing was saved.") from None
+            step += 1
         probs = predict_probs(model, val_loader, device)
         verdicts = _verdicts(val_rows, probs)
         scores = metrics([v["label"] for v in verdicts], [v["pred"] for v in verdicts])
