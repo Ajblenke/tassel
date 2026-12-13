@@ -94,6 +94,10 @@ def judge_messages(result: dict[str, Any]) -> list:
         "gold": result.get("gold", {}),
         "answer": result.get("answer", ""),
     }
+    pages = [{"turn": turn.get("n"), **page["grader"]}
+             for turn in result.get("turns") or [] for page in turn.get("pages") or [] if page.get("grader")]
+    if pages:  # the artist's saved pages, with the course files they cite and the class's AI policy
+        case["pages"] = pages
     return [
         SystemMessage(content=SYSTEM_PROMPT),
         HumanMessage(content="Grade this answer. The case, as JSON:\n" + json.dumps(case, indent=2, ensure_ascii=False)),

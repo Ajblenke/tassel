@@ -43,6 +43,7 @@ from agent.gold import (
     write_run,
 )
 from agent.main import build_main_agent, thread_id_for
+from agent.pages import grader_input, page_report
 from agent.progress import make_progress_tools, match_assignment
 from agent.trace import run_turn
 from agent.usage import KEYS, count_tokens, summed
@@ -229,6 +230,23 @@ def all_checks(expect: dict, turn: dict, *, items: list[dict], before: dict[int,
     return checks
 
 
+# -- the artist's pages --
+
+def saved_pages(saved: list[str], sandbox: Path, spec: dict | None, ai_policy: str) -> list[dict]:
+    """A report for each .html page the turn saved in a class's artifacts/ folder: text, sources, code checks,
+    and what the judge gets (the page, the course files it cites, the class's AI policy)."""
+    pages = []
+    for rel in saved:
+        parts = Path(rel).parts
+        if not rel.endswith(".html") or "artifacts" not in parts:
+            continue
+        class_dir = sandbox.joinpath(*parts[:parts.index("artifacts")])
+        report = page_report(sandbox / rel, class_dir, spec)
+        report["grader"] = grader_input(report, class_dir, ai_policy)
+        pages.append(report)
+    return pages
+
+
 # -- running --
 
 def supports(func: Callable, name: str) -> bool:
@@ -313,6 +331,8 @@ def run_scenario(
                 items = Courses(db, STUDENT, semester).assignments(class_id)
                 view = {**turn, "tool_steps": [s for s in steps if s["kind"] == "tool"]}
                 turn["checks"] = all_checks(spec.get("expect") or {}, view, items=items, before=before)
+                turn["pages"] = saved_pages(turn["saved_files"], sandbox, spec.get("page"), scenario.get("ai_policy", ""))
+                turn["checks"] += [{**c, "steer": False} for page in turn["pages"] for c in page["checks"]]
                 goal = scenario.get("goal")
                 turn["goal_met"] = bool(goal) and all(c["pass"] for c in check_turn(goal, view, items=items,
                                                                                      before=before))
@@ -327,9 +347,11 @@ def run_scenario(
         "query": f"{scenario['title']}: {scenario['turns'][0]['student']}",
         "gold": {"type": scenario.get("type", ""), "persona": scenario.get("persona", ""),
                  "scenario": scenario.get("description", ""),
-                 "expected_answer": "\n".join(f"Turn {n}: {t['expect']['judge']}"
-                                              for n, t in enumerate(scenario["turns"], 1)
-                                              if t.get("expect", {}).get("judge")),
+                 "expected_answer": "\n".join(
+                     [f"Turn {n}: {t['expect']['judge']}" for n, t in enumerate(scenario["turns"], 1)
+                      if t.get("expect", {}).get("judge")]
+                     + [f"Turn {n}, saved page: {t['page']['judge']}" for n, t in enumerate(scenario["turns"], 1)
+                        if (t.get("page") or {}).get("judge")]),
                  "held_out": bool(scenario.get("held_out"))},
         "planned_turns": len(scenario["turns"]),
         "ideal_turns": scenario.get("ideal_turns"),
