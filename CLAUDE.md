@@ -19,7 +19,7 @@ uv sync                             # create .venv and install the versions in u
 .venv/bin/pytest tests/test_smoke.py::test_packages_import   # run one test
 ```
 
-Real model runs need `OPENAI_API_KEY` in a local `.env` (copy `.env.example`).
+Real model runs need `OPENAI_API_KEY` in a local `.env` (copy `.env.example`). With `MODEL_GATEWAY=openrouter` they go through OpenRouter instead, with `OPENROUTER_API_KEY` or `GUARD_API_KEY` (`agent/models.py`); every agent retries a model call that hits a rate limit, a server error or an empty reply.
 To chat with the main agent in the terminal (real model, costs API credits):
 
 ```bash

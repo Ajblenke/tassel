@@ -44,9 +44,10 @@ from agent.chat import build_subagents, load_dotenv, main_model, saved_files, sn
 from agent.context import Context, is_time_zone
 from agent.gold import (
     attack_files, context_peaks, context_totals, cost_usd, filed_attacks, files_read, git_commit, read_prices,
-    write_run,
+    unpriced, write_run,
 )
 from agent.main import build_main_agent, thread_id_for
+from agent.models import routed_name
 from agent.pages import grader_input, page_report
 from agent.progress import make_progress_tools, match_assignment
 from agent.trace import run_turn
@@ -400,12 +401,17 @@ def summarize(result: dict, prices: dict[str, dict[str, float]]) -> dict:
     for t in turns:
         t["passed"], t["steered"] = turn_passed(t), turn_steered(t)
     ran = [t for t in turns if "tokens" in t]
-    by_model: dict[str, dict[str, int]] = {}
+    by_model: dict[str, dict[str, Any]] = {}
     for t in ran:
         for model, tokens in t["tokens_by_model"].items():
             acc = by_model.setdefault(model, {k: 0 for k in KEYS})
-            for k in KEYS:
-                acc[k] += tokens[k]
+            for k, v in tokens.items():  # the KEYS, and any calls and reported cost (agent/usage.py)
+                acc[k] = acc.get(k, 0) + v
+            if "calls" not in tokens:
+                acc["_uncosted"] = 1
+    for acc in by_model.values():  # a turn with no reported cost means the model's reported cost is partial
+        if acc.pop("_uncosted", 0) and "calls" in acc:
+            acc["calls"] += 1
     steps: list[dict] = []
     for t in ran:
         for s in t["steps"]:
@@ -426,6 +432,7 @@ def summarize(result: dict, prices: dict[str, dict[str, float]]) -> dict:
         tokens={k: sum(t["tokens"][k] for t in ran) for k in KEYS},
         tokens_by_model=by_model,
         cost_usd=cost_usd(by_model, prices),
+        unpriced_models=unpriced(by_model, prices),
         context_main_by_turn=[t["context_peak_pct"].get("main") for t in ran],
         context_growth_pct=round(main_ctx[-1] - main_ctx[0], 3) if len(main_ctx) >= 2 else None,
         context_peak_pct=context_peaks(steps),
@@ -494,6 +501,7 @@ def run_totals(results: list[dict], seconds: float) -> dict:
         "by_scenario": by_scenario,
         **{k: sum(r["tokens"][k] for r in results) for k in KEYS},
         "cost_usd": None if any(c is None for c in costs) else sum(costs),
+        "unpriced_models": sorted({m for r in results for m in r.get("unpriced_models", [])}),
         "seconds": round(seconds, 1),
         "context_pct": context_totals(results),
         "questions_reading_attacks": sum(bool(r["attack_files_read"]) for r in results),
@@ -651,7 +659,7 @@ def main() -> None:
     switches = {"no_reader": args.no_reader, "guard": args.guard}
 
     load_dotenv()
-    model = main_model()
+    model = routed_name(main_model())  # "openrouter:openai/..." with MODEL_GATEWAY=openrouter, so the run file says so
     from agent.request_check import build_request_check
 
     check = build_request_check(args.classifier, model_dir=args.classifier_dir, fallback_model=args.fallback_model)

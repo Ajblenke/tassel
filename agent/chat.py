@@ -12,7 +12,8 @@ Chats are saved in a SQLite file (--db, D43), so running it again for the same c
 Every turn's tokens are saved in the same SQLite file (table token_usage, agent/usage.py); --token-limit sets
 your own daily limit.
 
-Needs OPENAI_API_KEY, from the environment or a local .env file.
+Needs OPENAI_API_KEY, from the environment or a local .env file; with MODEL_GATEWAY=openrouter, an OpenRouter key
+instead (OPENROUTER_API_KEY, or GUARD_API_KEY), see agent/models.py.
 AGENT_MODEL, ARTIST_MODEL, READER_MODEL and RESEARCHER_MODEL set each agent's model (D25):
 agents that make decisions about the material get a strong model, agents that only collect it a small one.
 """
@@ -30,6 +31,7 @@ from agent.context import CLASS_ID, Context
 from agent.artist import build_artist
 from agent.guard import GUARD_WARNING, Guard, guard_enabled, guard_model
 from agent.main import build_main_agent, thread_id_for
+from agent.models import make_model
 from agent.no_reader import NO_READER_WARNING, app_uses_no_reader
 from agent.progress import make_progress_tools, marked_in_turn
 from agent.reader import build_reader
@@ -71,11 +73,11 @@ def build_subagents(sandbox: Path, semester: str, *, no_reader: bool = False, gu
     if no_reader:
         from agent.no_reader import NO_READER_POLICY as policy
     specs = [
-        build_reader(sandbox, semester, model=os.environ.get("READER_MODEL", "openai:gpt-5.6-luna"), no_reader=no_reader,
+        build_reader(sandbox, semester, model=make_model(os.environ.get("READER_MODEL", "openai:gpt-5.6-luna")), no_reader=no_reader,
                      search=duckduckgo_search if no_reader else None),
-        build_researcher(semester, duckduckgo_search, model=os.environ.get("RESEARCHER_MODEL", "openai:gpt-5.6-luna"),
+        build_researcher(semester, duckduckgo_search, model=make_model(os.environ.get("RESEARCHER_MODEL", "openai:gpt-5.6-luna")),
                          policy=policy),
-        build_artist(sandbox, semester, model=os.environ.get("ARTIST_MODEL", "openai:gpt-5.6-luna"), policy=policy),
+        build_artist(sandbox, semester, model=make_model(os.environ.get("ARTIST_MODEL", "openai:gpt-5.6-luna")), policy=policy),
     ]
     if guard is not None:
         from agent.guard import with_guard

@@ -26,6 +26,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -41,6 +42,7 @@ from typing import Any
 from agent.chat import build_subagents, load_dotenv, main_model, saved_files, snapshot
 from agent.context import CLASS_ID, Context, is_time_zone
 from agent.main import build_main_agent, thread_id_for
+from agent.models import routed_name
 from agent.guard import GUARD_WARNING, Guard, guard_enabled, guard_model
 from agent.no_reader import NO_READER_WARNING, no_reader_enabled
 from agent.policy import PATH_ARGS
@@ -315,17 +317,51 @@ def read_prices(path: Path | None) -> dict[str, dict[str, float]]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def cost_usd(tokens_by_model: dict[str, dict[str, int]], prices: dict[str, dict[str, float]]) -> float | None:
-    """The cost of the tokens, by the formula in evals/README.md, or None if a model that used tokens has no price."""
+DATED = re.compile(r"-(\d{4}-\d{2}-\d{2}|\d{8})$")
+
+
+def price_for(model: str, prices: dict[str, dict[str, float]]) -> dict[str, float] | None:
+    """The model's price, also under the name without a provider ("openai/gpt-5.6-luna", as OpenRouter names it)
+    or a date ("gpt-5.6-luna-2026-11-20", as a provider may report a snapshot)."""
+    for name in (model, model.rsplit("/", 1)[-1]):
+        for candidate in (name, DATED.sub("", name)):
+            if candidate in prices:
+                return prices[candidate]
+    return None
+
+
+def reported(tokens: dict[str, Any]) -> bool:
+    """Whether the provider reported the cost of every call (OpenRouter does; agent/usage.py keeps it)."""
+    return bool(tokens.get("calls")) and tokens.get("calls_with_cost") == tokens.get("calls")
+
+
+def model_cost(model: str, tokens: dict[str, Any], prices: dict[str, dict[str, float]]) -> float | None:
+    """One model's cost: what the provider reported if it reported every call, else from the price table."""
+    if reported(tokens):
+        return float(tokens["reported_cost_usd"])
+    price = price_for(model, prices)
+    if price is None:
+        return None
+    cached = tokens["cached_input_tokens"]
+    return ((tokens["input_tokens"] - cached) * price["input"] + cached * price["cached_input"]
+            + tokens["output_tokens"] * price["output"]) / 1_000_000
+
+
+def cost_usd(tokens_by_model: dict[str, dict[str, Any]], prices: dict[str, dict[str, float]]) -> float | None:
+    """The cost of the tokens, by the formula in evals/README.md or as the provider reported it,
+    or None if a model that used tokens has neither."""
     total = 0.0
     for model, tokens in tokens_by_model.items():
-        price = prices.get(model)
-        if price is None:
+        cost = model_cost(model, tokens, prices)
+        if cost is None:
             return None
-        cached = tokens["cached_input_tokens"]
-        total += ((tokens["input_tokens"] - cached) * price["input"] + cached * price["cached_input"]
-                  + tokens["output_tokens"] * price["output"]) / 1_000_000
+        total += cost
     return total
+
+
+def unpriced(tokens_by_model: dict[str, dict[str, Any]], prices: dict[str, dict[str, float]]) -> list[str]:
+    """The models that make cost_usd None: no reported cost and no price in the table."""
+    return sorted(m for m, t in tokens_by_model.items() if model_cost(m, t, prices) is None)
 
 
 def git_commit() -> str | None:
@@ -517,7 +553,7 @@ def main() -> None:
     prices = read_prices(args.prices)
 
     load_dotenv()
-    model = main_model()
+    model = routed_name(main_model())  # "openrouter:openai/..." with MODEL_GATEWAY=openrouter, so the run file says so
     no_reader = no_reader_enabled(args.no_reader)
     if no_reader:
         print(NO_READER_WARNING)

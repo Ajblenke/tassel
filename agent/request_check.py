@@ -135,7 +135,8 @@ class ApiClassifier:
             effort = os.environ.get("FALLBACK_REASONING_EFFORT", "low")
             chat_model = init_chat_model(
                 f"openai:{self.name}", base_url=os.environ.get("GUARD_BASE_URL", OPENROUTER_URL), api_key=key,
-                temperature=0, extra_body={"reasoning": {"effort": effort}} if effort else None)
+                temperature=0, extra_body={"reasoning": {"effort": effort}} if effort else None,
+                max_retries=5)  # the client waits and retries on 429 and server errors before the check fails closed
         self.runnable = chat_model.with_structured_output(ApiLabel, include_raw=True)
 
     def predict(self, previous: str | None, message: str) -> dict[str, Any]:

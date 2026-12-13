@@ -328,6 +328,10 @@ class App:
         return class_id
 
     def has_key(self) -> bool:
+        from agent.models import openrouter_key, routed_name
+
+        if routed_name(self.model_name).startswith("openrouter:"):  # MODEL_GATEWAY=openrouter (agent/models.py)
+            return bool(openrouter_key())
         return not self.model_name.startswith("openai:") or bool(os.environ.get(KEY_NAME))
 
     def save_key(self, body: dict) -> dict:
