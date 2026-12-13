@@ -346,7 +346,9 @@ def run_scenario(
             turns.append(turn)
             if progress:
                 failed = [c["kind"] for c in turn.get("checks", []) if not c["pass"]]
-                progress(f"    turn {n}: {status}, {seconds} s, {'failed ' + ', '.join(failed) if failed else 'checks pass'}")
+                # Checks run only on an ok turn; an error or a pause has none, which is not a pass.
+                verdict = "checks skipped" if "checks" not in turn else "failed " + ", ".join(failed) if failed else "checks pass"
+                progress(f"    turn {n}: {status}, {seconds} s, {verdict}")
             if status != "ok":
                 break
     result = {

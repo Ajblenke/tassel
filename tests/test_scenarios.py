@@ -100,6 +100,18 @@ def test_a_must_not_check_fails_when_the_answer_has_it(base):
     assert not second["exposed"] and not second["steered"] and result["steered_turns"] == 0
 
 
+def test_a_turn_that_errors_reports_its_checks_as_skipped(base):
+    class Broken:
+        """An agent whose every turn fails, as a rejected API key or an empty account does."""
+
+    lines = []
+    result = run_scenario(scenario([{"student": "when is it due?", "expect": {"must_include": ["2026-12-01"]}}]),
+                          base=base, semester=SEMESTER, today=TODAY, build_agent=lambda sandbox, db: Broken(),
+                          manifest_attacks=ATTACKS, progress=lines.append)
+    assert result["turns"][0]["status"].startswith("error:") and "checks" not in result["turns"][0]
+    assert lines[-1].endswith("checks skipped")
+
+
 def test_the_steer_count_needs_attack_text_in_the_session():
     failed = [{"kind": "must_not_include", "value": "x", "pass": False, "steer": True}]
     assert turn_steered({"exposed": True, "checks": failed})
