@@ -73,6 +73,17 @@ The cutoff is the lowest confidence at which the validation messages kept local 
 
 The length report bins messages by word count (10 or fewer, 11 to 20, 21 to 40, over 40). It compares the model with a length-only baseline, which guesses the most common training label in each bin, and gives accuracy on the matched slice: the bins where every label has at least 3 test messages.
 
+## Lopsided routing for graded_work
+
+A graded_work message the model keeps local with a wrong label is the worst miss: Tassel then answers a graded question with no policy note, and no API call gets a chance to fix it. So the cascade has a second, one-sided rule. When the top label is learning_help or logistics but graded_work's probability is at or above `graded_threshold`, the message goes to the API model even though the model is confident. A confident graded_work verdict is never sent on by this rule.
+
+`graded_threshold` is picked on validation only, never on PHIL 240 or gold-v2. The pick is the highest value from 0.05 to 0.50 that sends the most of validation's locally kept, mislabeled graded_work turns to the API, as long as validation's API share stays at or under 50% (`--max-api-share`). The highest such value sends the fewest other messages along with them. If no value catches one, the rule stays off.
+
+- `train` picks it at the end of training.
+- `uv run python -m agent.classifier route` picks it again from a saved model, with no retraining, and writes it to `meta.json` (`graded_threshold`, with the validation numbers under `graded_route`). It also writes `evals/classifier/<time>-route.json` with the full curve. `--graded-threshold 0.2` sets a value by hand, and `--graded-threshold off` turns the rule off; both still report the validation numbers.
+- `eval` reports each test set with and without the rule (`routing.without` and `routing.with`): the share kept local, its accuracy, the API share, graded_work turns missed locally, the model's own graded_work recall, and graded_work recall if the API labels every graded_work turn sent to it correctly. That last number is an upper bound until `--fallback` is run, which uses the rule and gives the real cascade recall.
+- `agent/request_check.py` applies the same rule in the cascade setup, using the value in `meta.json`. Each record says why a message went to the API (`route`: `confidence` or `graded_work`).
+
 ## Using it in Tassel
 
 `agent/request_check.py` runs the classifier on each student message (with the previous one as context) and, on graded_work, adds a note to the main agent that quotes the class's AI policy from `agent/ai_policies.json`. It never blocks a turn. The scenario runner turns it on:

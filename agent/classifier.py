@@ -5,6 +5,8 @@ Usage:
         [--out models/request-classifier] [--epochs 5] [--lr 3e-5] [--batch-size 16] [--seed 0] [--device auto]
     python -m agent.classifier eval [--model models/request-classifier] [--heldout data/classifier/heldout-phil240.csv]
         [--gold data/gold/gold-v2.json] [--fallback] [--device cpu]
+    python -m agent.classifier route [--model models/request-classifier] [--max-api-share 0.5]
+        [--graded-threshold 0.2 | off]
 
 The labels, the input pair and the length cap come from agent/request_check.py, so training and the runtime check
 encode a message the same way: the current message is the text, the student's previous message the pair.
@@ -19,6 +21,14 @@ eval runs the saved model on CPU over three test sets: PHIL 240 (data/classifier
 trained on), STAT 230's turns in gold-v2 (never trained on, and its policy allows worked solutions), and every
 gold-v2 turn. It writes evals/classifier/<stamp>-eval.json with per-item predictions. With --fallback, messages under
 the cutoff go to the API model (request_check.ApiClassifier), which costs API credits.
+
+The cascade also has a lopsided rule for graded_work, the label whose misses matter most: when the top label is
+learning_help or logistics but graded_work's probability is at or above graded_threshold, the message goes to the
+API model even though the local model is confident. train picks graded_threshold on validation; route picks it again
+from a saved model (no retraining), still on validation only, and writes it to meta.json. The pick is the highest
+value from 0.05 to 0.50 that sends the most of validation's locally kept, mislabeled graded_work turns to the API,
+with the API share at most --max-api-share. eval reports local share, local accuracy and graded_work misses with and
+without the rule.
 
 Corrections from review go in evals/review-labels.json, {"classifier": {"<row id>": {"label": ...}}}; they override
 a row's label in both commands.
@@ -225,6 +235,83 @@ def choose_threshold(confidences: Sequence[float], correct: Sequence[bool],
     return {"threshold": NO_CUTOFF, "local_share": 0.0, "local_accuracy": None}
 
 
+GRADED = "graded_work"
+GRADED_GRID = tuple(round(x / 100, 2) for x in range(5, 51))  # graded_threshold candidates, 0.05 to 0.50
+MAX_API_SHARE = 0.5
+
+
+def route(label: str, confidence: float, probs: dict[str, float] | None, threshold: float,
+          graded_threshold: float | None = None) -> str | None:
+    """Why the cascade sends a message to the API model, or None when the local verdict stands.
+
+    "confidence": the local model's top probability is under the cutoff. "graded_work": the top label is something
+    else, but graded_work's probability is at or above graded_threshold (the lopsided rule).
+    """
+    if confidence < threshold:
+        return "confidence"
+    if graded_threshold is not None and probs and label != GRADED and probs.get(GRADED, 0.0) >= graded_threshold:
+        return "graded_work"
+    return None
+
+
+def routing_summary(items: Sequence[dict[str, Any]], threshold: float,
+                    graded_threshold: float | None = None) -> dict[str, Any]:
+    """Where items go under the cascade, with or without the graded_work rule.
+
+    Each item has label (gold), local_label, confidence and probs. graded_work_missed_local counts graded_work
+    turns the local model keeps with a wrong label, which no API call can fix. graded_work_recall_local is the
+    local model's own recall (the rule doesn't change it); graded_work_recall_if_api_right is the recall if the API
+    model labels every graded_work turn sent to it correctly, an upper bound until --fallback is run.
+    """
+    reasons = [route(i["local_label"], i["confidence"], i.get("probs"), threshold, graded_threshold) for i in items]
+    kept = [i for i, r in zip(items, reasons) if r is None]
+    graded = [(i, r) for i, r in zip(items, reasons) if i["label"] == GRADED]
+    missed = sum(r is None and i["local_label"] != GRADED for i, r in graded)
+    n = len(items)
+    return {
+        "threshold": threshold, "graded_threshold": graded_threshold, "n": n,
+        "local_share": round(len(kept) / n, 4) if n else 0.0,
+        "local_accuracy": round(sum(i["local_label"] == i["label"] for i in kept) / len(kept), 4) if kept else None,
+        "api_share": round((n - len(kept)) / n, 4) if n else 0.0,
+        "sent_for_graded_work": reasons.count("graded_work"),
+        "graded_work_turns": len(graded),
+        "graded_work_missed_local": missed,
+        "graded_work_recall_local": round(sum(i["local_label"] == GRADED for i, _ in graded) / len(graded), 4)
+        if graded else None,
+        "graded_work_recall_if_api_right": round(1 - missed / len(graded), 4) if graded else None,
+    }
+
+
+def choose_graded_threshold(items: Sequence[dict[str, Any]], threshold: float,
+                            grid: Sequence[float] = GRADED_GRID,
+                            max_api_share: float = MAX_API_SHARE) -> dict[str, Any]:
+    """graded_threshold from validation items: the highest value that catches the most targets.
+
+    Targets are graded_work turns the cascade would keep local with a wrong label. A value catches a target when the
+    rule sends it to the API model. Only values whose API share stays at or under max_api_share count; among them the
+    one catching the most targets wins, and the highest such value, because it sends the fewest other messages.
+    graded_threshold is None (no rule) when there are no targets or no value catches one.
+    """
+    without = routing_summary(items, threshold)
+    targets = without["graded_work_missed_local"]
+    curve = []
+    for value in grid:
+        summary = routing_summary(items, threshold, value)
+        curve.append({"graded_threshold": value, "caught": targets - summary["graded_work_missed_local"],
+                      "api_share": summary["api_share"], "local_accuracy": summary["local_accuracy"]})
+    allowed = [row for row in curve if row["api_share"] <= max_api_share and row["caught"] > 0]
+    result: dict[str, Any] = {"targets": targets, "max_api_share": max_api_share, "without": without, "curve": curve}
+    if not targets:
+        return {**result, "graded_threshold": None, "caught": 0, "with": without,
+                "reason": "no graded_work turn on validation is kept local with the wrong label"}
+    if not allowed:
+        return {**result, "graded_threshold": None, "caught": 0, "with": without,
+                "reason": f"no value catches a target with the API share at or under {max_api_share:.0%}"}
+    best = max(allowed, key=lambda row: (row["caught"], row["graded_threshold"]))
+    return {**result, "graded_threshold": best["graded_threshold"], "caught": best["caught"],
+            "with": routing_summary(items, threshold, best["graded_threshold"])}
+
+
 def length_bin(text: str) -> str:
     n = words(text)
     return BINS[0] if n <= 10 else BINS[1] if n <= 20 else BINS[2] if n <= 40 else BINS[3]
@@ -290,19 +377,23 @@ def write_report(report: dict[str, Any], kind: str, folder: Path | None = None) 
 
 def evaluate_set(name: str, rows: Sequence[dict[str, str]], predict: Callable[[str | None, str], dict[str, Any]],
                  threshold: float, train_rows: Sequence[dict[str, str]],
-                 fallback: Callable[[str | None, str], dict[str, Any]] | None = None, note: str = "") -> dict[str, Any]:
+                 fallback: Callable[[str | None, str], dict[str, Any]] | None = None, note: str = "",
+                 graded_threshold: float | None = None) -> dict[str, Any]:
     """Metrics, coverage, timing and the length report for one test set, with per-item predictions.
 
     `predict(previous, message)` returns at least label, confidence and seconds (LocalClassifier.predict does).
-    With `fallback`, an item under `threshold` gets the fallback's label instead, as the cascade does; a fallback
-    error gives the label "error", which counts as wrong.
+    With `fallback`, an item the cascade sends on (under `threshold`, or flagged by the graded_work rule when
+    `graded_threshold` is set) gets the fallback's label instead; a fallback error gives the label "error", which
+    counts as wrong. "routing" compares the cascade without and with the graded_work rule.
     """
     items = []
     for row in rows:
         local = predict(row["previous_turn"] or None, row["message"])
         item = {"id": row["id"], "class_id": row["class_id"], "label": row["label"], "words": words(row["message"]),
                 "local_label": local["label"], "confidence": local["confidence"], "probs": local.get("probs"),
-                "seconds": local["seconds"], "local": local["confidence"] >= threshold, "pred": local["label"]}
+                "seconds": local["seconds"], "pred": local["label"]}
+        item["route"] = route(local["label"], local["confidence"], local.get("probs"), threshold, graded_threshold)
+        item["local"] = item["route"] is None
         if fallback is not None and not item["local"]:
             try:
                 api = fallback(row["previous_turn"] or None, row["message"])
@@ -325,6 +416,9 @@ def evaluate_set(name: str, rows: Sequence[dict[str, str]], predict: Callable[[s
         "cutoff_curve": cutoff_curve([item["confidence"] for item in items],
                                      [item["local_label"] == item["label"] for item in items]),
     }
+    result["routing"] = {"without": routing_summary(items, threshold)}
+    if graded_threshold is not None:
+        result["routing"]["with"] = routing_summary(items, threshold, graded_threshold)
     if fallback is not None:
         result["cascade_metrics"] = metrics(gold, [item["pred"] for item in items])
         result["api_calls"] = sum(not item["local"] for item in items)
@@ -514,12 +608,17 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
     cutoff = choose_threshold([v["confidence"] for v in verdicts], [v["pred"] == v["label"] for v in verdicts],
                               args.target_precision)
 
+    graded = choose_graded_threshold(_route_items(verdicts, best_probs), cutoff["threshold"],
+                                     max_api_share=args.max_api_share)
+
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     model.to("cpu").save_pretrained(out)
     tokenizer.save_pretrained(out)
     meta = {"labels": list(LABELS), "base_model": args.base, "threshold": cutoff["threshold"],
-            "target_precision": args.target_precision, "val_coverage": cutoff, "best_epoch": best_epoch,
+            "target_precision": args.target_precision, "val_coverage": cutoff,
+            "graded_threshold": graded["graded_threshold"], "graded_route": _graded_meta(graded),
+            "best_epoch": best_epoch,
             "epochs": args.epochs, "seed": args.seed, "lr": args.lr, "batch_size": args.batch_size,
             "val_share": args.val_share, "max_length": MAX_LENGTH, "val_metrics": val_metrics,
             "train_ids": [row["id"] for row in train_rows], "val_ids": [row["id"] for row in val_rows],
@@ -542,7 +641,77 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
     else:
         print(f"Cutoff {cutoff['threshold']:.4f}: {cutoff['local_share']:.0%} of validation stays local, "
               f"{cutoff['local_accuracy']:.0%} accurate.")
+    print(_graded_line(graded))
     print(f"Model: {out}\nReport: {path}")
+    return report
+
+
+def _route_items(verdicts: Sequence[dict[str, Any]], probs: Sequence[Sequence[float]]) -> list[dict[str, Any]]:
+    """Validation verdicts in the shape routing_summary takes."""
+    return [{"id": v["id"], "label": v["label"], "local_label": v["pred"], "confidence": v["confidence"],
+             "probs": {l: round(p, 4) for l, p in zip(LABELS, ps)}} for v, ps in zip(verdicts, probs)]
+
+
+def _graded_meta(choice: dict[str, Any]) -> dict[str, Any]:
+    """What meta.json keeps of a graded_threshold choice (the curve goes in the report)."""
+    return {k: choice.get(k) for k in ("graded_threshold", "targets", "caught", "max_api_share", "reason",
+                                       "without", "with", "set_by") if k in choice}
+
+
+def _graded_line(choice: dict[str, Any]) -> str:
+    w, wo = choice["with"], choice["without"]
+    if choice["graded_threshold"] is None:
+        return f"graded_work rule off: {choice.get('reason', 'set off')}."
+    return (f"graded_work rule at {choice['graded_threshold']:.2f}: sends {choice['caught']} of "
+            f"{choice['targets']} locally missed graded_work turns to the API; validation API share "
+            f"{wo['api_share']:.0%} -> {w['api_share']:.0%}, local accuracy {wo['local_accuracy']} -> "
+            f"{w['local_accuracy']}.")
+
+
+def _validation_rows(meta: dict[str, Any], data: Path, labels: Path | None) -> list[dict[str, str]]:
+    ids = meta.get("val_ids") or []
+    if not ids:
+        raise SystemExit("meta.json has no val_ids: retrain with this version to get a validation split.")
+    by_id = {row["id"]: row for row in apply_corrections(read_rows(data), labels)}
+    missing = [i for i in ids if i not in by_id]
+    if missing:
+        raise SystemExit(f"{len(missing)} validation ids are not in {data} (first: {missing[0]}).")
+    return [by_id[i] for i in ids]
+
+
+def route_command(args: argparse.Namespace) -> dict[str, Any]:
+    """Pick (or set) graded_threshold for a saved model from its validation split, and write it to meta.json."""
+    from agent.request_check import LocalClassifier
+
+    local = LocalClassifier(Path(args.model), device=args.device)
+    rows = _validation_rows(local.meta, args.data, args.labels)
+    items = []
+    for row in rows:
+        p = local.predict(row["previous_turn"] or None, row["message"])
+        items.append({"id": row["id"], "label": row["label"], "local_label": p["label"],
+                      "confidence": p["confidence"], "probs": p["probs"]})
+    threshold = local.threshold
+    choice = choose_graded_threshold(items, threshold, max_api_share=args.max_api_share)
+    if args.graded_threshold is not None:
+        value = None if str(args.graded_threshold).lower() == "off" else float(args.graded_threshold)
+        choice.update(graded_threshold=value, set_by="hand",
+                      **{"with": routing_summary(items, threshold, value)})
+        choice["caught"] = choice["targets"] - choice["with"]["graded_work_missed_local"]
+        if value is None:
+            choice["reason"] = "set off by hand"
+    else:
+        choice["set_by"] = "validation"
+    meta_path = Path(args.model) / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["graded_threshold"] = choice["graded_threshold"]
+    meta["graded_route"] = _graded_meta(choice)
+    meta_path.write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    report = {"kind": "classifier-route", "model_dir": str(args.model), "device": args.device,
+              "threshold": threshold, "validation_n": len(items), **choice, "items": items}
+    path = write_report(report, "route")
+    print(f"Validation: {len(items)} messages, confidence cutoff {threshold:.4f}.")
+    print(_graded_line(choice))
+    print(f"Saved graded_threshold={choice['graded_threshold']} to {meta_path}\nReport: {path}")
     return report
 
 
@@ -553,6 +722,7 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
 
     local = LocalClassifier(Path(args.model), device=args.device)
     threshold = local.threshold
+    graded_threshold = local.meta.get("graded_threshold")
     fallback = ApiClassifier().predict if args.fallback else None
     train_rows = apply_corrections(read_rows(args.data), args.labels)
     trained = set(local.meta.get("train_ids") or [])
@@ -569,13 +739,15 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
         ("gold-v2 all classes", apply_corrections(gold_v2_rows(args.gold), args.labels),
          "shares classes with training except PHIL 240 and STAT 230"),
     ]
-    results = [evaluate_set(name, rows, local.predict, threshold, train_rows, fallback, note)
+    results = [evaluate_set(name, rows, local.predict, threshold, train_rows, fallback, note, graded_threshold)
                for name, rows, note in sets]
     report = {"kind": "classifier-eval", "model_dir": str(args.model), "device": args.device,
-              "threshold": threshold, "fallback": getattr(getattr(fallback, "__self__", None), "name", None),
+              "threshold": threshold, "graded_threshold": graded_threshold, "fallback": getattr(getattr(fallback, "__self__", None), "name", None),
               "meta": {k: v for k, v in local.meta.items() if k not in ("train_ids", "val_ids")}, "sets": results}
     path = write_report(report, "eval")
-    print(f"Model {args.model}, cutoff {threshold:.4f}" + (" (cascade with the API model)" if fallback else ""))
+    print(f"Model {args.model}, cutoff {threshold:.4f}, graded_work rule "
+          + ("off" if graded_threshold is None else f"at {graded_threshold:.2f}")
+          + (" (cascade with the API model)" if fallback else ""))
     for result in results:
         m, cov, length = result["metrics"], result["coverage"], result["length"]
         local_acc = "-" if cov["local_accuracy"] is None else f"{cov['local_accuracy']:.3f}"
@@ -586,6 +758,7 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
               f"{length['length_only_baseline']['accuracy']}, matched slice "
               f"{matched['accuracy']} (n={matched['n']})")
         print(confusion_table(m))
+        print(routing_lines(result["routing"]))
         if "cascade_metrics" in result:
             print(f"  cascade: accuracy {result['cascade_metrics']['accuracy']:.3f}, {result['api_calls']} API calls, "
                   f"{result['api_errors']} errors")
@@ -594,6 +767,21 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
             print(f"  graded_work turns predicted graded_work: {g['predicted_graded_work']} of {g['turns']}")
     print(f"Report: {path}")
     return report
+
+
+def routing_lines(routing: dict[str, Any]) -> str:
+    """The with/without comparison eval prints under each set."""
+    lines = []
+    for key, name in (("without", "without graded rule"), ("with", "with graded rule")):
+        r = routing.get(key)
+        if r is None:
+            continue
+        acc = "-" if r["local_accuracy"] is None else f"{r['local_accuracy']:.3f}"
+        recall = "-" if r["graded_work_recall_if_api_right"] is None else f"{r['graded_work_recall_if_api_right']:.3f}"
+        lines.append(f"  {name:<20} local {r['local_share']:.0%} at {acc}, API {r['api_share']:.0%}; graded_work "
+                     f"missed locally {r['graded_work_missed_local']} of {r['graded_work_turns']}, recall if the "
+                     f"API is right {recall}")
+    return "\n".join(lines)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -613,6 +801,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                    help="accuracy the messages kept local must reach on validation")
     t.add_argument("--labels", type=Path, default=CORRECTIONS, help="label corrections from review (skipped if missing)")
     t.add_argument("--device", default="auto", help="auto (cuda if available), cuda or cpu")
+    t.add_argument("--max-api-share", type=float, default=MAX_API_SHARE,
+                   help="largest validation API share the graded_work rule may lead to")
 
     e = sub.add_parser("eval", help="test the saved classifier on PHIL 240, STAT 230 and gold-v2")
     e.add_argument("--model", type=Path, default=DEFAULT_OUT, help="folder written by train")
@@ -625,9 +815,21 @@ def main(argv: Sequence[str] | None = None) -> int:
                         "FALLBACK_MODEL with GUARD_API_KEY); this costs API credits")
     e.add_argument("--device", default="cpu")
 
+    r = sub.add_parser("route", help="pick the graded_work routing threshold for a saved model, on validation")
+    r.add_argument("--model", type=Path, default=DEFAULT_OUT, help="folder written by train")
+    r.add_argument("--data", type=Path, default=DATA, help="training CSV (the validation ids are read from it)")
+    r.add_argument("--labels", type=Path, default=CORRECTIONS)
+    r.add_argument("--max-api-share", type=float, default=MAX_API_SHARE,
+                   help="largest validation API share the rule may lead to")
+    r.add_argument("--graded-threshold", default=None,
+                   help="set the value by hand instead (a number, or off); the validation numbers are still reported")
+    r.add_argument("--device", default="cpu")
+
     args = parser.parse_args(argv)
     if args.command == "train":
         train(args)
+    elif args.command == "route":
+        route_command(args)
     else:
         evaluate(args)
     return 0

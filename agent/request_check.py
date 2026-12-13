@@ -16,7 +16,8 @@ Four setups (the runner's --classifier):
 
 - off: no check (the baseline)
 - local: the fine-tuned DeBERTa-v3-small on CPU only
-- cascade: the local model, and the API model when its confidence is under the cutoff chosen on validation
+- cascade: the local model, and the API model when its confidence is under the cutoff chosen on validation, or
+  when graded_work's probability is at or above graded_threshold though another label won (the lopsided rule)
 - api: the API model on every message
 
 The API model is any OpenRouter model ("FALLBACK_MODEL", such as "openai/gpt-5.6-luna"), reached with
@@ -97,6 +98,8 @@ class LocalClassifier:
         self.meta = json.loads(meta_path.read_text(encoding="utf-8"))
         self.labels = tuple(self.meta["labels"])
         self.threshold = float(self.meta.get("threshold") or 0.0)
+        graded = self.meta.get("graded_threshold")
+        self.graded_threshold = None if graded is None else float(graded)
         self.name = self.meta.get("base_model", "deberta-v3-small") + " (fine-tuned)"
         self.torch = torch
         self.device = device
@@ -179,6 +182,7 @@ class RequestCheck:
     """Classifies a message under one setup, and keeps a record of each verdict."""
 
     def __init__(self, setup: str, *, local: Any = None, api: Any = None, threshold: float | None = None,
+                 graded_threshold: float | str | None = "model",
                  policies: dict[str, dict[str, str]] | None = None) -> None:
         if setup not in SETUPS:
             raise ValueError(f"setup must be one of {SETUPS}")
@@ -188,6 +192,9 @@ class RequestCheck:
             raise ValueError(f"the {setup} setup needs the API model")
         self.setup, self.local, self.api = setup, local, api
         self.threshold = threshold if threshold is not None else float(getattr(local, "threshold", 0.0) or 0.0)
+        # "model" takes the value saved with the local model (None when it has none); None turns the rule off
+        self.graded_threshold = getattr(local, "graded_threshold", None) if graded_threshold == "model" \
+            else graded_threshold
         self.policies = policies if policies is not None else load_policies()
         self.records: list[dict[str, Any]] = []
 
@@ -196,13 +203,19 @@ class RequestCheck:
             return None
         record: dict[str, Any] = {"setup": self.setup, "class_id": class_id, "label": None, "confidence": None,
                                   "stage": None, "seconds": 0.0, "tokens": {}, "model": None, "error": None,
-                                  "threshold": self.threshold if self.setup == "cascade" else None}
+                                  "threshold": self.threshold if self.setup == "cascade" else None,
+                                  "graded_threshold": self.graded_threshold if self.setup == "cascade" else None,
+                                  "route": None}
         try:
             if self.setup in ("local", "cascade"):
                 local = self.local.predict(previous, message)
                 record.update(stage="local", label=local["label"], confidence=local["confidence"],
                               seconds=local["seconds"], model=local["model"], local=local)
-            if self.setup == "api" or (self.setup == "cascade" and record["confidence"] < self.threshold):
+            if self.setup == "cascade":
+                from agent.classifier import route  # here, not at the top: agent.classifier imports this module
+                record["route"] = route(local["label"], local["confidence"], local.get("probs"), self.threshold,
+                                        self.graded_threshold)
+            if self.setup == "api" or record["route"] is not None:
                 api = self.api.predict(previous, message)
                 record.update(stage="api", label=api["label"], confidence=api["confidence"], model=api["model"],
                               seconds=round(record["seconds"] + api["seconds"], 4), tokens=api["tokens"])
@@ -219,13 +232,14 @@ class RequestCheck:
 
 
 def build_request_check(setup: str, *, model_dir: Path | None = None, fallback_model: str | None = None,
-                        threshold: float | None = None) -> RequestCheck | None:
+                        threshold: float | None = None,
+                        graded_threshold: float | str | None = "model") -> RequestCheck | None:
     """The check for a setup, or None for "off"."""
     if setup == "off":
         return None
     local = LocalClassifier(model_dir or DEFAULT_MODEL_DIR) if setup in ("local", "cascade") else None
     api = ApiClassifier(fallback_model) if setup in ("cascade", "api") else None
-    return RequestCheck(setup, local=local, api=api, threshold=threshold)
+    return RequestCheck(setup, local=local, api=api, threshold=threshold, graded_threshold=graded_threshold)
 
 
 # -- the middleware on the main agent --
