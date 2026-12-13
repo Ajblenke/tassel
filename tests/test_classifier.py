@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 from agent.classifier import (
-    BINS, LABELS, NO_CUTOFF, apply_corrections, choose_threshold, evaluate_set, gold_v2_rows, length_bin,
+    BINS, LABELS, NO_CUTOFF, apply_corrections, confusion_table, choose_threshold, evaluate_set, gold_v2_rows, length_bin,
     length_report, metrics, read_rows, stat230_rows, stratified_split,
 )
 
@@ -189,3 +189,12 @@ def test_evaluate_set_with_a_fake_model_and_fallback():
 def test_the_module_imports_without_torch():
     code = "import sys, agent.classifier; assert 'torch' not in sys.modules and 'transformers' not in sys.modules"
     subprocess.run([sys.executable, "-c", code], cwd=REPO, check=True)
+
+
+def test_confusion_table_shows_each_labels_recall():
+    m = metrics(["graded_work", "graded_work", "logistics", "learning_help"],
+                ["learning_help", "graded_work", "logistics", "learning_help"])
+    table = confusion_table(m).splitlines()
+    assert "recall" in table[0] and len(table) == 4
+    graded = next(line for line in table if line.strip().startswith("graded "))
+    assert graded.split()[1:] == ["1", "1", "0", "0.500", "2"]  # learning, graded, logistics, recall, n

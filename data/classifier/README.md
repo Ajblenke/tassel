@@ -83,3 +83,7 @@ The length report bins messages by word count (10 or fewer, 11 to 20, 21 to 40, 
 - `--fallback-model openai/gpt-5.6-luna` picks the OpenRouter model (default `FALLBACK_MODEL`, else that one). The key is `GUARD_API_KEY` in `.env`; `GUARD_BASE_URL` points it at another OpenAI-compatible endpoint.
 
 Each turn in the run file gets `request_check` (stage, label, confidence, seconds, tokens, note, error), the run gets `classifier` (setup, cutoff, models), and `totals.request_check` counts verdicts by stage and label, notes, errors, API calls and tokens. When the API fails, the check fails closed: the note tells the agent to read the class's policy first, and the error is kept.
+
+## Graphs
+
+`notebooks/classifier_results.ipynb` reads the newest train and eval reports and draws the training curves, a confusion matrix per test set, recall per label, the cascade's cutoff tradeoff, and accuracy against the length-only baseline. Each figure is saved as a PNG in `figures/`. Open it with `uv run --group classifier jupyter lab notebooks/classifier_results.ipynb`. The eval command also prints each test set's confusion matrix with recall per label.

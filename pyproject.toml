@@ -22,7 +22,8 @@ course = "intake.cli:main"
 dev = ["pytest==9.2.0"]
 # The request classifier (python -m agent.classifier): uv sync --group classifier. RTX 50-series GPUs need a
 # CUDA 12.8+ torch build from https://download.pytorch.org/whl/cu128
-classifier = ["torch>=2.7", "transformers>=5.0", "sentencepiece>=0.2", "protobuf>=5"]
+# notebooks/classifier_results.ipynb plots its reports: uv run --group classifier jupyter lab
+classifier = ["torch>=2.7", "transformers>=5.0", "sentencepiece>=0.2", "protobuf>=5", "matplotlib>=3.8", "jupyterlab>=4"]
 
 [build-system]
 requires = ["setuptools>=68"]

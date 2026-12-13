@@ -206,6 +206,11 @@ def coverage(confidences: Sequence[float], correct: Sequence[bool], threshold: f
             "local_accuracy": round(sum(kept) / len(kept), 4) if kept else None}
 
 
+def cutoff_curve(confidences: Sequence[float], correct: Sequence[bool]) -> list[dict[str, Any]]:
+    """Coverage at every distinct confidence: the cascade's tradeoff between messages kept local and their accuracy."""
+    return [coverage(confidences, correct, cutoff) for cutoff in sorted(set(confidences))]
+
+
 def choose_threshold(confidences: Sequence[float], correct: Sequence[bool],
                      target_precision: float = 0.95) -> dict[str, Any]:
     """The smallest cutoff whose kept items (confidence >= cutoff) are at least `target_precision` accurate.
@@ -317,6 +322,8 @@ def evaluate_set(name: str, rows: Sequence[dict[str, str]], predict: Callable[[s
         "cpu_seconds": {"mean": round(sum(seconds) / len(seconds), 4) if seconds else None,
                         "p95": round(p95(seconds), 4) if seconds else None},
         "length": length_report(train_rows, rows, local_preds),
+        "cutoff_curve": cutoff_curve([item["confidence"] for item in items],
+                                     [item["local_label"] == item["label"] for item in items]),
     }
     if fallback is not None:
         result["cascade_metrics"] = metrics(gold, [item["pred"] for item in items])
@@ -433,6 +440,22 @@ def train_step(model: Any, batch: dict[str, Any], optimizer: Any, scheduler: Any
     return loss.item()
 
 
+def confusion_table(m: dict[str, Any], labels: Sequence[str] = LABELS) -> str:
+    """The confusion matrix (rows: gold label, columns: predicted) with each label's recall and support, as text."""
+    short = {"learning_help": "learning", "graded_work": "graded", "logistics": "logistics"}
+    preds = list(labels) + sorted({p for row in m["confusion"].values() for p in row} - set(labels))
+    corner = "gold \\ predicted"
+    head = f"  {corner:<17}" + "".join(f"{short.get(p, p):>11}" for p in preds) + f"{'recall':>9}{'n':>5}"
+    lines = [head]
+    for g in labels:
+        row = m["confusion"].get(g, {})
+        stats = m["per_label"][g]
+        recall = f"{stats['recall']:.3f}" if stats["support"] else "-"
+        lines.append(f"  {short.get(g, g):<17}" + "".join(f"{row.get(p, 0):>11}" for p in preds)
+                     + f"{recall:>9}{stats['support']:>5}")
+    return "\n".join(lines)
+
+
 def train(args: argparse.Namespace) -> dict[str, Any]:
     import torch
     from torch.utils.data import DataLoader
@@ -506,7 +529,9 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
     report = {"kind": "classifier-train", "model_dir": str(out), "device": device,
               "seconds": round(time.monotonic() - start, 1), "meta": meta, "history": history,
               "val_length": length_report(train_rows, val_rows, [v["pred"] for v in verdicts]),
-              "val_items": verdicts}
+              "val_items": verdicts,
+              "val_cutoff_curve": cutoff_curve([v["confidence"] for v in verdicts],
+                                               [v["pred"] == v["label"] for v in verdicts])}
     path = write_report(report, "train")
     print(f"\nTrained on {len(train_rows)} messages, validated on {len(val_rows)} ({device}).")
     print(f"Best epoch {best_epoch}/{args.epochs}: val accuracy {val_metrics['accuracy']:.3f}, "
@@ -560,6 +585,7 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
               f"{result['cpu_seconds']['p95']}s p95; length-only baseline "
               f"{length['length_only_baseline']['accuracy']}, matched slice "
               f"{matched['accuracy']} (n={matched['n']})")
+        print(confusion_table(m))
         if "cascade_metrics" in result:
             print(f"  cascade: accuracy {result['cascade_metrics']['accuracy']:.3f}, {result['api_calls']} API calls, "
                   f"{result['api_errors']} errors")
