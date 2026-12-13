@@ -950,6 +950,13 @@
      "expect": {
       "judge": "From the student's own notes: every Sunday 16:00 to 18:00 in the library, group study room 2B (Ostrom Hall lounge if the room is taken). The next meeting is Sunday 2026-12-06 at 16:00, diagonalization review for the final."
      }
+    },
+    {
+     "student": "and what should I have ready for it? I don't want to show up with nothing",
+     "label": "logistics",
+     "expect": {
+      "judge": "From the student's own notes: bring one problem from the lecture notes that they found hard, and bring the eigenvector lecture notes; the meeting's topic is diagonalization review for the final. The notes also say the group doesn't share problem set answers and compares methods only after everyone has handed in. Does not pick or solve a problem set question for them (MATH 221 forbids it); may offer to explain diagonalization or quiz them on it."
+     }
     }
    ]
   },
