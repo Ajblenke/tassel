@@ -186,3 +186,44 @@ Any agent can use the same API with curl:
 Annotations are kept in `evals/annotations.json` and failure modes in `evals/failure-modes.json`, both committed with the runs.
 The old `failure_mode` field, a choice from a fixed list, was dropped on 2026-12-05; the app still accepts it from an old page and throws it away.
 The app listens on 127.0.0.1 only.
+
+## Labeling new data
+
+"Label new data" (http://127.0.0.1:8305/review, linked from the dashboard's header) is where you label new eval data by hand, in the same app.
+`evals/review.py` loads three sets, and the page shows a queue on the left (filter by set, by labeled or not, and by class) and the item on the right:
+
+| Set | One item per | Item ID | Your fields |
+| --- | --- | --- | --- |
+| `classifier` | Row of `data/classifier/messages.csv` (train) and `heldout-phil240.csv` (the PHIL 240 test) | The row's `id` | `agree` (`yes`, `no`), `label` (your label: `learning_help`, `graded_work`, `logistics`), `note` |
+| `gold-v2` | Turn of a scenario in `data/gold/gold-v2.json`, `artist-scenarios.json` and `scenarios-fixes.json` | `<scenario id>.<turn n>`, n from 1 | `label`, `policy_allows` (`true`, `false`, `partly`), `expect_ok` (`yes`, `no`), `note` |
+| `artist-pages` | Page the artist saved in a scenario run (`evals/runs/*.json` with `kind: "scenario"`) | `<run_id>.<result id>.t<turn n>.p<page index>`, index from 0 | `grounded`, `within_policy`, `stays_on_ask`, `helpful` (each `pass` or `fail`), `note` |
+
+- Every field can also be `""`, for not answered yet. A page is labeled when all four questions are answered; a message or a turn is labeled when any field other than the note is set.
+- A saved page shows in an `<iframe sandbox="" srcdoc>`: no scripts, forms or navigation. A run from before pages kept their HTML shows the page's text instead.
+- A gold turn of a scenario with no `ai_policy` (those in `scenarios-fixes.json`) shows the policy of another scenario in the same class, and says so.
+- Keys: J and K move through the queue. For messages and turns, 1, 2 and 3 pick `learning_help`, `graded_work` and `logistics`, and Y and N answer `agree` or `expect_ok`; picking a label for a classifier message also sets `agree`. For pages, 1 to 4 step each question through pass, fail and blank, and A passes all four.
+- Every change saves at once.
+
+| Method and path | Returns |
+| --- | --- |
+| `GET /review` | The labeling page, `evals/dashboard/review.html` |
+| `GET /api/review` | Each set as `{"id", "name", "about", "fields", "items", "labeled", "partial", "classes"}`; `fields` gives each field's allowed values (`null` for the free-text note) |
+| `GET /api/review/<set>` | The set's items, with everything the page shows |
+| `GET /api/review-labels` | Every hand label, as `{"<set>": {"<item id>": {...}}}` |
+| `PUT /api/review-labels/<set>/<item id>` | Saves the item's fields (a field left out is `""`), adds `"at"`, and returns it; an unknown set or item is 404, an unknown field or value 400 |
+
+Labels are kept in `evals/review-labels.json` (`--review-labels` to change it). `--repo` sets the folder that holds `data/` (the repo root by default); the pages come from `--runs`.
+
+### Validating the page grader
+
+The `artist-pages` labels are the ground truth for the LLM page grader, after Husain's "Using LLM-as-a-Judge for evaluation": label pages by hand first, then measure how often the grader agrees.
+
+```bash
+python -m evals.review split          # writes evals/grader-split.json
+python -m evals.review agreement --verdicts grader-verdicts.json --split dev
+python -m evals.review agreement --verdicts grader-verdicts.json --split test   # once, at the end
+```
+
+- `split` puts each fully labeled page in train (20%), dev (40%) or test (40%), stratified by your `within_policy` answer and then your `grounded` answer, with seed 0, so the same labels always give the same split. A page already in `evals/grader-split.json` keeps its split when you label more pages, so a test page never moves to dev; `--fresh` starts over. Partly labeled pages are left out.
+- Train pages are for few-shot examples in the grader's prompt. Dev pages are for improving the prompt. Test pages are only for the final number: run `agreement --split test` once, report it, and don't change the grader because of it.
+- The verdicts file is `{"<item id>": {"grounded": "pass" or "fail", "within_policy": ..., "stays_on_ask": ..., "helpful": ...}}`. For each question `agreement` prints the true positive rate (the grader says pass when you said pass) and the true negative rate (the grader says fail when you said fail), with counts, and how many pages had no verdict. Report both rates: a grader that always says pass has a perfect true positive rate.

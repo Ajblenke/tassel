@@ -109,6 +109,7 @@ def build_main_agent(
     checkpointer: Checkpointer | None = None,
     no_reader: bool = False,
     guard: Any = None,
+    request_check: Any = None,
 ) -> Any:
     """Create the main agent.
 
@@ -126,6 +127,9 @@ def build_main_agent(
         guard: The layer B prototype in `agent/guard.py` (an `agent.guard.Guard`), meant for no_reader:
             a guard model screens file and web text, and checks web searches and writes. Pass the same guard
             to `agent.chat.build_subagents`. None leaves it off.
+        request_check: The Trustworthy AI project's request check (`agent.request_check.RequestCheck`): a classifier
+            labels each student message, and on graded work a note quotes the class's AI policy to the main agent.
+            Main agent only; subagents never see it. None leaves it off.
     """
     rules, policy, permissions, extra = BASE_RULES, None, [AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS, RUNTIME_PRIVATE], []
     uploads_note = "ask the reader"
@@ -140,11 +144,16 @@ def build_main_agent(
         from agent.guard import ToolResultGuard
 
         extra = [ToolResultGuard(guard, "main", starts_turns=True), *extra]
+    checks = []
+    if request_check is not None:
+        from agent.request_check import RequestCheckMiddleware
+
+        checks = [RequestCheckMiddleware(request_check)]
     return create_deep_agent(
         model=_without_general_purpose_subagent(model),
         system_prompt=rules + ("\n\n" + PROGRESS_RULES if any(t.name == "mark_done" for t in tools) else ""),
         middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester), uploads_note),
-                    SourcesMiddleware(sandbox, semester), ToolGate("main", semester, policy, guard=guard),
+                    *checks, SourcesMiddleware(sandbox, semester), ToolGate("main", semester, policy, guard=guard),
                     ProvenanceHeaders(sandbox, semester), *extra],
         tools=list(tools) or None,
         subagents=[_timed(spec) for spec in subagents] or None,

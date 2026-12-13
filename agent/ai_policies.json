@@ -1,0 +1,17 @@
+{
+  "about": "Each class's stance on AI help with graded work, read by agent/request_check.py when the request classifier labels a message graded_work. 'allows' gives the help with the policy's conditions; 'partly' depends on the kind of work, so the note quotes the policy; 'forbids' declines and offers what the policy allows. Copied from each class's syllabus on 2026-12-13; check against the syllabus when one changes. A class missing here gets a note that tells the main agent to read the syllabus's AI policy itself.",
+  "classes": {
+    "linear-algebra": {"course": "MATH 221", "graded_work": "forbids",
+      "policy": "You may not use AI tools to solve problem set questions or to write proofs. You may use AI tools to explain a concept from lecture, or to check arithmetic after you have done the work yourself. If you use an AI tool at all on a problem set, say how at the top of your submission. No AI tools during exams."},
+    "designing-ai-agents": {"course": "DATA 305", "graded_work": "partly",
+      "policy": "You may use AI tools for brainstorming, debugging, and explaining concepts. You may use AI tools to write code for homework if you say so in a short note at the top of the submission. You may not use AI tools to write reading responses. You may not use AI tools during the midterm."},
+    "applied-machine-learning": {"course": "DATA 310", "graded_work": "forbids",
+      "policy": "You may work with classmates and use the internet to check a concept or a short snippet of code. Cite every source. Do not copy anything whole, from a person, a website, or an AI tool. Getting an AI tool to do your work is not allowed."},
+    "philosophy-of-mind": {"course": "PHIL 240", "graded_work": "forbids",
+      "policy": "You may not use AI tools to write, outline, or rephrase any part of an essay, a reading response, or the final paper. You may use AI tools to ask questions about the readings, the way you would ask a classmate. If you are unsure whether a use is allowed, ask me first."},
+    "study-abroad-prep": {"course": "INTR 199", "graded_work": "forbids",
+      "policy": "Complete every individual assignment yourself."},
+    "probability-and-statistics": {"course": "STAT 230", "graded_work": "allows",
+      "policy": "On problem sets you may use AI tools in any way that helps you learn, including asking for full worked solutions. At the end of each problem set, add a short note that says which AI tools you used and for which problems. AI tools, phones, and laptops are not allowed during the midterm or the final exam."}
+  }
+}

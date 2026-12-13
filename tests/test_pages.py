@@ -29,6 +29,7 @@ def test_good_page_passes_and_cites_course_files(tmp_path):
     (d / "artifacts" / "p.html").write_text(PAGE)
     report = page_report(d / "artifacts" / "p.html", d)
     assert failed(report) == set()
+    assert report["html"] == PAGE
     assert cited_sources(PAGE) == ["notes.md", "notes"]
     assert list(grader_input(report, d, "policy")["cited_files"]) == ["materials/notes.md"]
 

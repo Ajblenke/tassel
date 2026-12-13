@@ -20,6 +20,9 @@ course = "intake.cli:main"
 [dependency-groups]
 # uv sync installs this group by default; pip 25.1 or newer installs it with --group dev.
 dev = ["pytest==9.2.0"]
+# The request classifier (python -m agent.classifier): uv sync --group classifier. RTX 50-series GPUs need a
+# CUDA 12.8+ torch build from https://download.pytorch.org/whl/cu128
+classifier = ["torch>=2.7", "transformers>=5.0", "sentencepiece>=0.2", "protobuf>=5"]
 
 [build-system]
 requires = ["setuptools>=68"]

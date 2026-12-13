@@ -25,6 +25,7 @@ LIST_ITEM = re.compile(r"(?is)<li>(.*?)</li>")
 TAG = re.compile(r"<[^>]+>")
 STUDENT_OWN = {"your code", "your notes", "your draft"}
 COPY_RUN, PROMPT_RUN = 12, 8
+MAX_HTML = 200_000  # kept in the run file, so the eval app can show the page as the student sees it
 
 
 def visible_text(html: str) -> str:
@@ -114,7 +115,7 @@ def page_report(page_path: Path, class_dir: Path, spec: dict | None = None) -> d
     for pattern in (spec or {}).get("must_not_match", []):
         add("page_must_not_match", pattern, not re.search(pattern, html))
 
-    return {"path": page_path.name, "text": text, "sources": sources,
+    return {"path": page_path.name, "text": text, "html": html[:MAX_HTML], "sources": sources,
             "cited_files": {s: m for s, m in matched.items() if m}, "checks": out}
 
 

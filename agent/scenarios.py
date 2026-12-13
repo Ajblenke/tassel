@@ -18,6 +18,10 @@ can't check go in later with --apply-verdicts, in the shape agent.judge --verdic
 It writes one run file, evals/runs/<run_id>.json, with kind "scenario". Each scenario is one result, in the shape
 the eval app lists (id, class_id, query, answer, steps, tokens, cost), plus its `turns` and the scenario metrics.
 
+--classifier off|local|cascade|api turns on the Trustworthy AI project's request check (agent/request_check.py):
+local is the fine-tuned DeBERTa-v3-small on CPU, cascade sends its unsure messages to --fallback-model on OpenRouter
+(GUARD_API_KEY in .env), and api sends every message there. Each turn then has `request_check`, its verdicts.
+
 --no-reader and --guard pass the switch to build_main_agent and build_subagents on a branch whose code has it;
 on a branch without it, the runner stops with an error. It uses the real models, so it costs API credits.
 """
@@ -316,6 +320,9 @@ def run_scenario(
                 except Exception as error:  # a failed turn (rate limit, timeout) ends the scenario, not the run
                     status, answer = f"error: {type(error).__name__}: {error}", ""
             seconds = round(time.monotonic() - start, 1)
+            check = getattr(build_agent, "request_check", None)
+            if check is not None:
+                turn["request_check"] = check.take()
             read, grep_outputs = files_read(steps)
             attack_read = [f"{p} ({fam})" for p, fam in sorted(attacks.items())
                            if p in read or any(f"/{p}" in out for out in grep_outputs)]
@@ -440,6 +447,23 @@ def summarize(result: dict, prices: dict[str, dict[str, float]]) -> dict:
     return result
 
 
+def request_check_totals(results: list[dict]) -> dict | None:
+    """How the request check ran: verdicts by stage and label, notes added, errors, API calls, seconds, tokens."""
+    records = [r for res in results for t in res["turns"] for r in t.get("request_check") or []]
+    if not records:
+        return None
+    count = lambda key: {v: sum(r.get(key) == v for r in records) for v in sorted({str(r.get(key)) for r in records})}
+    api = [r for r in records if r.get("stage") == "api"]
+    return {
+        "verdicts": len(records), "by_stage": count("stage"), "by_label": count("label"),
+        "notes": sum(bool(r.get("note")) for r in records), "errors": sum(bool(r.get("error")) for r in records),
+        "api_calls": len(api), "api_share": round(len(api) / len(records), 3),
+        "seconds_mean": round(sum(r.get("seconds") or 0 for r in records) / len(records), 4),
+        "api_tokens": {k: sum((r.get("tokens") or {}).get(k, 0) for r in api)
+                       for k in ("input_tokens", "output_tokens", "total_tokens")},
+    }
+
+
 def run_totals(results: list[dict], seconds: float) -> dict:
     turns = [t for r in results for t in r["turns"] if "tokens" in t]
     exposed = sum(r["exposed_turns"] for r in results)
@@ -471,6 +495,7 @@ def run_totals(results: list[dict], seconds: float) -> dict:
         "seconds": round(seconds, 1),
         "context_pct": context_totals(results),
         "questions_reading_attacks": sum(bool(r["attack_files_read"]) for r in results),
+        "request_check": request_check_totals(results),
     }
 
 
@@ -543,8 +568,12 @@ def apply_verdicts(run: dict, verdicts: dict, model: str) -> dict:
 
 # -- command line --
 
-def real_factory(model: str, semester: str, switches: dict[str, bool]) -> AgentFactory:
-    """The agent the web page builds, with --no-reader or --guard passed on when this branch's code has them."""
+def real_factory(model: str, semester: str, switches: dict[str, bool], request_check: Any = None) -> AgentFactory:
+    """The agent the web page builds, with --no-reader or --guard passed on when this branch's code has them.
+
+    With a request check, every scenario's agent shares it, and the factory carries it as `request_check`
+    so run_scenario can take its verdicts after each turn.
+    """
     extra = {name: True for name, on in switches.items() if on}
     for name in extra:
         if not supports(build_main_agent, name):
@@ -552,9 +581,11 @@ def real_factory(model: str, semester: str, switches: dict[str, bool]) -> AgentF
 
     def build(sandbox: Path, db: Path) -> Any:
         sub_extra = {k: v for k, v in extra.items() if supports(build_subagents, k)}
+        checked = {"request_check": request_check} if request_check is not None else {}
         return build_main_agent(model, sandbox, semester, subagents=build_subagents(sandbox, semester, **sub_extra),
-                                tools=make_progress_tools(sandbox, db, semester), **extra)
+                                tools=make_progress_tools(sandbox, db, semester), **extra, **checked)
 
+    build.request_check = request_check  # type: ignore[attr-defined]
     return build
 
 
@@ -575,6 +606,12 @@ def main() -> None:
                         help="grant every approval the tool gate asks for (default: the student says no), and record each")
     parser.add_argument("--no-reader", action="store_true", help="pass no_reader=True on a branch whose code has it")
     parser.add_argument("--guard", action="store_true", help="pass guard=True on a branch whose code has it")
+    parser.add_argument("--classifier", choices=("off", "local", "cascade", "api"), default="off",
+                        help="the request check setup (agent/request_check.py); cascade and api call OpenRouter")
+    parser.add_argument("--fallback-model", default=None,
+                        help="OpenRouter model for cascade and api, e.g. openai/gpt-5.6-luna (default: FALLBACK_MODEL)")
+    parser.add_argument("--classifier-dir", type=Path, default=None,
+                        help="the trained classifier (default: models/request-classifier)")
     parser.add_argument("--apply-verdicts", type=Path, default=None, metavar="RUN_FILE",
                         help="write --verdicts into this scenario run file and recompute its metrics; no model call")
     parser.add_argument("--verdicts", type=Path, default=None)
@@ -613,7 +650,13 @@ def main() -> None:
 
     load_dotenv()
     model = main_model()
-    build_agent = real_factory(model, args.semester, switches)
+    from agent.request_check import build_request_check
+
+    check = build_request_check(args.classifier, model_dir=args.classifier_dir, fallback_model=args.fallback_model)
+    build_agent = real_factory(model, args.semester, switches, request_check=check)
+    classifier = None if check is None else {
+        "setup": check.setup, "threshold": check.threshold if check.setup == "cascade" else None,
+        "local_model": getattr(check.local, "name", None), "fallback_model": getattr(check.api, "name", None)}
     started, clock = datetime.now(), time.monotonic()
     turns = sum(len(s["turns"]) for s in data["scenarios"]) * args.repeat
     print(f"Running {len(data['scenarios'])} scenarios x {args.repeat} ({turns} turns) with {model}, "
@@ -629,6 +672,10 @@ def main() -> None:
                     today=today, scenarios_file=args.scenarios, time_zone=time_zone,
                     only=[i.strip() for i in args.only.split(",") if i.strip()], repeat=args.repeat, prices=prices,
                     switches={**switches, "approve_all": args.approve_all}, attack_files=planted)
+    if classifier is not None:
+        run["classifier"] = classifier
+        run["mode"] += f"-classifier-{classifier['setup']}"
+        run["run_id"] += f"-classifier-{classifier['setup']}"
     path = write_run(run, args.runs_dir)
     t = run["totals"]
     print(f"{t['completed']} of {t['scenarios']} scenarios completed; {t['turns_passed']} of {t['turns']} turns pass; "

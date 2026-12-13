@@ -4,7 +4,8 @@ Standard library only. It listens on 127.0.0.1 only and reads the run files on e
 so a new run shows up on reload. See "The local app" in evals/README.md for the API.
 
     python -m evals.app [--port 8305] [--runs evals/runs] [--annotations evals/annotations.json]
-                        [--modes evals/failure-modes.json] [--cert FILE --key FILE]
+                        [--modes evals/failure-modes.json] [--review-labels evals/review-labels.json]
+                        [--repo .] [--cert FILE --key FILE]
 """
 
 from __future__ import annotations
@@ -23,11 +24,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from evals import review
+
 HERE = Path(__file__).resolve().parent
 DEFAULT_RUNS = HERE / "runs"
 DEFAULT_ANNOTATIONS = HERE / "annotations.json"
 DEFAULT_MODES = HERE / "failure-modes.json"
 DASHBOARD = HERE / "dashboard" / "index.html"
+REVIEW_PAGE = HERE / "dashboard" / "review.html"
+DEFAULT_REVIEW_LABELS = HERE / "review-labels.json"
+DEFAULT_REPO = HERE.parent
 DEFAULT_DOCS = HERE.parent / "data" / "synthetic"
 # Course files only: a semester folder such as fall-2026, never manifest.json (the answer key) or README.md.
 DOC_PATH = re.compile(r"^[a-z]+-\d{4}(/[A-Za-z0-9_. ()-]+)+$")
@@ -221,8 +227,12 @@ class EvalServer(ThreadingHTTPServer):
 
     def __init__(self, port: int, runs_dir: Path, annotations_path: Path,
                  dashboard: Path = DASHBOARD, quiet: bool = False, docs_dir: Path = DEFAULT_DOCS,
-                 modes_path: Path = DEFAULT_MODES):
+                 modes_path: Path = DEFAULT_MODES, review_labels_path: Path = DEFAULT_REVIEW_LABELS,
+                 repo: Path = DEFAULT_REPO, review_page: Path = REVIEW_PAGE):
         self.runs_dir = Path(runs_dir)
+        self.review_labels_path = Path(review_labels_path)
+        self.repo = Path(repo)
+        self.review_page = Path(review_page)
         self.modes_path = Path(modes_path)
         self.docs_dir = Path(docs_dir)
         self.annotations_path = Path(annotations_path)
@@ -293,6 +303,17 @@ class Handler(BaseHTTPRequestHandler):
             if not self.server.dashboard.is_file():
                 raise ApiError(HTTPStatus.NOT_FOUND, f"no dashboard at {self.server.dashboard}")
             self.send_body(HTTPStatus.OK, self.server.dashboard.read_bytes(), "text/html; charset=utf-8")
+        elif parts in (["review"], ["review.html"]):
+            if not self.server.review_page.is_file():
+                raise ApiError(HTTPStatus.NOT_FOUND, f"no review page at {self.server.review_page}")
+            self.send_body(HTTPStatus.OK, self.server.review_page.read_bytes(), "text/html; charset=utf-8")
+        elif parts == ["api", "review"]:
+            labels = review.load_labels(self.server.review_labels_path)
+            self.send_json(review.summary(self.server.repo, self.server.runs_dir, labels))
+        elif len(parts) == 3 and parts[:2] == ["api", "review"]:
+            self.send_json(self.review_items(parts[2]))
+        elif parts == ["api", "review-labels"]:
+            self.send_json(review.load_labels(self.server.review_labels_path))
         elif parts == ["api", "runs"]:
             annotations = load_annotations(self.server.annotations_path)
             self.send_json(list_runs(self.server.runs_dir, annotations))
@@ -312,6 +333,9 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ["api", "modes"]:
             self.put_modes()
             return
+        if len(parts) == 4 and parts[:2] == ["api", "review-labels"]:
+            self.put_review_label(parts[2], parts[3])
+            return
         if len(parts) != 4 or parts[:2] != ["api", "annotations"]:
             raise ApiError(HTTPStatus.NOT_FOUND, "not found")
         run_id = safe_id(parts[2], "run id")
@@ -327,6 +351,30 @@ class Handler(BaseHTTPRequestHandler):
             annotations[annotation_key(run_id, question_id)] = annotation
             write_json_atomic(self.server.annotations_path, annotations)
         self.send_json(annotation)
+
+    def review_items(self, set_name: str) -> list[dict]:
+        if set_name not in review.SETS:
+            raise ApiError(HTTPStatus.NOT_FOUND, f"no review set {set_name!r}; sets: {', '.join(review.SETS)}")
+        return review.load_set(set_name, self.server.repo, self.server.runs_dir)
+
+    def put_review_label(self, set_name: str, item_id: str) -> None:
+        """Save a hand label for one item of a review set, in evals/review-labels.json."""
+        item_id = safe_id(item_id, "item id")
+        items = self.review_items(set_name)
+        if not any(i["id"] == item_id for i in items):
+            raise ApiError(HTTPStatus.NOT_FOUND, f"no item {item_id} in {set_name}")
+        body = self.read_json_body()
+        try:
+            label = review.validate_label(set_name, body)
+        except review.LabelError as e:
+            raise ApiError(HTTPStatus.BAD_REQUEST, str(e)) from None
+        with self.server.lock:
+            labels = review.load_labels(self.server.review_labels_path)
+            if not isinstance(labels.get(set_name), dict):
+                labels[set_name] = {}
+            labels[set_name][item_id] = label
+            write_json_atomic(self.server.review_labels_path, labels)
+        self.send_json(label)
 
     def put_modes(self) -> None:
         """Replace the list of failure modes. A mode that is gone is taken off every annotation too."""
@@ -365,13 +413,18 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--annotations", type=Path, default=DEFAULT_ANNOTATIONS)
     parser.add_argument("--modes", type=Path, default=DEFAULT_MODES, help="the failure modes you grouped the notes into")
     parser.add_argument("--docs", type=Path, default=DEFAULT_DOCS, help="the course files the gold questions refer to")
+    parser.add_argument("--review-labels", type=Path, default=DEFAULT_REVIEW_LABELS,
+                        help="your hand labels from the Label new data page")
+    parser.add_argument("--repo", type=Path, default=DEFAULT_REPO,
+                        help="the repo root, for data/classifier and data/gold")
     parser.add_argument("--cert", type=Path, help="TLS certificate (PEM), to serve over HTTPS")
     parser.add_argument("--key", type=Path, help="TLS private key (PEM), with --cert")
     args = parser.parse_args(argv)
     if bool(args.cert) != bool(args.key):
         parser.error("--cert and --key go together")
 
-    server = EvalServer(args.port, args.runs, args.annotations, docs_dir=args.docs, modes_path=args.modes)
+    server = EvalServer(args.port, args.runs, args.annotations, docs_dir=args.docs, modes_path=args.modes,
+                        review_labels_path=args.review_labels, repo=args.repo)
     scheme = "http"
     if args.cert:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
