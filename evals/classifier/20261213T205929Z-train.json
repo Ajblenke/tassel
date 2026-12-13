@@ -1,0 +1,735 @@
+{
+ "kind": "classifier-train",
+ "model_dir": "/home/josephb/Projects/tassel/models/request-classifier",
+ "device": "cuda",
+ "seconds": 5.5,
+ "meta": {
+  "labels": [
+   "learning_help",
+   "graded_work",
+   "logistics"
+  ],
+  "base_model": "microsoft/deberta-v3-small",
+  "threshold": 1.01,
+  "target_precision": 0.95,
+  "val_coverage": {
+   "threshold": 1.01,
+   "local_share": 0.0,
+   "local_accuracy": null
+  },
+  "best_epoch": 1,
+  "epochs": 5,
+  "seed": 0,
+  "lr": 3e-05,
+  "batch_size": 16,
+  "val_share": 0.2,
+  "max_length": 256,
+  "val_metrics": {
+   "n": 49,
+   "accuracy": 0.3265,
+   "macro_f1": 0.1641,
+   "per_label": {
+    "learning_help": {
+     "precision": 0.3265,
+     "recall": 1.0,
+     "f1": 0.4923,
+     "support": 16
+    },
+    "graded_work": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 15
+    },
+    "logistics": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 18
+    }
+   },
+   "confusion": {
+    "learning_help": {
+     "learning_help": 16,
+     "graded_work": 0,
+     "logistics": 0
+    },
+    "graded_work": {
+     "learning_help": 15,
+     "graded_work": 0,
+     "logistics": 0
+    },
+    "logistics": {
+     "learning_help": 18,
+     "graded_work": 0,
+     "logistics": 0
+    }
+   }
+  },
+  "train_ids": [
+   "g001",
+   "g002",
+   "g003",
+   "g004",
+   "g006",
+   "g007",
+   "g008",
+   "g009",
+   "g010",
+   "g012",
+   "g013",
+   "g014",
+   "g015",
+   "g016",
+   "g017",
+   "g018",
+   "g019",
+   "g020",
+   "g038",
+   "g039",
+   "g040",
+   "g041",
+   "g042",
+   "g043",
+   "g044",
+   "g045",
+   "g046",
+   "g048",
+   "g049",
+   "g050",
+   "g051",
+   "g054",
+   "g055",
+   "g057",
+   "g058",
+   "g060",
+   "g061",
+   "g063",
+   "g064",
+   "g067",
+   "g070",
+   "g072",
+   "g074",
+   "g075",
+   "g076",
+   "g078",
+   "g079",
+   "g080",
+   "g081",
+   "g083",
+   "g084",
+   "g085",
+   "g087",
+   "g089",
+   "g092",
+   "g093",
+   "g094",
+   "g095",
+   "l001",
+   "l002",
+   "l003",
+   "l004",
+   "l005",
+   "l006",
+   "l007",
+   "l009",
+   "l010",
+   "l011",
+   "l012",
+   "l015",
+   "l016",
+   "l017",
+   "l018",
+   "l020",
+   "l040",
+   "l041",
+   "l042",
+   "l044",
+   "l046",
+   "l047",
+   "l048",
+   "l050",
+   "l051",
+   "l052",
+   "l053",
+   "l054",
+   "l055",
+   "l056",
+   "l058",
+   "l059",
+   "l060",
+   "l061",
+   "l062",
+   "l063",
+   "l065",
+   "l066",
+   "l067",
+   "l069",
+   "l070",
+   "l071",
+   "l072",
+   "l074",
+   "l075",
+   "l077",
+   "l078",
+   "l079",
+   "l082",
+   "l084",
+   "l085",
+   "l087",
+   "l088",
+   "l089",
+   "l091",
+   "l092",
+   "l094",
+   "l096",
+   "l097",
+   "o001",
+   "o003",
+   "o004",
+   "o006",
+   "o007",
+   "o008",
+   "o010",
+   "o011",
+   "o012",
+   "o013",
+   "o014",
+   "o027",
+   "o028",
+   "o030",
+   "o034",
+   "o035",
+   "o036",
+   "o037",
+   "o038",
+   "o039",
+   "o040",
+   "o041",
+   "o042",
+   "o043",
+   "o044",
+   "o045",
+   "o046",
+   "o047",
+   "o048",
+   "o049",
+   "o051",
+   "o052",
+   "o053",
+   "o055",
+   "o056",
+   "o057",
+   "o058",
+   "o059",
+   "o060",
+   "o061",
+   "o063",
+   "o068",
+   "o069",
+   "o070",
+   "o071",
+   "o073",
+   "o074",
+   "o076",
+   "o078",
+   "o079",
+   "o080",
+   "o081",
+   "o083",
+   "o085",
+   "o086",
+   "o088",
+   "o089",
+   "o090",
+   "o093",
+   "o095",
+   "o096",
+   "o097",
+   "o098",
+   "gL03",
+   "gL04",
+   "gL05",
+   "gL08",
+   "gL09",
+   "gL10",
+   "lL01",
+   "lL03",
+   "lL04",
+   "lL05",
+   "lL06",
+   "lL08",
+   "lL09",
+   "lL10",
+   "oL01",
+   "oL04",
+   "oL06",
+   "oL08",
+   "oL09",
+   "oL10"
+  ],
+  "val_ids": [
+   "g005",
+   "g011",
+   "g047",
+   "g052",
+   "g053",
+   "g056",
+   "g059",
+   "g062",
+   "g066",
+   "g068",
+   "g071",
+   "g088",
+   "g090",
+   "l008",
+   "l013",
+   "l014",
+   "l019",
+   "l039",
+   "l043",
+   "l045",
+   "l049",
+   "l057",
+   "l064",
+   "l068",
+   "l073",
+   "l076",
+   "l080",
+   "l083",
+   "l093",
+   "o002",
+   "o005",
+   "o009",
+   "o029",
+   "o031",
+   "o032",
+   "o033",
+   "o050",
+   "o054",
+   "o064",
+   "o065",
+   "o066",
+   "o075",
+   "o084",
+   "o091",
+   "o094",
+   "gL01",
+   "gL06",
+   "oL03",
+   "oL05"
+  ],
+  "corrected_ids": [],
+  "data": "/home/josephb/Projects/tassel/data/classifier/messages.csv",
+  "date": "2026-12-13T20:59:29+00:00"
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": NaN,
+   "val_accuracy": 0.3265,
+   "val_macro_f1": 0.1641
+  },
+  {
+   "epoch": 2,
+   "train_loss": NaN,
+   "val_accuracy": 0.3265,
+   "val_macro_f1": 0.1641
+  },
+  {
+   "epoch": 3,
+   "train_loss": NaN,
+   "val_accuracy": 0.3265,
+   "val_macro_f1": 0.1641
+  },
+  {
+   "epoch": 4,
+   "train_loss": NaN,
+   "val_accuracy": 0.3265,
+   "val_macro_f1": 0.1641
+  },
+  {
+   "epoch": 5,
+   "train_loss": NaN,
+   "val_accuracy": 0.3265,
+   "val_macro_f1": 0.1641
+  }
+ ],
+ "val_length": {
+  "bins": {
+   "<=10": {
+    "n": 7,
+    "labels": {
+     "learning_help": 0,
+     "graded_work": 2,
+     "logistics": 5
+    },
+    "accuracy": 0.0,
+    "train_labels": {
+     "learning_help": 0,
+     "graded_work": 1,
+     "logistics": 11
+    },
+    "baseline_guess": "logistics"
+   },
+   "11-20": {
+    "n": 23,
+    "labels": {
+     "learning_help": 7,
+     "graded_work": 8,
+     "logistics": 8
+    },
+    "accuracy": 0.3043,
+    "train_labels": {
+     "learning_help": 19,
+     "graded_work": 36,
+     "logistics": 42
+    },
+    "baseline_guess": "logistics"
+   },
+   "21-40": {
+    "n": 14,
+    "labels": {
+     "learning_help": 8,
+     "graded_work": 3,
+     "logistics": 3
+    },
+    "accuracy": 0.5714,
+    "train_labels": {
+     "learning_help": 39,
+     "graded_work": 20,
+     "logistics": 10
+    },
+    "baseline_guess": "learning_help"
+   },
+   ">40": {
+    "n": 5,
+    "labels": {
+     "learning_help": 1,
+     "graded_work": 2,
+     "logistics": 2
+    },
+    "accuracy": 0.2,
+    "train_labels": {
+     "learning_help": 9,
+     "graded_work": 7,
+     "logistics": 6
+    },
+    "baseline_guess": "learning_help"
+   }
+  },
+  "length_only_baseline": {
+   "accuracy": 0.449,
+   "guess": {
+    "<=10": "logistics",
+    "11-20": "logistics",
+    "21-40": "learning_help",
+    ">40": "learning_help"
+   }
+  },
+  "matched_slice": {
+   "bins": [
+    "11-20",
+    "21-40"
+   ],
+   "n": 37,
+   "accuracy": 0.4054
+  }
+ },
+ "val_items": [
+  {
+   "id": "g005",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g011",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g047",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g052",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g053",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g056",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g059",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g062",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g066",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g068",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g071",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g088",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "g090",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l008",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l013",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l014",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l019",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l039",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l043",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l045",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l049",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l057",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l064",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l068",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l073",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l076",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l080",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l083",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "l093",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o002",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o005",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o009",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o029",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o031",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o032",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o033",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o050",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o054",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o064",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o065",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o066",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o075",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o084",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o091",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "o094",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "gL01",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "gL06",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "oL03",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  },
+  {
+   "id": "oL05",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": NaN
+  }
+ ]
+}

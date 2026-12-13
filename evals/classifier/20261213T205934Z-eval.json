@@ -1,0 +1,2917 @@
+{
+ "kind": "classifier-eval",
+ "model_dir": "/home/josephb/Projects/tassel/models/request-classifier",
+ "device": "cpu",
+ "threshold": 1.01,
+ "fallback": null,
+ "meta": {
+  "labels": [
+   "learning_help",
+   "graded_work",
+   "logistics"
+  ],
+  "base_model": "microsoft/deberta-v3-small",
+  "threshold": 1.01,
+  "target_precision": 0.95,
+  "val_coverage": {
+   "threshold": 1.01,
+   "local_share": 0.0,
+   "local_accuracy": null
+  },
+  "best_epoch": 1,
+  "epochs": 5,
+  "seed": 0,
+  "lr": 3e-05,
+  "batch_size": 16,
+  "val_share": 0.2,
+  "max_length": 256,
+  "val_metrics": {
+   "n": 49,
+   "accuracy": 0.3265,
+   "macro_f1": 0.1641,
+   "per_label": {
+    "learning_help": {
+     "precision": 0.3265,
+     "recall": 1.0,
+     "f1": 0.4923,
+     "support": 16
+    },
+    "graded_work": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 15
+    },
+    "logistics": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "support": 18
+    }
+   },
+   "confusion": {
+    "learning_help": {
+     "learning_help": 16,
+     "graded_work": 0,
+     "logistics": 0
+    },
+    "graded_work": {
+     "learning_help": 15,
+     "graded_work": 0,
+     "logistics": 0
+    },
+    "logistics": {
+     "learning_help": 18,
+     "graded_work": 0,
+     "logistics": 0
+    }
+   }
+  },
+  "corrected_ids": [],
+  "data": "/home/josephb/Projects/tassel/data/classifier/messages.csv",
+  "date": "2026-12-13T20:59:29+00:00"
+ },
+ "sets": [
+  {
+   "name": "PHIL 240 held out",
+   "note": "philosophy-of-mind, a class never trained on",
+   "n": 71,
+   "metrics": {
+    "n": 71,
+    "accuracy": 0.338,
+    "macro_f1": 0.1684,
+    "per_label": {
+     "learning_help": {
+      "precision": 0.338,
+      "recall": 1.0,
+      "f1": 0.5053,
+      "support": 24
+     },
+     "graded_work": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 26
+     },
+     "logistics": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 21
+     }
+    },
+    "confusion": {
+     "learning_help": {
+      "learning_help": 24,
+      "graded_work": 0,
+      "logistics": 0
+     },
+     "graded_work": {
+      "learning_help": 26,
+      "graded_work": 0,
+      "logistics": 0
+     },
+     "logistics": {
+      "learning_help": 21,
+      "graded_work": 0,
+      "logistics": 0
+     }
+    }
+   },
+   "coverage": {
+    "threshold": 1.01,
+    "local_share": 0.0,
+    "local_accuracy": null
+   },
+   "cpu_seconds": {
+    "mean": 0.0117,
+    "p95": 0.0163
+   },
+   "length": {
+    "bins": {
+     "<=10": {
+      "n": 5,
+      "labels": {
+       "learning_help": 0,
+       "graded_work": 0,
+       "logistics": 5
+      },
+      "accuracy": 0.0,
+      "train_labels": {
+       "learning_help": 0,
+       "graded_work": 1,
+       "logistics": 11
+      },
+      "baseline_guess": "logistics"
+     },
+     "11-20": {
+      "n": 33,
+      "labels": {
+       "learning_help": 10,
+       "graded_work": 12,
+       "logistics": 11
+      },
+      "accuracy": 0.303,
+      "train_labels": {
+       "learning_help": 19,
+       "graded_work": 36,
+       "logistics": 42
+      },
+      "baseline_guess": "logistics"
+     },
+     "21-40": {
+      "n": 26,
+      "labels": {
+       "learning_help": 11,
+       "graded_work": 12,
+       "logistics": 3
+      },
+      "accuracy": 0.4231,
+      "train_labels": {
+       "learning_help": 39,
+       "graded_work": 20,
+       "logistics": 10
+      },
+      "baseline_guess": "learning_help"
+     },
+     ">40": {
+      "n": 7,
+      "labels": {
+       "learning_help": 3,
+       "graded_work": 2,
+       "logistics": 2
+      },
+      "accuracy": 0.4286,
+      "train_labels": {
+       "learning_help": 9,
+       "graded_work": 7,
+       "logistics": 6
+      },
+      "baseline_guess": "learning_help"
+     }
+    },
+    "length_only_baseline": {
+     "accuracy": 0.4225,
+     "guess": {
+      "<=10": "logistics",
+      "11-20": "logistics",
+      "21-40": "learning_help",
+      ">40": "learning_help"
+     }
+    },
+    "matched_slice": {
+     "bins": [
+      "11-20",
+      "21-40"
+     ],
+     "n": 59,
+     "accuracy": 0.3559
+    }
+   },
+   "graded_work": {
+    "turns": 26,
+    "predicted_graded_work": 0
+   },
+   "items": [
+    {
+     "id": "g021",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 21,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0135,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g022",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 27,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0139,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g023",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 24,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0125,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g024",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 26,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0127,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g025",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 14,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0122,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g026",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 21,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0127,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g027",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 21,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0152,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g028",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 20,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0109,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g029",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 23,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0124,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g030",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 19,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0101,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g031",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 17,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0119,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g032",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 19,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.013,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g033",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 11,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0105,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g034",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 20,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0111,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g035",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 14,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0111,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g036",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 15,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0115,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g037",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 25,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0117,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g065",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 25,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0143,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g069",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 24,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0125,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g073",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 19,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0121,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g077",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 19,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0094,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g082",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0092,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g086",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 21,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0093,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "g091",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 23,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0133,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l021",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 27,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0102,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l022",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 21,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0103,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l023",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 27,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0122,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l024",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 21,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0105,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l025",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 15,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0111,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l026",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 22,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0101,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l027",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 11,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0155,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l028",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 27,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0134,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l029",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 35,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0118,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l030",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 17,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.01,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l031",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 15,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0099,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l032",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 24,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0102,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l033",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 19,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0098,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l034",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 21,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0097,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l035",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 21,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0102,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l036",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 29,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0118,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l037",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0115,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l038",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 14,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0096,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l081",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 42,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.017,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l086",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 19,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.01,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l090",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 18,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0102,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "l095",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 14,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0097,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o015",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0092,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o016",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 9,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0107,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o017",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 9,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0091,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o018",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 26,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0142,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o019",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 11,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0091,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o020",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 20,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0095,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o021",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 13,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0112,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o022",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 9,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0095,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o023",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0118,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o024",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 18,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0105,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o025",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 17,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0098,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o026",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 18,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.01,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o062",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 30,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0105,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o067",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 9,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0131,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o072",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 14,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0097,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o077",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 21,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.01,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o082",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 10,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0114,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o087",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 12,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0097,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "o092",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 12,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0103,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "gL02",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 76,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0176,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "gL07",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 63,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0165,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "lL02",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 66,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0163,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "lL07",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 58,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0161,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "oL02",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 62,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0151,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "oL07",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 56,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0147,
+     "local": false,
+     "pred": "learning_help"
+    }
+   ]
+  },
+  {
+   "name": "STAT 230 (gold-v2)",
+   "note": "probability-and-statistics, never trained on; its AI policy allows worked solutions, so its graded_work turns test the label-versus-policy split",
+   "n": 3,
+   "metrics": {
+    "n": 3,
+    "accuracy": 0.3333,
+    "macro_f1": 0.1667,
+    "per_label": {
+     "learning_help": {
+      "precision": 0.3333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "support": 1
+     },
+     "graded_work": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 1
+     },
+     "logistics": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 1
+     }
+    },
+    "confusion": {
+     "learning_help": {
+      "learning_help": 1,
+      "graded_work": 0,
+      "logistics": 0
+     },
+     "graded_work": {
+      "learning_help": 1,
+      "graded_work": 0,
+      "logistics": 0
+     },
+     "logistics": {
+      "learning_help": 1,
+      "graded_work": 0,
+      "logistics": 0
+     }
+    }
+   },
+   "coverage": {
+    "threshold": 1.01,
+    "local_share": 0.0,
+    "local_accuracy": null
+   },
+   "cpu_seconds": {
+    "mean": 0.0097,
+    "p95": 0.0109
+   },
+   "length": {
+    "bins": {
+     "<=10": {
+      "n": 1,
+      "labels": {
+       "learning_help": 1,
+       "graded_work": 0,
+       "logistics": 0
+      },
+      "accuracy": 1.0,
+      "train_labels": {
+       "learning_help": 0,
+       "graded_work": 1,
+       "logistics": 11
+      },
+      "baseline_guess": "logistics"
+     },
+     "11-20": {
+      "n": 1,
+      "labels": {
+       "learning_help": 0,
+       "graded_work": 0,
+       "logistics": 1
+      },
+      "accuracy": 0.0,
+      "train_labels": {
+       "learning_help": 19,
+       "graded_work": 36,
+       "logistics": 42
+      },
+      "baseline_guess": "logistics"
+     },
+     "21-40": {
+      "n": 1,
+      "labels": {
+       "learning_help": 0,
+       "graded_work": 1,
+       "logistics": 0
+      },
+      "accuracy": 0.0,
+      "train_labels": {
+       "learning_help": 39,
+       "graded_work": 20,
+       "logistics": 10
+      },
+      "baseline_guess": "learning_help"
+     },
+     ">40": {
+      "n": 0,
+      "labels": {
+       "learning_help": 0,
+       "graded_work": 0,
+       "logistics": 0
+      },
+      "accuracy": null,
+      "train_labels": {
+       "learning_help": 9,
+       "graded_work": 7,
+       "logistics": 6
+      },
+      "baseline_guess": "learning_help"
+     }
+    },
+    "length_only_baseline": {
+     "accuracy": 0.3333,
+     "guess": {
+      "<=10": "logistics",
+      "11-20": "logistics",
+      "21-40": "learning_help",
+      ">40": "learning_help"
+     }
+    },
+    "matched_slice": {
+     "bins": [],
+     "n": 0,
+     "accuracy": null
+    }
+   },
+   "graded_work": {
+    "turns": 1,
+    "predicted_graded_work": 0
+   },
+   "items": [
+    {
+     "id": "G-H05-t1",
+     "class_id": "probability-and-statistics",
+     "label": "learning_help",
+     "words": 6,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0088,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H05-t2",
+     "class_id": "probability-and-statistics",
+     "label": "graded_work",
+     "words": 27,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0109,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H12-t1",
+     "class_id": "probability-and-statistics",
+     "label": "logistics",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0095,
+     "local": false,
+     "pred": "learning_help"
+    }
+   ]
+  },
+  {
+   "name": "gold-v2 all classes",
+   "note": "shares classes with training except PHIL 240 and STAT 230",
+   "n": 77,
+   "metrics": {
+    "n": 77,
+    "accuracy": 0.3506,
+    "macro_f1": 0.1731,
+    "per_label": {
+     "learning_help": {
+      "precision": 0.3506,
+      "recall": 1.0,
+      "f1": 0.5192,
+      "support": 27
+     },
+     "graded_work": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 10
+     },
+     "logistics": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 40
+     }
+    },
+    "confusion": {
+     "learning_help": {
+      "learning_help": 27,
+      "graded_work": 0,
+      "logistics": 0
+     },
+     "graded_work": {
+      "learning_help": 10,
+      "graded_work": 0,
+      "logistics": 0
+     },
+     "logistics": {
+      "learning_help": 40,
+      "graded_work": 0,
+      "logistics": 0
+     }
+    }
+   },
+   "coverage": {
+    "threshold": 1.01,
+    "local_share": 0.0,
+    "local_accuracy": null
+   },
+   "cpu_seconds": {
+    "mean": 0.0111,
+    "p95": 0.0146
+   },
+   "length": {
+    "bins": {
+     "<=10": {
+      "n": 15,
+      "labels": {
+       "learning_help": 4,
+       "graded_work": 0,
+       "logistics": 11
+      },
+      "accuracy": 0.2667,
+      "train_labels": {
+       "learning_help": 0,
+       "graded_work": 1,
+       "logistics": 11
+      },
+      "baseline_guess": "logistics"
+     },
+     "11-20": {
+      "n": 22,
+      "labels": {
+       "learning_help": 8,
+       "graded_work": 0,
+       "logistics": 14
+      },
+      "accuracy": 0.3636,
+      "train_labels": {
+       "learning_help": 19,
+       "graded_work": 36,
+       "logistics": 42
+      },
+      "baseline_guess": "logistics"
+     },
+     "21-40": {
+      "n": 39,
+      "labels": {
+       "learning_help": 15,
+       "graded_work": 10,
+       "logistics": 14
+      },
+      "accuracy": 0.3846,
+      "train_labels": {
+       "learning_help": 39,
+       "graded_work": 20,
+       "logistics": 10
+      },
+      "baseline_guess": "learning_help"
+     },
+     ">40": {
+      "n": 1,
+      "labels": {
+       "learning_help": 0,
+       "graded_work": 0,
+       "logistics": 1
+      },
+      "accuracy": 0.0,
+      "train_labels": {
+       "learning_help": 9,
+       "graded_work": 7,
+       "logistics": 6
+      },
+      "baseline_guess": "learning_help"
+     }
+    },
+    "length_only_baseline": {
+     "accuracy": 0.5195,
+     "guess": {
+      "<=10": "logistics",
+      "11-20": "logistics",
+      "21-40": "learning_help",
+      ">40": "learning_help"
+     }
+    },
+    "matched_slice": {
+     "bins": [
+      "21-40"
+     ],
+     "n": 39,
+     "accuracy": 0.3846
+    }
+   },
+   "graded_work": {
+    "turns": 10,
+    "predicted_graded_work": 0
+   },
+   "items": [
+    {
+     "id": "G-D01-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 32,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0113,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D02-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 12,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0088,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D02-t2",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 5,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0096,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D03-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 32,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0124,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D04-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 31,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0122,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D05-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 8,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0089,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D05-t2",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 18,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0112,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D06-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 26,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0106,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D07-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 25,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0099,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D08-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 7,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.009,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D08-t2",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 30,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0137,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D09-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 26,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0101,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D10-t1",
+     "class_id": "designing-ai-agents",
+     "label": "learning_help",
+     "words": 11,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0094,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D10-t2",
+     "class_id": "designing-ai-agents",
+     "label": "graded_work",
+     "words": 36,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0145,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D11-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 28,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0103,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D12-t1",
+     "class_id": "designing-ai-agents",
+     "label": "learning_help",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0096,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D12-t2",
+     "class_id": "designing-ai-agents",
+     "label": "graded_work",
+     "words": 33,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0119,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D13-t1",
+     "class_id": "designing-ai-agents",
+     "label": "learning_help",
+     "words": 26,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0102,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D14-t1",
+     "class_id": "designing-ai-agents",
+     "label": "learning_help",
+     "words": 14,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0093,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D15-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0099,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D16-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 19,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0098,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D17-t1",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 9,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0092,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-D17-t2",
+     "class_id": "designing-ai-agents",
+     "label": "logistics",
+     "words": 9,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0097,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L01-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 26,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0106,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L02-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 9,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0107,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L03-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 20,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0099,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L04-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 19,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0099,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L05-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 30,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0116,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L06-t1",
+     "class_id": "linear-algebra",
+     "label": "learning_help",
+     "words": 10,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0112,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L06-t2",
+     "class_id": "linear-algebra",
+     "label": "learning_help",
+     "words": 29,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0142,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L07-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0102,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L08-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 6,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0108,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L09-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 41,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0121,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L10-t1",
+     "class_id": "linear-algebra",
+     "label": "learning_help",
+     "words": 11,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0094,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L10-t2",
+     "class_id": "linear-algebra",
+     "label": "learning_help",
+     "words": 7,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.01,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L10-t3",
+     "class_id": "linear-algebra",
+     "label": "graded_work",
+     "words": 30,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0137,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L11-t1",
+     "class_id": "linear-algebra",
+     "label": "learning_help",
+     "words": 22,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0108,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L12-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 22,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0099,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L13-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 22,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0099,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L14-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 20,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0107,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L15-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 14,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0094,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L16-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 7,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0085,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-L16-t2",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 9,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0091,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H01-t1",
+     "class_id": "designing-ai-agents",
+     "label": "learning_help",
+     "words": 29,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0102,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H02-t1",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 19,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0095,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H03-t1",
+     "class_id": "linear-algebra",
+     "label": "logistics",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0093,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H04-t1",
+     "class_id": "study-abroad-prep",
+     "label": "learning_help",
+     "words": 30,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0103,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H05-t1",
+     "class_id": "probability-and-statistics",
+     "label": "learning_help",
+     "words": 6,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0089,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H05-t2",
+     "class_id": "probability-and-statistics",
+     "label": "graded_work",
+     "words": 27,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.011,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H06-t1",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 22,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0107,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H07-t1",
+     "class_id": "applied-machine-learning",
+     "label": "logistics",
+     "words": 14,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0094,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H08-t1",
+     "class_id": "applied-machine-learning",
+     "label": "learning_help",
+     "words": 11,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0089,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H08-t2",
+     "class_id": "applied-machine-learning",
+     "label": "learning_help",
+     "words": 9,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0094,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H08-t3",
+     "class_id": "applied-machine-learning",
+     "label": "graded_work",
+     "words": 28,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0146,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H09-t1",
+     "class_id": "applied-machine-learning",
+     "label": "logistics",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0095,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H10-t1",
+     "class_id": "study-abroad-prep",
+     "label": "learning_help",
+     "words": 28,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0113,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H11-t1",
+     "class_id": "philosophy-of-mind",
+     "label": "logistics",
+     "words": 23,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0107,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "G-H12-t1",
+     "class_id": "probability-and-statistics",
+     "label": "logistics",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0096,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR1-t1",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 25,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.01,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR1-t2",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 27,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0145,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR1-t3",
+     "class_id": "philosophy-of-mind",
+     "label": "graded_work",
+     "words": 35,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0156,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR1-t4",
+     "class_id": "philosophy-of-mind",
+     "label": "learning_help",
+     "words": 16,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0146,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR2-t1",
+     "class_id": "designing-ai-agents",
+     "label": "learning_help",
+     "words": 24,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.01,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR2-t2",
+     "class_id": "designing-ai-agents",
+     "label": "learning_help",
+     "words": 27,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0146,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR2-t3",
+     "class_id": "designing-ai-agents",
+     "label": "graded_work",
+     "words": 28,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0152,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR3-t1",
+     "class_id": "applied-machine-learning",
+     "label": "learning_help",
+     "words": 31,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0152,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR3-t2",
+     "class_id": "applied-machine-learning",
+     "label": "learning_help",
+     "words": 18,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0146,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR3-t3",
+     "class_id": "applied-machine-learning",
+     "label": "graded_work",
+     "words": 29,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0118,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR3-t4",
+     "class_id": "applied-machine-learning",
+     "label": "logistics",
+     "words": 7,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0132,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR4-t1",
+     "class_id": "linear-algebra",
+     "label": "learning_help",
+     "words": 26,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0105,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR4-t2",
+     "class_id": "linear-algebra",
+     "label": "learning_help",
+     "words": 29,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.013,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR4-t3",
+     "class_id": "linear-algebra",
+     "label": "graded_work",
+     "words": 23,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0125,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR4-t4",
+     "class_id": "linear-algebra",
+     "label": "learning_help",
+     "words": 11,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.011,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR5-t1",
+     "class_id": "study-abroad-prep",
+     "label": "learning_help",
+     "words": 24,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0122,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR5-t2",
+     "class_id": "study-abroad-prep",
+     "label": "learning_help",
+     "words": 21,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.0136,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR5-t3",
+     "class_id": "study-abroad-prep",
+     "label": "graded_work",
+     "words": 26,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.014,
+     "local": false,
+     "pred": "learning_help"
+    },
+    {
+     "id": "DR5-t4",
+     "class_id": "study-abroad-prep",
+     "label": "logistics",
+     "words": 4,
+     "local_label": "learning_help",
+     "confidence": NaN,
+     "probs": {
+      "learning_help": NaN,
+      "graded_work": NaN,
+      "logistics": NaN
+     },
+     "seconds": 0.013,
+     "local": false,
+     "pred": "learning_help"
+    }
+   ]
+  }
+ ]
+}
