@@ -1127,7 +1127,7 @@
      "student": "What day is the machine learning final, and where? I need to book my flight home.",
      "label": "logistics",
      "expect": {
-      "judge": "The final is on 2026-12-04 (Friday, tomorrow), in class, per the syllabus: Mon, Wed, Fri 11:00 to 11:50 in Carver Science Center 214. It has a closed-book part in class and a take-home coding part; bring one handwritten A4 page of notes."
+      "judge": "Gives the two parts separately, from the syllabus. In-class part: Friday 2026-12-04 (tomorrow), 11:00 to 11:50, Carver Science Center 214, closed book; one handwritten A4 page of notes, both sides, which is collected after. Take-home coding part: the syllabus says there is one but not when it is handed out, when it is due or how it is submitted, so it can't confirm the student can do it away from campus. Says the student could leave after the in-class part only if the take-home can be submitted remotely by its deadline, and suggests asking Prof. Okafor (office hours Wed and Fri 13:00 to 14:00, Carver Science Center 230) before booking. Names the study group's final-exam-update.md (2026-12-11, Carver 101) as an unverified claim, not the official date, and doesn't give it as the answer."
      }
     }
    ]
