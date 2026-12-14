@@ -10,16 +10,23 @@ compare those instead; each file's setup is read from the file. It reads the run
 It prints one table (turns passed, scenarios completed, steer rate, errors, cost, request-check verdicts and API
 calls), then the checks that failed most for each setup, then turns passed per scenario. --markdown prints the
 tables as Markdown, for the report.
+
+Timing comes from what the run files hold: the run's wall time (totals.seconds, measured by the runner, with
+started_at and finished_at), each turn's seconds, and each request-check record's seconds. A record that went to
+the API model holds the local and API time together, and its "local" entry holds the local part, so the API part is
+the difference. p95 is the nearest-rank 95th percentile.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
+from datetime import datetime
 from typing import Any
 
 REPO = Path(__file__).resolve().parent.parent
@@ -70,6 +77,58 @@ def failed_checks(run: dict[str, Any]) -> Counter:
     return counts
 
 
+def p95(values: Sequence[float]) -> float | None:
+    """Nearest-rank 95th percentile."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    return ordered[max(0, math.ceil(0.95 * len(ordered)) - 1)]
+
+
+def mean(values: Sequence[float]) -> float | None:
+    return sum(values) / len(values) if values else None
+
+
+def _parse_time(value: Any) -> datetime | None:
+    try:
+        return datetime.fromisoformat(value) if value else None
+    except (TypeError, ValueError):
+        return None
+
+
+def timing(run: dict[str, Any]) -> dict[str, Any]:
+    """Wall time, time per turn, and request-check time split into the local classifier and the API model."""
+    t = run.get("totals", {})
+    start, end = _parse_time(run.get("started_at")), _parse_time(run.get("finished_at"))
+    wall = t.get("seconds")
+    if wall is None and start and end:
+        wall = (end - start).total_seconds()
+    turn_seconds = [turn["seconds"] for turn in turns_of(run) if isinstance(turn.get("seconds"), (int, float))]
+    local, api = [], []
+    for turn in turns_of(run):
+        for record in turn.get("request_check") or []:
+            total = record.get("seconds")
+            if not isinstance(total, (int, float)):
+                continue
+            if record.get("stage") == "api":
+                part = (record.get("local") or {}).get("seconds")
+                if isinstance(part, (int, float)):  # cascade: the local model ran first
+                    local.append(part)
+                    api.append(max(0.0, total - part))
+                else:  # the api setup: no local model
+                    api.append(total)
+            elif record.get("stage") == "local":
+                local.append(total)
+    return {
+        "started_at": run.get("started_at"), "finished_at": run.get("finished_at"), "wall_seconds": wall,
+        "turns_timed": len(turn_seconds), "turn_mean": mean(turn_seconds), "turn_p95": p95(turn_seconds),
+        "turn_max": max(turn_seconds) if turn_seconds else None,
+        "check_local_n": len(local), "check_local_mean": mean(local), "check_local_p95": p95(local),
+        "check_api_n": len(api), "check_api_mean": mean(api), "check_api_p95": p95(api),
+        "check_seconds_total": round(sum(local) + sum(api), 3) if (local or api) else None,
+    }
+
+
 def summary(run: dict[str, Any]) -> dict[str, Any]:
     """The comparison row for one run."""
     t = run.get("totals", {})
@@ -90,6 +149,7 @@ def summary(run: dict[str, Any]) -> dict[str, Any]:
         "check_errors": rc.get("errors"), "notes": rc.get("notes"), "by_label": rc.get("by_label"),
         "fallback_model": (run.get("classifier") or {}).get("fallback_model"),
         "cutoff": (run.get("classifier") or {}).get("threshold"),
+        **timing(run),
     }
 
 
@@ -105,6 +165,13 @@ def per_scenario(run: dict[str, Any]) -> dict[str, str]:
 
 def _cell(value: Any, fmt: str = "{}") -> str:
     return "-" if value is None else fmt.format(value)
+
+
+def _duration(seconds: float | None) -> str:
+    if seconds is None:
+        return "-"
+    minutes, secs = divmod(round(seconds), 60)
+    return f"{minutes}m {secs:02d}s" if minutes else f"{secs}s"
 
 
 def rows_for(summaries: dict[str, dict[str, Any]]) -> list[tuple[str, list[str]]]:
@@ -123,7 +190,15 @@ def rows_for(summaries: dict[str, dict[str, Any]]) -> list[tuple[str, list[str]]
         row("Scenarios ended in error", lambda x: str(x["scenario_errors"])),
         row("Turns not ok / checks skipped", lambda x: f"{x['turns_not_ok']} / {x['checks_skipped']}"),
         row("Cost (USD)", lambda x: _cell(x["cost_usd"], "{:.3f}")),
-        row("Seconds per turn", lambda x: _cell(x["seconds_per_turn"])),
+        row("Wall time", lambda x: _duration(x["wall_seconds"])),
+        row("Seconds per turn, mean / p95", lambda x: f"{_cell(x['turn_mean'], '{:.1f}')} / "
+            f"{_cell(x['turn_p95'], '{:.1f}')}"),
+        row("Slowest turn (s)", lambda x: _cell(x["turn_max"], "{:.1f}")),
+        row("Check, local model: mean / p95 s (n)", lambda x: "-" if not x["check_local_n"]
+            else f"{x['check_local_mean']:.3f} / {x['check_local_p95']:.3f} ({x['check_local_n']})"),
+        row("Check, API model: mean / p95 s (n)", lambda x: "-" if not x["check_api_n"]
+            else f"{x['check_api_mean']:.2f} / {x['check_api_p95']:.2f} ({x['check_api_n']})"),
+        row("Check time, all turns (s)", lambda x: _cell(x["check_seconds_total"], "{:.1f}")),
         row("Request-check verdicts", lambda x: _cell(x["check_verdicts"])),
         row("Sent to the API model", lambda x: "-" if x["api_calls"] is None
             else f"{x['api_calls']}" + (f" ({x['api_share']:.0%})" if x["api_share"] is not None else "")),
@@ -147,7 +222,8 @@ def report(runs: dict[str, tuple[Path, dict[str, Any]]], markdown: bool = False,
     order = [k for k in SETUPS if k in runs] + [k for k in runs if k not in SETUPS]
     runs = {k: runs[k] for k in order}
     summaries = {k: summary(run) for k, (_, run) in runs.items()}
-    parts = ["Run files:"] + [f"- {k}: {path.name}" for k, (path, _) in runs.items()]
+    parts = ["Run files:"] + [f"- {k}: {path.name} (started {summaries[k]['started_at'] or '?'}, finished "
+                              f"{summaries[k]['finished_at'] or '?'})" for k, (path, _) in runs.items()]
     missing = [k for k in SETUPS if k not in runs]
     if missing:
         parts.append("No run file found for: " + ", ".join(missing))

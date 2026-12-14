@@ -77,3 +77,34 @@ def test_main_prints_one_table(tmp_path, capsys):
 
 def test_empty_folder(tmp_path):
     assert main(["--runs-dir", str(tmp_path)]) == 1
+
+
+def test_timing_from_turns_and_request_check_records():
+    from evals.compare_runs import p95, timing
+
+    turns = [
+        {"n": 1, "status": "ok", "seconds": 10.0, "checks": [], "passed": True,
+         "request_check": [{"stage": "local", "seconds": 0.02}]},
+        {"n": 2, "status": "ok", "seconds": 30.0, "checks": [], "passed": True,
+         "request_check": [{"stage": "api", "seconds": 1.52, "local": {"seconds": 0.02}}]},
+    ]
+    r = run("2026-12-13T19-10-00-scenario-classifier-cascade", setup="cascade", api_calls=1, turns=turns)
+    r.update(started_at="2026-12-13T19:10:00", finished_at="2026-12-13T19:11:05")
+    t = timing(r)
+    assert t["wall_seconds"] is None or t["wall_seconds"] == 65.0
+    assert t["turn_mean"] == 20.0 and t["turn_p95"] == 30.0 and t["turn_max"] == 30.0
+    assert t["check_local_n"] == 2 and abs(t["check_local_mean"] - 0.02) < 1e-9
+    assert t["check_api_n"] == 1 and abs(t["check_api_mean"] - 1.5) < 1e-9
+    api_only = run("x", setup="api", turns=[{"n": 1, "status": "ok", "seconds": 5.0, "checks": [], "passed": True,
+                                             "request_check": [{"stage": "api", "seconds": 0.8}]}])
+    assert timing(api_only)["check_api_mean"] == 0.8 and timing(api_only)["check_local_n"] == 0
+    assert p95(list(range(1, 21))) == 19 and p95([]) is None
+
+
+def test_wall_time_prefers_the_runners_seconds():
+    from evals.compare_runs import timing
+
+    r = run("a")
+    r["totals"]["seconds"] = 300.0
+    r.update(started_at="2026-12-13T19:00:00", finished_at="2026-12-13T19:06:00")
+    assert timing(r)["wall_seconds"] == 300.0
