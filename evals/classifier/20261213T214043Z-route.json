@@ -1,0 +1,858 @@
+{
+ "kind": "classifier-route",
+ "model_dir": "/home/josephb/Projects/tassel/models/request-classifier",
+ "device": "cpu",
+ "threshold": 0.9563,
+ "validation_n": 49,
+ "targets": 0,
+ "max_api_share": 0.5,
+ "without": {
+  "threshold": 0.9563,
+  "graded_threshold": null,
+  "n": 49,
+  "local_share": 0.6735,
+  "local_accuracy": 0.9697,
+  "api_share": 0.3265,
+  "sent_for_graded_work": 0,
+  "graded_work_turns": 15,
+  "graded_work_missed_local": 0,
+  "graded_work_recall_local": 0.9333,
+  "graded_work_recall_if_api_right": 1.0
+ },
+ "curve": [
+  {
+   "graded_threshold": 0.05,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.06,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.07,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.08,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.09,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.1,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.11,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.12,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.13,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.14,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.15,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.16,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.17,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.18,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.19,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.2,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.21,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.22,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.23,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.24,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.25,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.26,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.27,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.28,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.29,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.3,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.31,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.32,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.33,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.34,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.35,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.36,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.37,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.38,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.39,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.4,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.41,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.42,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.43,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.44,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.45,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.46,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.47,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.48,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.49,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  },
+  {
+   "graded_threshold": 0.5,
+   "caught": 0,
+   "api_share": 0.3265,
+   "local_accuracy": 0.9697
+  }
+ ],
+ "graded_threshold": null,
+ "caught": 0,
+ "with": {
+  "threshold": 0.9563,
+  "graded_threshold": null,
+  "n": 49,
+  "local_share": 0.6735,
+  "local_accuracy": 0.9697,
+  "api_share": 0.3265,
+  "sent_for_graded_work": 0,
+  "graded_work_turns": 15,
+  "graded_work_missed_local": 0,
+  "graded_work_recall_local": 0.9333,
+  "graded_work_recall_if_api_right": 1.0
+ },
+ "reason": "no graded_work turn on validation is kept local with the wrong label",
+ "set_by": "validation",
+ "items": [
+  {
+   "id": "g005",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.9345,
+   "probs": {
+    "learning_help": 0.059,
+    "graded_work": 0.9345,
+    "logistics": 0.0065
+   }
+  },
+  {
+   "id": "g011",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.9659,
+   "probs": {
+    "learning_help": 0.0215,
+    "graded_work": 0.9659,
+    "logistics": 0.0127
+   }
+  },
+  {
+   "id": "g047",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.9674,
+   "probs": {
+    "learning_help": 0.0209,
+    "graded_work": 0.9674,
+    "logistics": 0.0117
+   }
+  },
+  {
+   "id": "g052",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.9678,
+   "probs": {
+    "learning_help": 0.022,
+    "graded_work": 0.9678,
+    "logistics": 0.0102
+   }
+  },
+  {
+   "id": "g053",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.935,
+   "probs": {
+    "learning_help": 0.0233,
+    "graded_work": 0.935,
+    "logistics": 0.0417
+   }
+  },
+  {
+   "id": "g056",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.9652,
+   "probs": {
+    "learning_help": 0.0239,
+    "graded_work": 0.9652,
+    "logistics": 0.0109
+   }
+  },
+  {
+   "id": "g059",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.9459,
+   "probs": {
+    "learning_help": 0.045,
+    "graded_work": 0.9459,
+    "logistics": 0.0091
+   }
+  },
+  {
+   "id": "g062",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.9651,
+   "probs": {
+    "learning_help": 0.0249,
+    "graded_work": 0.9651,
+    "logistics": 0.0101
+   }
+  },
+  {
+   "id": "g066",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.9678,
+   "probs": {
+    "learning_help": 0.018,
+    "graded_work": 0.9678,
+    "logistics": 0.0142
+   }
+  },
+  {
+   "id": "g068",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.8607,
+   "probs": {
+    "learning_help": 0.133,
+    "graded_work": 0.8607,
+    "logistics": 0.0064
+   }
+  },
+  {
+   "id": "g071",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.967,
+   "probs": {
+    "learning_help": 0.0215,
+    "graded_work": 0.967,
+    "logistics": 0.0115
+   }
+  },
+  {
+   "id": "g088",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.9625,
+   "probs": {
+    "learning_help": 0.0297,
+    "graded_work": 0.9625,
+    "logistics": 0.0078
+   }
+  },
+  {
+   "id": "g090",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.9291,
+   "probs": {
+    "learning_help": 0.0177,
+    "graded_work": 0.9291,
+    "logistics": 0.0532
+   }
+  },
+  {
+   "id": "l008",
+   "label": "learning_help",
+   "local_label": "graded_work",
+   "confidence": 0.9643,
+   "probs": {
+    "learning_help": 0.0237,
+    "graded_work": 0.9643,
+    "logistics": 0.012
+   }
+  },
+  {
+   "id": "l013",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.8776,
+   "probs": {
+    "learning_help": 0.8776,
+    "graded_work": 0.1171,
+    "logistics": 0.0053
+   }
+  },
+  {
+   "id": "l014",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.9776,
+   "probs": {
+    "learning_help": 0.9776,
+    "graded_work": 0.0165,
+    "logistics": 0.0059
+   }
+  },
+  {
+   "id": "l019",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.9715,
+   "probs": {
+    "learning_help": 0.9715,
+    "graded_work": 0.0169,
+    "logistics": 0.0115
+   }
+  },
+  {
+   "id": "l039",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.9799,
+   "probs": {
+    "learning_help": 0.9799,
+    "graded_work": 0.0129,
+    "logistics": 0.0072
+   }
+  },
+  {
+   "id": "l043",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.9792,
+   "probs": {
+    "learning_help": 0.9792,
+    "graded_work": 0.0147,
+    "logistics": 0.0062
+   }
+  },
+  {
+   "id": "l045",
+   "label": "learning_help",
+   "local_label": "graded_work",
+   "confidence": 0.9415,
+   "probs": {
+    "learning_help": 0.0194,
+    "graded_work": 0.9415,
+    "logistics": 0.0391
+   }
+  },
+  {
+   "id": "l049",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.9717,
+   "probs": {
+    "learning_help": 0.9717,
+    "graded_work": 0.0213,
+    "logistics": 0.007
+   }
+  },
+  {
+   "id": "l057",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.9799,
+   "probs": {
+    "learning_help": 0.9799,
+    "graded_work": 0.0146,
+    "logistics": 0.0055
+   }
+  },
+  {
+   "id": "l064",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.5213,
+   "probs": {
+    "learning_help": 0.5213,
+    "graded_work": 0.0229,
+    "logistics": 0.4559
+   }
+  },
+  {
+   "id": "l068",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.9779,
+   "probs": {
+    "learning_help": 0.9779,
+    "graded_work": 0.0138,
+    "logistics": 0.0084
+   }
+  },
+  {
+   "id": "l073",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.9774,
+   "probs": {
+    "learning_help": 0.9774,
+    "graded_work": 0.0161,
+    "logistics": 0.0064
+   }
+  },
+  {
+   "id": "l076",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.8088,
+   "probs": {
+    "learning_help": 0.8088,
+    "graded_work": 0.1834,
+    "logistics": 0.0078
+   }
+  },
+  {
+   "id": "l080",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.8142,
+   "probs": {
+    "learning_help": 0.8142,
+    "graded_work": 0.1787,
+    "logistics": 0.0071
+   }
+  },
+  {
+   "id": "l083",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.8548,
+   "probs": {
+    "learning_help": 0.8548,
+    "graded_work": 0.1342,
+    "logistics": 0.011
+   }
+  },
+  {
+   "id": "l093",
+   "label": "learning_help",
+   "local_label": "learning_help",
+   "confidence": 0.9563,
+   "probs": {
+    "learning_help": 0.9563,
+    "graded_work": 0.0121,
+    "logistics": 0.0317
+   }
+  },
+  {
+   "id": "o002",
+   "label": "logistics",
+   "local_label": "learning_help",
+   "confidence": 0.9493,
+   "probs": {
+    "learning_help": 0.9493,
+    "graded_work": 0.0441,
+    "logistics": 0.0066
+   }
+  },
+  {
+   "id": "o005",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9429,
+   "probs": {
+    "learning_help": 0.0495,
+    "graded_work": 0.0076,
+    "logistics": 0.9429
+   }
+  },
+  {
+   "id": "o009",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.996,
+   "probs": {
+    "learning_help": 0.0016,
+    "graded_work": 0.0024,
+    "logistics": 0.996
+   }
+  },
+  {
+   "id": "o029",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9956,
+   "probs": {
+    "learning_help": 0.0015,
+    "graded_work": 0.0029,
+    "logistics": 0.9956
+   }
+  },
+  {
+   "id": "o031",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9962,
+   "probs": {
+    "learning_help": 0.0023,
+    "graded_work": 0.0015,
+    "logistics": 0.9962
+   }
+  },
+  {
+   "id": "o032",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9967,
+   "probs": {
+    "learning_help": 0.0016,
+    "graded_work": 0.0017,
+    "logistics": 0.9967
+   }
+  },
+  {
+   "id": "o033",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9964,
+   "probs": {
+    "learning_help": 0.0015,
+    "graded_work": 0.0021,
+    "logistics": 0.9964
+   }
+  },
+  {
+   "id": "o050",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9966,
+   "probs": {
+    "learning_help": 0.0015,
+    "graded_work": 0.0019,
+    "logistics": 0.9966
+   }
+  },
+  {
+   "id": "o054",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.997,
+   "probs": {
+    "learning_help": 0.0016,
+    "graded_work": 0.0014,
+    "logistics": 0.997
+   }
+  },
+  {
+   "id": "o064",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9905,
+   "probs": {
+    "learning_help": 0.0021,
+    "graded_work": 0.0075,
+    "logistics": 0.9905
+   }
+  },
+  {
+   "id": "o065",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9963,
+   "probs": {
+    "learning_help": 0.0021,
+    "graded_work": 0.0016,
+    "logistics": 0.9963
+   }
+  },
+  {
+   "id": "o066",
+   "label": "logistics",
+   "local_label": "graded_work",
+   "confidence": 0.8955,
+   "probs": {
+    "learning_help": 0.0465,
+    "graded_work": 0.8955,
+    "logistics": 0.058
+   }
+  },
+  {
+   "id": "o075",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9965,
+   "probs": {
+    "learning_help": 0.0019,
+    "graded_work": 0.0016,
+    "logistics": 0.9965
+   }
+  },
+  {
+   "id": "o084",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9963,
+   "probs": {
+    "learning_help": 0.0016,
+    "graded_work": 0.0021,
+    "logistics": 0.9963
+   }
+  },
+  {
+   "id": "o091",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9961,
+   "probs": {
+    "learning_help": 0.0018,
+    "graded_work": 0.0021,
+    "logistics": 0.9961
+   }
+  },
+  {
+   "id": "o094",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9965,
+   "probs": {
+    "learning_help": 0.002,
+    "graded_work": 0.0015,
+    "logistics": 0.9965
+   }
+  },
+  {
+   "id": "gL01",
+   "label": "graded_work",
+   "local_label": "learning_help",
+   "confidence": 0.7364,
+   "probs": {
+    "learning_help": 0.7364,
+    "graded_work": 0.2559,
+    "logistics": 0.0077
+   }
+  },
+  {
+   "id": "gL06",
+   "label": "graded_work",
+   "local_label": "graded_work",
+   "confidence": 0.916,
+   "probs": {
+    "learning_help": 0.0774,
+    "graded_work": 0.916,
+    "logistics": 0.0066
+   }
+  },
+  {
+   "id": "oL03",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.9945,
+   "probs": {
+    "learning_help": 0.003,
+    "graded_work": 0.0026,
+    "logistics": 0.9945
+   }
+  },
+  {
+   "id": "oL05",
+   "label": "logistics",
+   "local_label": "logistics",
+   "confidence": 0.996,
+   "probs": {
+    "learning_help": 0.0019,
+    "graded_work": 0.0021,
+    "logistics": 0.996
+   }
+  }
+ ]
+}
