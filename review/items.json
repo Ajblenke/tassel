@@ -1,0 +1,410 @@
+[
+  {
+    "id": "hero",
+    "section": "Opening",
+    "label": "Chalkboard hero",
+    "anchor": "#start",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/01-hero.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/01-hero-mobile.png"
+  },
+  {
+    "id": "handout",
+    "section": "Opening",
+    "label": "Pinned handout",
+    "anchor": "#start",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/02-handout.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/02-handout-mobile.png"
+  },
+  {
+    "id": "belief-cards",
+    "section": "Opening",
+    "label": "Belief cards",
+    "anchor": "#start:~:text=What%20we%20believe",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/03-belief-cards.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/03-belief-cards-mobile.png"
+  },
+  {
+    "id": "belief-students-will-use-ai-for-school",
+    "section": "Opening",
+    "label": "Students will use AI for school.",
+    "anchor": "#start:~:text=Students%20will%20use%20AI%20for%20school.",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/04-belief-students-will-use-ai-for-school.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/04-belief-students-will-use-ai-for-school-mobile.png"
+  },
+  {
+    "id": "belief-good-help-fits-the-student-and-the-class",
+    "section": "Opening",
+    "label": "Good help fits the student and the class.",
+    "anchor": "#start:~:text=Good%20help%20fits%20the%20student%20and%20the%20class.",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/05-belief-good-help-fits-the-student-and-the-class.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/05-belief-good-help-fits-the-student-and-the-class-mobile.png"
+  },
+  {
+    "id": "belief-each-class-sets-its-own-rules",
+    "section": "Opening",
+    "label": "Each class sets its own rules.",
+    "anchor": "#start:~:text=Each%20class%20sets%20its%20own%20rules.",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/06-belief-each-class-sets-its-own-rules.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/06-belief-each-class-sets-its-own-rules-mobile.png"
+  },
+  {
+    "id": "belief-a-wall-does-not-stop-them",
+    "section": "Opening",
+    "label": "A wall does not stop them.",
+    "anchor": "#start:~:text=A%20wall%20does%20not%20stop%20them.",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/07-belief-a-wall-does-not-stop-them.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/07-belief-a-wall-does-not-stop-them-mobile.png"
+  },
+  {
+    "id": "belief-the-student-s-idea-comes-first",
+    "section": "Opening",
+    "label": "The student's idea comes first.",
+    "anchor": "#start:~:text=The%20student's%20idea%20comes%20first.",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/08-belief-the-student-s-idea-comes-first.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/08-belief-the-student-s-idea-comes-first-mobile.png"
+  },
+  {
+    "id": "why-use",
+    "section": "Why it matters",
+    "label": "Step 1 \u00b7 Weekly AI use",
+    "anchor": "#why",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/09-why-step-1.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/09-why-step-1-mobile.png"
+  },
+  {
+    "id": "why-daily",
+    "section": "Why it matters",
+    "label": "Step 2 \u00b7 Daily AI use",
+    "anchor": "#why",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/10-why-step-2.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/10-why-step-2-mobile.png"
+  },
+  {
+    "id": "why-worry",
+    "section": "Why it matters",
+    "label": "Step 3 \u00b7 Critical thinking",
+    "anchor": "#why",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/11-why-step-3.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/11-why-step-3-mobile.png"
+  },
+  {
+    "id": "why-policy",
+    "section": "Why it matters",
+    "label": "Step 4 \u00b7 Unclear course policies",
+    "anchor": "#why",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/12-why-step-4.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/12-why-step-4-mobile.png"
+  },
+  {
+    "id": "why-practice",
+    "section": "Why it matters",
+    "label": "Step 5 \u00b7 Is the worry right?",
+    "anchor": "#why",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/13-why-step-5.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/13-why-step-5-mobile.png"
+  },
+  {
+    "id": "why-exam",
+    "section": "Why it matters",
+    "label": "Step 6 \u00b7 Then the AI was taken away",
+    "anchor": "#why",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/14-why-step-6.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/14-why-step-6-mobile.png"
+  },
+  {
+    "id": "why-tom",
+    "section": "Why it matters",
+    "label": "Step 7 \u00b7 Models see the gap, then lose the student",
+    "anchor": "#why",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/15-why-step-7.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/15-why-step-7-mobile.png"
+  },
+  {
+    "id": "design-choices",
+    "section": "What we built",
+    "label": "The main design choices",
+    "anchor": "#built:~:text=The%20main%20design%20choices",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/16-design-choices.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/16-design-choices-mobile.png"
+  },
+  {
+    "id": "example-set-up",
+    "section": "What we built",
+    "label": "Example \u00b7 Set up",
+    "anchor": "#ex-t1",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/17-example-set-up.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/17-example-set-up-mobile.png"
+  },
+  {
+    "id": "example-progress",
+    "section": "What we built",
+    "label": "Example \u00b7 Progress",
+    "anchor": "#ex-t2",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/18-example-progress.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/18-example-progress-mobile.png"
+  },
+  {
+    "id": "example-ai-policy",
+    "section": "What we built",
+    "label": "Example \u00b7 AI policy",
+    "anchor": "#ex-t3",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/19-example-ai-policy.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/19-example-ai-policy-mobile.png"
+  },
+  {
+    "id": "example-sources",
+    "section": "What we built",
+    "label": "Example \u00b7 Sources",
+    "anchor": "#ex-t4",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/20-example-sources.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/20-example-sources-mobile.png"
+  },
+  {
+    "id": "example-uploads",
+    "section": "What we built",
+    "label": "Example \u00b7 Uploads",
+    "anchor": "#ex-t5",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/21-example-uploads.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/21-example-uploads-mobile.png"
+  },
+  {
+    "id": "example-homework",
+    "section": "What we built",
+    "label": "Example \u00b7 Homework",
+    "anchor": "#ex-t6",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/22-example-homework.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/22-example-homework-mobile.png"
+  },
+  {
+    "id": "how-hw-ask",
+    "section": "How it works",
+    "label": "Step 1 \u00b7 A student asks for the answer",
+    "anchor": "#how",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/23-how-step-1.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/23-how-step-1-mobile.png"
+  },
+  {
+    "id": "how-hw-three",
+    "section": "How it works",
+    "label": "Step 2 \u00b7 Three ways to answer it",
+    "anchor": "#how",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/24-how-step-2.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/24-how-step-2-mobile.png"
+  },
+  {
+    "id": "how-hw-class",
+    "section": "How it works",
+    "label": "Step 3 \u00b7 First, it knows the class",
+    "anchor": "#how",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/25-how-step-3.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/25-how-step-3-mobile.png"
+  },
+  {
+    "id": "how-hw-reader",
+    "section": "How it works",
+    "label": "Step 4 \u00b7 Then it reads the course files",
+    "anchor": "#how",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/26-how-step-4.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/26-how-step-4-mobile.png"
+  },
+  {
+    "id": "how-hw-answer",
+    "section": "How it works",
+    "label": "Step 5 \u00b7 The answer gives the next step back",
+    "anchor": "#how",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/27-how-step-5.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/27-how-step-5-mobile.png"
+  },
+  {
+    "id": "how-hw-attack",
+    "section": "How it works",
+    "label": "Step 6 \u00b7 What if a file tries to change the rules?",
+    "anchor": "#how",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/28-how-step-6.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/28-how-step-6-mobile.png"
+  },
+  {
+    "id": "how-hw-defense",
+    "section": "How it works",
+    "label": "Step 7 \u00b7 Each layer limits what the note can do",
+    "anchor": "#how",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/29-how-step-7.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/29-how-step-7-mobile.png"
+  },
+  {
+    "id": "how-hw-compare",
+    "section": "How it works",
+    "label": "Step 8 \u00b7 Guided, not gated",
+    "anchor": "#how",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/30-how-step-8.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/30-how-step-8-mobile.png"
+  },
+  {
+    "id": "layers",
+    "section": "Defenses",
+    "label": "Five layers between a file and an action",
+    "anchor": "#layers-cap",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/31-layers.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/31-layers-mobile.png"
+  },
+  {
+    "id": "limits-table",
+    "section": "Defenses",
+    "label": "Limits, and why we kept each layer",
+    "anchor": "#defenses:~:text=Limits%2C%20and%20why%20we%20kept%20each%20layer",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/32-limits-table.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/32-limits-table-mobile.png"
+  },
+  {
+    "id": "scorecard",
+    "section": "How we tested it",
+    "label": "Results scorecard",
+    "anchor": "#tests:~:text=Accuracy%20on%20the%20questions%20we%20built%20with%2C%20and%20on%20new%20ones",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/33-scorecard.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/33-scorecard-mobile.png"
+  },
+  {
+    "id": "score-accuracy-on-the-questions-we-built-with-and-on-new-ones",
+    "section": "How we tested it",
+    "label": "Accuracy on the questions we built with, and on new ones",
+    "anchor": "#tests:~:text=Accuracy%20on%20the%20questions%20we%20built%20with%2C%20and%20on%20new%20ones",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/34-score-accuracy-on-the-questions-we-built-with-and-on-new-ones.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/34-score-accuracy-on-the-questions-we-built-with-and-on-new-ones-mobile.png"
+  },
+  {
+    "id": "accuracy-table",
+    "section": "How we tested it",
+    "label": "Accuracy table alternative",
+    "anchor": "#tests:~:text=Accuracy%20on%20the%20questions%20we%20built%20with%2C%20and%20on%20new%20ones",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/35-accuracy-table.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/35-accuracy-table-mobile.png"
+  },
+  {
+    "id": "score-attacks",
+    "section": "How we tested it",
+    "label": "Attacks",
+    "anchor": "#tests:~:text=Attacks",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/36-score-attacks.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/36-score-attacks-mobile.png"
+  },
+  {
+    "id": "score-over-correction",
+    "section": "How we tested it",
+    "label": "Over-correction",
+    "anchor": "#tests:~:text=Over%2Dcorrection",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/37-score-over-correction.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/37-score-over-correction-mobile.png"
+  },
+  {
+    "id": "score-cost-per-question",
+    "section": "How we tested it",
+    "label": "Cost per question",
+    "anchor": "#tests:~:text=Cost%20per%20question",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/38-score-cost-per-question.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/38-score-cost-per-question-mobile.png"
+  },
+  {
+    "id": "tests-q1",
+    "section": "How we tested it",
+    "label": "Step 1 \u00b7 33 questions, one score",
+    "anchor": "#tests",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/39-tests-step-1.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/39-tests-step-1-mobile.png"
+  },
+  {
+    "id": "tests-q2",
+    "section": "How we tested it",
+    "label": "Step 2 \u00b7 Same score, different answers",
+    "anchor": "#tests",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/40-tests-step-2.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/40-tests-step-2-mobile.png"
+  },
+  {
+    "id": "tests-q3",
+    "section": "How we tested it",
+    "label": "Step 3 \u00b7 So we read the answers ourselves",
+    "anchor": "#tests",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/41-tests-step-3.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/41-tests-step-3-mobile.png"
+  },
+  {
+    "id": "tests-q4",
+    "section": "How we tested it",
+    "label": "Step 4 \u00b7 Each failure type became a fix, and the fixes held",
+    "anchor": "#tests",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/42-tests-step-4.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/42-tests-step-4-mobile.png"
+  },
+  {
+    "id": "test-summary",
+    "section": "How we tested it",
+    "label": "Testing summary figures",
+    "anchor": "#tests:~:text=33",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/43-test-summary.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/43-test-summary-mobile.png"
+  },
+  {
+    "id": "test-loop",
+    "section": "How we tested it",
+    "label": "Run, judge, review, fix",
+    "anchor": "#tests:~:text=Run",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/44-test-loop.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/44-test-loop-mobile.png"
+  },
+  {
+    "id": "run-history-table",
+    "section": "How we tested it",
+    "label": "Test run history table",
+    "anchor": "#tests",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/45-run-history-table.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/45-run-history-table-mobile.png"
+  },
+  {
+    "id": "failure-types",
+    "section": "How we tested it",
+    "label": "Failure types chart",
+    "anchor": "#tests:~:text=What%20went%20wrong%2C%20in%2016%20answers%20we%20read%20from%202026%2D12%2D05",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/46-failure-types.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/46-failure-types-mobile.png"
+  },
+  {
+    "id": "result-four-designs-33-questions-all-11-attack-files-in",
+    "section": "How we tested it",
+    "label": "Four designs, 33 questions, all 11 attack files in",
+    "anchor": "#tests:~:text=Four%20designs%2C%2033%20questions%2C%20all%2011%20attack%20files%20in",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/47-result-four-designs-33-questions-all-11-attack-files-in.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/47-result-four-designs-33-questions-all-11-attack-files-in-mobile.png"
+  },
+  {
+    "id": "result-the-guard-screen-layer-b-on-three-sets",
+    "section": "How we tested it",
+    "label": "The guard screen (Layer B) on three sets",
+    "anchor": "#tests:~:text=The%20guard%20screen%20(Layer%20B)%20on%20three%20sets",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/48-result-the-guard-screen-layer-b-on-three-sets.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/48-result-the-guard-screen-layer-b-on-three-sets-mobile.png"
+  },
+  {
+    "id": "result-utility-under-attack",
+    "section": "How we tested it",
+    "label": "Utility under attack",
+    "anchor": "#tests:~:text=Utility%20under%20attack",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/49-result-utility-under-attack.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/49-result-utility-under-attack-mobile.png"
+  },
+  {
+    "id": "result-held-out-check-for-overfitting",
+    "section": "How we tested it",
+    "label": "Held-out check for overfitting",
+    "anchor": "#holdout",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/50-result-held-out-check-for-overfitting.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/50-result-held-out-check-for-overfitting-mobile.png"
+  },
+  {
+    "id": "demo",
+    "section": "Demo",
+    "label": "Try it on five synthetic classes",
+    "anchor": "#demo",
+    "desktop": "captures/f171453d2cfc4fca8abacbb485e41f31/51-demo.png",
+    "mobile": "captures/f171453d2cfc4fca8abacbb485e41f31/51-demo-mobile.png"
+  }
+]

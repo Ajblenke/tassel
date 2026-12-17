@@ -1,0 +1,371 @@
+/* Shared pencil and marker materials for the three throwaway write-up previews. */
+.writeup.fantasy {
+  --sketch: #514b40;
+  --wood: #efd0a0;
+  --parchment: #fff1cf;
+  --grove: #304c43;
+  --bark: url("fantasy-bark.svg");
+  --vine: url("fantasy-vine.svg");
+  --marker-gold: #eed47b;
+  background-color: var(--bg);
+}
+.fantasy-b { --bg: #e7e7d1; }
+.fantasy-c { --bg: #f9efdf; }
+.fantasy-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 12px auto 14px;
+  padding: 3px;
+  border: 1px solid #625d55;
+  border-radius: 5px 8px 5px 8px;
+  background: #fff8e7;
+  box-shadow: 2px 2px #675b4852;
+}
+.fantasy-switcher a {
+  padding: .35rem .6rem;
+  border-radius: 3px 7px 4px 5px;
+  color: #302820;
+  text-decoration: none;
+  font: 700 14px/1.3 var(--sans);
+}
+.fantasy-switcher a:hover { text-decoration: underline; }
+.fantasy-switcher [aria-current] { background: var(--marker-gold); }
+
+.fantasy .hero-ch {
+  display: flow-root;
+  --sky: #334d4a;
+  background: url("fantasy-forest.svg") center top / clamp(880px, 105vw, 1720px) auto no-repeat,
+    linear-gradient(0deg, #a4aa7a, #738961 55%, var(--sky) 80%);
+  border-block: 1px solid #59604a;
+}
+.fantasy-b .hero-ch {
+  --sky: #263c40;
+  background-color: #49674e;
+  background-image: url("fantasy-forest.svg"), linear-gradient(0deg, #506d53, #738961 45%, var(--sky) 75%);
+}
+.fantasy-c .hero-ch {
+  --sky: #c3b6c6;
+  background-image: url("fantasy-forest.svg"), linear-gradient(0deg, #ced2a3, #b1a387 50%, #eec7a4 78%, var(--sky));
+}
+.fantasy .hero {
+  width: min(1200px, calc(100% - 32px));
+  min-height: clamp(575px, 47vw, 695px);
+  padding: clamp(26px, 5vw, 80px) clamp(12px, 5vw, 80px);
+  margin: 0 auto;
+  grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+}
+.fantasy .hero-copy {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(22px, 3.5vw, 46px);
+  color: #302d24;
+  border: 2px solid var(--sketch);
+  border-radius: 10px 26px 12px 15px / 19px 13px 24px 8px;
+  background: var(--hatch) right bottom / 52px 32px no-repeat, var(--parchment);
+  box-shadow: -5px 4px #b69468, 5px 9px #3c463c9c, inset 0 -6px #d6b7858c;
+}
+.fantasy .hero-copy::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -5px -4px -5px -4px;
+  border: 1px solid #514b40ac;
+  border-radius: 13px 31px 11px 22px / 20px 15px 27px 11px;
+  transform: rotate(-.58deg);
+}
+.fantasy .hero-copy::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: -36px;
+  right: -6px;
+  width: clamp(58px, 8vw, 112px);
+  aspect-ratio: 169 / 129;
+  background: var(--vine) center / contain no-repeat;
+  transform: scaleX(-1);
+}
+.fantasy .hero h1 {
+  font-size: clamp(2.15rem, 4.25vw, 4.25rem);
+  margin-block: .65rem 1rem;
+  color: #2d3026;
+}
+.fantasy .hero .kicker { color: #584331; }
+.fantasy .hero .lead { color: #302c25; }
+.fantasy .griffin-perch { width: min(100%, 345px); }
+.fantasy .install {
+  background: var(--hatch) right bottom / 55px 36px no-repeat, #f6dfac;
+  border: 2px solid #544733;
+  box-shadow: 4px 5px #8b714f, 8px 9px #36463b73;
+}
+.fantasy .install textarea { background: #fff7df; }
+.fantasy .install button { background: #ebd79c; }
+.fantasy .hero-paper { margin-top: .85rem; }
+.fantasy-b .hero-copy {
+  background: var(--hatch) right bottom / 28% 27% no-repeat, #d6d5bb;
+  border-radius: 27px 15px 40px 14px / 30px 37px 19px 26px;
+  box-shadow: -7px 3px #a0a48b, 7px 8px #303d36a8, inset 0 -9px #afb39b;
+}
+.fantasy-b .hero-copy::before { border-radius: inherit; }
+.fantasy-b .install { background: #efe5c3; }
+.fantasy-c .hero-copy {
+  background: linear-gradient(90deg, transparent 0 16px, #b3786477 16px 17px, transparent 17px),
+    var(--rules), #fff9e6;
+  border-radius: 3px 20px 12px 5px / 9px 13px 21px 8px;
+  box-shadow: -5px 5px #cda9a1, 5px 7px #4a544a81, inset 0 -5px #eadcc2;
+}
+.fantasy-c .install { background: var(--rules), #fff1d4; }
+
+.fantasy .fantasy-beliefs { position: relative; }
+.fantasy .hero-ch > .wide { margin-block: 18px clamp(36px, 6vw, 92px); }
+.fantasy .hero-ch .fantasy-beliefs + .doc-note { margin-top: .9rem; }
+.fantasy .fantasy-beliefs:is(.beliefs), .fantasy .fantasy-beliefs > .beliefs {
+  position: relative;
+  padding: clamp(26px, 5vw, 62px);
+  margin: 0;
+  border: 2px solid var(--sketch);
+  color: #302b22;
+}
+.fantasy .fantasy-beliefs h2 {
+  margin-bottom: 1rem;
+  font-size: clamp(1.9rem, 4vw, 3.25rem);
+  color: #322b22;
+}
+.fantasy .fantasy-beliefs ol {
+  display: block;
+  max-width: 76ch;
+  list-style: none;
+  margin: 0;
+}
+.fantasy .fantasy-beliefs li:nth-child(n) {
+  padding: .55rem 0 .75rem;
+  color: #302b22;
+  font-size: 1.075rem;
+  line-height: 1.45;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+}
+.fantasy .fantasy-beliefs li b {
+  display: inline;
+  font: 750 1em/1.45 var(--serif);
+}
+.fantasy .fantasy-beliefs .sign { color: #544533; }
+
+.fantasy .wood-sign > .beliefs,
+.fantasy .wood-sign.beliefs {
+  max-width: 880px;
+  margin-inline: auto;
+  background: var(--bark) left top / 190px 190px repeat,
+    repeating-linear-gradient(0deg, #c6a070 0 2px, #e9c38f 3px 5px, #efd0a2 6px 107px);
+  border-radius: 14px 4px 21px 8px / 6px 15px 9px 18px;
+  box-shadow: 6px 7px #866749, 11px 11px #4f5a3e63;
+}
+.fantasy .wood-sign::before {
+  content: "";
+  position: absolute;
+  inset: 8% calc(50% - 20px) -33px;
+  background: var(--bark) center / 100px auto, #ad8a61;
+  border: 2px solid #625345;
+  transform: rotate(2deg);
+}
+.fantasy .wood-sign.beliefs::before { display: none; }
+.fantasy .wood-sign h2 { text-shadow: 1px 1px #fff0bd; }
+.fantasy .wood-sign li:nth-child(n) { border-bottom: 1px dashed #917653; }
+.fantasy .forest-path {
+  width: min(438px, calc(100% - 36px));
+  margin: 0 auto 1.4rem;
+}
+.fantasy .forest-path svg { display: block; width: 100%; height: auto; }
+
+.fantasy .forest-scroll {
+  max-width: 875px;
+  margin-inline: auto !important;
+  background: var(--hatch) left bottom / 39px 70% no-repeat,
+    repeating-linear-gradient(89deg, #805e3210 0 1px, transparent 1px 19px),
+    #f9e7be;
+  border-radius: 7px 17px 12px 20px / 10px 13px 12px 13px;
+  box-shadow: inset 6px 0 #d5b9808f, inset -5px 0 #d5b9808f, 5px 7px #2f3c2f64;
+}
+.scroll-roller-top, .scroll-roller-bottom {
+  position: absolute;
+  inset: -9px -7px auto;
+  height: 18px;
+  border: 1.5px solid #534436;
+  border-radius: 11px 8px 9px 11px;
+  background: var(--hatch), linear-gradient(#d6ac73 12%, #f2d49f 18% 68%, #ca9a61 75%);
+  transform: rotate(-.55deg);
+}
+.scroll-roller-bottom { inset: auto -7px -9px; transform: rotate(.55deg); }
+.fantasy .forest-scroll ol { padding-left: 1.25rem; list-style: decimal; }
+.fantasy .forest-scroll li::marker { color: #795028; font: 750 1em var(--serif); }
+
+.fantasy .leaf-notebook {
+  max-width: 865px;
+  margin-inline: auto !important;
+  background: linear-gradient(90deg, transparent 0 18px, #b885746a 18px 19px, transparent 19px),
+    var(--rules), #fff9e7;
+  border-radius: 6px 17px 11px 4px / 13px 8px 20px 10px;
+  box-shadow: 5px 6px #e3d1ac, 8px 8px #6b6d51, 12px 12px #b58a7b;
+}
+.fantasy .leaf-notebook h2 { padding-right: clamp(40px, 12vw, 96px); }
+.pressed-leaves {
+  position: absolute;
+  top: 15px;
+  right: 12px;
+  width: clamp(57px, 12vw, 112px);
+  height: auto;
+  transform: rotate(11deg);
+}
+.fantasy .leaf-notebook li:nth-child(n) {
+  border-bottom: 1px solid #9ea08458;
+  padding-left: .95rem;
+}
+.fantasy .leaf-notebook li::before {
+  content: "";
+  display: inline-block;
+  width: .42rem;
+  height: .62rem;
+  margin: 0 .5rem 0 -.92rem;
+  border-radius: 70% 0 70% 0;
+  background: #677c4b;
+  transform: rotate(24deg);
+}
+
+/* The unclipped previews keep the original seven stops one disclosure away. */
+.fantasy :is(.fantasy-remainder, .preview-appendix) > summary {
+  cursor: pointer;
+  display: list-item;
+  width: min(calc(100% - 2 * var(--gutter)), 1120px);
+  margin: 1.2rem auto;
+  padding: .55rem .85rem;
+  color: #344638;
+  background: #f5eed9;
+  border: 1px solid #786e57;
+  border-radius: var(--edge);
+  font-weight: 700;
+}
+.fantasy #why { margin-top: clamp(22px, 5vw, 64px); }
+.fantasy #defenses { margin-top: clamp(26px, 5vw, 70px); }
+.fantasy .phantom-stop { display: none; }
+
+.fantasy-b #why,
+.fantasy-b #defenses {
+  padding-top: clamp(36px, 6vw, 94px);
+  background: var(--vine) left top / 170px auto no-repeat, var(--vine) right top / 160px auto no-repeat;
+}
+.fantasy-b .timetable {
+  background: var(--bark) left top / 185px auto repeat, repeating-linear-gradient(0deg, #f1d3a2 0 42px, #d2ae7d 43px 45px);
+  border-color: #6a523a;
+  --offset: #886948;
+}
+.fantasy-b :is(.route-timetable, .transit-poster) {
+  background: var(--bark) left top / 200px 200px repeat, #ecd3ac;
+}
+.fantasy-b .cork-heading, .fantasy-b .cork-board {
+  background: var(--bark) left top / 210px auto repeat, #ba8e68;
+  border-color: #715542;
+  --offset: #957e58;
+}
+.fantasy-b .cork-heading { margin-bottom: 0; }
+.fantasy-b .cork-heading > p:not(.day-stop, .ch-num) {
+  width: fit-content;
+  max-width: 70ch;
+  padding: .55rem .75rem;
+  border: 1px solid #856345;
+  background: #f9ebcb;
+}
+.fantasy-b .cork-board .flow {
+  background: linear-gradient(90deg, transparent calc(50% - 2px), #683f30 calc(50% - 1px), #d0a77a calc(50% + 1px), transparent calc(50% + 2px));
+}
+.fantasy-b .cork-board .lyr::before, .fantasy-b .cork-board .notebook-sheet::before {
+  width: 16px;
+  height: 16px;
+  background: #4e6641;
+  border-radius: 79% 0 80% 0;
+  transform: rotate(-20deg);
+}
+.fantasy-b .cork-board .lyr-head { background: var(--rules), #f7e5b9; }
+
+.fantasy-b .forest-grove .chalkboard {
+  background: var(--vine) right top / 120px auto no-repeat, #344d3a;
+  border-color: #a68b61;
+}
+.fantasy-b .forest-stone-circle .whiteboard {
+  background: var(--hatch), #d9dbcd;
+  border-color: #7d847c;
+  border-radius: 42px 21px 18px 33px / 26px 38px 25px 20px;
+}
+.fantasy-b .forest-alchemy .whiteboard {
+  background: var(--vine) right top / 120px auto no-repeat, #f5e0b9;
+  border-color: #937858;
+}
+.fantasy-b .forest-hollow-library :is(.library-heading, .library-shelf) {
+  background: var(--bark) center / 225px auto, #d6b290;
+  border-color: #75553f;
+}
+.fantasy-b .forest-hollow-library .library-heading { border-radius: 32% 38% 0 0 / 52% 42% 0 0; }
+.fantasy-b .forest-cottage .home-desk {
+  background: var(--bark) center / 180px auto, #e1b888;
+  border-color: #74563e;
+}
+.fantasy-b .forest-cottage .demo-sheet { background-color: #ffeac0; }
+
+.fantasy-stop-title { font: 750 1.05rem var(--serif); }
+.fantasy-c :is(.timetable, .cork-heading, .chalkboard, .whiteboard, .library-heading, .home-desk)::after {
+  inset: -17px -4px auto auto;
+  width: clamp(64px, 12vw, 157px);
+  aspect-ratio: 169 / 129;
+  background: var(--vine) center / contain no-repeat;
+  border: 0;
+  transform: scaleX(-1);
+}
+.fantasy-c .cork-board::before {
+  content: "";
+  position: absolute;
+  bottom: -11px;
+  left: -5px;
+  width: 135px;
+  height: 103px;
+  background: var(--vine) center / contain no-repeat;
+  transform: scaleY(-1);
+  pointer-events: none;
+}
+.fantasy-c :is(.timetable, .cork-heading) { padding-right: clamp(54px, 12vw, 180px); }
+.griffin-peek {
+  position: absolute;
+  right: 13px;
+  bottom: 5px;
+  width: clamp(54px, 10vw, 112px);
+  height: auto;
+  transform: rotate(7deg);
+  pointer-events: none;
+}
+.fantasy-c .cork-heading { margin-bottom: 0; }
+
+@media (max-width: 730px) {
+  .fantasy .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 40px 8px 30px;
+  }
+  .fantasy .hero-copy { width: min(100%, 515px); justify-self: center; }
+  .fantasy .hero-copy::after { top: -23px; }
+  .fantasy .hero-side { padding: 0 4px; margin-top: .6rem; }
+  .fantasy .griffin-perch { width: min(100%, 253px); }
+  .fantasy .hero-ch {
+    background-size: 930px auto, auto;
+    background-position: 48% top, center;
+  }
+  .fantasy .hero-ch > .wide { margin-top: 10px; }
+  .fantasy .wood-sign::before { bottom: -24px; }
+  .fantasy .fantasy-beliefs li:nth-child(n) { font-size: 1rem; }
+  .fantasy .forest-scroll li:nth-child(n) { padding-inline-start: .2rem; }
+  .fantasy-b .forest-hollow-library .library-heading { border-radius: 19% 24% 0 0 / 16% 18% 0 0; }
+}
+
+/* orchestrator: keep wide forest art from widening the phone page */
+html, body { overflow-x: clip; }

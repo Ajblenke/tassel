@@ -1,0 +1,231 @@
+/* Materials and ink sit behind the original HTML. */
+.doodle-style {
+  --paper: #fff9ed;
+  --ink: #342e2a;
+  --chalk: #fffaf0;
+  --chalk-accent: #ffe4a6;
+  --board: #334c41;
+  --wall: #f4e8d4;
+  --lab-wall: #e6ece4;
+  --wood: #edc58e;
+  --wood-edge: #c69662;
+  --bench: #d6e4d7;
+  --frame: #b68257;
+  --metal: #8e9e98;
+  --whiteboard: #fffdf5;
+  --pencil-edge: #5e5147;
+  --selected: #f9df9f;
+  --yellow: #f4ba51;
+  --pink: #e48379;
+  --teal: #65a49b;
+  --drawing-paper: #fff3d7;
+  --drawing-ink: #544e49;
+  --edge: 2px solid var(--pencil-edge);
+  --grain: none;
+  background: var(--wall);
+}
+.doodle-style #tests { background: var(--lab-wall); }
+.doodle-style #built .primary {
+  position: relative;
+  background: var(--grain), var(--board);
+  color: var(--chalk);
+  border-color: var(--frame);
+  box-shadow: 1px 6px 0 var(--wood-edge);
+}
+.doodle-style #built .day-stop { color: var(--chalk-accent); }
+.doodle-style #tests .primary {
+  background: var(--grain), var(--whiteboard);
+  border-color: var(--metal);
+}
+.doodle-style :is(.desk, .bench) {
+  background: var(--grain), var(--wood);
+  box-shadow: 0 9px var(--wood-edge);
+}
+.doodle-style .bench { background: var(--grain), var(--bench); }
+.doodle-style :is(.desk, .bench)::after { border-color: var(--wood-edge); }
+.doodle-style :is(.accuracy, .ex-p, .ex-tabs button, .mock, .ex-p figure) {
+  background: var(--grain), var(--paper);
+  border-color: var(--pencil-edge);
+}
+.doodle-style .accuracy::before { background: var(--pink); border-color: var(--pencil-edge); }
+.doodle-style .ex-p { box-shadow: 3px 4px var(--wood-edge); }
+.doodle-style .ex-tabs button[aria-selected=true] {
+  background: var(--grain), var(--selected);
+  box-shadow: 2px 3px var(--wood-edge);
+}
+.doodle-style .workflow {
+  background: var(--grain), repeating-linear-gradient(var(--paper) 0 25px, #d5c1ae 25px 26px);
+  border-color: var(--pencil-edge);
+}
+.doodle-style .sw-a { background: var(--grain), var(--pink); }
+.doodle-style .sw-b { background: var(--grain), var(--teal); }
+.doodle-style #built aside { display: grid; justify-items: center; gap: clamp(14px, 2vw, 30px); }
+.doodle-style .window { width: 78%; transform: rotate(-5deg); }
+.doodle-style .mascot { width: 100%; }
+.doodle-style .lab-doodles { display: grid; justify-items: center; min-width: 0; }
+.doodle-style .flasks { width: 65%; transform: rotate(4deg); }
+.doodle-defs { position: absolute; pointer-events: none; }
+.doodle-style .stop svg.doodle {
+  overflow: visible;
+  stroke: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.doodle .yellow { --pigment: var(--yellow); }
+.doodle .pink { --pigment: var(--pink); }
+.doodle .teal { --pigment: var(--teal); }
+.doodle .paper { --pigment: var(--drawing-paper); }
+.doodle .pigment { fill: var(--pigment); }
+.doodle .ink { fill: var(--drawing-ink); }
+.doodle .line, .doodle .contour { fill: none; stroke: var(--drawing-ink); stroke-width: 2; }
+.doodle .texture { fill: transparent; }
+
+/* Pencil construction lines and shifted marker passes. */
+.style-a {
+  --grain: repeating-linear-gradient(117deg, transparent 0 6px, #75634e0f 6px 7px, transparent 7px 11px);
+  --drawing-ink: #55524e;
+}
+.style-a .doodle { filter: url(#pencil); }
+.style-a .doodle .pigment { opacity: .79; transform: translate(1px, -1px); }
+.style-a .doodle .offset { fill: var(--pigment); opacity: .43; transform: translate(-3px, 3px); }
+.style-a .doodle .texture { fill: url(#hatch); }
+.style-a :is(.primary, .desk, .bench, .accuracy, .workflow, .ex-p, .ex-tabs button) { position: relative; }
+.style-a :is(.primary, .desk, .bench, .accuracy, .workflow, .ex-p, .ex-tabs button)::before {
+  content: "";
+  position: absolute;
+  inset: -4px -3px -2px -5px;
+  border: 1.5px solid #5e5147ae;
+  filter: url(#pencil);
+  border-radius: 1% 2% 1% 3% / 5% 3% 7% 3%;
+  transform: rotate(-.35deg);
+  pointer-events: none;
+}
+.style-a .accuracy::before { inset: 5px auto auto 50%; border-radius: 50%; }
+.style-a #built .primary::after {
+  content: "";
+  position: absolute;
+  inset: auto -12px -7px 12px;
+  height: 13px;
+  border-bottom: 1px solid #4e4740;
+  transform: rotate(.3deg);
+  filter: url(#pencil);
+  pointer-events: none;
+}
+.style-a #built .primary { border-radius: 13px 5px 11px 4px; }
+.style-a .ex-tabs button { border-radius: 3px 9px 2px 5px; }
+
+/* Tonal paper tooth sits below the type. The SVG grain breaks up the crayon. */
+.style-b {
+  --wall: #f5e6d6;
+  --lab-wall: #f2dfd2;
+  --board: #364740;
+  --frame: #a86647;
+  --wood: #e9b78e;
+  --wood-edge: #bb8059;
+  --bench: #ead4b3;
+  --pencil-edge: #89624c;
+  --yellow: #e6a544;
+  --pink: #d7715b;
+  --teal: #488c7a;
+  --drawing-ink: #784a38;
+  --grain: url(doodle-style-grain.svg);
+}
+.style-b #built .primary {
+  background:
+    var(--grain),
+    radial-gradient(ellipse at 85% 10%, #eee8c927 0, transparent 33%),
+    radial-gradient(ellipse at 11% 91%, #ece5ca20 0, transparent 37%),
+    var(--board);
+  box-shadow: 0 3px 0 2px #986347, inset 0 0 18px #172923;
+}
+.style-b #built .primary::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  right: 17px;
+  width: 32px;
+  height: 5px;
+  border-radius: 35% 18% 22% 20%;
+  background: var(--grain), #fff2cf;
+  box-shadow: 1px 2px #624936;
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+.style-b #built .primary h2 { text-shadow: 0 0 1px #fff9dc; }
+.style-b :is(.primary, .desk, .bench, .accuracy, .workflow, .ex-tabs button, .ex-p) {
+  border-radius: 7px 5px 9px 6px;
+  outline-color: #996b5385;
+}
+.style-b .doodle .pigment, .style-b .doodle .contour, .style-b .doodle .line { filter: url(#crayon); }
+.style-b .doodle .contour { stroke-width: 3.5; }
+.style-b .doodle .line { stroke-width: 3; }
+.style-b .doodle .texture { fill: #ac624c26; }
+
+/* Teal, pink and yellow print plates on uncoated stock. */
+.style-c {
+  --ink: #123e40;
+  --wall: #fff2cf;
+  --lab-wall: #dcece1;
+  --board: #005859;
+  --chalk-accent: #ffe078;
+  --frame: #ff73a9;
+  --metal: #ff73a9;
+  --wood: #ffe078;
+  --wood-edge: #f45596;
+  --bench: #a7dbce;
+  --paper: #fff9ea;
+  --whiteboard: #fff9ea;
+  --selected: #ffdd71;
+  --yellow: #ffd45e;
+  --pink: #f45596;
+  --teal: #148b88;
+  --drawing-ink: #005859;
+  --pencil-edge: #148b88;
+}
+.style-c #built .primary, .style-c #tests .primary {
+  outline: 0;
+  border-radius: 1px;
+  box-shadow: 5px 6px var(--teal);
+}
+.style-c :is(.desk, .bench, .accuracy, .workflow, .ex-tabs button, .ex-p) { border-radius: 0; }
+.style-c :is(.desk, .bench) {
+  border-color: transparent;
+  background-image: radial-gradient(circle, #148b8866 1px, transparent 1.4px);
+  background-size: 6px 6px;
+}
+.style-c .accuracy { border-color: transparent; box-shadow: 4px 5px var(--pink), -3px -3px var(--teal); }
+.style-c .workflow { box-shadow: 3px 4px var(--teal); }
+.style-c :is(.ex-p, .ex-tabs button) { border-color: transparent; box-shadow: 2px 3px var(--teal); }
+.style-c .doodle .offset { fill: var(--pink); transform: translate(4px, 3px); mix-blend-mode: multiply; }
+.style-c .doodle .offset.teal { fill: var(--yellow); transform: translate(-4px, 3px); }
+.style-c .doodle .texture { fill: url(#halftone); opacity: .8; }
+.style-c .doodle .line { stroke-width: 2.5; }
+.style-c .sw-a { background: var(--pink); }
+.style-c .sw-b { background: radial-gradient(circle, #005859 1px, transparent 1.4px) 0 0 / 4px 4px, #6cbdb1; }
+
+@media (max-width: 550px) {
+  .doodle-style #built .wall { position: relative; }
+  .doodle-style #built aside {
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    width: 58px;
+    padding: 0;
+  }
+  .doodle-style #built aside .window { display: none; }
+  .doodle-style .lab-doodles {
+    grid-template-columns: 82px 56px;
+    justify-content: end;
+    align-items: end;
+    gap: 8px;
+  }
+  .doodle-style .lab-doodles svg { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doodle-style *, .doodle-style *::before, .doodle-style *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

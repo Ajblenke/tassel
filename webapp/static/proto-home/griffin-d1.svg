@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+  <title id="title">Seated griffin in a lavender mortarboard</title>
+  <g stroke="#232036" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" opacity=".55" d="M23 155q63-4 139-1m-111 8 55-1"/>
+    <path fill="#f9ed78" d="m143 29 3 8 8 3-8 3-3 9-3-9-8-3 8-3z"/>
+    <path fill="none" stroke="#e99667" stroke-width="10" d="M109 138q46 7 44-28"/>
+    <path fill="none" d="M110 144q53 5 48-35m-49 25q39 6 39-23"/>
+    <path fill="#e99667" d="M146 113q-9-12 7-22 11 13 5 23-5 5-12-1Z"/>
+    <path fill="#f4a96b" d="M64 79q28-14 47 7 16 16 13 46 14 3 13 13-1 9-32 8l-44-2q-15-13-11-39Z"/>
+    <path fill="#f8cd89" d="M80 94q16-12 45-19-3 12-12 18l14-2q-10 17-26 21l13-1q-13 16-33 12-14-10-1-29Z"/>
+    <path fill="#fff3d4" d="M53 82q-8 22-5 54-16 4-16 11 0 9 38 6 8-4 4-14l3-29"/>
+    <path fill="none" d="M108 126q-16-2-19 16l8 1"/>
+    <path fill="none" stroke-width="2.3" d="m43 146-1 6m11-6v7m59-7v6m10-7 1 6"/>
+    <path fill="#fff3d4" d="M50 42q28-15 45 6 10 16 1 34l-9 8-4 10-10-5-7 7-8-9-10 3q-13-12-12-29 0-16 14-25Z"/>
+    <path fill="#ffc064" d="M40 61q-15 0-24 17 11-4 19 2l15-10Z"/>
+    <path fill="#ada0f2" d="m44 36 48-3 3 17q-24-8-49 2Z"/>
+    <path fill="#bdb0ff" d="m28 34 37-14 46 13-44 12Z"/>
+    <path fill="none" d="m67 32 34 4-1 20"/>
+    <path fill="#f9ed78" d="m96 61 4-9 4 10Z"/>
+  </g>
+  <ellipse fill="#232036" cx="57" cy="64" rx="3.4" ry="5"/>
+  <path fill="none" stroke="#232036" stroke-width="2.2" stroke-linecap="round" d="M51 56q5-4 9-2m35 46 11-6"/>
+  <ellipse fill="#f5a5ad" cx="67" cy="75" rx="7" ry="3.5"/>
+</svg>

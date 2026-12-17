@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" role="img" aria-label="Tassel: TO monogram">
+<!-- PROTOTYPE 4: monogram; the T is the cap, the O is an owl eye. Throwaway. -->
+<g id="m">
+  <path d="M7 7h50l-6 8H13Z" style="fill:var(--ink,#1d2b4a)"/>
+  <rect x="28" y="14" width="8" height="11" style="fill:var(--ink,#1d2b4a)"/>
+  <circle cx="32" cy="42" r="15" fill="none" stroke-width="8" style="stroke:var(--ink,#1d2b4a)"/>
+  <circle cx="32" cy="42" r="7" style="fill:var(--acc,#c8963e)"/>
+  <circle cx="32" cy="42" r="3.4" style="fill:var(--ink,#1d2b4a)"/>
+  <rect x="50.8" y="11" width="2.4" height="15" style="fill:var(--acc,#c8963e)"/>
+  <rect x="49.4" y="24" width="5.2" height="8" rx="1.2" style="fill:var(--acc,#c8963e)"/>
+</g>
+</svg>

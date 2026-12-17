@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project docs · Tassel docs</title>
+<meta name="description" content="The design notes and test reports behind the Tassel write-up.">
+<!-- Made by webapp/docsite.py from docs/*.md. Relative links only: ../ is the write-up, locally and online. -->
+<link rel="icon" href="../static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../static/writeup.css">
+<link rel="stylesheet" href="../static/docs.css">
+</head>
+<body class="doc-page">
+<a class="site-skip" href="#doc-content">Skip to content</a>
+<header class="site-top doc-top">
+  <a class="site-brand" href="../index.html#start">Tassel <img src="../static/favicon.svg" alt="" width="30" height="30"></a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <details class="site-stops">
+      <summary>7 stops</summary>
+      <ol>
+        <li><a href="../index.html#why"><b aria-hidden="true">1</b>Why it matters</a></li>
+        <li><a href="../index.html#built"><b aria-hidden="true">2</b>What we built</a></li>
+        <li><a href="../index.html#how"><b aria-hidden="true">3</b>How it works</a></li>
+        <li><a href="../index.html#defenses"><b aria-hidden="true">4</b>Defenses</a></li>
+        <li><a href="../index.html#tests"><b aria-hidden="true">5</b>How we tested it</a></li>
+        <li><a href="../index.html#future"><b aria-hidden="true">6</b>Future work and limits</a></li>
+        <li><a href="../index.html#demo"><b aria-hidden="true">7</b>Demo</a></li>
+      </ol>
+    </details>
+    <a href="https://github.com/Ajblenke/tassel">GitHub</a>
+    <a href="../index.html#install">Install</a>
+    <a href="index.html" aria-current="true">Docs</a>
+    <a class="site-try" href="../index.html#demo">Try it<span aria-hidden="true"> ↗</span></a>
+    <span class="site-paper">Paper <small>coming soon</small></span>
+  </nav>
+</header>
+<main id="doc-content" class="doc-sheet" tabindex="-1">
+<article class="doc">
+<h1 id="docs">Project docs</h1>
+<p>The design notes and test reports behind the write-up, as they stand in the repo.
+Each page says when it was written; <a href="decisions.html">Decisions</a> wins over every older page.</p>
+<h2>Design</h2>
+<ul class="doc-list">
+<li><a href="decisions.html">Decisions</a><span>The current rules and the open questions. This page wins over every other doc.</span></li>
+<li><a href="memory-design.html">Memory design</a><span>How files become class memory and how it stays true and safe; holds the frozen decision history.</span></li>
+<li><a href="contracts.html">Contracts between the runtime and safety and memory</a><span>The four interfaces between the runtime and safety and memory, as first proposed on 2026-11-24.</span></li>
+<li><a href="research.html">Research</a><span>Papers, frameworks and similar projects we read before each piece, with what we took from them.</span></li>
+</ul>
+<h2>Evaluation</h2>
+<ul class="doc-list">
+<li><a href="benchmark-2026-12-07.html">Benchmark of the reader designs, 2026-12-07</a><span>Three gold runs of 33 questions that compare the reader design with no-reader mode.</span></li>
+<li><a href="attack-utility-2026-12-07.html">Utility under attack</a><span>Paired runs with and without an attack, after AgentDojo, to measure utility under attack.</span></li>
+<li><a href="overfitting-2026-12-07.html">Held-out test of the safety layers, 2026-12-07</a><span>A held-out set of unseen attacks and questions, to check that the defenses did not overfit.</span></li>
+<li><a href="guard-check-2026-12-07.html">Guard screen check, 2026-12-07</a><span>The layer B guard screen prototype checked with the real model on synthetic and NotInject files.</span></li>
+<li><a href="scenario-evals.html">Scenario evals</a><span>Twelve multi-turn class chats with uploads and checkboxes between turns, and how they are scored.</span></li>
+<li><a href="eval-dimensions.html">Test query dimensions</a><span>The three dimensions (feature, student persona, scenario) the test questions are built from.</span></li>
+<li><a href="input-realism-2026-12-08.html">Input realism check, 2026-12-08</a><span>How our test questions compare in length and form with one real student&#x27;s messages.</span></li>
+<li><a href="timing-analysis.html">Why a question takes 20 to 60 seconds</a><span>Why one question takes 20 to 60 seconds, from the token and step counts of 8 gold runs.</span></li>
+<li><a href="attack-check-2026-12-07.html">Attack check of the demo&#x27;s Things to try list</a><span>The demo&#x27;s Things to try list sent through the app, with the tool gate&#x27;s view of each turn.</span></li>
+</ul>
+<h2>Kept in the repo only</h2>
+<ul class="doc-list">
+<li><a href="https://github.com/Ajblenke/tassel/blob/main/docs/meeting-notes-2026-11-19.md">meeting-notes-2026-11-19.md</a><span>A cleaned-up record of a private conversation; most of its plans were dropped, and decisions.md holds what stayed.</span></li>
+<li><a href="https://github.com/Ajblenke/tassel/blob/main/docs/work-breakdown.md">work-breakdown.md</a><span>Internal tickets for splitting the work between the two owners; it points to a report that was removed.</span></li>
+<li><a href="https://github.com/Ajblenke/tassel/blob/main/docs/requirements.md">requirements.md</a><span>The course&#x27;s grading rubric, copied from the syllabus for our own use.</span></li>
+<li><a href="https://github.com/Ajblenke/tassel/blob/main/docs/demo-video-script.md">demo-video-script.md</a><span>The script for recording the demo video, not a description of the project.</span></li>
+</ul>
+</article>
+</main>
+<footer class="doc-foot">
+  <a href="index.html">All docs</a>
+  <a href="../">Back to the write-up</a>
+</footer>
+</body>
+</html>

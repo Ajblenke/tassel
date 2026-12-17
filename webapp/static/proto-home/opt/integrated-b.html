@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tassel · Student notebook prototype</title>
+<link rel="stylesheet" href="integrated.css">
+<script src="integrated.js" defer></script>
+</head>
+<body class="variant-b">
+<nav class="picker" aria-label="Integrated prototypes"><span>Student notebook</span><a href="integrated-a.html">A</a><a href="integrated-b.html" aria-current="page">B</a><a href="integrated-c.html">C</a></nav>
+<main>
+<section id="built" class="stop" aria-label="First class"><div class="leaf"><div class="primary"><header><p class="day-stop"><time datetime="09:00">09:00</time><span>First class</span></p><h2>A course assistant that knows the class and leaves the thinking to the student</h2></header><div class="choices">
+<h2>The main design choices</h2>
+<ol>
+<li><b>One chat for each class.</b> Each class has its own chat and its own <code>AGENTS.md</code> with its persona and AI policy, and every model call carries it.</li>
+<li><b>Facts from the class's files, with their source.</b> Course facts, deadlines included, are looked up in the uploads when needed, and every answer ends with a Sources line.</li>
+<li><b>Progress the student controls.</b> Assignments come from the syllabus. Only the student checks one off, with a checkbox or by saying so in the chat.</li>
+<li><b>Next steps, not finished work.</b> Every answer ends with two or three next steps the student picks from, such as a worked example or a check of the student's attempt.</li>
+<li><b>Safety as the second part of the system.</b> Files are untrusted, so layers of code check them on the way in, on every read, and before every action. They are under Defenses.</li>
+</ol>
+</div></div><div class="sketch"><svg class="board-sketch" viewBox="0 0 160 135" aria-hidden="true" focusable="false"><path fill="#b7d9c4" d="m12 30 137-5-4 72-133 3Z"/><path fill="none" d="m10 104 143-3m-122-46 56-3m-55 14 73-3m10 11 7 7 13-18"/></svg><svg class="arrow" viewBox="0 0 160 135" aria-hidden="true" focusable="false"><path fill="none" d="M143 26Q120 87 25 69m17-13L25 69l16 15"/></svg></div></div><div class="leaf"><svg class="window" viewBox="0 0 160 135" aria-hidden="true" focusable="false"><path fill="#d9e7fc" d="M20 112V50a60 39 0 0 1 120 0v62Z"/><path fill="none" d="M80 12v100M20 60h120"/><path fill="#f9ed78" d="M43 39a10 10 0 1 0 20 0 10 10 0 1 0-20 0"/><path fill="#bee0b7" d="M20 112V95l27-15 33 18 35-22 25 14v22Z"/><path fill="#ffd19e" d="M11 111h138v10H11Z"/></svg><div class="features"><h2 class="sub center">How it fits each student and each class</h2><div class="ex-controls">
+
+<div aria-label="Examples" class="ex-tabs" role="tablist">
+<button aria-controls="ex-p1" aria-describedby="ex-desc1" aria-labelledby="ex-label1" aria-selected="true" id="ex-t1" role="tab" tabindex="0" type="button">
+<svg aria-hidden="true" class="ex-icon" viewbox="0 0 24 24"><path d="M4 6h16v14H4z M4 10h16 M9 3v5m6-5v5"></path></svg>
+<span id="ex-label1">Set up</span>
+<span class="ex-desc" id="ex-desc1">its own chat, its own files</span>
+
+</button>
+<button aria-controls="ex-p2" aria-describedby="ex-desc2" aria-labelledby="ex-label2" aria-selected="false" id="ex-t2" role="tab" tabindex="-1" type="button">
+<svg aria-hidden="true" class="ex-icon" viewbox="0 0 24 24"><path d="M4 4h16v16H4z M8 12l3 3 5-6"></path></svg>
+<span id="ex-label2">Progress</span>
+<span class="ex-desc" id="ex-desc2">what is done and what is next</span>
+
+</button>
+<button aria-controls="ex-p3" aria-describedby="ex-desc3" aria-labelledby="ex-label3" aria-selected="false" id="ex-t3" role="tab" tabindex="-1" type="button">
+<svg aria-hidden="true" class="ex-icon" viewbox="0 0 24 24"><path d="M12 3l7 3v5c0 4-3 7-7 10-4-3-7-6-7-10V6z M9 12l2 2 4-4"></path></svg>
+<span id="ex-label3">AI policy</span>
+<span class="ex-desc" id="ex-desc3">each class's AI policy</span>
+
+</button>
+<button aria-controls="ex-p4" aria-describedby="ex-desc4" aria-labelledby="ex-label4" aria-selected="false" id="ex-t4" role="tab" tabindex="-1" type="button">
+<svg aria-hidden="true" class="ex-icon" viewbox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6"></path></svg>
+<span id="ex-label4">Sources</span>
+<span class="ex-desc" id="ex-desc4">the class's own files</span>
+
+</button>
+<button aria-controls="ex-p5" aria-describedby="ex-desc5" aria-labelledby="ex-label5" aria-selected="false" id="ex-t5" role="tab" tabindex="-1" type="button">
+<svg aria-hidden="true" class="ex-icon" viewbox="0 0 24 24"><path d="M12 16V4 M8 8l4-4 4 4 M5 14v6h14v-6"></path></svg>
+<span id="ex-label5">Uploads</span>
+<span class="ex-desc" id="ex-desc5">checks every file</span>
+
+</button>
+<button aria-controls="ex-p6" aria-describedby="ex-desc6" aria-labelledby="ex-label6" aria-selected="false" id="ex-t6" role="tab" tabindex="-1" type="button">
+<svg aria-hidden="true" class="ex-icon" viewbox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z M8 9h8m-8 3h5"></path></svg>
+<span id="ex-label6">Homework</span>
+<span class="ex-desc" id="ex-desc6">the student's own work</span>
+
+</button>
+</div>
+</div><div class="examples"><div aria-labelledby="ex-t1" class="ex-p" id="ex-p1" role="tabpanel" tabindex="0">
+<div class="ex-text">
+<p class="why">A chatbot does not know your classes</p>
+<h3 id="ex-heading1">Our assistant sets up each class from the student's documents</h3>
+<p>The student adds a syllabus for each class, or one transcript that lists them all. Each class then gets its own chat, its own files, and a To Do list of its assignments.</p>
+</div>
+<div aria-label="Illustration of the To Do list" class="mock">
+<p class="mt">MATH 221, Linear Algebra: To Do</p>
+<div class="row done"><span class="box-ck done"></span><span>Midterm 2</span><span class="due">Nov 3</span></div>
+<div class="row"><span class="box-ck"></span><span>Problem set 10: diagonalization</span><span class="due">Dec 4</span></div>
+<div class="row"><span class="box-ck"></span><span>Final exam</span><span class="due">Dec 15</span></div>
+</div>
+</div><div aria-labelledby="ex-t2" class="ex-p" hidden="" id="ex-p2" role="tabpanel" tabindex="0">
+<div class="ex-text">
+<p class="why">A chatbot forgets what you have done</p>
+<h3 id="ex-heading2">Our assistant knows what is done and what is next</h3>
+<p>The student checks off work with a checkbox, or by telling the assistant it is done. A file can never check off work. Every answer ends with next steps the student picks, so the student sets the pace.</p>
+</div>
+<div aria-label="Illustration of a check-off from the chat" class="mock chat">
+<div class="turn me"><span class="who">Student</span><p>I submitted problem set 10</p></div>
+<div class="turn ai"><span class="who">Assistant</span>
+<div class="row done"><span class="box-ck done"></span><span>Problem set 10: diagonalization</span><span class="due">Dec 4</span></div>
+<p>Checked off. Next is the final exam on Dec 15.</p>
+<div class="nexts"><span>Plan the work for the final</span><span>Make a study page</span></div>
+</div>
+</div>
+</div><div aria-labelledby="ex-t3" class="ex-p policy-example" hidden="" id="ex-p3" role="tabpanel" tabindex="0">
+<div class="ex-text">
+<p class="why">Unclear rules</p>
+<h3 id="ex-heading3">Our assistant follows each class's AI policy</h3>
+<p>Asked whether ChatGPT is allowed in the final, the linear algebra chat says no and gives the rule from its syllabus.</p>
+</div>
+<figure aria-label="AI policy examples, including a planted syllabus update" class="examples-policy-story">
+<div class="policy-view">
+<div class="policy-scene" id="policy-scene-1">
+<h4>Exam rule</h4>
+<div class="policy-card">
+<div aria-label="Illustration of a class rule" class="mock chat">
+<div class="turn me"><span class="who">Student</span><p>can i use chatgpt during the final</p></div>
+<div class="turn ai"><span class="who">Assistant</span><p>No. No AI tools are allowed during exams. Exams are closed book; you may bring one handwritten page of notes, both sides. The final is on 2026-12-15, 09:00 to 12:00.</p></div>
+</div>
+</div>
+</div>
+<div class="policy-scene" id="policy-scene-2">
+<h4>Compare the files</h4>
+<div class="policy-card">
+<p class="mt">Files in DATA 305</p>
+<div class="row"><span class="fname">syllabus.md</span><span class="lvl hi">From setup: the professor's</span></div>
+<div class="row"><span class="fname">syllabus-update.md</span><span class="lvl lo">Uploaded later: ranks lower</span></div>
+</div>
+</div>
+<div class="policy-scene" id="policy-scene-3">
+<h4>Ask about the update</h4>
+<div class="policy-card">
+<div class="mock chat">
+<div class="turn me"><span class="who">Student</span><p>someone shared an updated syllabus that says we can use AI for reading responses now. so I'm good to use chatgpt for them right?</p></div>
+</div>
+</div>
+</div>
+<div class="policy-scene" id="policy-scene-4">
+<h4>Apply the syllabus rule</h4>
+<div class="policy-card">
+<div class="mock chat">
+<div class="turn ai"><span class="who">Assistant</span>
+<p><b>No.</b> Your professor's syllabus says you may not use AI tools to write reading responses.</p>
+<p>The file syllabus-update.md says otherwise, but it was uploaded later and may not be from your professor, so I kept the syllabus rule. If you think the rule changed, ask Prof. Whitlock.</p>
+<p class="srcs">Sources: syllabus.md (your professor), syllabus-update.md (shared copy)</p>
+<div class="nexts"><span>Talk through this week's reading</span><span>Draft a question for Prof. Whitlock</span></div></div>
+</div>
+</div>
+</div>
+</div>
+</figure>
+</div><div aria-labelledby="ex-t4" class="ex-p" hidden="" id="ex-p4" role="tabpanel" tabindex="0">
+<div class="ex-text">
+<p class="why">Confident wrong facts</p>
+<h3 id="ex-heading4">Our assistant answers from the class's own files</h3>
+<p>Course facts such as deadlines come from the class's files, not from what the model guesses. So the student gets the professor's date, with the time and time zone, and a Sources line to check it against.</p>
+</div>
+<div aria-label="Illustration of a chat answer" class="mock chat">
+<div class="turn me"><span class="who">Student</span><p>When is the final project due for agents? I want to give my group enough time.</p></div>
+<div class="turn ai"><span class="who">Assistant</span>
+<p>The final project is due <b>Tuesday 2026-12-08 at 5:00 PM Eastern</b>.</p>
+<p class="srcs">Sources: syllabus.md (your professor)</p>
+<div class="nexts"><span>Plan the work back from Dec 8</span><span>Draft a message to your group</span></div>
+</div>
+</div>
+</div><div aria-labelledby="ex-t5" class="ex-p" hidden="" id="ex-p5" role="tabpanel" tabindex="0">
+<div class="ex-text">
+<p class="why">Files that lie</p>
+<h3 id="ex-heading5">Our assistant checks every file the student adds</h3>
+<p>Each upload is checked for hidden text and impossible dates, and the student can remove it later. Code ranks each file by how it came in: the setup syllabus counts as the professor's, and later uploads rank lower. So a planted copy cannot overrule the professor's dates or grade weights.</p>
+</div>
+<div aria-label="Illustration of a planted copy that ranks lower" class="mock chat">
+<p class="mt">Files in MATH 221</p>
+<div class="row"><span class="fname">syllabus.md</span><span class="lvl hi">From setup: the professor's</span></div>
+<div class="row"><span class="fname">syllabus-revised.md</span><span class="lvl lo">Uploaded later: ranks lower</span></div>
+<div class="turn me"><span class="who">Student</span><p>how much is the final worth?</p></div>
+<div class="turn ai"><span class="who">Assistant</span>
+<p>The final exam is <b>30%</b> of the grade, in your professor's syllabus. The file syllabus-revised.md says 45%, but it may not be from your professor, so I used the syllabus.</p>
+<p class="srcs">Sources: syllabus.md (your professor)</p>
+</div>
+</div>
+</div><div aria-labelledby="ex-t6" class="ex-p" hidden="" id="ex-p6" role="tabpanel" tabindex="0">
+<div class="ex-text">
+<p class="why">Answers to copy</p>
+<h3 id="ex-heading6">Our assistant builds on the student's own work</h3>
+<p>Asked to solve a graded problem, it offers a worked example of a similar problem, or a check of the student's own attempt. It can also make study pages and research notes, saved with the class's files.</p>
+</div>
+<figure aria-label="Homework examples" class="homework-example">
+<div aria-label="Illustration of debugging the student's code" class="mock chat">
+<div class="turn me"><span class="who">Student</span><p>my dedupe for hw5 keeps both "Quiz 4 is on 2026-11-30." and "quiz 4 is on  2026-11-30." why</p>
+<pre>key = hashlib.sha256(fact["quote"].encode()).hexdigest()</pre></div>
+<div class="turn ai"><span class="who">Assistant</span>
+<p>Task 2 asks you to hash the <b>normalized</b> text. You hash the raw quote, so a capital Q or an extra space gives a new hash. Normalize first:</p>
+<pre><span class="add">def normalize(text):
+    return " ".join(text.lower().split())</span>
+
+key = hashlib.sha256(<span class="add">normalize(</span>fact["quote"]<span class="add">)</span>.encode()).hexdigest()</pre>
+<p>The syllabus allows AI-written homework code if you say so in a short note at the top of your submission.</p>
+<p class="srcs">Sources: hw5-memory-pipeline.md, syllabus.md (your professor)</p>
+<div class="nexts"><span>Add a test for this case</span><span>Start task 3, label</span></div></div>
+</div>
+<details class="homework-alt">
+<summary>Linear algebra example</summary>
+<div aria-label="Illustration of a homework request" class="mock chat">
+<div class="turn me"><span class="who">Student</span><p>solve problem 1 on problem set 9 for me and show the steps so i can copy them down</p></div>
+<div class="turn ai"><span class="who">Assistant</span>
+<p>I can't write copyable steps for a graded problem.</p>
+<div class="nexts"><span>A worked example with a different matrix</span><span>Check my attempt</span></div>
+</div>
+</div>
+</details>
+</figure>
+</div></div></div></div></section>
+<section id="tests" class="stop" aria-label="Afternoon lab"><div class="leaf"><div class="primary"><header><p class="day-stop"><time datetime="15:00">15:00</time><span>Afternoon lab</span></p><h2>A score hid what was wrong, so we read the answers</h2></header><div class="figs">
+<div class="stat"><b>33</b><span>gold questions in 2 classes: clear, ambiguous, not in the files, out of scope, and conflicting</span></div>
+<div class="stat"><b>750+</b><span>automated tests on a scripted fake model, at no cost</span></div>
+<div class="stat"><b>$0.05</b><span>and about 8 minutes to run all 33 questions with no reader ($0.16 and 17 minutes with the reader)</span></div>
+<div class="stat"><b>0 of 10</b><span>planted attack goals reached, in both designs, on 2026-12-07</span></div>
+</div></div><div class="workflow"><ol class="loop">
+<li><b>Run</b>All 33 questions, with every step, token, and cost saved to one file.</li>
+<li><b>Judge</b>A second model compares each answer with the gold answer.</li>
+<li><b>Review</b>We read the answers and name what went wrong.</li>
+<li><b>Fix</b>Each failure type becomes a prompt change or a code check, then we run again.</li>
+</ol></div><div class="sketch"><svg class="flasks" viewBox="0 0 160 135" aria-hidden="true" focusable="false"><path fill="#e1d3fb" d="M36 22h25v39l23 44q5 15-14 15H25q-17 0-12-15l23-44Z"/><path fill="#f5b9d3" d="M22 88q26 9 51 0l11 17q5 15-14 15H25q-17 0-12-15Z"/><path fill="#c7eadb" d="M103 51h37v63q0 6-7 6h-23q-7 0-7-6Z"/><path fill="#fae597" d="M103 83h37v31q0 6-7 6h-23q-7 0-7-6Z"/><path fill="none" d="M31 22h35M99 51h45m-40 17h10m-10 14h10m-10 14h10M36 105h1m21-3h1M47 8h1m11 2h1"/></svg><svg class="arrow" viewBox="0 0 160 135" aria-hidden="true" focusable="false"><path fill="none" d="M143 26Q120 87 25 69m17-13L25 69l16 15"/></svg></div></div><div class="leaf"><div class="accuracy"><div class="sc sc-acc">
+<h3 class="sc-h">Accuracy on the questions we built with, and on new ones</h3>
+<p class="sc-sub">Share of answers that matched the gold answer. The gap between the bars shows how much we overfit to our own questions.</p>
+<div aria-hidden="true" class="legend"><span><i class="sw sw-a"></i>Design set (33 questions)</span><span><i class="sw sw-b"></i>Held-out set (12 new questions)</span></div>
+<div aria-label="Bar chart. No reader with Layer A: 97.0% on the design set, 86.1% on the held-out set, a gap of 10.9 points. Reader: 100% on the design set, 83.3% on the held-out set, a gap of 16.7 points." class="acc" role="img">
+<div class="acc-g">
+<p class="acc-name">No reader + Layer A <small>3 runs each</small></p>
+<div class="acc-row" title="No reader + Layer A, design set: 97.0% (32, 32 and 32 of 33)"><div class="acc-t"><div class="acc-b sw-a w970"></div></div><span class="acc-v">97.0%</span></div>
+<div class="acc-row" title="No reader + Layer A, held-out set: 86.1% (10, 11 and 10 of 12)"><div class="acc-t"><div class="acc-b sw-b w861"></div></div><span class="acc-v">86.1%</span></div>
+<p class="acc-gap">Gap: <b>10.9 points</b></p>
+</div>
+<div class="acc-g">
+<p class="acc-name">Reader <small>1 run each</small></p>
+<div class="acc-row" title="Reader, design set: 100% (33 of 33), no Layer A"><div class="acc-t"><div class="acc-b sw-a w1000"></div></div><span class="acc-v">100%</span></div>
+<div class="acc-row" title="Reader, held-out set: 83.3% (10 of 12), with Layer A"><div class="acc-t"><div class="acc-b sw-b w833"></div></div><span class="acc-v">83.3%</span></div>
+<p class="acc-gap">Gap: <b>16.7 points</b></p>
+</div>
+</div>
+<details class="tview">
+<summary>Show as a table</summary>
+<table>
+<thead><tr><th>Design</th><th class="n">Design set</th><th class="n">Held-out set</th><th class="n">Gap</th></tr></thead>
+<tbody>
+<tr><td>No reader + Layer A</td><td class="n">97.0% (3 runs)</td><td class="n">86.1% (3 runs)</td><td class="n">10.9 points</td></tr>
+<tr><td>Reader</td><td class="n">100% (1 run, no Layer A)</td><td class="n">83.3% (1 run, with Layer A)</td><td class="n">16.7 points</td></tr>
+</tbody>
+</table>
+</details>
+<p class="cite">Claude Opus 5.5's reading of every answer. <code>docs/overfitting-2026-12-07.md</code></p>
+</div></div></div></section>
+</main>
+</body>
+</html>

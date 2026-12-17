@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" role="img" aria-label="Tassel: round crest">
+<!-- PROTOTYPE 6: round crest; owl inside, wordmark around the top. Throwaway. -->
+<defs><path id="arc" d="M7.5 33A24.5 24.5 0 0 1 56.5 33"/></defs>
+<g id="m">
+  <circle cx="32" cy="32" r="31" style="fill:var(--ink,#1d2b4a)"/>
+  <circle cx="32" cy="32" r="22.5" fill="none" stroke-width="1.2" style="stroke:var(--paper,#f5eedc)"/>
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="7" font-weight="700" letter-spacing="2.4" style="fill:var(--paper,#f5eedc)"><textPath href="#arc" xlink:href="#arc" startOffset="50%" text-anchor="middle">TASSEL</textPath></text>
+  <circle cx="9" cy="45" r="1.4" style="fill:var(--acc,#c8963e)"/>
+  <circle cx="55" cy="45" r="1.4" style="fill:var(--acc,#c8963e)"/>
+  <path d="M21 30C21 26 25 24 32 24S43 26 43 30V39C43 45 38 50 32 50S21 45 21 39Z" style="fill:var(--paper,#f5eedc)"/>
+  <path d="M32 15 46 20.5 32 26 18 20.5Z" stroke-width="1.4" stroke-linejoin="round" style="fill:var(--paper,#f5eedc);stroke:var(--ink,#1d2b4a)"/>
+  <circle cx="27" cy="34.5" r="4.4" style="fill:var(--ink,#1d2b4a)"/>
+  <circle cx="37" cy="34.5" r="4.4" style="fill:var(--ink,#1d2b4a)"/>
+  <circle cx="27.5" cy="35" r="1.8" style="fill:var(--acc,#c8963e)"/>
+  <circle cx="36.5" cy="35" r="1.8" style="fill:var(--acc,#c8963e)"/>
+  <path d="M30.2 40h3.6L32 43.5Z" style="fill:var(--acc,#c8963e)"/>
+  <path d="M32 20.5 45.5 21.5V30" fill="none" stroke-width="1.4" stroke-linejoin="round" style="stroke:var(--acc,#c8963e)"/>
+  <rect x="44" y="29" width="3" height="5" rx=".8" style="fill:var(--acc,#c8963e)"/>
+</g>
+</svg>

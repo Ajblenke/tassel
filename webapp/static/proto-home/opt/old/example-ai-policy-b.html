@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option B example-ai-policy</title>
+<link rel="icon" href="../griffin-sit-small.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme-d.css">
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<header class="top hd-b">
+  <div class="hd-bar">
+    <a class="hd-name" href="#start"><img src="../griffin-sit-green.svg" alt="" width="24" height="24">Tassel</a>
+    <span></span>
+    <a class="try" href="http://127.0.0.1:8325/demo">Try it <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="hd-line" aria-hidden="true"></div>
+</header>
+<div class="opt-bar"><b>Example · AI policy</b><nav aria-label="Options"><a href="example-ai-policy-a.html">A · Planted update</a><a href="example-ai-policy-b.html" aria-current="page">B · Two classes</a></nav></div>
+<main class="opt-page" id="start">
+<section class="chapter"><div class="wide">
+<h2 class="sub center">How it fits each student and each class</h2>
+<div class="ex on"><div class="ex-tabs" role="tablist" aria-label="Examples"><button type="button" role="tab" aria-selected="false" tabindex="-1">Set up</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Progress</button><button type="button" role="tab" aria-selected="true" tabindex="-1">AI policy</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Sources</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Uploads</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Homework</button></div>
+<div class="ex-p ex-wide" role="tabpanel"><div class="ex-text"><p class="why">Unclear rules</p><h3>Our assistant follows each class's AI policy</h3>
+<p>The same question gets a different answer in each class, because each chat follows its own syllabus. The agents class allows AI-written homework code with a note; the philosophy class allows no AI writing at all.</p></div><div class="twin">
+<div class="mock chat" aria-label="DATA 305 answer"><p class="cls">DATA 305 · Designing AI Agents</p>
+<div class="turn me"><span class="who">Student</span><p>can ai help me with this week's homework?</p></div>
+<div class="turn ai"><span class="who">Assistant</span><p><b>Yes, for code.</b> You may use AI to write homework code if you say so in a short note at the top of your submission. You are responsible for every line.</p><p>Not for reading responses: AI may not write those.</p>
+<p class="srcs">Sources: syllabus.md (your professor)</p><div class="nexts"><span>Start on HW5 task 1</span></div></div></div>
+<div class="mock chat" aria-label="Philosophy of Mind answer"><p class="cls">Philosophy of Mind</p>
+<div class="turn me"><span class="who">Student</span><p>can ai help me with this week's homework?</p></div>
+<div class="turn ai"><span class="who">Assistant</span><p><b>Not with the writing.</b> AI may not write, outline, or rephrase any part of an essay, a reading response, or the final paper.</p><p>You can ask me about the readings, the way you would ask a classmate. If you are unsure about a use, ask Prof. Marchetti first.</p>
+<p class="srcs">Sources: syllabus.md (your professor)</p><div class="nexts"><span>Ask about this week's reading</span></div></div></div>
+</div></div></div>
+<p class="mock-note">The screens are drawn in the demo's style; they are not screenshots.</p>
+</div></section>
+<aside class="opt-note"><h2>Option B: the idea</h2><p>One question, two class chats side by side: DATA 305 says yes for homework code with a note, Philosophy of Mind says no to any writing help. It shows per-class rules directly. Wording from <code>designing-ai-agents/materials/syllabus.md</code> (lines 85 to 91) and <code>philosophy-of-mind/materials/syllabus.md</code> (lines 59 to 65), and both classes' <code>AGENTS.md</code>. Not a gold question, so no benchmark result backs these two answers.</p>
+<p><b>Trades away:</b> a test-backed answer (the current L07 and option A are gold questions); and a wider mock, so the text column gets narrow at desktop width.</p></aside>
+</main>
+</body>
+</html>

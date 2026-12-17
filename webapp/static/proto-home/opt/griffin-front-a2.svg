@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 190" role="img" aria-labelledby="title">
+  <title id="title">Griffin with a tilted cap, one pink cheek, and a curling tail</title>
+  <g stroke="#232036" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m24 52 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#f9ed78"/>
+    <path d="m161 25 3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#ffc2d3"/>
+    <path d="M119 129c17 1 32 0 46 6 13 5 22 16 21 30-1 13-12 20-22 15-8-4-3-15 4-11 5 3 8-2 7-7-2-12-21-18-51-16z" fill="#e99667"/>
+    <path d="M74 104q-19-10-29-1-3 8 4 15-9-3-9 2 4 18 24 27l63 1q18-5 24-26-1-4-9-2 7-9 4-17-13-7-28 2z" fill="#f8cd89"/>
+    <path d="M66 119q-6-12-14-13m73 14q5-12 13-14" fill="none" stroke-width="2.6"/>
+    <path d="M61 148q1-34 19-47h30q21 16 20 47" fill="#f4a96b"/>
+    <path d="M76 148q0-21 9-29l10 4 9-5q10 11 11 30" fill="#fff3d4"/>
+    <g transform="rotate(-8 95 88)">
+    <path d="M53 67q6-30 41-30 37 0 43 30 7 24-7 42l-9-2-7 10-10-5-9 8-9-8-10 5-7-10-9 2q-14-17-7-42z" fill="#fff3d4"/>
+    <path d="M61 56l2-20 64 0 2 20q-33-10-68 0z" fill="#ada0f2"/>
+    <path d="m42 32 52-19 53 18-52 17z" fill="#bdb0ff"/>
+    <path d="m96 31 41 6-1 23" fill="none"/>
+    <path d="m131 70 5-12 5 12z" fill="#f9ed78"/>
+    <path d="M67 68q6-5 12-3m32 0q6-2 12 3" fill="none" stroke-width="2.6"/>
+    <g stroke="none" fill="#232036">
+      <ellipse cx="74" cy="79" rx="4.7" ry="7"/>
+      <ellipse cx="116" cy="79" rx="4.7" ry="7"/>
+    </g>
+    <g stroke="none" fill="#f5a5ad">
+      <ellipse cx="123" cy="94" rx="8" ry="4"/>
+    </g>
+    <path d="M81 89q13-16 28-1-3 13-14 20-10-5-14-19z" fill="#ffc064"/>
+    <path d="M83 91q7-4 11 0" fill="none" stroke-width="2.5"/>
+    </g>
+    <path d="M57 136q11 0 15 11 5 12-3 15-13 4-25-2-5-3-1-10 4-10 14-14zm75 1q-10-1-14 10-5 11 3 15 14 4 24-3 4-3 1-9-4-10-14-13z" fill="#fff3d4"/>
+    <path d="M51 154l-2 7m10-5-1 7m70-7 1 6m7-8 2 7" fill="none" stroke-width="2.4"/>
+  </g>
+</svg>

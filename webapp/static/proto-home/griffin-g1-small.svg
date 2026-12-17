@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title>Heraldic griffin in a mortarboard, small mark</title>
+  <g fill="#12382a" stroke="#f8f1de" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Curled tail and the rearing lion silhouette. -->
+    <path d="M132 200c35 24 67 5 64-23-2-17 6-27 17-24-8 4-7 13-6 21 5 35-28 60-69 42Z"/>
+    <path d="M68 73c3-20 19-31 40-28 19 2 29 15 29 32 18 15 18 42 5 56-9 9-11 24-4 39 6 13 9 25 4 35l18 17c13-3 24 4 23 15h-37l-29-23c-4-5-6-10-5-17-7 9-17 14-28 19l-1 8c13-1 20 4 19 13H68c-6 0-8-4-7-10l4-25c1-10 19-17 28-32 6-10 7-21 4-28-13 4-27 1-37-7l-15-12c-16 1-22-8-16-15l15-5 22 12c6 3 13 2 18 0l-8-16-24-7c-9-3-11-12-3-17l13-1Z"/>
+    <path d="M108 171c-7-26 0-54 26-72 28-19 70-29 95-58-1 23-16 45-33 55 15-3 26-9 34-14-7 22-27 39-48 46 10-1 22-5 29-9-9 27-54 62-103 52Z"/>
+    <path d="M84 32h47l4 17c-16 8-31 9-48 3Z"/>
+    <path d="m107 10 48 20-47 20-49-17Z"/>
+  </g>
+  <path fill="#e5b44a" d="M79 67c-15 0-22 7-21 21 7-6 17-9 29-8l11-11Z"/>
+  <path fill="#f8f1de" d="M97 62c5-4 12-4 17-1-1 10-15 11-17 1Z"/>
+  <path d="M108 29 64 34q-12 1-12 13v9" fill="none" stroke="#e5b44a" stroke-width="8" stroke-linecap="round"/>
+  <path fill="#e5b44a" d="M45 53q7-6 15 0l3 17q-11 7-22 0Z"/>
+</svg>

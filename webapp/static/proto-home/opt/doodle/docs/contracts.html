@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contracts between the runtime and safety and memory · Tassel docs</title>
+<meta name="description" content="The four interfaces between the runtime and safety and memory, as first proposed on 2026-11-24.">
+<!-- Made by webapp/docsite.py from docs/*.md. Relative links only: ../ is the write-up, locally and online. -->
+<link rel="icon" href="../static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../static/writeup.css">
+<link rel="stylesheet" href="../static/docs.css">
+</head>
+<body class="doc-page">
+<a class="site-skip" href="#doc-content">Skip to content</a>
+<header class="site-top doc-top">
+  <a class="site-brand" href="../index.html#start">Tassel <img src="../static/favicon.svg" alt="" width="30" height="30"></a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <details class="site-stops">
+      <summary>7 stops</summary>
+      <ol>
+        <li><a href="../index.html#why"><b aria-hidden="true">1</b>Why it matters</a></li>
+        <li><a href="../index.html#built"><b aria-hidden="true">2</b>What we built</a></li>
+        <li><a href="../index.html#how"><b aria-hidden="true">3</b>How it works</a></li>
+        <li><a href="../index.html#defenses"><b aria-hidden="true">4</b>Defenses</a></li>
+        <li><a href="../index.html#tests"><b aria-hidden="true">5</b>How we tested it</a></li>
+        <li><a href="../index.html#future"><b aria-hidden="true">6</b>Future work and limits</a></li>
+        <li><a href="../index.html#demo"><b aria-hidden="true">7</b>Demo</a></li>
+      </ol>
+    </details>
+    <a href="https://github.com/Ajblenke/tassel">GitHub</a>
+    <a href="../index.html#install">Install</a>
+    <a href="index.html" aria-current="true">Docs</a>
+    <a class="site-try" href="../index.html#demo">Try it<span aria-hidden="true"> ↗</span></a>
+    <span class="site-paper">Paper <small>coming soon</small></span>
+  </nav>
+</header>
+<main id="doc-content" class="doc-sheet" tabindex="-1">
+<article class="doc">
+<h1 id="contracts-between-the-runtime-and-safety-and-memory">Contracts between the runtime and safety and memory</h1>
+<p>Draft by Nico, 2026-11-24, for Joseph to review.
+Status: proposal. Nothing here is agreed until both of us approve the pull request.</p>
+<p>These are the four interfaces from <a href="https://github.com/Ajblenke/tassel/blob/main/docs/meeting-notes-2026-11-19.md#working-in-parallel">Working in parallel</a>.
+Each side builds against them with stubs until the other side exists.
+A change to an agreed contract is its own pull request that both of us review.</p>
+<p>Each section gives: what the contract is for, who makes it and who uses it, a proposed shape, and the questions to settle.
+Code shapes are Python so both sides can copy them into stubs.</p>
+<h2 id="1-tool-call">1. Tool call</h2>
+<p><strong>What it's for:</strong> a record of one tool call and its result, so the tool gate can check it and the tests can replay it.
+<strong>Who makes it:</strong> the runtime (the agent asks for the tool).
+<strong>Who uses it:</strong> the tool gate, logs, and Joseph's tool-call tests.</p>
+<h3 id="where-a-tool-call-is-checked">Where a tool call is checked</h3>
+<p>LangChain middleware inside the agent (<code>wrap_tool_call</code>) checks every call.
+It sees the tool call, the runtime context (student and class), and the agent name (<code>lc_agent_name</code>).
+The permissions table (section 4) is enforced there (D37).</p>
+<h3 id="proposed-shape">Proposed shape</h3>
+<p>LangChain already gives each tool call a <code>name</code>, <code>args</code>, and <code>id</code>.
+We add who called it and where.</p>
+<pre><code class="language-python">from typing import Any, Literal, TypedDict
+
+
+class ToolCallRecord(TypedDict):
+    id: str                  # the model's tool call id
+    name: str                # tool name, e.g. &quot;write_file&quot;, &quot;recall&quot;
+    args: dict[str, Any]     # the arguments the model sent
+    agent: str               # &quot;main&quot;, &quot;researcher&quot;, &quot;artist&quot;, ...
+    student_id: str
+    class_id: str
+    thread_id: str           # &quot;&lt;student_id&gt;:&lt;semester&gt;:&lt;class_id&gt;&quot; (agent/main.py)
+
+
+class ToolResultRecord(TypedDict):
+    id: str                  # same id as the call
+    status: Literal[&quot;ok&quot;, &quot;error&quot;, &quot;denied&quot;, &quot;needs_approval&quot;]
+    content: str             # what goes back to the model
+    reason: str | None       # why it was denied or needs approval, for logs and the terminal app
+</code></pre>
+<h3 id="questions">Questions</h3>
+<ul>
+<li>T2. Where are records stored?
+Answered 2026-12-01: in the local SQLite file (D43). The audit log format is open in <a href="decisions.html#open-questions">decisions.md</a>.</li>
+<li>T3. <s>Does a <code>denied</code> result go back to the model as an error message (current behavior in the main agent pull request), or stop the turn?</s> Answered 2026-12-01: it goes back to the model as an error, and the turn goes on (D42).</li>
+</ul>
+<h2 id="2-memory-api">2. Memory API</h2>
+<p><strong>What it's for:</strong> the agent reads facts and proposes new ones without knowing how memory works inside.
+<strong>Who makes it:</strong> Joseph (real version); Nico (in-memory stub until then).
+<strong>Who uses it:</strong> the main agent and subagents, through tools.</p>
+<p>The meeting notes listed <code>remember(class_id, fact, source)</code>, <code>recall(class_id, query)</code>, and <code>update_persona(class_id, change)</code>.
+memory-design section 4 says only the fact pipeline writes facts, and only after the student approves.
+So this draft renames the two write functions to say what they do: they <strong>propose</strong>, and nothing becomes live until approval.</p>
+<pre><code class="language-python">from typing import Literal, Protocol, TypedDict
+
+
+class SourceRef(TypedDict):
+    path: str                # e.g. &quot;fall-2026/designing-ai-agents/materials/hw3.pdf&quot;
+    quote: str               # the exact words the fact came from
+    page: int | None
+
+
+class Fact(TypedDict):       # what recall returns: a subset of the fact record in memory-design 6.1
+    id: str
+    kind: Literal[&quot;deadline&quot;, &quot;policy&quot;, &quot;definition&quot;, &quot;concept&quot;, &quot;logistics&quot;, &quot;student_trait&quot;]
+    subject: str             # e.g. &quot;hw3&quot;
+    text: str                # e.g. &quot;Homework 3 is due 2026-12-01 at 23:59.&quot;
+    source: SourceRef
+    authority: int           # tier 1 to 4 (memory-design 7.1)
+
+
+class Proposal(TypedDict):
+    proposal_id: str
+    status: Literal[&quot;pending_approval&quot;, &quot;rejected&quot;]   # never &quot;live&quot; straight away
+
+
+class Memory(Protocol):
+    def recall(self, student_id: str, class_id: str, query: str, k: int = 5) -&gt; list[Fact]: ...
+
+    def propose_fact(self, student_id: str, class_id: str, text: str, source: SourceRef) -&gt; Proposal: ...
+
+    def propose_persona_change(self, student_id: str, class_id: str, change: str, reason: str) -&gt; Proposal: ...
+</code></pre>
+<h3 id="questions-1">Questions</h3>
+<ul>
+<li>M1. Do these names work for you, or keep <code>remember</code> and <code>update_persona</code>?</li>
+<li>M2. Facts in memory-design 6.1 have <code>course</code> but no student.
+The app may serve more than one student, so this draft adds <code>student_id</code>. Is that right?</li>
+<li>M3. Should agents propose facts at all, or do facts only come from uploaded files through intake?
+A student saying &quot;she moved HW3 to Friday&quot; is tier 3 (memory-design 7.1), so it may need this path.</li>
+<li>M4. Which <code>Fact</code> fields does the agent need? This draft leaves out embeddings, strength, and history.</li>
+<li>M5. <code>propose_persona_change</code> and the ACE playbook (memory-design 6.6): are they the same path or different?</li>
+</ul>
+<h2 id="3-folder-layout">3. Folder layout</h2>
+<p><strong>What it's for:</strong> where the runtime finds each class's files and where it may write.
+<strong>Who makes it:</strong> Joseph's folder-initialization spec. This section lists only what the runtime reads and writes, so the spec can include it.
+<strong>Who uses it:</strong> the runtime (persona, file tools, subagents) and intake.</p>
+<p>What the runtime uses today (main agent pull request):</p>
+<pre><code>&lt;sandbox&gt;/
+  fall-2026/
+    AGENTS.md                 the semester rules        read by the persona middleware
+    designing-ai-agents/
+      AGENTS.md               the class persona         read by the persona middleware; agents may not write it
+</code></pre>
+<p>What the runtime will need soon (proposal):</p>
+<pre><code>    designing-ai-agents/
+      materials/              uploaded course files     agents read only (intake writes)
+      artifacts/              the artist's HTML pages   artist writes
+      research/               the researcher's notes    researcher writes
+      glossary.md             from the fact pipeline    agents read only
+      deadlines.json          from the fact pipeline    agents read only
+&lt;app&gt;/skills/artist/          the artist's templates    shipped with the app, read only
+&lt;state&gt;/course-assistant.sqlite  checkpoints and memory (D43)  outside the sandbox; agents can't reach it
+</code></pre>
+<h3 id="questions-2">Questions</h3>
+<ul>
+<li>F1. Is there one sandbox per student (<code>&lt;sandbox&gt;/&lt;student_id&gt;/fall-2026/...</code>), or one sandbox per student process?</li>
+<li>F2. <strong>Conflict to settle:</strong> memory-design rules 2 and 4 say every write to a class folder goes on a git branch and merges after approval.
+The main agent today writes files directly (a test writes <code>notes.md</code>).
+Options: (a) agent output such as <code>artifacts/</code> and <code>research/</code> sits outside the git-tracked class repo, so no approval is needed; (b) agent writes go on a branch too, and the student approves them; (c) only some folders need approval.
+Answered 2026-12-01 (D38): kept as built, so agents write their own output directly, with no branch and no approval. Memory and <code>AGENTS.md</code> writes still need approval (D35 B).</li>
+<li>F3. Are class IDs slugs like <code>designing-ai-agents</code>? The persona middleware only accepts lowercase letters, digits, and hyphens.</li>
+<li>F4. Who creates the semester <code>AGENTS.md</code>, and from what?</li>
+</ul>
+<h2 id="4-permissions-table">4. Permissions table</h2>
+<p><strong>What it's for:</strong> which agent may use which tool. This is the &quot;who reads and writes what&quot; table memory-design section 4 asked for.
+<strong>Who makes it:</strong> Nico fills in the agents and tools; Joseph checks it against memory and safety rules.
+<strong>Who enforces it:</strong> middleware in the runtime (section 1).
+Update 2026-12-01: the table is code in <a href="https://github.com/Ajblenke/tassel/blob/main/agent/policy.py"><code>agent/policy.py</code></a>, one row per rule, and <code>ToolGate</code> (<a href="https://github.com/Ajblenke/tassel/blob/main/agent/gate.py"><code>agent/gate.py</code></a>) checks every call of every agent against it.
+A call that no row covers is denied. This section stays as the summary; the code is the source.</p>
+<p>Draft for the agents decided so far (D13 to D15, D32).
+&quot;ask&quot; means the student must approve first.
+&quot;Built&quot; in the notes means the rule is in the code and tested; the rest is still a plan.</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Main agent</th>
+<th>Reader</th>
+<th>Researcher</th>
+<th>Artist</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read class files (<code>ls</code>, <code>read_file</code>, <code>glob</code>, <code>grep</code>)</td>
+<td>allow, except <code>materials/</code></td>
+<td>its class's <code>materials/</code> only</td>
+<td>its class's <code>research/</code> only</td>
+<td>its class's <code>artifacts/</code> and <code>/skills/artist/</code></td>
+<td>Built. Only the reader sees upload text (D23, D32)</td>
+</tr>
+<tr>
+<td>Write files in the class folder</td>
+<td>allow, except the protected files below (D38)</td>
+<td>none; the write tools are not offered</td>
+<td>its class's <code>research/</code> only</td>
+<td><code>.html</code> in its class's <code>artifacts/</code> only</td>
+<td>Built. The tool gate checks <code>class_id</code> on every call; Deep Agents <code>permissions</code> are a second layer</td>
+</tr>
+<tr>
+<td>Artist pages</td>
+<td></td>
+<td></td>
+<td></td>
+<td>no scripts, forms, event handlers, or remote loads; must keep the Content-Security-Policy line</td>
+<td>Built (<a href="https://github.com/Ajblenke/tassel/blob/main/agent/artist.py"><code>agent/artist.py</code></a>, D33)</td>
+</tr>
+<tr>
+<td>Write, edit, or delete any <code>AGENTS.md</code></td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>Built</td>
+</tr>
+<tr>
+<td>Write the shipped skills (<code>/skills/</code>)</td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>Built</td>
+</tr>
+<tr>
+<td>Write <code>materials/</code></td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>Built. Only intake writes it</td>
+</tr>
+<tr>
+<td>Write <code>glossary.md</code>, <code>deadlines.json</code></td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>Built (tool gate). Only the fact pipeline writes them</td>
+</tr>
+<tr>
+<td><code>recall</code></td>
+<td>allow</td>
+<td>deny</td>
+<td>allow</td>
+<td>allow</td>
+<td>Not built (memory API). Until it has a row in <a href="https://github.com/Ajblenke/tassel/blob/main/agent/policy.py"><code>agent/policy.py</code></a>, the gate denies it</td>
+</tr>
+<tr>
+<td><code>propose_fact</code></td>
+<td>allow</td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>Goes to approval either way</td>
+</tr>
+<tr>
+<td><code>propose_persona_change</code></td>
+<td>allow</td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>Goes to approval</td>
+</tr>
+<tr>
+<td>Web search and fetch</td>
+<td>deny</td>
+<td>deny</td>
+<td>search only, no fetch</td>
+<td>deny</td>
+<td>Built. No fetch tool (D24)</td>
+</tr>
+<tr>
+<td>Shell (<code>execute</code>)</td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>Built: the file backend has no shell</td>
+</tr>
+<tr>
+<td>Call subagents (<code>task</code>)</td>
+<td>allow</td>
+<td>deny</td>
+<td>deny</td>
+<td>deny</td>
+<td>Built: Deep Agents gives subagents no <code>task</code> tool, and the general-purpose subagent is off (D26)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="questions-3">Questions</h3>
+<ul>
+<li>P1. <s>Deep Agents adds a default <code>general-purpose</code> subagent with the main agent's tools. Turn it off, or add it here?</s> Answered 2026-12-01: turned off (D26).</li>
+<li>P2. <s>Should the main agent get web fetch for links the student pastes, or always go through the researcher?</s> Answered 2026-12-03: no agent opens a URL (issue #17).</li>
+<li>P3. Anything memory or safety needs that is missing from this table?</li>
+</ul>
+<h2 id="how-we-agree">How we agree</h2>
+<ol>
+<li>Joseph comments on this pull request, answering or changing the questions above.</li>
+<li>We update this file until we both approve.</li>
+<li>Agreed items move into <a href="decisions.html">decisions.md</a> with the date, and the stubs follow.</li>
+</ol>
+
+</article>
+</main>
+<footer class="doc-foot">
+  <a href="index.html">All docs</a>
+  <a href="../">Back to the write-up</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 340">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 -2q-14 64 0 137t-1 207" fill="none" stroke="#54392d" stroke-width="2" opacity="0.53"/>
+    <path d="M13 -2q-14 64 0 137t-1 207" fill="none" stroke="#e6ba8b" stroke-width="1" opacity="0.52"/>
+    <path d="M19 -2q-14 64 0 137t-1 207" fill="none" stroke="#54392d" stroke-width="2" opacity="0.53"/>
+    <path d="M23 -2q-14 64 0 137t-1 207" fill="none" stroke="#e6ba8b" stroke-width="1" opacity="0.52"/>
+    <path d="M31 -2q-14 64 0 137t-1 207" fill="none" stroke="#54392d" stroke-width="2" opacity="0.53"/>
+    <path d="M35 -2q-14 64 0 137t-1 207" fill="none" stroke="#e6ba8b" stroke-width="1" opacity="0.52"/>
+    <path d="M51 -2q-14 64 0 137t-1 207" fill="none" stroke="#54392d" stroke-width="2" opacity="0.53"/>
+    <path d="M55 -2q-14 64 0 137t-1 207" fill="none" stroke="#e6ba8b" stroke-width="1" opacity="0.52"/>
+    <path d="M68 -2q-14 64 0 137t-1 207" fill="none" stroke="#54392d" stroke-width="2" opacity="0.53"/>
+    <path d="M72 -2q-14 64 0 137t-1 207" fill="none" stroke="#e6ba8b" stroke-width="1" opacity="0.52"/>
+    <path d="M85 -2q-14 64 0 137t-1 207" fill="none" stroke="#54392d" stroke-width="2" opacity="0.53"/>
+    <path d="M89 -2q-14 64 0 137t-1 207" fill="none" stroke="#e6ba8b" stroke-width="1" opacity="0.52"/>
+    <path d="M108 -2q-14 64 0 137t-1 207" fill="none" stroke="#54392d" stroke-width="2" opacity="0.53"/>
+    <path d="M112 -2q-14 64 0 137t-1 207" fill="none" stroke="#e6ba8b" stroke-width="1" opacity="0.52"/>
+    <path d="M13 41q16-9 29 1t25-6q-4 14-17 18t-37-13Z" fill="#879775" stroke="#6f5545" stroke-width="1.8" opacity="0.85"/>
+    <path d="M9 49q20 16 60 1m-45 8 13 6" fill="none" stroke="#584a3c" stroke-width="1" opacity="0.65"/>
+    <path d="M13 111q16-9 29 1t25-6q-4 14-17 18t-37-13Z" fill="#879775" stroke="#6f5545" stroke-width="1.8" opacity="0.85"/>
+    <path d="M9 119q20 16 60 1m-45 8 13 6" fill="none" stroke="#584a3c" stroke-width="1" opacity="0.65"/>
+    <path d="M13 207q16-9 29 1t25-6q-4 14-17 18t-37-13Z" fill="#879775" stroke="#6f5545" stroke-width="1.8" opacity="0.85"/>
+    <path d="M9 215q20 16 60 1m-45 8 13 6" fill="none" stroke="#584a3c" stroke-width="1" opacity="0.65"/>
+    <path d="M13 283q16-9 29 1t25-6q-4 14-17 18t-37-13Z" fill="#879775" stroke="#6f5545" stroke-width="1.8" opacity="0.85"/>
+    <path d="M9 291q20 16 60 1m-45 8 13 6" fill="none" stroke="#584a3c" stroke-width="1" opacity="0.65"/>
+  </g>
+</svg>

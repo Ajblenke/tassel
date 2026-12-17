@@ -1,0 +1,284 @@
+.belief-defs { position: absolute; }
+.writeup .home-beliefs {
+  --paper: #fff9e9;
+  --marker-ink: #254740;
+  --sketch: #625d55;
+  margin: clamp(28px, 6vw, 72px) auto 0;
+  color: #2c2b28;
+  font: 400 1.05rem/1.45 var(--sans);
+}
+.home-beliefs h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.85rem, 4vw, 3.3rem);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+.home-beliefs h2 span {
+  background: linear-gradient(177deg, transparent 55%, #f3d778 56% 86%, transparent 88%);
+  box-decoration-break: clone;
+}
+.home-beliefs .home-time {
+  position: relative;
+  width: fit-content;
+  margin: 0 0 .9rem;
+  padding: .3rem .55rem;
+  background: #f3d778;
+  border-radius: 4px 2px 6px 3px;
+  transform: rotate(-1deg);
+}
+.home-beliefs ol { margin: 0; }
+.home-beliefs li b {
+  font-weight: 750;
+  color: var(--marker-ink);
+}
+.home-beliefs .belief-sign {
+  margin: 0;
+  width: fit-content;
+  font: italic 750 clamp(1.25rem, 3vw, 1.7rem)/1.25 var(--serif);
+  color: #245149;
+  text-decoration: underline #548379 2px;
+  text-underline-offset: .22em;
+  transform: rotate(-3deg);
+}
+.home-beliefs .belief-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+}
+.home-beliefs :is(.fridge-door, .desk-top, .mirror, .notebook) {
+  position: relative;
+  isolation: isolate;
+  border: 2px solid var(--sketch);
+}
+.home-beliefs :is(.fridge-door, .desk-top, .mirror, .notebook)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -4px -3px -2px -4px;
+  border: 1px solid #625d5580;
+  border-radius: inherit;
+  transform: rotate(-.32deg);
+}
+.belief-drawing { display: block; stroke: #625d55; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.belief-picker {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: .6rem;
+  transform: translateX(-50%);
+  display: flex;
+  gap: .25rem;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  padding: .3rem;
+  border: 1px solid #625d55;
+  border-radius: 4px 8px 6px 9px;
+  background: #fff9e9;
+  box-shadow: 2px 3px #625d5566;
+}
+.belief-picker a {
+  padding: .35rem .65rem;
+  color: #2c2b28;
+  font: 700 .875rem/1.2 var(--sans);
+}
+.belief-picker a[aria-current] { background: #f3d778; }
+.writeup main { padding-bottom: 4.5rem; }
+
+/* Fridge enamel, a freezer seam, and four objects held to the door. */
+.fridge-door {
+  padding: 68px clamp(22px, 6vw, 82px) 30px clamp(45px, 8vw, 122px);
+  background: var(--hatch) left bottom / 36px 68% no-repeat,
+    linear-gradient(92deg, #c9d7cd 2%, #eef3e6 12%, #f5f6e9 90%, #dce5d8 100%);
+  border-radius: 36px 43px 13px 17px / 20px 25px 10px 12px;
+  box-shadow: 7px 5px #aac4b8;
+}
+.fridge-door::before {
+  content: "";
+  position: absolute;
+  top: 39px;
+  left: -3px;
+  right: -3px;
+  height: 5px;
+  background: #625d55;
+  box-shadow: 0 3px #bcc8bc;
+  border-radius: 56% 35% 41% 18%;
+}
+.fridge-handle {
+  position: absolute;
+  top: 67px;
+  left: clamp(2px, 1.8vw, 33px);
+  width: clamp(31px, 5vw, 65px);
+}
+.fridge-door header { margin-bottom: 1.85rem; }
+.fridge-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 0 clamp(22px, 4vw, 55px);
+  list-style: none;
+  padding: 0;
+}
+.fridge-notes li {
+  position: relative;
+  padding: .6rem clamp(14px, 2vw, 28px);
+  background: var(--paper);
+  border-inline: 1px solid #625d55;
+  box-shadow: 3px 0 #625d5536;
+}
+.fridge-notes li:nth-child(-n+3) { grid-column: 1; }
+.fridge-notes li:first-child { grid-row: 1; }
+.fridge-notes li:nth-child(2) { grid-row: 2; }
+.fridge-notes li:nth-child(3) { grid-row: 3; }
+.fridge-notes li:is(:first-child, :nth-child(n+4)) {
+  padding-top: 1.45rem;
+  border-top: 1px solid #625d55;
+  border-radius: 4px 2px 0 0;
+}
+.fridge-notes li:nth-child(n+3) {
+  border-bottom: 1px solid #625d55;
+  border-radius: 0 0 9px 3px;
+}
+.fridge-notes li:nth-child(4) {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: start;
+  background: #f6dfd3;
+  transform: rotate(2deg);
+}
+.fridge-notes li:nth-child(5) {
+  grid-column: 2;
+  grid-row: 3 / 5;
+  background: #f5e6aa;
+  transform: rotate(-2deg);
+}
+.fridge-notes li:is(:first-child, :nth-child(n+4))::before,
+.fridge-sign::before {
+  content: "";
+  position: absolute;
+  left: 42%;
+  top: -10px;
+  width: 23px;
+  height: 20px;
+  border: 1.5px solid #625d55;
+  border-radius: 49% 43% 46% 51%;
+  background: var(--hatch), var(--magnet, #efb5b2);
+  box-shadow: 2px 2px #625d5566;
+}
+.fridge-notes li:nth-child(4) { --magnet: #f3d778; }
+.fridge-notes li:nth-child(5) { --magnet: #b1d4c2; }
+.fridge-door .belief-end { margin-top: 1.6rem; }
+.fridge-sign {
+  position: relative;
+  padding: .75rem 1rem;
+  background: #fff9e9;
+  border: 1px solid #625d55;
+  border-radius: 3px 7px 5px 2px;
+  --magnet: #b7d9df;
+}
+.fridge-sign::before { left: 12px; width: 16px; height: 14px; }
+
+/* The whole pact lives on the first ruled sheet. */
+.desk-top {
+  display: grid;
+  grid-template-columns: minmax(0, 2.75fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+  padding: clamp(19px, 4vw, 51px);
+  border-radius: 10px 6px 9px 5px / 6px 11px 5px 12px;
+  background: var(--hatch) right bottom / 30% 27px no-repeat,
+    repeating-linear-gradient(179deg, transparent 0 75px, #875c4240 76px, transparent 78px 105px),
+    #ebd0ac;
+  box-shadow: 5px 7px #bd906e;
+}
+.desk-tools { grid-column: 2; grid-row: 1; width: 100%; }
+.loose-line { fill: none; stroke: #956d50; opacity: .5; }
+.notebook {
+  grid-column: 1;
+  grid-row: 1;
+  padding: clamp(22px, 4vw, 48px) clamp(17px, 4vw, 48px) clamp(21px, 4vw, 43px) clamp(32px, 5vw, 61px);
+  background: linear-gradient(90deg, transparent 24px, #b36b685b 25px 26px, transparent 27px),
+    repeating-linear-gradient(0deg, transparent 0 26px, #748d9330 27px 28px), #fff9e9;
+  border-radius: 3px 9px 7px 2px;
+  box-shadow: 2px 3px #fff0d3, 3px 4px #625d55, 5px 7px #b1d4c2, 6px 8px #625d55;
+}
+.spiral {
+  position: absolute;
+  pointer-events: none;
+  left: -11px;
+  top: 12px;
+  bottom: 10px;
+  width: 29px;
+  background: radial-gradient(ellipse 12px 4px at 48% 49%, transparent 65%, #625d55 75% 91%, transparent 100%) 0 0 / 100% 20px,
+    radial-gradient(ellipse 3px 3px at 80% 46%, #625d55 70%, transparent 100%) 0 0 / 100% 20px;
+}
+.notebook ol { padding-left: 1.35rem; }
+.notebook li { padding-left: .2rem; margin-bottom: .65rem; }
+.notebook li::marker { color: #245149; font-weight: 700; }
+.notebook .belief-end { margin-top: 1.15rem; }
+
+/* Tape bridges the glass and the wood frame. */
+.mirror {
+  background: var(--hatch) left bottom / 100% 100%, #dbbea1;
+  border-radius: 135px 134px 11px 9px / 116px 112px 7px 10px;
+  padding: 44px clamp(13px, 4vw, 46px) 28px;
+  box-shadow: 5px 5px #caa68d;
+}
+.mirror-glass {
+  position: absolute;
+  z-index: -1;
+  inset: 15px clamp(32px, 8vw, 112px);
+  border: 2px solid #625d55;
+  border-radius: 46% 46% 6px 4px / 108px 103px 5px 5px;
+  background: linear-gradient(147deg, #edf4eb, #d3e6e5 51%, #c6dcd8);
+  box-shadow: 2px 1px #625d5562, -2px -1px #fff3dc;
+}
+.mirror-glint { width: 24%; height: 85%; margin: 4% auto; }
+.mirror header { text-align: center; margin-bottom: 1.5rem; }
+.mirror-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(34px, 16%) minmax(0, 1fr);
+  gap: 1.15rem 0;
+  list-style: none;
+  padding: 0;
+}
+.mirror-cards li {
+  position: relative;
+  padding: 1.05rem clamp(13px, 2vw, 26px) .8rem;
+  background: linear-gradient(0deg, #748d9329 1px, transparent 1px) 0 0 / 100% 23px, #fff9e9;
+  border: 1px solid #625d55;
+  border-radius: 3px 1px 5px 3px;
+  box-shadow: 3px 3px #625d5538;
+  transform: rotate(-2deg);
+}
+.mirror-cards li:nth-child(odd) { grid-column: 1; }
+.mirror-cards li:nth-child(even) { grid-column: 3; transform: rotate(2deg); }
+.mirror-cards li:nth-child(5) { grid-column: 1 / -1; width: min(100%, 45ch); justify-self: center; transform: rotate(1deg); }
+.mirror-cards li::before {
+  content: "";
+  position: absolute;
+  width: 64px;
+  height: 22px;
+  top: -12px;
+  left: 14%;
+  background: repeating-linear-gradient(122deg, #625d551f 0 1px, transparent 1px 5px), #f3d778c9;
+  clip-path: polygon(1% 3%, 99% 0, 95% 32%, 100% 63%, 96% 100%, 0 96%, 4% 72%, 1% 43%);
+  transform: rotate(-8deg);
+}
+.mirror-cards li:nth-child(even)::before { left: auto; right: 12%; transform: rotate(8deg); background-color: #efb5b2db; }
+.mirror .belief-end { justify-content: center; margin-top: 1.1rem; gap: .65rem 1.5rem; }
+@media (max-width: 690px) {
+  .fridge-door { padding-right: 16px; }
+  .fridge-notes { display: block; }
+  .fridge-notes li:nth-child(n+4) { margin-top: 1.3rem; }
+  .desk-top { display: flex; flex-direction: column; gap: 0; padding: 13px 13px 19px 18px; }
+  .desk-tools { width: min(74%, 190px); margin: -8px 0 -13px; }
+  .notebook { width: 100%; }
+  .mirror { padding-top: 42px; border-radius: 91px 88px 9px 6px / 76px 75px 8px 11px; }
+  .mirror-glass { border-top-left-radius: 45% 64px; border-top-right-radius: 45% 64px; }
+  .mirror-glint { width: 72%; height: 110px; }
+  .mirror-cards { display: flex; flex-direction: column; gap: 1.25rem; }
+  .mirror-cards li { width: 90%; }
+  .mirror-cards li:nth-child(even) { align-self: flex-end; }
+  .mirror-cards li:nth-child(5) { width: 90%; }
+}

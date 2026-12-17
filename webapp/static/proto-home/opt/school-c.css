@@ -1,0 +1,326 @@
+.school.school-c {
+  --land: #e4e7ce;
+  --wall-fill: #e7c8a2;
+  --room-paper: #fff0d7;
+  --millwork: #997052;
+  --glade: url("school-c-glade.svg");
+  --planks: url("school-c-planks.svg");
+  background: var(--glade) center top / 600px auto repeat, var(--land);
+}
+.school-c .hero-ch { border-bottom: 0; background-size: clamp(880px, 105vw, 1720px) auto, auto; }
+.school-c .hero-ch > .belief-place { margin-bottom: 0; }
+.school-c .belief-place { margin-top: clamp(20px, 5vw, 64px); }
+.school-c .hero-ch::after {
+  content: "";
+  display: block;
+  height: clamp(36px, 7vw, 100px);
+  background: linear-gradient(transparent, #e4e7ce 95%);
+}
+.school-c .footsteps {
+  position: relative;
+  margin-block: clamp(30px, 5vw, 72px);
+  filter: drop-shadow(1px 2px 0 #fff2c9);
+}
+
+.school-c .school-place {
+  --scene-height: clamp(258px, 34vw, 485px);
+  --entry: clamp(153px, 19vw, 276px);
+  --join: calc(var(--scene-height) - 2px);
+  --interior-width: 91%;
+  --reading-width: min(72%, 840px);
+  --interior: #e2bb90;
+  --edge-art: var(--planks);
+  --edge-size: 10% auto;
+  --join-outline: #765442;
+  position: relative;
+  isolation: isolate;
+}
+.school-c .school-scene {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 auto;
+  height: var(--scene-height);
+  aspect-ratio: auto;
+  object-fit: fill;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 0 94%, transparent);
+}
+.school-c .school-place .school-room {
+  display: flow-root;
+  isolation: auto;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--entry) 0 clamp(33px, 5vw, 65px);
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.school-c .school-room::before {
+  content: "";
+  position: absolute;
+  z-index: -3;
+  inset: calc(var(--join) - 25px) calc((100% - var(--interior-width)) / 2) 0;
+  border: 2px solid var(--join-outline);
+  border-top: 0;
+  border-radius: 0 0 22px 17px / 0 0 17px 12px;
+  background:
+    var(--edge-art) left 4px top / var(--edge-size) repeat-y,
+    var(--edge-art) right 4px top / var(--edge-size) repeat-y,
+    var(--interior);
+  box-shadow: inset 5px 0 #7e583935, inset -7px 0 #80543d40, 2px 5px #574c372a;
+}
+.school-c .school-place .school-room > .wide {
+  position: relative;
+  width: var(--reading-width);
+  margin-inline: auto;
+}
+.school-c .school-place .school-room > :first-child { margin-top: 0; }
+.school-c .school-place :is(.chalkboard, .timetable, .home-desk, .library-shelf, .classroom-desk)::after {
+  content: none;
+}
+.school-c .school-place .doc-note { margin-inline-end: .25rem; }
+
+/* The welcome notice hangs between the two posts of the glade shelter. */
+.school-c .belief-place {
+  --entry: clamp(138px, 17.6vw, 250px);
+  --reading-width: min(69%, 750px);
+}
+.school-c .belief-place .school-room::before {
+  inset: calc(var(--entry) - 44px) 26% 10px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, #977056 0 15px, transparent 16px calc(100% - 16px), #977056 calc(100% - 15px));
+  box-shadow: none;
+}
+.school-c .belief-place .fantasy-beliefs > .beliefs {
+  border: 5px solid #8e654c;
+  border-radius: 18px 8px 10px 7px / 8px 12px 9px 13px;
+  background: var(--rules), #f6e1b8;
+  box-shadow: 2px 4px #604a3b;
+}
+
+/* The route timetable sits at the fork, with its post visible above the trail. */
+.school-c #why {
+  --entry: clamp(144px, 18vw, 264px);
+  --reading-width: min(88%, 940px);
+}
+.school-c .school-commute .school-room::before {
+  inset: calc(var(--entry) + 62px) 12% 1rem;
+  border: 0;
+  background: #e0c194;
+  box-shadow: none;
+  clip-path: polygon(55% 0, 60% 0, 92% 42%, 100% 100%, 0 100%, 7% 51%);
+}
+.school-c #why .timetable {
+  width: min(58%, 555px);
+  margin-block: 0 2.6rem;
+  margin-inline: auto 14%;
+  transform: rotate(-.65deg);
+  background: var(--rules), #eed8aa;
+  border-radius: 12px 5px 8px 4px;
+}
+.school-c #why .timetable::before { bottom: -34px; }
+.school-c .route-timetable, .school-c #why .stage { background-color: #f7edcf; }
+.school-c #why .transit-poster { margin-bottom: 0; }
+
+/* The chalk surface is hung between the mushroom-house windows. */
+.school-c .school-classroom {
+  --entry: clamp(151px, 15vw, 224px);
+  --interior-width: 78%;
+  --reading-width: min(63%, 762px);
+  --interior: #e9cda4;
+}
+.school-c .school-classroom .chalkboard {
+  position: relative;
+  z-index: 1;
+  border: clamp(5px, .8vw, 11px) solid #a77956;
+  border-radius: 35% 38% 7px 11px / 22px 24px 7px 10px;
+  background-color: #30483b;
+  box-shadow: 3px 4px #684a38;
+}
+.school-c .school-classroom .classroom-desk {
+  box-shadow: 4px 6px #71503d;
+  background: var(--planks) left center / 70px auto repeat-y, #d8ae81;
+  border-color: #846148;
+}
+.school-c .school-lesson {
+  --entry: clamp(180px, 21vw, 300px);
+  --interior-width: 79%;
+  --reading-width: min(66%, 810px);
+}
+.school-c .school-lesson .ch-head {
+  background: var(--rules), #f8eac8;
+  border-width: 3px;
+  box-shadow: 2px 3px #88654d;
+  transform: rotate(.25deg);
+}
+
+/* Plank and grain lines stay visible around the pinned study sheets. */
+.school-c .school-study {
+  --entry: clamp(142px, 17.7vw, 258px);
+  --interior-width: 86%;
+  --reading-width: min(69%, 860px);
+  --interior: #ad805f;
+  --edge-art: url("school-c-log-grain.svg");
+  --edge-size: 11% auto;
+  --join-outline: #6c4e3e;
+}
+.school-c .school-study .cork-heading {
+  border-radius: 11px 8px 0 0;
+  border-top-color: #866245;
+  margin-bottom: 0;
+}
+.school-c .school-study :is(.cork-heading, .cork-board) {
+  border-color: #866245;
+  background-color: #dfba92;
+}
+.school-c .school-study .cork-board { border-radius: 0 0 12px 9px; }
+.school-c .school-study .cork-heading::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 9px;
+  left: 11px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #684136;
+  border-radius: 50% 44% 45% 51%;
+  background: #af665b;
+  box-shadow: 1px 2px #59382c6e;
+}
+
+/* Printouts share a continuous bench. The apothecary shelves flank the long reading. */
+.school-c #tests {
+  --entry: clamp(172px, 19vw, 278px);
+  --interior-width: 95%;
+  --reading-width: min(78%, 958px);
+  --interior: #c4a17f;
+  --edge-art: url("school-c-apothecary.svg");
+  --edge-size: 10% auto;
+}
+.school-c #tests .lab-wall {
+  padding: clamp(8px, 2vw, 23px);
+  background: var(--planks) left center / 90px auto repeat, #b78c66;
+  border-color: #75543f;
+  align-items: start;
+  box-shadow: 2px 4px #6a4b39;
+}
+.school-c #tests .lab-wall .ch-head {
+  background: var(--rules), #fff4da;
+  border: 1px solid #796455;
+  border-radius: 3px 6px 3px 5px;
+  box-shadow: 2px 4px #6a4b3969;
+}
+.school-c .lab-wall .score-intro {
+  padding: .65rem .8rem;
+  background: var(--rules), #f7eccf;
+  border: 1px solid #7a6552;
+  border-radius: 4px 7px 4px 3px;
+}
+.school-c #tests .school-room > .wide:not(.lab-wall) {
+  background: var(--rules), #f6e5bf;
+  border: 1px solid #8d6b4f;
+  padding: clamp(13px, 3vw, 34px);
+  box-shadow: 2px 4px #6a4b3969;
+}
+
+/* The library notes sit at the reading shelf, between rows of drawn book spines. */
+.school-c .school-library {
+  --entry: clamp(166px, 18vw, 260px);
+  --interior-width: 91%;
+  --reading-width: min(70%, 834px);
+  --interior: #b68c66;
+  --edge-art: url("school-c-bookshelf.svg");
+  --edge-size: 12% auto;
+}
+.school-c .library-heading {
+  background: var(--rules), #ecd6b1;
+  border: 3px solid #8a634b;
+  border-radius: 8px 5px 0 0;
+}
+.school-c .library-shelf { background-color: #d0a47b; }
+.school-c .library-shelf .catalogue { border-radius: 13px 7px 12px 10px; }
+
+/* The open laptop rests on the cottage's lantern-lit writing table. */
+.school-c .school-home {
+  --entry: clamp(191px, 20vw, 287px);
+  --interior-width: 78%;
+  --reading-width: min(66%, 730px);
+  --interior: #dfbd97;
+}
+.school-c .school-home .home-desk {
+  background: var(--planks) left top / 130px auto repeat, #a77b58;
+  border-radius: 16px 12px 12px 16px / 8px 10px 10px 9px;
+}
+.school-c .school-home .demo-links {
+  width: var(--reading-width);
+  max-width: none;
+  margin: 1.05rem auto 0;
+  padding: .55rem .75rem;
+  background: #f7e7c9;
+  border: 1px solid #8d6b4f;
+  border-radius: 4px 7px 4px 3px;
+}
+.school-c .school-home .demo-links :is(p, a) { color: #352b23; }
+.school-c .school-home .demo-links p { margin: 0; }
+
+@media (min-width: 900px) {
+  .school-c .school-library .library-shelf { grid-template-columns: minmax(0, 1.3fr) minmax(0, .95fr); }
+  .school-c .school-home .home-desk { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+  .school-c .school-home .desk-lamp { grid-column: 2; grid-row: 1; }
+  .school-c .school-home .school-laptop { grid-column: 1; grid-row: 1; }
+}
+@media (max-width: 760px) {
+  .school-c .school-place {
+    --scene-height: clamp(185px, 51vw, 322px);
+    --entry: clamp(105px, 30vw, 185px);
+    --interior-width: 100%;
+    --reading-width: calc(100% - 24px);
+    --edge-size: 22px auto;
+    width: calc(100% - 20px);
+  }
+  .school-c .school-scene { object-fit: cover; }
+  .school-c :is(.school-home, .school-lesson) { --entry: clamp(126px, 33vw, 216px); }
+  .school-c #why, .school-c #tests { --reading-width: calc(100% - 24px); }
+  .school-c #why { --entry: clamp(101px, 29vw, 169px); }
+  .school-c #why .timetable { width: calc(100% - 24px); margin-inline: auto; }
+  .school-c #tests { --entry: clamp(140px, 38vw, 242px); --interior-width: 100%; }
+  .school-c .school-home .demo-links { width: var(--reading-width); }
+}
+
+/* Feather the distant trees into the same glade around the cutaways. */
+.school-c .school-scene {
+  mask-image: linear-gradient(to bottom, transparent, #000 4% 94%, transparent),
+              linear-gradient(to right, transparent, #000 7% 93%, transparent);
+  mask-composite: intersect;
+}
+.school-c .school-classroom { --entry: clamp(182px, 19vw, 281px); }
+.school-c .school-study { --entry: clamp(176px, 20vw, 294px); }
+.school-c #tests { --entry: clamp(199px, 21vw, 303px); }
+.school-c #tests .school-room { background: none; }
+.school-c #tests .lab-wall .ch-head::after { content: none; }
+.school-c #tests .lab-wall {
+  border-top: 2px solid #805d45;
+  border-bottom: 10px solid #78573f;
+}
+.school-c .school-library .library-heading {
+  background: var(--rules), #ecd6b1;
+}
+.school-c .school-home .school-scene {
+  mask-image: linear-gradient(to bottom, transparent, #000 9% 90%, transparent),
+              linear-gradient(to right, transparent, #000 19% 81%, transparent);
+}
+@media (max-width: 760px) {
+  .school-c .school-classroom { --entry: clamp(127px, 35vw, 230px); }
+  .school-c .school-study { --entry: clamp(134px, 37vw, 242px); }
+  .school-c #tests { --entry: clamp(158px, 44vw, 280px); }
+}
+.school-c .school-place:not(.belief-place, .school-commute) .school-room::before {
+  mask-image: linear-gradient(transparent, #000 24px);
+}
+@media (max-width: 760px) {
+  .school-c .school-classroom,
+  .school-c .school-study {
+    --reading-width: calc(100% - 34px);
+  }
+}

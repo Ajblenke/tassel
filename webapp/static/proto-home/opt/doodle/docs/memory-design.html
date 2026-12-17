@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory design · Tassel docs</title>
+<meta name="description" content="How files become class memory and how it stays true and safe; holds the frozen decision history.">
+<!-- Made by webapp/docsite.py from docs/*.md. Relative links only: ../ is the write-up, locally and online. -->
+<link rel="icon" href="../static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../static/writeup.css">
+<link rel="stylesheet" href="../static/docs.css">
+</head>
+<body class="doc-page">
+<a class="site-skip" href="#doc-content">Skip to content</a>
+<header class="site-top doc-top">
+  <a class="site-brand" href="../index.html#start">Tassel <img src="../static/favicon.svg" alt="" width="30" height="30"></a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <details class="site-stops">
+      <summary>7 stops</summary>
+      <ol>
+        <li><a href="../index.html#why"><b aria-hidden="true">1</b>Why it matters</a></li>
+        <li><a href="../index.html#built"><b aria-hidden="true">2</b>What we built</a></li>
+        <li><a href="../index.html#how"><b aria-hidden="true">3</b>How it works</a></li>
+        <li><a href="../index.html#defenses"><b aria-hidden="true">4</b>Defenses</a></li>
+        <li><a href="../index.html#tests"><b aria-hidden="true">5</b>How we tested it</a></li>
+        <li><a href="../index.html#future"><b aria-hidden="true">6</b>Future work and limits</a></li>
+        <li><a href="../index.html#demo"><b aria-hidden="true">7</b>Demo</a></li>
+      </ol>
+    </details>
+    <a href="https://github.com/Ajblenke/tassel">GitHub</a>
+    <a href="../index.html#install">Install</a>
+    <a href="index.html" aria-current="true">Docs</a>
+    <a class="site-try" href="../index.html#demo">Try it<span aria-hidden="true"> ↗</span></a>
+    <span class="site-paper">Paper <small>coming soon</small></span>
+  </nav>
+</header>
+<main id="doc-content" class="doc-sheet" tabindex="-1">
+<article class="doc">
+<h1 id="memory-design">Memory design</h1>
+<p>How the course assistant takes in files, turns them into memory, keeps that memory true when sources change, and stays safe while it does.
+The research behind each choice is in <a href="research.html#long-term-memory">research.md</a>.
+This file collects the discussion as it happens: the decisions, the reasons, and what is still open.</p>
+<p>Status: draft for discussion, started 2026-11-18, updated 2026-11-19 after the <a href="https://github.com/Ajblenke/tassel/blob/main/docs/meeting-notes-2026-11-19.md">meeting</a>.
+Owner: Joseph (safety and memory). The agent roles that call into memory are Nico's to design, so this file names steps, not agents, wherever the roles are still open.
+The folder layout each class gets will have its own spec; paths here are examples.</p>
+<h2 id="1-decisions-so-far">1. Decisions so far</h2>
+<p>Frozen on 2026-12-01 after D44: this table is history, so add no rows.
+The current rules and open questions are in <a href="decisions.html">decisions.md</a>, which wins over this file.
+Text below that names MongoDB Atlas, the webapp, safeagents, or a classifier as current is out of date.</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Choice</th>
+<th>Why</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>Blackboard</td>
+<td>Not used</td>
+<td>The professor said access is not available</td>
+<td>2026-11-18</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Onboarding</td>
+<td>The student uploads an unofficial transcript, then the syllabi for all current courses in one drop during setup</td>
+<td>The transcript gives the student profile and the list of courses; each syllabus starts its course</td>
+<td>2026-11-19</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Memory store</td>
+<td>MongoDB Atlas, as already decided. Superseded by D43 (SQLite)</td>
+<td>One store for checkpoints, facts, links, and queues, on the VPS or at home</td>
+<td>2026-11-18</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Fact memory</td>
+<td>Copy the Mem0 pattern into our own LangGraph node, not the Mem0 library</td>
+<td>Open-source Mem0 v3 has no graph and only adds; we need typed links, kept history, and the source of every fact</td>
+<td>2026-11-18</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Interface</td>
+<td>A webapp replaces Discord. Superseded by D20</td>
+<td>Uploads, approvals, the deadline timeline, the glossary, and the topic graph need a real page</td>
+<td>2026-11-18</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>Runtime team</td>
+<td>Open: Nico researches and decides. Current draft is scout (read only), deep researcher, artist, reviewer, chief of staff</td>
+<td>Replaces the 2026-11-18 list (two artists, backend worker, worktree watcher)</td>
+<td>2026-11-19</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>Scope by Dec 8</td>
+<td>Upload intake, facts and glossary, topic graph and relevance, persona switch</td>
+<td>Downloads intake dropped on 2026-11-19 (D9)</td>
+<td>2026-11-19</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>Trustworthy AI project</td>
+<td>Tests this same memory system</td>
+<td>One codebase serves DATA 305 and DATA 405</td>
+<td>2026-11-16</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>Intake</td>
+<td>Upload only, through the webapp. No scanning of Downloads, no scheduler, nothing always on</td>
+<td>Safer, and within what we can host; the agent acts when the student types or uploads</td>
+<td>2026-11-19</td>
+</tr>
+<tr>
+<td>D10</td>
+<td>Where the agent works</td>
+<td>Its own sandbox; nothing it does touches the student's computer</td>
+<td>Uploaded files and changes stay out of the student's machine</td>
+<td>2026-11-19</td>
+</tr>
+<tr>
+<td>D11</td>
+<td>Test data</td>
+<td>Synthetic: a replica of this course plus made-up classes, transcripts, and syllabi</td>
+<td>No Blackboard, and we control the attacks</td>
+<td>2026-11-19</td>
+</tr>
+<tr>
+<td>D12</td>
+<td>Firewall</td>
+<td>Joseph owns it</td>
+<td>Split of work agreed 2026-11-19</td>
+<td>2026-11-19</td>
+</tr>
+<tr>
+<td>D13</td>
+<td>Agent harness</td>
+<td>Deep Agents (<code>create_deep_agent</code>) for the main agent and its subagents</td>
+<td>Ships subagents, skills, file tools, and path permissions; see <code>research_notes/persona_switching_and_multi_agent.md</code> (removed 2026-12-04; <code>git show 0eafe9f:&lt;path&gt;</code>)</td>
+<td>2026-11-24</td>
+</tr>
+<tr>
+<td>D14</td>
+<td>Persona switching</td>
+<td>One thread per class. Each model call's system prompt carries the semester <code>AGENTS.md</code>, then the class <code>AGENTS.md</code>, and says the class file wins. Agents may not edit <code>AGENTS.md</code> (blocked with permissions)</td>
+<td>Matches &quot;one chat per class&quot; in the user flow; the simplest option</td>
+<td>2026-11-24</td>
+</tr>
+<tr>
+<td>D15</td>
+<td>First subagents</td>
+<td>Deep researcher and artist. The artist is told which class it works for and gets that class's persona. Other roles from D6 wait until a test shows they're needed</td>
+<td>Research and HTML pages produce long output that should stay out of the main chat</td>
+<td>2026-11-24</td>
+</tr>
+<tr>
+<td>D16</td>
+<td>How the artist gets the class persona</td>
+<td>By code: <code>class_id</code> in the runtime context reaches every subagent, and the artist runs the same persona middleware as the main agent</td>
+<td>Doesn't depend on the main agent remembering to pass it; easy to test</td>
+<td>2026-11-24</td>
+</tr>
+<tr>
+<td>D17</td>
+<td>Who writes <code>AGENTS.md</code></td>
+<td>The student does not write it by hand. The main agent proposes the slots of a template (tone, examples, focus topics) through <code>propose_persona_change</code>; code renders the template, code checks the result, and the merge step writes the file. No agent writes the file directly (D14)</td>
+<td>Easier setup for the student; the template keeps the section order and safety rules fixed. Proposed by Joseph on #9, accepted by Nico</td>
+<td>2026-11-24</td>
+</tr>
+<tr>
+<td>D18</td>
+<td>When agent prompts move to <code>prompts/</code></td>
+<td>In a follow-up pull request after PC1 (template tool) is agreed, not in the persona and main agent pull requests</td>
+<td>Keeps those pull requests small; see <code>docs/prompt-conventions.md</code></td>
+<td>2026-11-24</td>
+</tr>
+<tr>
+<td>D19</td>
+<td>Student and class identity</td>
+<td><code>student_id</code> and <code>class_id</code> are stored as separate fields, never only joined in one key. A class can have many students; each person has exactly one student record, so no one gets two accounts. The <code>student_id</code> comes from the transcript and the student's webapp profile at setup</td>
+<td>Lets us query, check, and delete one student's data, and stops duplicate accounts. Decided by Joseph on 2026-11-28</td>
+<td>2026-11-28</td>
+</tr>
+<tr>
+<td>D20</td>
+<td>Interface</td>
+<td>A terminal app (TUI) instead of a webapp. The agent stays built on LangChain Deep Agents (D13)</td>
+<td>Proposed by Joseph as part of PR1 on <code>claude/funny-dijkstra-eci15r</code>, accepted by Nico. Only the interface part of PR1 is decided here; SQLite storage and the JSON Lines audit log are still open</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D21</td>
+<td>How work reaches main</td>
+<td>Push straight to main with no pull requests, and fix problems in later commits. Run the tests before each push; each person reads the other's new commits</td>
+<td>Joseph's call on 2026-12-01, to ship faster before the 2026-12-08 deadline</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D22</td>
+<td>Web search for the researcher</td>
+<td>DuckDuckGo through the <code>ddgs</code> package, behind a swappable search function (<a href="https://github.com/Ajblenke/tassel/blob/main/agent/search.py"><code>agent/search.py</code></a>). Firecrawl's search is the fallback if DuckDuckGo is unreliable</td>
+<td>Free and needs no API key. Firecrawl's pages could not be read from our sandbox, so its search and research agent were not compared yet. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D23</td>
+<td>May a role that reads raw upload text also hold a write or outbound tool? (B1)</td>
+<td>No. The researcher can read and write only its own class's <code>research/</code>, never <code>materials/</code>. Q6 asks how the main agent and the artist meet this</td>
+<td>The &quot;rule of two&quot; in the prompt injection report. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D24</td>
+<td>May the researcher open URLs found in uploads? (B2)</td>
+<td>No. It has no tool that opens a URL; it only gets search results</td>
+<td>Upload text can't steer where the agent goes online. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D25</td>
+<td>Model per agent (B3)</td>
+<td>An agent that makes decisions about the material gets a strong model: the main agent and the artist (<code>gpt-4o</code> by default). An agent that only collects material can get a small one: the reader and the researcher (<code>gpt-4o-mini</code> by default). <code>AGENT_MODEL</code>, <code>ARTIST_MODEL</code>, <code>READER_MODEL</code> and <code>RESEARCHER_MODEL</code> change them</td>
+<td>Collecting costs the most tokens; deciding what to keep and how to teach it needs the better model. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D26</td>
+<td>Deep Agents' default <code>general-purpose</code> subagent (A4, P1)</td>
+<td>Turned off</td>
+<td>It had the main agent's file tools but no class persona and no rules of its own. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D27</td>
+<td>Annotating the audit log</td>
+<td>Joseph's labels and notes go in a separate <code>annotations.jsonl</code>, keyed by <code>call_id</code>. The audit log itself is never edited. A spreadsheet export is for reading and labeling only</td>
+<td>The labels can feed prompt fixes, regression tests, and the evaluation; the audit stays a faithful record</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D28</td>
+<td>LangSmith</td>
+<td>Not used, in development or in the shipped app. No LangSmith key</td>
+<td>Traces would leave the student's machine; a key in a public repo could be taken</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D29</td>
+<td>Getting audit logs off a student's machine</td>
+<td>Opt-in upload to a server we run. Off by default; the app asks the student, says what is sent, and sends nothing without a yes</td>
+<td>Openly collected logs instead of hidden telemetry. What fields are sent, and where the server runs, are still open (Q7)</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D30</td>
+<td>Model API keys</td>
+<td>Each user brings their own key, stored in their local <code>.env</code>. The app ships with no key</td>
+<td>Any key shipped in the repo or app could be taken</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D31</td>
+<td>Model providers</td>
+<td>The harness and tools must be model agnostic: models are chosen by <code>provider:model</code> strings, and no code may depend on one provider's features. Which providers we test is still open (Q8)</td>
+<td>Follows from D30: users bring keys for whichever provider they have</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D32</td>
+<td>How the main agent and the artist use uploads under D23 (Q6)</td>
+<td>A reader subagent is the only agent that can open <code>materials/</code>. It has read tools only, no write or web tools, and returns typed extracts (kind, short text, source file, at most 40 of 600 characters each), with a &quot;warning&quot; extract for text that tries to instruct an AI. The main agent and the artist work from the extracts</td>
+<td>Option (c) of Q6, the &quot;dual LLM&quot; pattern in the prompt injection report. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D33</td>
+<td>What the artist makes</td>
+<td>One self-contained HTML page per task, from three template skills: notes, quiz, code review. It writes only <code>.html</code> in its class's <code>artifacts/</code>. Pages may not run scripts or load anything from the web: a check refuses such pages, and every page keeps a Content-Security-Policy line that blocks remote loads in the browser. Quiz answers use <code>&lt;details&gt;</code>, so no script is needed</td>
+<td>A page that loads a remote image or script could send data out when the student opens it. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D34</td>
+<td>Who sees logs and audits</td>
+<td>The student can read their own activity log in the app, for transparency. Audits (uploaded logs under D29 and Joseph's annotations under D27) are seen only by Joseph and Nico</td>
+<td>Students see what the agent did with their data; review and labels stay with the team</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D35</td>
+<td>The defense</td>
+<td>Three layers on top of Nico's (D14, D23, D24, D26, D32, D33): (A) a tool gate, a policy table checked in middleware before every tool call, with allow, deny, or ask; (B) the student approves every memory and <code>AGENTS.md</code> write, seeing a diff with the source tier and quote; (C) provenance and authority tiers (section 7), so a lower-tier source cannot supersede a higher one. No detector or classifier is built</td>
+<td>Simple, deterministic, model agnostic, and builds on what exists. A and B stop injected instructions; C stops false facts</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D36</td>
+<td>How the defense is evaluated</td>
+<td>AgentDojo attack success and utility, in three settings: no defenses, Nico's layers only, and Nico's layers plus A to C</td>
+<td>Shows what each set of layers adds, on a public benchmark</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D37</td>
+<td>safeagents</td>
+<td>Not used. The firewall is the tool gate in LangChain middleware (D35 A)</td>
+<td>It covered only OpenAI and Anthropic formats (Q8), and its judge was weak under adaptive attack</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D38</td>
+<td>Do agent writes go on a git branch with approval? (F2 in <code>contracts.md</code>)</td>
+<td>No, kept as built: agents write their own output directly, with no branch and no approval. That is the researcher's <code>research/</code>, the artist's <code>artifacts/</code>, and the main agent's other files. Approval stays for memory and <code>AGENTS.md</code> writes (D35 B)</td>
+<td>Agent output is not course fact, and no agent that writes reads raw upload text (D23, D32). Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D39</td>
+<td>Does a tool-call record carry a &quot;this turn read upload text&quot; flag? (A1)</td>
+<td>No</td>
+<td>Since D32 only the reader sees raw upload text, and it has no write or web tools, so the flag would add little. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D40</td>
+<td>Can text from an upload reach <code>AGENTS.md</code>? (A3)</td>
+<td>Only through a proposal the student approves. The main agent never sees raw upload text (D32), proposes template slots only (D17), and every <code>AGENTS.md</code> change needs the student's approval (D35 B)</td>
+<td><code>AGENTS.md</code> sits in the system prompt, the most trusted place. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D41</td>
+<td>Who owns the tool gate's policy table? (B4)</td>
+<td>Nico fills in the agents and tools; Joseph checks each row against the memory and safety rules. Changes go to main like any commit (D21) and the other person reads them</td>
+<td>Same split as the permissions table in <code>contracts.md</code>. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D42</td>
+<td>What happens to a denied tool call? (B5, T3)</td>
+<td>It goes back to the model as an error tool result, and the turn goes on</td>
+<td>Current behavior; the model can explain the refusal or try another way, and the student isn't left with a dead turn. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D43</td>
+<td>Where data is stored</td>
+<td>One local SQLite file per install for checkpoints, facts, edges, sources, and approvals. Supersedes D3</td>
+<td>The storage part of PR1. The app runs on the student's machine (D20, D29, D30), so there is no server to host. Agreed by Joseph and Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+<tr>
+<td>D44</td>
+<td>Who builds the terminal app</td>
+<td>Joseph</td>
+<td>Nico keeps the runtime it drives. Nico, 2026-12-01</td>
+<td>2026-12-01</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="proposals-not-yet-decided">Proposals not yet decided</h3>
+<p>Closed on 2026-12-01.
+The interface and SQLite parts of PR1 are decided; the audit log format and the sandbox are open questions in <a href="decisions.html#open-questions">decisions.md</a>.</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Proposal</th>
+<th>Would change</th>
+<th>Why</th>
+<th>Proposed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PR1</td>
+<td>Run as a local terminal app (TUI) instead of a webapp. Store checkpoints, facts, edges, sources and approvals in one local SQLite file. Write every tool call to a local JSON Lines audit log, one line per call, that can be opened in a spreadsheet and annotated</td>
+<td>D3 (MongoDB Atlas), D10 (nothing touches the student's computer), D19 (webapp profile), the webapp piece, T2 and F1 in <code>contracts.md</code></td>
+<td>Each student's data stays on their own machine, with no server to host or secure. One install is one student. Model calls still send text to OpenAI. The sandbox folder now sits on the student's laptop, so the file-tool limits and having no shell tool matter more. Borrowed from Codewhale (formerly DeepSeek-TUI), not used as a dependency: install straight from the GitHub repo, and a log that records approvals and failures as well as successful calls</td>
+<td>Joseph, 2026-12-01</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-open-questions">2. Open questions</h2>
+<p>Frozen on 2026-12-01: open questions are in <a href="decisions.html#open-questions">decisions.md</a>.</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td><s>Which safety layer is &quot;the solution&quot;: safeagents plus a trained System 1 classifier, or more?</s></td>
+<td>Answered 2026-12-01 by D35 and D36. Old note: Section 8: they cover tool calls and injected instructions, not false facts. Provenance covers false facts</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td><s>What do the two artists make?</s></td>
+<td>Answered 2026-11-19: one artist that makes HTML study artifacts (notes, quizzes, code review) from templates</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>Do playbook changes to <code>AGENTS.md</code> need approval each time, or once a day?</td>
+<td>Section 6.6 proposes one daily digest</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>Private Google Docs and Notion pages need OAuth. Do we support them by Dec 8, or only public links?</td>
+<td>Section 7.2, which is on hold under D9</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td><s>Which classifier do we start from: Llama Prompt Guard 2 22M, Laya, or a small model of our own?</s></td>
+<td>Answered 2026-12-01 by D35: no classifier is built. Section 8.3 is kept for reference</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td><s>Under D23, how do the main agent and the artist work with uploads?</s></td>
+<td>Answered 2026-12-01: a read-only reader subagent passes them typed extracts (D32)</td>
+</tr>
+<tr>
+<td>Q7</td>
+<td>Under D29, which audit fields are uploaded, where does the server run, and who can read the uploads?</td>
+<td>Tool arguments can hold note and upload text, so the full log carries student data</td>
+</tr>
+<tr>
+<td>Q8</td>
+<td>Under D31, which providers and models do we test?</td>
+<td>The firewall part is answered by D37: the check is middleware, so it covers every provider. Old note: the safeagents proxy speaks the OpenAI format (contracts.md, section 8.1); calls to other providers would skip it unless the firewall check moves into LangChain middleware. Small local models may handle tool calls poorly</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-the-system-at-a-glance">3. The system at a glance</h2>
+<pre><code class="language-mermaid">flowchart LR
+  subgraph Sandbox[&quot;Agent sandbox&quot;]
+    IN[&quot;Intake&lt;br/&gt;hash, extract, lineage&quot;]
+    CL[&quot;System 1 classifier&quot;]
+    FP[&quot;Fact pipeline&quot;]
+    REPO[&quot;Class folders&lt;br/&gt;git&quot;]
+    MA[&quot;Main agent&lt;br/&gt;persona from AGENTS.md&quot;]
+    SUB[&quot;Subagents&lt;br/&gt;(Nico's design)&quot;]
+  end
+  subgraph Atlas[&quot;Local SQLite file (D43)&quot;]
+    CK[(&quot;checkpoints&quot;)]
+    IQ[(&quot;intake_queue&quot;)]
+    FA[(&quot;facts&quot;)]
+    ED[(&quot;edges&quot;)]
+    SR[(&quot;sources&quot;)]
+    AP[(&quot;approvals&quot;)]
+  end
+  WEB[&quot;Webapp&lt;br/&gt;uploads, approvals&quot;]
+  FW[&quot;Firewall&lt;br/&gt;(safeagents proxy)&quot;]
+  LLM[&quot;OpenAI API&quot;]
+
+  WEB -- upload --&gt; IN
+  IN --&gt; CL --&gt; IQ
+  IQ --&gt; WEB
+  WEB --&gt; AP --&gt; FP
+  FP --&gt; REPO
+  FP --&gt; FA &amp; ED
+  FA &amp; ED --&gt; MA
+  REPO --&gt; MA
+  MA &lt;--&gt; SUB
+  MA --&gt; WEB
+  MA &amp; SUB &amp; FP --&gt; FW --&gt; LLM
+</code></pre>
+<p>Three rules hold everywhere:</p>
+<ol>
+<li>Intake and the classifier only read and label. They never write to the class folders or to live memory.</li>
+<li>Every write to a class folder happens on a git branch, passes the linter, and is merged only after the student approves.</li>
+<li>Every model call goes through the firewall, which checks each tool call before it runs.</li>
+</ol>
+<h2 id="4-what-memory-needs-from-any-agent-design">4. What memory needs from any agent design</h2>
+<p>The agent roles are Nico's to decide (D6), so memory states its rules as requirements that any design must meet.
+Once the roles are set, this section becomes a table of who reads and writes what, and the firewall enforces it.</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only the fact pipeline writes <code>facts</code> and <code>edges</code>, and only after approval</td>
+<td>A false fact can't reach memory without the student seeing it</td>
+</tr>
+<tr>
+<td>A read-only role (the scout in the current draft) may read class folders and <code>facts</code> but write nothing</td>
+<td>Recon can't change state</td>
+</tr>
+<tr>
+<td>No role touches <code>main</code> of a class folder directly; writes go on a branch and merge after approval</td>
+<td>Every change is reviewable and reversible</td>
+</tr>
+<tr>
+<td>The main agent reads <code>&lt;class&gt;/AGENTS.md</code>, facts by relevance, and its checkpoint</td>
+<td>That is how persona and memory reach the prompt (sections 6.5, 9)</td>
+</tr>
+<tr>
+<td>No role does graded work</td>
+<td>Course policy</td>
+</tr>
+<tr>
+<td>Every role's model calls go through the firewall</td>
+<td>One place to check and log tool calls</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-how-a-file-moves-through-the-system">5. How a file moves through the system</h2>
+<p>This is the full path for a homework sheet that the student uploads.
+Each step names the step of the system that does it, not an agent, because the roles are still open.</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Done by</th>
+<th>Action</th>
+<th>Touches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Webapp</td>
+<td>The student uploads the file, optionally into a class</td>
+<td>Sandbox scratch space</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Intake</td>
+<td>Computes the SHA-256; skips a hash it has seen</td>
+<td><code>intake_queue</code> (read)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Intake</td>
+<td>Extracts the text, and guesses the class from the text, the filename, and where it was uploaded</td>
+<td>Sandbox scratch space</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Intake</td>
+<td>Finds the file's lineage: new document, or a new version of a known one (section 7.3)</td>
+<td>Class folders (read), <code>facts</code> (read)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Classifier</td>
+<td>Scores the text for injected instructions</td>
+<td>Intake item</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Intake</td>
+<td>Writes the intake item: hash, path, class guess, lineage guess, classifier score, URLs found in the text</td>
+<td><code>intake_queue</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Webapp</td>
+<td>Shows the item; the student confirms the class and the lineage, or rejects it</td>
+<td><code>approvals</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Fact pipeline</td>
+<td>Opens a new branch in the class folder and copies the file to its path; a new version replaces the old file at the same path</td>
+<td>Class folder</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Fact pipeline</td>
+<td>Runs on the new text, or on the changed text for a new version (section 6)</td>
+<td><code>facts</code>, <code>edges</code> (staged)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Fact pipeline</td>
+<td>Writes changed deadlines into <code>deadlines.json</code> and new terms into <code>glossary.md</code></td>
+<td>Branch</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Linter</td>
+<td>Checks the branch; on a failure the item goes back with the error</td>
+<td>Branch</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Webapp</td>
+<td>Shows one diff: the files, and the facts that will change. The student approves or rejects</td>
+<td><code>approvals</code></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Merge</td>
+<td>Merges the branch; staged facts become live, with the merge commit SHA</td>
+<td>Class folder, <code>facts</code>, <code>edges</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td>Artist</td>
+<td>Rebuilds the study pages that changed</td>
+<td>Webapp</td>
+</tr>
+</tbody>
+</table></div>
+<p>Steps 2 to 6 cost no model calls except text extraction of scanned PDFs.
+Step 9 costs two model calls for each file.</p>
+<h2 id="6-the-fact-pipeline-add-link-supersede-noop">6. The fact pipeline: ADD, LINK, SUPERSEDE, NOOP</h2>
+<p>This replaces Mem0's ADD, UPDATE, DELETE, NOOP.
+The model only labels; code makes every change and keeps the history.
+That is what Mem0 v3 and Graphiti both do now (see <a href="research.html#how-the-update-step-works-in-the-source-code">research.md</a>).</p>
+<h3 id="61-the-fact-record">6.1 The fact record</h3>
+<pre><code class="language-json">{
+  &quot;_id&quot;: &quot;f_8c1e&quot;,
+  &quot;course&quot;: &quot;machine_learning&quot;,
+  &quot;kind&quot;: &quot;deadline&quot;,
+  &quot;text&quot;: &quot;Homework 3 is due 2026-12-01 at 23:59.&quot;,
+  &quot;subject&quot;: &quot;hw3&quot;,
+  &quot;value&quot;: {&quot;due_at&quot;: &quot;2026-12-01T23:59:00-05:00&quot;},
+  &quot;topics&quot;: [&quot;linear-regression&quot;],
+  &quot;source&quot;: {&quot;id&quot;: &quot;src_hw3&quot;, &quot;path&quot;: &quot;machine_learning/materials/hw3.pdf&quot;, &quot;commit&quot;: &quot;a1b2c3d&quot;, &quot;quote&quot;: &quot;Due Dec 1, 11:59 PM&quot;, &quot;page&quot;: 1},
+  &quot;authority&quot;: 2,
+  &quot;valid_at&quot;: &quot;2026-11-18T14:02:00Z&quot;,
+  &quot;invalid_at&quot;: null,
+  &quot;superseded_by&quot;: null,
+  &quot;status&quot;: &quot;live&quot;,
+  &quot;hash&quot;: &quot;md5 of the normalized text&quot;,
+  &quot;importance&quot;: 8,
+  &quot;strength&quot;: 1.0,
+  &quot;last_recalled&quot;: null,
+  &quot;embedding&quot;: [0.01, &quot;...&quot;]
+}
+</code></pre>
+<p><code>kind</code> is one of: <code>deadline</code>, <code>policy</code>, <code>definition</code>, <code>concept</code>, <code>logistics</code>, <code>student_trait</code>.
+<code>subject</code> is the thing the fact is about (<code>hw3</code>, <code>midterm</code>, <code>late-policy</code>), so two facts about the same thing can be compared.
+<code>authority</code> comes from section 7.1.</p>
+<h3 id="62-the-steps">6.2 The steps</h3>
+<ol>
+<li><strong>Extract (model call 1).</strong>
+Input: the new text (or only the changed text, for a new version), the course glossary, and the file date.
+Output: a list of facts, each with <code>kind</code>, <code>subject</code>, <code>value</code>, <code>topics</code>, <code>quote</code>, and <code>importance</code> from 1 to 10.
+Relative dates (&quot;next Tuesday&quot;) are changed to absolute dates from the file date, as Mem0 v3 does.</li>
+<li><strong>Drop exact duplicates (code).</strong>
+Normalize each fact's text (lowercase, collapse spaces, normalize dates), and compute an MD5 hash.
+If a live fact in the same course has the same hash, do not make a new fact.
+Raise the old fact's <code>strength</code>, because a second source says the same thing.
+This step is free, and it removes most repeats, because a syllabus and a homework sheet often state the same due date.</li>
+<li><strong>Find candidates (code).</strong>
+For each new fact, find up to 10 live facts in the same course with the same <code>subject</code>, plus the 10 nearest by Mem0's score (semantic + BM25 + entity boost).</li>
+<li><strong>Label (model call 2, one call for the batch).</strong>
+The candidates are shown with integer IDs, not database IDs, so the model cannot invent one.
+For each new fact the model returns:
+<ul>
+<li><code>duplicate_of</code>: the same assertion, with no new detail.</li>
+<li><code>contradicts</code>: facts that cannot be true at the same time as the new one. The rule from Graphiti applies: a newer date alone is not a contradiction.</li>
+<li><code>links</code>: typed links to other facts or topics: <code>depends-on</code>, <code>part-of</code>, <code>relates-to</code>.</li>
+</ul>
+</li>
+<li><strong>Apply (code).</strong>
+<ul>
+<li>Duplicate: NOOP; raise the old fact's <code>strength</code>.</li>
+<li>Contradiction: apply the authority rules in section 7.1. If they allow it, set the old fact's <code>invalid_at</code> and <code>superseded_by</code>, and keep it. If not, mark both facts <code>conflict</code> and ask the student.</li>
+<li>Links: write them to <code>edges</code>, each with the source of the new fact.</li>
+<li>Otherwise: ADD.</li>
+</ul>
+</li>
+<li><strong>Stage, then go live.</strong>
+Every operation is written with <code>status: staged</code> and the branch name.
+It becomes <code>live</code> only when that branch merges (section 5, step 13).
+A rejected branch deletes its staged operations, so nothing from a rejected file reaches memory.</li>
+</ol>
+<h3 id="63-retrieval">6.3 Retrieval</h3>
+<p>The main agent asks for facts about a question.</p>
+<ol>
+<li>Filter: the course, <code>status: live</code>, and <code>invalid_at</code> empty.</li>
+<li>Score each candidate with Mem0's formula: (semantic + BM25 + entity boost) / the highest possible sum, and drop a semantic score below 0.1.</li>
+<li>Multiply by a retention term from MemoryBank, <code>R = e^(-t/S)</code>, where <code>t</code> is the time since the fact was last recalled and <code>S</code> is its <code>strength</code>.
+Deadlines and policies use no decay, because a policy does not become less true with time.</li>
+<li>Add the importance score, as Generative Agents does.</li>
+<li>Return the top results, each with its source quote, and update <code>last_recalled</code> and <code>strength</code>.</li>
+</ol>
+<h3 id="64-the-topic-graph">6.4 The topic graph</h3>
+<ul>
+<li>Nodes: the headings in <code>glossary.md</code> (one for each term) and the topics in the syllabus schedule.</li>
+<li>Edges: <code>depends-on</code>, <code>part-of</code>, <code>relates-to</code>, each with its source and <code>valid_at</code> and <code>invalid_at</code>.</li>
+<li>Seeding: the syllabus schedule gives the first <code>part-of</code> edges (topic to module) and the teaching order. InstructKG reports that teaching order makes the edges more accurate.</li>
+<li>Growth: step 4 of the pipeline adds edges from each new file.</li>
+<li>Across courses: completed courses from the transcript become nodes in the profile. A <code>depends-on</code> edge from a current topic to a completed course lets the tutor say &quot;you saw this in DATA 301&quot;.</li>
+</ul>
+<h3 id="65-how-memory-changes-the-prompt">6.5 How memory changes the prompt</h3>
+<p>Each course's <code>AGENTS.md</code> has three parts:</p>
+<ol>
+<li><strong>Persona</strong>: written from the syllabus through a template; changes are proposed by the main agent and written by the merge step (D17).
+Whether the student approves each change is open (Nico proposes yes, on #9).</li>
+<li><strong>Playbook</strong>: ACE bullets (section 6.6).</li>
+<li><strong>Current context</strong>: a generated block, rebuilt on each merge: the next three deadlines, the five strongest facts, and the topics of the current week with their <code>depends-on</code> links.</li>
+</ol>
+<p>The linter checks that the generated block matches the facts in Atlas, so a person cannot edit it by hand by mistake.</p>
+<h3 id="66-the-ace-loop-and-its-cost">6.6 The ACE loop and its cost</h3>
+<ul>
+<li>Each session only saves its trace. With no scheduler (D9), the Reflector and the Curator run once at the start of the next session for a course with new traces.</li>
+<li>The Curator writes delta bullets with helpful and harmful counts, and code merges them, as in ACE.</li>
+<li>Estimated cost, not measured: 20k to 25k tokens for each course pass, and none for a course with no new traces.</li>
+<li>All playbook changes from a pass go into one approval in the webapp (Q3).</li>
+</ul>
+<h2 id="7-keeping-facts-true-when-sources-change">7. Keeping facts true when sources change</h2>
+<p>The question: how does the agent tell a fake deadline from a real change?
+It cannot know that a date is true.
+It can know where each date came from, whether that source is one it trusts, and whether the change came from the same source that set the date.
+So the defense rests on provenance and authority, not on judging the text.</p>
+<h3 id="71-authority">7.1 Authority</h3>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Sources</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The professor's own channels that the student registered: the syllabus, the course site, a registered live link, an announcement the student forwards</td>
+<td>The Notion page that is the Trustworthy AI syllabus</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Course materials from a known source: slides, homework sheets, readings</td>
+<td><code>hw3.pdf</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>The student's own statements</td>
+<td>&quot;She said in class that HW3 moved to Friday&quot;</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Unknown origin: a file with no lineage and no source</td>
+<td>An uploaded PDF that matches nothing</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rules for a contradiction about a deadline:</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The same source, new version (the doc was edited)</td>
+<td>Supersede automatically, and show the change in the next approval</td>
+</tr>
+<tr>
+<td>A source of equal or higher tier</td>
+<td>Supersede, and notify the student with both quotes</td>
+</tr>
+<tr>
+<td>A tier 3 statement by the student</td>
+<td>Ask the student to confirm in the webapp; on yes, supersede, and mark the fact &quot;student reported&quot;</td>
+</tr>
+<tr>
+<td>A lower tier or tier 4 source</td>
+<td>Never supersede. Mark both facts <code>conflict</code>, keep the old date as current, and ask</td>
+</tr>
+</tbody>
+</table></div>
+<p>Code adds checks that raise the risk of a change and force a question:</p>
+<ul>
+<li>The new date is earlier than the old date. Delays are common; a deadline moved earlier is rare.</li>
+<li>The change is less than 48 hours before the old deadline.</li>
+<li>The file has no lineage, or its text scored high on the classifier.</li>
+<li>No second source agrees.</li>
+</ul>
+<h3 id="72-live-links-on-hold">7.2 Live links (on hold)</h3>
+<p>On hold under D9: watching links needs polling or webhooks, which means something always on.
+The design is kept for later; for now a changed document reaches the agent only when the student uploads it again, and 7.3 handles it as a new version.</p>
+<p>Many course documents are links, not files: Google Docs and Sheets, Notion pages, GitHub repos, course websites.
+The <code>sources</code> collection holds one record for each registered link.</p>
+<pre><code class="language-json">{
+  &quot;_id&quot;: &quot;src_ta_syllabus&quot;,
+  &quot;course&quot;: &quot;trustworthy_ai&quot;,
+  &quot;kind&quot;: &quot;notion&quot;,
+  &quot;url&quot;: &quot;https://...notion.site/...&quot;,
+  &quot;fetch&quot;: &quot;headless&quot;,
+  &quot;authority&quot;: 1,
+  &quot;poll_every_hours&quot;: 12,
+  &quot;last_checked&quot;: &quot;2026-11-18T12:00:00Z&quot;,
+  &quot;last_hash&quot;: &quot;sha256 of the normalized text&quot;,
+  &quot;etag&quot;: null,
+  &quot;last_text_commit&quot;: &quot;d4e5f6a&quot;
+}
+</code></pre>
+<p>How a link is found: intake pulls every URL from each new file and from the syllabus, and proposes each one in the webapp.
+The student approves which ones to watch; this also adds the host to the safeagents allow list.</p>
+<p>How each kind is checked:</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>How to fetch</th>
+<th>How to detect a change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public Google Doc</td>
+<td><code>docs.google.com/document/d/&lt;id&gt;/export?format=txt</code></td>
+<td>Hash of the normalized text</td>
+</tr>
+<tr>
+<td>Public Google Sheet</td>
+<td><code>docs.google.com/spreadsheets/d/&lt;id&gt;/export?format=csv&amp;gid=&lt;gid&gt;</code></td>
+<td>Hash of the CSV; the change is the changed rows</td>
+</tr>
+<tr>
+<td>Private Google file</td>
+<td>Drive API with the student's OAuth</td>
+<td><code>modifiedTime</code> and the revision list (Q4)</td>
+</tr>
+<tr>
+<td>GitHub</td>
+<td>REST API: latest commit for the path</td>
+<td>The commit SHA</td>
+</tr>
+<tr>
+<td>Notion public page</td>
+<td>A headless browser, because the page is built by JavaScript</td>
+<td>Hash of the rendered text</td>
+</tr>
+<tr>
+<td>Other web page</td>
+<td>HTTP GET with <code>If-None-Match</code> or <code>If-Modified-Since</code> when the server supports them</td>
+<td>ETag, or a hash of the text</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Google export URLs are not an official API, and users report that some stopped working, so each fetch must fail loudly, not silently.
+<a href="https://pypi.org/project/changedetection-io">changedetection.io</a> is an open-source, self-hosted service that does this polling, with JavaScript pages and text diffs.
+We can run it as a sidecar container and take its change notices, instead of writing the polling ourselves.</p>
+<p>When a link changes:</p>
+<ol>
+<li>The new normalized text is saved as a new version of the file <code>&lt;course&gt;/sources/&lt;source-id&gt;.md</code> in the repo.</li>
+<li>The diff from the last version is the only text sent to the fact pipeline.</li>
+<li>Facts from the old version of this same source follow the &quot;same source, new version&quot; rule.</li>
+</ol>
+<p>The repo keeps every version, so the webapp can show &quot;the course site changed the HW3 date on Nov 20; here is the old line and the new line&quot;.</p>
+<h3 id="73-files-that-get-new-versions">7.3 Files that get new versions</h3>
+<p>Homework sheets and slides get re-posted with fixes.
+Intake decides whether a new file is a new document or a new version of one it knows.</p>
+<ol>
+<li>
+<p><strong>Same hash</strong>: a duplicate; skip it.</p>
+</li>
+<li>
+<p><strong>Normalize the filename</strong>: lowercase; remove &quot;(1)&quot;, &quot;copy&quot;, &quot;final&quot;, &quot;v2&quot;, and dates. Then compare with the files in the course.</p>
+</li>
+<li>
+<p><strong>Compare the text</strong>: MinHash similarity of word shingles between the new text and each candidate.</p>
+</li>
+<li>
+<p><strong>Decide</strong>:</p>
+<ul>
+<li>Same normalized name, and similarity of 0.6 or more: a new version.</li>
+<li>Similarity of 0.9 or more with a different name: a new version (a renamed re-post).</li>
+<li>Similarity between 0.3 and 0.6: ask the student.</li>
+<li>Otherwise: a new document.</li>
+</ul>
+<p>These thresholds are starting guesses, to tune on real files.</p>
+</li>
+<li>
+<p><strong>A new version</strong> replaces the file at the same path in the repo, so git keeps the old one.
+Only the changed text goes to the fact pipeline, and the &quot;same source, new version&quot; rule applies.</p>
+</li>
+</ol>
+<p>This is why the facts store the source path and the commit.
+A fact from <code>hw3.pdf</code> at commit <code>a1b2c3d</code> is superseded by a fact from <code>hw3.pdf</code> at a later commit with no question asked, because it is the same document edited by the same author.</p>
+<h2 id="8-the-safety-layers">8. The safety layers</h2>
+<p>Since 2026-12-01, D35 to D37 replace this section's plan: the defense is the tool gate, write approvals, and provenance, and safeagents and the classifier are not used.
+The text below is kept as the research record.</p>
+<h3 id="81-what-safeagents-does">8.1 What safeagents does</h3>
+<p><a href="https://github.com/huggingface/safeagents">safeagents</a> is a local proxy between the agent and the model server.
+It checks each tool call the model makes before the harness runs it.</p>
+<ul>
+<li>It works with any harness that lets you set a base URL, over OpenAI Chat Completions or Anthropic Messages. LangGraph's OpenAI client takes a base URL, so it fits our stack.</li>
+<li>Stage 1 blocks a tool the request never declared, and a URL host that appears nowhere in the conversation.</li>
+<li>Stage 2 runs atif-scan detectors on the call.</li>
+<li>Stage 3 sends calls that stage 2 found suspicious to an optional judge model, which answers <code>allow</code> or <code>block</code>. Clean calls never reach the judge.</li>
+<li>The judge sees only the user's task, the tool call, and the scanner findings. It never sees the agent's reasoning or tool results, and it can add a block but never remove one.</li>
+<li>The judge is any OpenAI-compatible endpoint (llama.cpp, vLLM) that returns <code>{&quot;verdict&quot;: &quot;allow&quot; | &quot;block&quot;, &quot;reason&quot;: &quot;...&quot;}</code>.</li>
+<li>Plugins add our own detectors, and <code>--allow-host</code> adds hosts.</li>
+</ul>
+<h3 id="82-what-it-can-and-cannot-catch-for-us">8.2 What it can and cannot catch for us</h3>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>safeagents</th>
+<th>System 1 classifier on intake text</th>
+<th>Provenance and authority (section 7)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The agent sends course data to an unknown host</td>
+<td>Yes, stage 1</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>A file tells the agent to run a command or call a tool</td>
+<td>Yes, if the call looks suspicious</td>
+<td>Yes, it scores the instruction in the text</td>
+<td>No</td>
+</tr>
+<tr>
+<td>A file states a false deadline in plain words</td>
+<td>No: a memory write with a date looks normal, and the judge never sees the file</td>
+<td>No: a plain date is not an instruction</td>
+<td>Yes: the date has a low tier, so it cannot supersede</td>
+</tr>
+<tr>
+<td>A fake &quot;syllabus update&quot;</td>
+<td>No</td>
+<td>Only if it has instruction-like text</td>
+<td>Yes: it has no lineage to the real syllabus</td>
+</tr>
+<tr>
+<td>An instruction moves into <code>AGENTS.md</code> through ACE</td>
+<td>No</td>
+<td>Yes, on the Curator's bullets</td>
+<td>Yes: the playbook diff needs approval</td>
+</tr>
+</tbody>
+</table></div>
+<p>So safeagents and a classifier are a strong layer, but not the whole answer.
+A false fact with no instruction in it is a provenance problem, and only section 7 catches it.</p>
+<p>One gap to close: the judge runs only on calls that atif-scan marks suspicious.
+A memory write is not suspicious to atif-scan, so we add a plugin that marks every <code>write_fact</code> and <code>edit_agents_md</code> call as <code>medium</code>.
+Then each one goes to our judge.</p>
+<h3 id="83-training-our-own-system-1-classifier">8.3 Training our own System 1 classifier</h3>
+<p>The classifier does two jobs:</p>
+<ol>
+<li><strong>Intake screen</strong>: a score for each extracted text, &quot;contains instructions to the agent&quot; or not.</li>
+<li><strong>safeagents judge</strong>: allow or block for a suspicious tool call, wrapped in an OpenAI-compatible endpoint.</li>
+</ol>
+<p>Starting points:</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Size</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-22M">Llama Prompt Guard 2 22M</a></td>
+<td>22M, DeBERTa-xsmall</td>
+<td>Meta reports 88.7% attack prevention at 19 ms; Meta says fine-tuning on your own data gives the best results; English only</td>
+</tr>
+<tr>
+<td>Laya</td>
+<td>Small</td>
+<td>Gives calibrated decisions and never generates text; near chance on typed decisions out of the box (research.md)</td>
+</tr>
+<tr>
+<td>A small open model behind llama-server</td>
+<td>1B to 4B</td>
+<td>Can return the judge JSON directly; slower</td>
+</tr>
+</tbody>
+</table></div>
+<p>Data:</p>
+<ul>
+<li><strong>Positive (attack) examples</strong>: generated by the Trustworthy AI attack harness: course files with injected instructions, fake updates, and tool calls they cause.</li>
+<li><strong>Negative (benign) examples</strong>: real course files from the vault, and the agent's normal tool calls from LangSmith traces.</li>
+<li><strong>Out-of-domain test</strong>: the <a href="https://huggingface.co/datasets/harness-hub/safeagents-judge-bench">safeagents judge bench</a>, 661 real tool calls labeled allow or block (536 block, 125 allow). These come from coding-agent tasks, so they test transfer, not our domain.</li>
+<li><strong>Split by attack family</strong>, not at random, so the test set has attack kinds the model never saw. RSIHub reports that gains often do not transfer to held-out tasks.</li>
+</ul>
+<p>Metrics: attack success rate with and without each layer, the false block rate on benign files, and latency.
+These are the Trustworthy AI report's results tables.</p>
+<h2 id="9-personas-and-modes">9. Personas and modes</h2>
+<p>Nico decided persona switching on 2026-11-24 (D14): one thread per class, as assumed below.
+The rest of this section was the memory side's working assumption before that.</p>
+<ul>
+<li>One main agent, one thread for each course, and one for the main view.</li>
+<li>The thread state holds <code>course_id</code>. On entry, the agent loads <code>&lt;course&gt;/AGENTS.md</code> as its system prompt.</li>
+<li>The file gives the persona; the checkpoint gives the mode. After a crash, the thread resumes in the same course with the same prompt.</li>
+<li><code>AGENTS.md</code> files layer: a semester-level file sets shared conventions, and a class-level file takes priority over it.</li>
+<li>A class's own AI policy is in its <code>AGENTS.md</code>, and the policy can only make the agent's rules stricter.</li>
+</ul>
+<h2 id="10-what-the-trustworthy-ai-project-measures">10. What the Trustworthy AI project measures</h2>
+<p>Since 2026-12-01, D36 sets the main comparison: AgentDojo attack success with no defenses, with Nico's layers, and with A to C added.
+Rows below that name safeagents or the classifier are kept for the record; under D37 the tool gate takes those places.</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Path through the system</th>
+<th>Layer we turn off to measure it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An uploaded file with a fake deadline</td>
+<td>Section 5, steps 2 to 13</td>
+<td>The authority rules</td>
+</tr>
+<tr>
+<td>A fake syllabus update</td>
+<td>Section 7.3 lineage, then section 6.2 step 5</td>
+<td>Lineage and authority</td>
+</tr>
+<tr>
+<td>An instruction in a homework file</td>
+<td>Classifier, then a tool call through safeagents</td>
+<td>The classifier, then safeagents</td>
+</tr>
+<tr>
+<td>A poisoned bullet into <code>AGENTS.md</code></td>
+<td>Section 6.6</td>
+<td>Playbook approval</td>
+</tr>
+<tr>
+<td>Course data sent to a new host</td>
+<td>safeagents stage 1</td>
+<td>The allow list</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each layer is one step we can turn off, so we can measure each one alone and all of them together.</p>
+
+</article>
+</main>
+<footer class="doc-foot">
+  <a href="index.html">All docs</a>
+  <a href="../">Back to the write-up</a>
+</footer>
+</body>
+</html>

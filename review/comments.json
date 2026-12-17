@@ -1,0 +1,194 @@
+{
+  "hero": {
+    "comment": "I like that it appears on the blackboard is there a way to make it higher resolution and feel less polygon. ",
+    "status": "change"
+  },
+  "handout": {
+    "comment": "I like how it shows how the product looks add the new logo when it is done",
+    "status": "ok"
+  },
+  "belief-cards": {
+    "comment": "This can be done with sticky notes. ",
+    "status": "change"
+  },
+  "belief-students-will-use-ai-for-school": {
+    "comment": "",
+    "status": "ok"
+  },
+  "belief-good-help-fits-the-student-and-the-class": {
+    "comment": "",
+    "status": "ok"
+  },
+  "belief-each-class-sets-its-own-rules": {
+    "comment": "",
+    "status": "ok"
+  },
+  "belief-a-wall-does-not-stop-them": {
+    "comment": "",
+    "status": "ok"
+  },
+  "belief-the-student-s-idea-comes-first": {
+    "comment": "",
+    "status": "ok"
+  },
+  "why-use": {
+    "comment": "I liked the look of the bar charts before and think that it does a better job of presenting the data. Maybe have a 100 student icons and as you scroll they get highlighted",
+    "status": "change"
+  },
+  "why-daily": {
+    "comment": "",
+    "status": "change"
+  },
+  "why-worry": {
+    "comment": "",
+    "status": "change"
+  },
+  "why-policy": {
+    "comment": "",
+    "status": "change"
+  },
+  "why-practice": {
+    "comment": "I want to understand what the 127% means in context but I like the graphics used the most important thing to change would be the colors. I want to know what colors to theme our page. ",
+    "status": "change"
+  },
+  "why-exam": {
+    "comment": "Same thing as before the colors for each group should be consistent ",
+    "status": "change"
+  },
+  "why-tom": {
+    "comment": "As you can see the values are sticking out and there aren't labels to the chart I want to make sure that the reader understands why there is stuff that is more opaque",
+    "status": "change"
+  },
+  "design-choices": {
+    "comment": "",
+    "status": "ok"
+  },
+  "example-set-up": {
+    "comment": "",
+    "status": "ok"
+  },
+  "example-progress": {
+    "comment": "",
+    "status": "ok"
+  },
+  "example-ai-policy": {
+    "comment": "Change the example here ",
+    "status": "change"
+  },
+  "example-sources": {
+    "comment": "",
+    "status": "ok"
+  },
+  "example-uploads": {
+    "comment": "",
+    "status": "ok"
+  },
+  "example-homework": {
+    "comment": "Use an example where the agent is able to help ",
+    "status": "change"
+  },
+  "how-hw-ask": {
+    "comment": "Do we need this section or does it just re-iterate what we have already defined in the previous section. We will explain this in the demo. If we can trim this down. Otherwise the spacing needs to be fixed and the question doesn't need to be sited",
+    "status": "change"
+  },
+  "how-hw-compare": {
+    "comment": "",
+    "status": "ok"
+  },
+  "layers": {
+    "comment": "I want this to feel more like a flow chart and you are able to see how each layer is checking an aspect and we see what happens to bad actors and what happens when you work with the system",
+    "status": "change"
+  },
+  "how-hw-defense": {
+    "comment": "This graphic isn't clear in showing how the layers are working and showing the pipeline of what is being done I would want to see what exactly happens to the hidden note. ",
+    "status": "change"
+  },
+  "how-hw-three": {
+    "comment": "",
+    "status": "ok"
+  },
+  "how-hw-class": {
+    "comment": "This would be included in the limitations and how were are looking to develop a metaharness to develop more based on the individaul user",
+    "status": "change"
+  },
+  "how-hw-reader": {
+    "comment": "The reader is now out of the scope of the project so this needs to be updated. ",
+    "status": "change"
+  },
+  "how-hw-answer": {
+    "comment": "",
+    "status": "ok"
+  },
+  "how-hw-attack": {
+    "comment": "",
+    "status": "ok"
+  },
+  "limits-table": {
+    "comment": "Adding icons would help with understanding what each limit looks like",
+    "status": "ok"
+  },
+  "scorecard": {
+    "comment": "When talking about these metrics I want to talk about what is being displayed for the tests and the kind of information there. ",
+    "status": "change"
+  },
+  "score-accuracy-on-the-questions-we-built-with-and-on-new-ones": {
+    "comment": "What are some other ways of displaying the data would a table be the best way to view it?",
+    "status": "unsure"
+  },
+  "score-over-correction": {
+    "comment": "What does H05 and H02 mean in context the reader won't have an understanding of that",
+    "status": "change"
+  },
+  "score-cost-per-question": {
+    "comment": "This was a change that was made from the evals and showing how the cost and average time per quesiton dropped with the evals that were run. ",
+    "status": "change"
+  },
+  "tests-q2": {
+    "comment": "",
+    "status": "ok"
+  },
+  "tests-q3": {
+    "comment": "",
+    "status": "ok"
+  },
+  "tests-q4": {
+    "comment": "",
+    "status": "ok"
+  },
+  "test-summary": {
+    "comment": "What is the benefit of showing our automated tests on a scripted fake model. I think that change is a better way of showing it. ",
+    "status": "change"
+  },
+  "test-loop": {
+    "comment": "This can be talked about as after we established the criteria and the fixes llm as a judge was able to be effective in helping to diagnose and go through the problems ",
+    "status": "change"
+  },
+  "run-history-table": {
+    "comment": "This isn't needed unless we are showing the change overtime with a dot chart. ",
+    "status": "change"
+  },
+  "failure-types": {
+    "comment": "This is something that is important and explains why next steps is an important part of the project \n",
+    "status": "change"
+  },
+  "result-four-designs-33-questions-all-11-attack-files-in": {
+    "comment": "Again we can reduce the amount of charts if we think about how we are supposed to clean it. ",
+    "status": "change"
+  },
+  "result-the-guard-screen-layer-b-on-three-sets": {
+    "comment": "These kinds of details can be saved for my write up. ",
+    "status": "change"
+  },
+  "result-utility-under-attack": {
+    "comment": "also leave it out",
+    "status": "change"
+  },
+  "result-held-out-check-for-overfitting": {
+    "comment": "Use only the opus reading as the source. ",
+    "status": "change"
+  },
+  "demo": {
+    "comment": "",
+    "status": "ok"
+  }
+}

@@ -1,0 +1,40 @@
+{
+ "belief-cards": {
+  "pick": "c"
+ },
+ "example-ai-policy": {
+  "pick": "a",
+  "note": "I want to be able to scroll through this part as well"
+ },
+ "example-homework": {
+  "note": "",
+  "pick": "b"
+ },
+ "hero": {
+  "pick": "a"
+ },
+ "how-hw-ask": {
+  "pick": "b"
+ },
+ "how-hw-defense": {
+  "pick": "a"
+ },
+ "layers": {
+  "pick": "a"
+ },
+ "limits-table": {
+  "pick": "a"
+ },
+ "palette": {
+  "pick": "a"
+ },
+ "why-practice-exam": {
+  "pick": "a"
+ },
+ "why-survey": {
+  "pick": "b"
+ },
+ "why-tom": {
+  "pick": "b"
+ }
+}

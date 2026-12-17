@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" role="img" aria-label="Tassel: owl on an open book">
+<!-- PROTOTYPE 5: side profile owl perched on an open book, cap tilted. Throwaway. -->
+<g id="m">
+  <path d="M3 52Q18 48 32 53Q46 48 61 52V59Q46 55 32 60Q18 55 3 59Z" style="fill:var(--ink,#1d2b4a)"/>
+  <path d="M6 51Q19 46 32 51.5Q45 46 58 51V54.5Q45 50 32 55.5Q19 50 6 54.5Z" style="fill:var(--paper,#f5eedc)"/>
+  <path d="M23 47 13 55 26 50Z" style="fill:var(--ink,#1d2b4a)"/>
+  <ellipse cx="31" cy="38" rx="11.5" ry="13" style="fill:var(--ink,#1d2b4a)"/>
+  <circle cx="35" cy="24" r="10.5" style="fill:var(--ink,#1d2b4a)"/>
+  <path d="M23 33C19 41 21 48 29 50.5 26 44 26 38 23 33Z" style="fill:var(--mid,#5f6e84)"/>
+  <circle cx="39" cy="23" r="5" style="fill:var(--paper,#f5eedc)"/>
+  <circle cx="40.6" cy="23.2" r="2.4" style="fill:var(--ink,#1d2b4a)"/>
+  <path d="M44.5 24.5 51 27.5 45 31Z" style="fill:var(--acc,#c8963e)"/>
+  <path d="M29 49.5v3M34 49.5v3" stroke-width="2" stroke-linecap="round" style="stroke:var(--acc,#c8963e)"/>
+  <g transform="rotate(-14 34 12)">
+    <rect x="26" y="11" width="16" height="5" style="fill:var(--mid,#5f6e84)"/>
+    <path d="M34 3 51 9 34 15 17 9Z" style="fill:var(--ink,#1d2b4a)"/>
+    <path d="M34 9 17.6 9.6V20" fill="none" stroke-width="2" stroke-linejoin="round" style="stroke:var(--acc,#c8963e)"/>
+    <rect x="15.4" y="18.5" width="4.4" height="7" rx="1" style="fill:var(--acc,#c8963e)"/>
+  </g>
+</g>
+</svg>

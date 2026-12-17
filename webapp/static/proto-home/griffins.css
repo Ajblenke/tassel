@@ -1,0 +1,158 @@
+/* Throwaway Tassel griffin comparison. */
+:root {
+  color-scheme: light;
+  --paper: #f6f2e8;
+  --cream: #fdfbf4;
+  --slate: #26372f;
+  --ink: #16352a;
+  --rule: #ddd6c7;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 36px 16px 72px;
+}
+.page-header { padding: 0 4px 28px; }
+h1, h2 { margin: 0; font: bold 28px/1.16 var(--serif); }
+h1 { font-size: clamp(32px, 5vw, 56px); }
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+nav a {
+  color: inherit;
+  padding: 6px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  text-decoration: none;
+  background: var(--cream);
+}
+nav a:hover { text-decoration: underline; }
+nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.option {
+  margin: 0 0 28px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  overflow: hidden;
+  scroll-margin-top: 16px;
+}
+.option-header { padding: 18px 20px; background: var(--cream); }
+.surfaces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.surface { padding: 18px 18px 26px; min-width: 0; }
+.cream { background: #f6f2e8; }
+.slate { background: var(--slate); color: #f8f1de; }
+.surface h3 {
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.specimens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+figure img { display: block; max-width: 100%; height: auto; }
+figcaption {
+  opacity: .85;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.size-256, .size-512 {
+  grid-column: 1 / -1;
+  border-top: 1px solid currentColor;
+  border-top-color: color-mix(in srgb, currentColor 20%, transparent);
+  padding-top: 12px;
+}
+@media (max-width: 1100px) {
+  .surfaces { grid-template-columns: 1fr; }
+}
+
+.owner-reference { background: #fff; }
+.seated-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 540px) {
+  .seated-comparison .surface { padding: 12px; }
+  .seated-comparison figcaption { text-align: center; }
+}
+
+.specimens img,
+.seated-comparison img {
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.doodle-studies {
+  color: #232036;
+  background:
+    linear-gradient(90deg, transparent 15px, #9234510e 15px 16px, transparent 16px),
+    repeating-linear-gradient(0deg, transparent 0 27px, #35436f0c 27px 28px),
+    #fff3d9;
+  border: 1px solid #ded1b7;
+  border-radius: 4px 8px 5px 7px;
+  padding: clamp(20px, 3vw, 36px);
+}
+.doodle-option {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed #8f758680;
+}
+.doodle-option h3 {
+  margin: 0;
+  font: 700 23px/1.2 var(--serif);
+}
+.doodle-option p { margin: 5px 0 12px; }
+.doodle-specimens {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.doodle-small { display: grid; gap: 8px; }
+.doodle-small .doodle-specimen { justify-items: start; }
+.doodle-lockup {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1vw, 12px);
+  max-width: 100%;
+}
+.doodle-lockup img { min-width: 0; }
+.doodle-lockup span {
+  font: 700 clamp(20px, 2.4vw, 30px)/1 var(--serif);
+  background: linear-gradient(177deg, transparent 71%, #fae86e 72% 93%, transparent 94%);
+}
+.doodle-small .doodle-lockup span { font-size: 23px; }
+.doodle-specimen figcaption { color: #51465d; }
+.earlier-griffins { margin: 32px 0 14px; }
+
+@media (max-width: 1160px) {
+  .doodle-specimens { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .doodle-small {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+  .doodle-small .doodle-lockup { flex-wrap: wrap; }
+}
+
+.doodle-fit { display: none; }
+@media (max-width: 660px) {
+  .doodle-fit { display: inline; }
+}

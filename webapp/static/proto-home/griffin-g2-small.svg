@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Tassel Griffin — Portrait, small</title>
+  <path fill="#12382a" stroke="#f8f1de" stroke-width="9" stroke-linejoin="round" d="M59 140c-17-14-20-31-10-48 5-9 14-15 26-20 9-16 28-23 48-23 29 0 51 19 55 45 3 16-2 32-10 45 14 16 35 27 49 42 10 10 16 24 15 39-30 11-62 17-97 17-47 0-84-9-113-26 2-24 15-50 37-71Z"/>
+  <path fill="#f8f1de" d="M167 105c0 19-8 31-23 44l14-3c-9 22-26 35-51 40l7-10c-27 6-48-9-56-32 14 13 31 15 49 11 24-6 30-22 35-34 12-4 20-9 25-16Z"/>
+  <path fill="#e5b44a" stroke="#f8f1de" stroke-width="6" stroke-linejoin="round" d="M82 95c14 3 24 11 25 22-8 8-23 12-41 12-11 0-22 7-27 16-7-8-8-20-2-29 8-11 25-18 45-21Z"/>
+  <path fill="#f8f1de" d="M107 94c9-6 22-4 30 3-5 8-12 11-18 10-5 0-10-5-12-13Z"/>
+  <g stroke="#f8f1de" stroke-width="8" stroke-linejoin="round">
+    <path fill="#12382a" d="m74 46 87-16 5 38c-22 14-59 22-91 13Z"/>
+    <path fill="#205441" d="m35 53 63-37 98 12-55 43Z"/>
+  </g>
+  <path fill="none" stroke="#e5b44a" stroke-width="10" stroke-linecap="round" d="M118 41c24-5 51-9 71-10 12 0 16 7 15 20-1 12 4 24 17 35"/>
+  <path fill="#e5b44a" d="M215 81c3-4 8-4 11 0 5 7 13 13 19 18-3 7-10 11-17 11l-14-22c-2-3 0-5 1-7Z"/>
+</svg>

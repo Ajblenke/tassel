@@ -1,0 +1,36 @@
+Tassel doodle prototypes
+
+Open the background, navbar and behind items in the existing picker.
+The files are served under http://127.0.0.1:8324/proto-home/opt/.
+
+background-a.html puts a sparse ink scene beside each stop and reveals it when the stop comes into view.
+At narrow widths it uses plain paper and the original chapter drawings.
+background-b.html gives each stop a different sheet, with planner columns, graph paper, pinned scraps and ruled pages.
+The paper changes are visible even at 390 CSS px.
+background-c.html follows a dotted trail with seven landmarks and a griffin that advances with the reader.
+At narrow widths the landmarks become pins and the trail stays in the gutter.
+With reduced motion the griffin moves by stops.
+
+navbar-a.html uses notebook dividers and an Install dialog.
+navbar-b.html uses a hand-drawn sticky strip, highlighted tabs and an Install dropdown.
+The day and its seven section links open the full write-up in background-a.html.
+Try it opens the full write-up's demo stop in the standalone picker and file preview.
+The application destination is /demo when the navbar is served outside that preview.
+Paper is disabled and marked Coming soon.
+
+behind-a.html shows 13 source document cards and four expandable review notes.
+Document titles and descriptions come from the doodle docs index.
+The tags link to the section that cites or covers the document's topic.
+Review notes expose the run history, guard results, paired utility table and 16-answer failure counts from the source write-up.
+The copied assets and documents live in doodle/.
+
+For the first comparison, open background-b and navbar-a.
+The paper treatment carries across widths and the notebook tabs make the page split visible.
+Background-a is quieter on wide screens and navbar-b keeps the install commands next to their control.
+
+Verified every page in headless Chromium via file:// at 1280 and 390 CSS px.
+Inspected desktop and mobile screenshots, including the background treatments at the afternoon lab.
+Checked that all six pages fit their viewport without document-level horizontal scrolling.
+Checked the seven section links, both copy buttons, disabled Paper control and the review panels.
+Checked reduced-motion styling on all backgrounds, the margin reveal on desktop, and all seven trail pins.
+Tables retain their own horizontal scrolling where needed.

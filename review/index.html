@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tassel graphics review</title>
+  <link rel="stylesheet" href="review.css">
+  <script src="review.js" defer></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-inner">
+      <h1>Tassel graphics review</h1>
+      <label>Filter
+        <select id="filter">
+          <option value="all">All</option>
+          <option value="comment">Has comment</option>
+          <option value="change">Status: change</option>
+        </select>
+      </label>
+      <button type="button" id="recapture">Recapture</button>
+      <p id="message" role="status">Loading captures…</p>
+    </div>
+    <nav id="sections" aria-label="Jump to section"></nav>
+  </header>
+  <main id="gallery"></main>
+
+  <template id="review-item">
+    <article class="card">
+      <header class="item-header">
+        <h3></h3>
+        <a class="live" target="_blank" rel="noopener">Open on live page ↗</a>
+      </header>
+      <div class="shots">
+        <figure><figcaption>Desktop · 1280 px</figcaption><button type="button"><img loading="lazy" alt=""></button></figure>
+        <figure><figcaption>Mobile · 390 px</figcaption><button type="button"><img loading="lazy" alt=""></button></figure>
+      </div>
+      <div class="feedback">
+        <label class="comment">Comment<textarea rows="2"></textarea></label>
+        <label>Status
+          <select>
+            <option value="unsure">Unsure</option>
+            <option value="ok">OK</option>
+            <option value="change">Change</option>
+          </select>
+        </label>
+        <p class="save-state" role="status"></p>
+        <button type="button" class="retry" hidden>Retry save</button>
+      </div>
+    </article>
+  </template>
+
+  <dialog id="zoom" aria-labelledby="zoom-title">
+    <header>
+      <h2 id="zoom-title"></h2>
+      <form method="dialog"><button>Close</button></form>
+    </header>
+    <img alt="">
+  </dialog>
+</body>
+</html>

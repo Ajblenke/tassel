@@ -1,0 +1,26 @@
+Tassel doodle identity prototypes
+
+Open identity-a.html, identity-b.html, or identity-c.html directly in Chromium.
+The links beneath each logo specimen switch between the prototypes.
+
+A uses a pink washi tape header, a wobbled highlighter star with plum ink, and a waving griffin peeking over the corner install card.
+B uses a ruled notebook margin, slanted handwritten-style labels, a stamped star, and a walking griffin beside the commute illustration.
+C uses a floating torn paper tab, a plum star with a sparkle trail, and an enlarged griffin gripping the install card.
+
+B is the recommended direction because the notebook margin carries from navigation into the page and the walking griffin connects the mascot to the day's itinerary.
+The wordmark uses Source Serif at weight 800 and all three pages show the matching favicon at 16, 32, and 64 px.
+The first two stops are condensed from the base write-up.
+Stops 3–7 and Try it link to the corresponding sections in the existing full write-up prototype, and Docs opens the local docs copy.
+Paper appears as unlinked coming-soon text.
+
+Headless Chromium via file://, with reduced motion set
+
+                    1280 × 800      390 × 844
+A · Washi tape      PASS            PASS
+B · Notebook margin PASS           PASS
+C · Floating tab   PASS            PASS
+
+Checked horizontal overflow with the stops menu open and closed, keyboard access and focus on in-page jumps, Escape dismissal, local link targets, loaded font and favicon specimens, and exact clipboard contents for both install commands by pasting them back into the page.
+Reviewed desktop and mobile screenshots for each variant.
+The GitHub destination and the live app were outside the local browser checks.
+All prototype files are under opt/ in the current worktree.

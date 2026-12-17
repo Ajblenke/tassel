@@ -1,0 +1,120 @@
+/* Standalone treatments for the theme-D opening. */
+.hero-option main { padding-bottom: clamp(32px, 7vw, 96px); }
+.hero-option .hd-bar { height: auto; min-height: 48px; }
+.hero-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .3rem;
+  padding-block: 4px;
+}
+.hero-choices a {
+  color: #234d3c;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 8px;
+  border-radius: 5px;
+}
+.hero-choices a[aria-current="page"] { text-decoration: none; background: #e7eadf; }
+.hero-choices a:hover { background: #ece8db; }
+.hero-option .hero-board { isolation: isolate; }
+.hero-option .hero-copy { position: relative; z-index: 1; }
+.hero-option .hero-mark img { width: clamp(73px, 9.5vw, 112px); }
+.hero-option .hero-mark :is(img, span) { display: block; }
+.hero-option .hero-mark span { font-size: clamp(32px, 4vw, 46px); }
+.hero-option .hero .kicker { color: #e2e5d9; }
+.hero-option .hero .lead { max-width: 53ch; }
+.hero-grain,
+.hero-wipes { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.hero-option .hero-frame .tray { margin: 0 -5px; }
+.hero-option .chalk { left: 10%; }
+.hero-option .chalk.c2 { left: calc(10% + 54px); }
+.hero-option .apple { right: 21px; }
+
+/* A — soft maple edges, an even green field and a rounded handout. */
+.hero-a .hero-frame {
+  border-radius: 24px;
+  padding: 11px 11px 0;
+  background: linear-gradient(150deg, #c49058, #a8713e 47%, #87542f);
+  box-shadow: inset 0 2px 0 #d8a774, 0 20px 35px -20px #67452386;
+}
+.hero-a .hero-board {
+  border-radius: 15px;
+  background:
+    radial-gradient(75% 105% at 65% 18%, #4860504d, transparent 82%),
+    linear-gradient(135deg, #283d33 7%, #2a4035 55%, #263b32);
+  box-shadow: inset 0 1px 7px #172822b8, 0 0 0 1px #754c2ba8;
+}
+.hero-a .hero-frame .tray {
+  height: 18px;
+  margin-top: -1px;
+  border-radius: 8px 8px 15px 15px;
+  background: linear-gradient(#c38e56 2%, #a87341 43%, #936032);
+}
+.hero-a .hero-handout { border-radius: 18px; transform: none; box-shadow: 0 20px 31px -19px #071d14; }
+.hero-a .hero-handout svg { border-radius: inherit; }
+.hero-a .hero-handout::before { display: none; }
+.hero-a .eraser { border-radius: 6px; }
+.hero-a .chalk { border-radius: 5px; }
+
+/* B — lit from the left, with a walnut recess and irregular erased curves. */
+.hero-b { background: radial-gradient(66% 65% at 15% 24%, #fff9ed, #f2eadd 90%); }
+.hero-b .hero-frame {
+  border-radius: 12px;
+  padding: 12px 12px 0;
+  background:
+    repeating-linear-gradient(3deg, transparent 0 8px, #25140836 10px, transparent 12px 15px),
+    repeating-linear-gradient(167deg, transparent 0 12px, #dec09b32 18px, transparent 21px 31px),
+    linear-gradient(105deg, #8b5e37, #68472e 38%, #6e4a2d 62%, #472c1b);
+  box-shadow: inset 0 1px 0 #b98b5a, 0 4px 5px #432f2133, 0 24px 38px -17px #3b271b98;
+}
+.hero-b .hero-board {
+  border-radius: 5px;
+  background:
+    radial-gradient(65% 80% at 0 0, #9eac9a26, transparent 90%),
+    radial-gradient(70% 110% at 95% 85%, #10251bac, transparent 82%),
+    linear-gradient(132deg, #314439, #273b31 72%, #26372f);
+  box-shadow: inset 0 1px 2px #081411, inset 0 8px 24px 2px #101b15a8, 0 0 0 1px #3e281a;
+}
+.hero-b .hero-copy { text-shadow: 0 1px 1px #15282099; }
+.hero-b .hero-mark img { filter: drop-shadow(0 1px 1px #1328208a); }
+.hero-b .hero-handout { transform: rotate(-2deg); box-shadow: 0 6px 12px #091c14a1, 0 24px 40px -9px #06150dd1; }
+.hero-b .hero-handout::before,
+.hero-b .hero-handout::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 21%;
+  height: 18px;
+  border-radius: 1px;
+  background: linear-gradient(165deg, #ead8a2eb, #cbb881d6);
+  box-shadow: 0 3px 3px #241c1d4d;
+}
+.hero-b .hero-handout::before { left: -4px; transform: rotate(-12deg); }
+.hero-b .hero-handout::after { right: -4px; transform: rotate(11deg); }
+.hero-b .hero-frame .tray {
+  height: 19px;
+  border-radius: 5px 5px 9px 9px;
+  background: linear-gradient(#b18052 1%, #704a2b 36%, #53351f);
+}
+.hero-b .eraser { background: linear-gradient(#b58961 0 19%, #92704b 24% 56%, #5d5851 56% 100%); }
+.hero-b .apple { filter: drop-shadow(1px 2px 1px #3b2618a6); }
+
+@media (min-width: 960px) {
+  .hero-option .hero { padding-top: 52px; }
+  .hero-option .hero-board { padding-block: 49px 75px; }
+  .hero-option .hero-frame { padding: 15px 15px 0; }
+  .hero-b .hero-board { grid-template-columns: 1.17fr 1fr; }
+}
+@media (max-width: 640px) {
+  .hero-option .hd-bar { padding-top: 5px; }
+  .hero-option .hero { padding-top: 21px; }
+  .hero-choices a { padding: 3px 5px 5px; }
+  .hero-option .hero-mark { margin-bottom: 14px; }
+  .hero-option .hero-board { gap: 24px; padding: 23px 19px 49px; }
+  .hero-b .hero-handout { width: 95%; }
+  .hero-option .chalk { width: 34px; }
+  .hero-option .chalk.c2 { left: calc(10% + 42px); width: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.hero-option) { scroll-behavior: auto; }
+}

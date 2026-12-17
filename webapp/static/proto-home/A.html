@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course assistant write-up</title>
+<!-- PROTOTYPE A, Product hero. Throwaway. -->
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="A.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#start"><span class="logo-sm" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Course assistant</a>
+  <a class="try" href="../demo">Try it <span aria-hidden="true">→</span></a>
+</header>
+
+<main>
+<section id="start" class="hero">
+  <div class="hero-copy">
+    <p class="kicker">DATA 305, Designing AI Agents, Fall 2026 · Joseph Blenke and Nico Kaplun-Muller</p>
+    <h1>Learning help that fits you and your classes.</h1>
+    <p class="lead">Our course assistant keeps a student's syllabi, deadlines, progress, and each class's AI policy in one place. It builds on the student's own ideas, so the student keeps doing the thinking. This page tells the problem we started from, what we set out to build, the design choices we made, how we kept it safe, and how we tested it.</p>
+    <p class="cta"><a class="btn" href="../demo">Try it <span aria-hidden="true">→</span></a> <a class="btn-ghost" href="#why">Why it matters</a></p>
+  </div>
+
+  <figure class="product" aria-label="A sketch of the course assistant: four classes, one class's to-do list, and one chat turn. Synthetic data.">
+    <div class="p-top">
+      <span class="logo-lg" aria-hidden="true"><i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i></span>
+      <span class="p-name">Course assistant</span>
+      <span class="p-term">Fall 2026</span>
+    </div>
+    <ul class="strip" aria-label="Classes">
+      <li class="c-pink"><b>DATA 305</b><span>Designing AI Agents</span></li>
+      <li class="c-indigo"><b>DATA 310</b><span>Applied Machine Learning</span></li>
+      <li class="c-teal on"><b>MATH 221</b><span>Linear Algebra</span></li>
+      <li class="c-orange"><b>PHIL 240</b><span>Philosophy of Mind</span></li>
+    </ul>
+    <div class="p-body">
+      <div class="todo">
+        <p class="p-h">To do · MATH 221</p>
+        <ul>
+          <li class="done"><span class="box" aria-hidden="true"></span><span>Read section 6.1</span><time>Dec 2</time></li>
+          <li class="tick"><span class="box" aria-hidden="true"></span><span>Problem set 9</span><time>Dec 4</time></li>
+          <li><span class="box" aria-hidden="true"></span><span>Quiz 5 review</span><time>Dec 9</time></li>
+        </ul>
+        <p class="policy"><span aria-hidden="true">●</span> AI policy: hints only</p>
+      </div>
+      <div class="chat">
+        <p class="msg you"><span class="who">You</span>I think an eigenvector is a direction the matrix only stretches. Is that right?</p>
+        <p class="msg bot"><span class="who">Assistant · MATH 221</span>Yes, that is the idea. Test it: apply [[2, 0], [0, 3]] to (1, 0). What comes out, and by how much did it stretch?</p>
+      </div>
+    </div>
+    <figcaption>Illustration with synthetic data.</figcaption>
+  </figure>
+</section>
+
+<section class="beliefs" aria-labelledby="bel-h">
+  <div class="wrap">
+    <h2 id="bel-h">What we believe</h2>
+    <ol>
+      <li class="b1"><b>Students will use AI for school.</b> More than half already use it every week. The question is how, not whether.</li>
+      <li class="b2"><b>Good help fits the student and the class.</b> A general chatbot does not know the syllabus, the deadlines, or what the student has done. Help that knows them can be specific.</li>
+      <li class="b3"><b>Each class sets its own rules.</b> The assistant follows the AI policy of each class, so the student does not have to guess.</li>
+      <li class="b4"><b>A wall does not stop them.</b> A student who is blocked opens another tool that has no limits. The help has to be good enough that they choose it.</li>
+      <li class="b5"><b>The student's idea comes first.</b> The assistant builds on the student's own attempt and gives the next step back. It is a soundboard, not a crutch.</li>
+    </ol>
+    <p class="sign">Joseph and Nico</p>
+  </div>
+</section>
+
+<section id="why" class="why">
+  <div class="wrap">
+    <header>
+      <p class="ch-num">1 · Why it matters</p>
+      <h2>Students already study with AI, and the usual design can hurt them</h2>
+    </header>
+
+    <figure class="fig">
+      <figcaption class="fig-h">What college students say about AI, share of students</figcaption>
+      <div class="stats">
+        <div class="row v57">
+          <b class="num">57%</b>
+          <div class="track" role="img" aria-label="57 of 100"><span class="fill"></span></div>
+          <p>of U.S. college students use AI for coursework at least once a week.<sup><a href="#r1">1</a></sup></p>
+        </div>
+        <div class="row v20">
+          <b class="num">1 in 5</b>
+          <div class="track" role="img" aria-label="20 of 100"><span class="fill"></span></div>
+          <p>use it every day. The top reason they give is not to skip work: it is to understand complex material.<sup><a href="#r1">1</a></sup></p>
+        </div>
+        <div class="row v70">
+          <b class="num">70%</b>
+          <div class="track" role="img" aria-label="70 of 100"><span class="fill"></span></div>
+          <p>of college students agree that more AI for schoolwork will harm critical thinking.<sup><a href="#r2">2</a></sup></p>
+        </div>
+        <div class="row v52">
+          <b class="num">52%</b>
+          <div class="track" role="img" aria-label="52 of 100"><span class="fill"></span></div>
+          <p>say at least some of their classes have no clear AI policy. They use AI anyway, and guess what is allowed.<sup><a href="#r1">1</a></sup></p>
+        </div>
+        <div class="axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+      </div>
+    </figure>
+
+    <div class="pair">
+      <div class="pair-text">
+        <h3>Is the worry right?</h3>
+        <p>About 1,000 high school math students practised with plain GPT-4, with a tutor version that gives hints and not answers, or with no AI. With AI, practice scores went up: 48% for plain GPT-4 and 127% for the hint tutor.<sup><a href="#r3">3</a></sup></p>
+        <h3>Then the AI was taken away</h3>
+        <p>On the exam, the plain GPT-4 group scored 17% below students who never had AI. The hint tutor group scored about the same as the control group.<sup><a href="#r3">3</a></sup></p>
+        <p class="belief">Our view: same model, different design, different result. The answer is a better design, not a ban.</p>
+      </div>
+      <figure class="fig dv" aria-labelledby="dv-h">
+        <figcaption id="dv-h" class="fig-h">Score change against no AI<sup><a href="#r3">3</a></sup></figcaption>
+        <p class="legend" aria-hidden="true"><span class="sw prac"></span>Practice <span class="sw exam"></span>Exam</p>
+        <div class="dv-plot" aria-hidden="true">
+          <div class="grp">
+            <p class="g-name">Plain GPT-4</p>
+            <div class="dbar prac a48" title="Plain GPT-4, practice: +48%"><span class="bar"></span><b>+48%</b></div>
+            <div class="dbar exam neg a17" title="Plain GPT-4, exam: −17%"><span class="bar"></span><b>−17%</b></div>
+          </div>
+          <div class="grp">
+            <p class="g-name">Hint tutor</p>
+            <div class="dbar prac a127" title="Hint tutor, practice: +127%"><span class="bar"></span><b>+127%</b></div>
+            <div class="dbar exam zero a0" title="Hint tutor, exam: about the same as no AI"><span class="bar"></span><b>≈ 0</b></div>
+          </div>
+          <div class="dv-axis"><span>−25%</span><span class="z">No AI</span><span>+125%</span></div>
+        </div>
+        <table class="sr">
+          <caption>Score change against no AI, by design</caption>
+          <tr><th scope="col">Design</th><th scope="col">Practice</th><th scope="col">Exam</th></tr>
+          <tr><th scope="row">Plain GPT-4</th><td>+48%</td><td>−17%</td></tr>
+          <tr><th scope="row">Hint tutor</th><td>+127%</td><td>About the same</td></tr>
+        </table>
+      </figure>
+    </div>
+
+    <div class="tom">
+      <h3>Models see the gap, then lose the student</h3>
+      <p>In a 2026-12-04 study, frontier models acting as teachers said correctly that a simulated student did not know a concept 79% to 89% of the time, and still lost the student on 39% to 61% of turns. Told what the student knew, they lost them on 3%.<sup><a href="#r4">4</a></sup></p>
+      <p class="belief">Our view: start from what the student has tried, not from the answer.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="sources">
+  <div class="wrap">
+    <p>Sources. Survey figures are as each source reports them; definitions of "use" differ between surveys.</p>
+    <ol>
+      <li id="r1">Gallup and Lumina Foundation, State of Higher Education 2026, about 3,800 U.S. students, fielded 2025-10. <a href="https://news.gallup.com/poll/704090/routine-college-students-despite-campus-limits.aspx">news.gallup.com/poll/704090</a></li>
+      <li id="r2">RAND, More Students Use AI for Homework, and More Believe It Harms Critical Thinking, 2026-03. <a href="https://www.rand.org/pubs/research_reports/RRA4742-1.html">rand.org/pubs/research_reports/RRA4742-1</a></li>
+      <li id="r3">Bastani et al., Generative AI Without Guardrails Can Harm Learning, PNAS 2025. <a href="https://papers.ssrn.com/abstract=4895486">papers.ssrn.com/abstract=4895486</a></li>
+      <li id="r4">Wang and Christie, Lazy Theory of Mind Makes LLMs Bad Teachers, off policy, 2026-12-04. <a href="https://offpolicyinc.com/work/theory-of-mind/">offpolicyinc.com/work/theory-of-mind</a></li>
+      <li id="r5">Debenedetti et al., AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents, 2024. <a href="https://arxiv.org/abs/2406.13352">arXiv:2406.13352</a></li>
+      <li id="r6">Li and Liu, InjecGuard: Benchmarking and Mitigating Over-defense in Prompt Injection Guardrail Models, 2024. <a href="https://arxiv.org/abs/2410.22770">arXiv:2410.22770</a></li>
+    </ol>
+  </div>
+</footer>
+<script src="A.js"></script>
+<script src="switcher.js"></script>
+</body>
+</html>

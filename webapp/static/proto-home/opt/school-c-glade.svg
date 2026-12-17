@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <g id="trunk" fill="#b6c39d" stroke="#8f9f80" stroke-width="1.2" stroke-linecap="round">
+      <path d="M-19 0Q-7 42-11 98L-13 193Q-17 222-34 239Q-12 239 0 231Q12 238 30 238Q13 224 10 200L9 113Q10 64 24 0Z"/>
+      <path d="M-8 21Q-1 65-4 124M5 111Q0 165 4 204M-16 208l-5 14m26-12 9 15" fill="none"/>
+    </g>
+    <g id="sprig" fill="none" stroke="#8f9f80" stroke-linecap="round">
+      <path d="M0 12Q2 1 9-4M2 8q-9-1-11-8Q-1 2 2 8ZM3 5q3-7 11-6Q11 5 3 5Z"/>
+      <path d="M-16 16l-4-5m35 5 4-6m7 4 3-5" opacity=".7"/>
+    </g>
+    <g id="cap" stroke="#969681" stroke-width="1.1" stroke-linejoin="round">
+      <path d="M-5 6q5-11 5-20h7Q5-3 9 6Z" fill="#eee4c3"/>
+      <path d="M-19-13Q-9-38 5-35Q19-35 26-15Q10-8-19-13Z" fill="#c5a38c"/>
+      <path d="M-22-12Q7-11 28-16M-5-17l-2 3m19-4-2 5" fill="none"/>
+      <ellipse cx="-4" cy="-25" rx="3" ry="2" fill="#eee4c3" stroke="none"/>
+      <ellipse cx="11" cy="-28" rx="4" ry="2.5" fill="#eee4c3" stroke="none"/>
+    </g>
+  </defs>
+  <rect width="640" height="640" fill="#e4e7ce"/>
+  <path d="M0 80Q152 128 312 80T640 80V224Q477 199 319 241T0 227ZM0 405Q154 461 319 422T640 405V572Q490 531 319 577T0 583Z" fill="#d5ddbd"/>
+  <g opacity=".44">
+    <use href="#trunk" transform="translate(86 -20) scale(.8)"/>
+    <use href="#trunk" transform="translate(535 30) scale(.98)"/>
+    <use href="#trunk" transform="translate(616 247) scale(.69)"/>
+    <use href="#trunk" transform="translate(20 326) scale(.68)"/>
+    <use href="#trunk" transform="translate(434 345) scale(.7)"/>
+  </g>
+  <g opacity=".65">
+    <use href="#cap" transform="translate(119 171) scale(.8)"/>
+    <use href="#cap" transform="translate(137 176) scale(.43)"/>
+    <use href="#cap" transform="translate(562 370) scale(1.05)"/>
+    <use href="#cap" transform="translate(583 368) scale(.54)"/>
+    <use href="#cap" transform="translate(53 550) scale(.66)"/>
+    <use href="#cap" transform="translate(451 529) scale(.82)"/>
+    <use href="#sprig" transform="translate(163 86)"/>
+    <use href="#sprig" transform="translate(478 146)"/>
+    <use href="#sprig" transform="translate(74 269)"/>
+    <use href="#sprig" transform="translate(540 286)"/>
+    <use href="#sprig" transform="translate(73 482)"/>
+    <use href="#sprig" transform="translate(289 543)"/>
+    <use href="#sprig" transform="translate(572 593)"/>
+    <path d="m197 243 8 2m-11 5 6 2m132 76 9-5m-5 9 7-4m63-257 12-4m-9 9 8-2m-64 547 12 2m-10 4 8 2" stroke="#a4aa8c" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

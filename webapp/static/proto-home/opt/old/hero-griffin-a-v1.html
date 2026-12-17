@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tassel griffin picker · A · Straight on</title>
+<link rel="icon" href="doodle/griffin-picker/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="doodle/griffin-picker/writeup.css">
+<link rel="stylesheet" href="doodle/griffin-picker/picker.css">
+<script src="doodle/griffin-picker/copy.js" defer></script>
+</head>
+<body>
+<div class="day-paper" aria-hidden="true"></div>
+<a class="site-skip" href="#start">Skip to content</a>
+<header class="site-top">
+  <a class="site-brand" href="#start">Tassel <img src="doodle/griffin-picker/favicon.svg" alt="" width="30" height="30"></a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="https://github.com/Ajblenke/tassel">GitHub</a>
+    <a href="#install">Install</a>
+    <span class="site-paper">Paper <small>coming soon</small></span>
+  </nav>
+</header>
+<main>
+<section id="start" class="chapter hero-ch" tabindex="-1">
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="kicker">DATA 305, Designing AI Agents, Fall 2026 · Joseph Blenke and Nico Kaplun-Muller</p>
+      <h1>A course assistant that <mark>fits you</mark> and your classes.</h1>
+      <p class="lead">Tassel, our course assistant, keeps each class's syllabus, deadlines, progress and AI policy in one place. It builds on the student's own ideas, so the student still does the thinking. Below: the problem, what we built, how it works, how we kept it safe, and how we tested it.</p>
+    </div>
+    <div class="hero-side">
+      <img class="hero-griffin" src="griffin-front-a.svg" alt="Tassel’s griffin facing forward with tucked wings and a level cap" width="190" height="190">
+      <section class="install" id="install" aria-labelledby="install-heading" tabindex="-1">
+        <h2 id="install-heading">Install Tassel</h2>
+        <label for="cmd-0">macOS / Linux</label>
+        <div class="install-command">
+          <textarea id="cmd-0" rows="2" readonly spellcheck="false">curl -fsSL https://raw.githubusercontent.com/Ajblenke/tassel/main/install.sh | sh</textarea>
+          <button type="button" disabled data-copy="cmd-0" aria-label="Copy macOS / Linux command">Copy</button>
+        </div>
+        <label for="cmd-1">Windows PowerShell</label>
+        <div class="install-command">
+          <textarea id="cmd-1" rows="2" readonly spellcheck="false">irm https://raw.githubusercontent.com/Ajblenke/tassel/main/install.ps1 | iex</textarea>
+          <button type="button" disabled data-copy="cmd-1" aria-label="Copy Windows PowerShell command">Copy</button>
+        </div>
+        <p id="install-status" role="status"></p>
+      </section>
+    </div>
+  </div>
+</section>
+  <section class="griffin-samples" aria-labelledby="samples-heading">
+    <h2 id="samples-heading">Griffin at three sizes</h2>
+    <div class="griffin-sample-row" role="region" aria-label="Griffin size previews" tabindex="0">
+      <figure><img src="griffin-front-a.svg" alt="" width="64" height="64"><figcaption>64 px</figcaption></figure>
+      <figure><img src="griffin-front-a.svg" alt="" width="128" height="128"><figcaption>128 px</figcaption></figure>
+      <figure><img src="griffin-front-a.svg" alt="" width="256" height="256"><figcaption>256 px</figcaption></figure>
+    </div>
+  </section>
+</main>
+<nav class="griffin-picker" aria-label="Griffin poses">
+    <a href="hero-griffin-a.html" aria-current="page">A · Straight on</a>
+    <a href="hero-griffin-b.html">B · Wave</a>
+    <a href="hero-griffin-c.html">C · Perch</a>
+</nav>
+</body>
+</html>

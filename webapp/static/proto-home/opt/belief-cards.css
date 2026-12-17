@@ -1,0 +1,141 @@
+/* Sticky-note studies layered over the copied write-up theme. */
+.belief-bar {
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto;
+}
+
+.belief-bar .try { grid-area: 1 / 2; }
+
+.belief-nav {
+  position: sticky;
+  top: calc(var(--top) - 1px);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--bg);
+}
+
+.belief-nav a {
+  padding: 6px 12px;
+  border: 1px solid #b4bbb1;
+  border-radius: 4px;
+  color: var(--pencil);
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.belief-nav a:hover { text-decoration: underline; }
+
+.belief-nav a[aria-current="page"] {
+  background: var(--pencil);
+  border-color: var(--pencil);
+  color: var(--paper);
+}
+
+.belief-option .hero-mark img { aspect-ratio: 411.69 / 512; object-fit: contain; }
+.belief-option .hero { padding-top: 20px; }
+.belief-placement { margin: 0 auto 64px; }
+.belief-option .beliefs { margin: 0; scroll-margin-top: 65px; }
+.belief-option .beliefs h2 { margin: 0 0 20px; }
+.belief-option .beliefs ol { gap: 18px; }
+
+.belief-option .beliefs li {
+  --note: #fff0a7;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, #504a2710 0 20px, transparent 20px), var(--note);
+  padding: 29px 16px 16px;
+  border-radius: 2px 2px 5px 3px;
+  color: #28261b;
+  font-size: 15px;
+  line-height: 1.48;
+  box-shadow: 0 2px 4px #23191329, 4px 9px 16px #2c221323;
+}
+
+.belief-option .beliefs li b { margin-bottom: 6px; }
+.belief-option .beliefs li::before { content: none; }
+.belief-option .beliefs .sign { margin-top: 20px; }
+
+/* A · Five notes cling to the lower chalkboard edge. */
+.belief-option-a .hero-board { padding-bottom: 96px; }
+
+.belief-option-a .belief-placement {
+  position: relative;
+  z-index: 3;
+  max-width: 1192px;
+  padding: 0 26px 24px;
+  margin-top: -68px;
+}
+
+.belief-option-a .beliefs h2 { color: var(--chalk); }
+.belief-option-a .beliefs li:nth-child(2n) { --note: #fce39a; }
+.belief-option-a .beliefs li:nth-child(3n) { --note: #f9ebbe; }
+.belief-option-a .beliefs li { transform: rotate(-1.2deg); }
+.belief-option-a .beliefs li:nth-child(2n) { transform: rotate(1.1deg); }
+
+/* B · Pushpins hold the notes to a cork strip beneath the ledge. */
+.belief-option-b .belief-placement {
+  max-width: min(1192px, calc(100% - 32px));
+  margin-top: 32px;
+  padding: clamp(16px, 3vw, 32px);
+  border: 8px solid #865935;
+  border-radius: 4px;
+  background:
+    radial-gradient(ellipse at 27% 42%, #5c32182b 0 9%, transparent 17%) 0 0 / 9px 11px,
+    radial-gradient(ellipse at 62% 52%, #fff5d275 0 9%, transparent 22%) 0 0 / 11px 8px,
+    linear-gradient(140deg, #d8b182, #bc8b5e);
+  box-shadow: inset 0 0 0 1px #94603d, inset 0 3px 10px #59341944;
+}
+
+.belief-option-b .beliefs h2,
+.belief-option-b .beliefs .sign { color: #242015; }
+
+.belief-option-b .beliefs li { --note: #fff3ba; transform: none; }
+
+.belief-option-b .beliefs li::before {
+  content: "";
+  top: 6px;
+  width: 11px;
+  height: 11px;
+  background: radial-gradient(circle at 35% 30%, #dc624d, #a32c22 62%, #732118);
+}
+
+/* C · Five loose notes with space to scan them on the page. */
+.belief-option-c .belief-placement {
+  max-width: 1000px;
+  margin-top: clamp(34px, 6vw, 64px);
+  padding: 0 clamp(22px, 5vw, 64px);
+}
+
+.belief-option-c .beliefs ol { gap: 24px; }
+
+.belief-option-c .beliefs li {
+  padding: 32px 20px 20px;
+  transform: rotate(-1.5deg);
+}
+
+.belief-option-c .beliefs li:nth-child(2n) { transform: rotate(1.25deg); }
+.belief-option-c .beliefs li:nth-child(2) { --note: #dfecc9; }
+.belief-option-c .beliefs li:nth-child(3) { --note: #dcecf7; }
+.belief-option-c .beliefs li:nth-child(4) { --note: #f8dfd9; }
+.belief-option-c .beliefs li:nth-child(5) { --note: #f1e4fb; }
+
+@media (min-width: 900px) {
+  .belief-option-c .beliefs ol { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .belief-option-c .beliefs li { grid-column: span 2; }
+  .belief-option-c .beliefs li:nth-child(4) { grid-column: 2 / span 2; }
+}
+
+@media (max-width: 1019px) {
+  .belief-option-a .beliefs ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 619px) {
+  .belief-option-a .beliefs ol { grid-template-columns: 1fr; }
+  .belief-option-a .belief-placement { padding-inline: 32px; }
+  .belief-option .beliefs ol { gap: 14px; }
+}

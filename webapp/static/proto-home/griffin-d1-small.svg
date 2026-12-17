@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-labelledby="title">
+  <title id="title">Seated griffin, small mark</title>
+  <g stroke="#232036" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="none" d="M10.5 13.5q4 .5 4-3"/>
+    <path fill="#f4a96b" d="M6 8q5-2 6 3l.5 2q2 1.5 0 1.5H5q-2 0-1-1.5l.5-3Z"/>
+    <path fill="#f8cd89" d="M8 10q1-2 4-2-1 3-3.5 4Z"/>
+    <path fill="#fff3d4" d="M3.5 6q.5-3 4-2 3.5 1 2 4-1 2-3.5 1.5L5 11 4 9 2 8Z"/>
+    <path fill="#ffc064" d="M3.7 6.3Q1.8 6.4 1 8.5l2.2-.2 1.5-1Z"/>
+    <path fill="#bdb0ff" d="m2.5 3 4-1.7L11 3 7 4.5Z"/>
+  </g>
+  <circle fill="#232036" cx="6.5" cy="6.5" r=".8"/>
+</svg>

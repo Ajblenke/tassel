@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" role="img" aria-label="Tassel: line owl">
+<!-- PROTOTYPE 2: monoline outline owl, one stroke weight. Throwaway. -->
+<g id="m" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <g style="stroke:var(--ink,#1d2b4a)">
+    <path d="M32 6 54 14 32 22 10 14Z"/>
+    <rect x="16" y="27" width="32" height="31" rx="14"/>
+    <circle cx="26" cy="39" r="5.5"/>
+    <circle cx="38" cy="39" r="5.5"/>
+    <path d="M29.5 47 32 50.5 34.5 47"/>
+  </g>
+  <path d="M54 14V31" style="stroke:var(--acc,#c8963e)"/>
+</g>
+</svg>

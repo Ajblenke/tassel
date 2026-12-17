@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research · Tassel docs</title>
+<meta name="description" content="Papers, frameworks and similar projects we read before each piece, with what we took from them.">
+<!-- Made by webapp/docsite.py from docs/*.md. Relative links only: ../ is the write-up, locally and online. -->
+<link rel="icon" href="../static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../static/writeup.css">
+<link rel="stylesheet" href="../static/docs.css">
+</head>
+<body class="doc-page">
+<a class="site-skip" href="#doc-content">Skip to content</a>
+<header class="site-top doc-top">
+  <a class="site-brand" href="../index.html#start">Tassel <img src="../static/favicon.svg" alt="" width="30" height="30"></a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <details class="site-stops">
+      <summary>7 stops</summary>
+      <ol>
+        <li><a href="../index.html#why"><b aria-hidden="true">1</b>Why it matters</a></li>
+        <li><a href="../index.html#built"><b aria-hidden="true">2</b>What we built</a></li>
+        <li><a href="../index.html#how"><b aria-hidden="true">3</b>How it works</a></li>
+        <li><a href="../index.html#defenses"><b aria-hidden="true">4</b>Defenses</a></li>
+        <li><a href="../index.html#tests"><b aria-hidden="true">5</b>How we tested it</a></li>
+        <li><a href="../index.html#future"><b aria-hidden="true">6</b>Future work and limits</a></li>
+        <li><a href="../index.html#demo"><b aria-hidden="true">7</b>Demo</a></li>
+      </ol>
+    </details>
+    <a href="https://github.com/Ajblenke/tassel">GitHub</a>
+    <a href="../index.html#install">Install</a>
+    <a href="index.html" aria-current="true">Docs</a>
+    <a class="site-try" href="../index.html#demo">Try it<span aria-hidden="true"> ↗</span></a>
+    <span class="site-paper">Paper <small>coming soon</small></span>
+  </nav>
+</header>
+<main id="doc-content" class="doc-sheet" tabindex="-1">
+<article class="doc">
+<p>History: parts of this file describe plans that were later dropped. docs/decisions.md holds the current rules.</p>
+<h1 id="research">Research</h1>
+<p>Started from the Google Doc on 2026-10-26, and updated with what we found on 2026-11-01.</p>
+<h2 id="runtime">Runtime</h2>
+<p>We chose LangGraph. See the decisions in <a href="memory-design.html#1-decisions-so-far">memory-design.md</a>.</p>
+<ul>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/checkpointers.md">LangGraph checkpointers</a>: <code>sync</code> writes each checkpoint before the next step, and <code>exit</code> cannot recover from a crash.</li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">LangGraph interrupts</a>: on resume the node restarts from its first line, so side effects belong after the interrupt.</li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/functional-api">LangGraph functional API</a>: a task that started but did not finish may run again, so side effects should be idempotent.</li>
+<li><a href="https://docs.langchain.com/langsmith/cron-jobs">LangSmith cron jobs</a> and <a href="https://docs.langchain.com/langsmith/deploy-standalone-server">standalone server</a>: cron is documented only for the hosted product and Agent Server, and standalone needs a license key, Postgres, and Redis.</li>
+<li><a href="https://github.com/langchain-ai/langgraph/security/advisories">LangGraph security advisories</a>: check affected versions before pinning one.</li>
+<li><a href="https://earendil.com/posts/pi-durable/">pi durable</a>: strong restart handling and stored timers, but TypeScript and experimental.</li>
+<li><a href="timing-analysis.html">Timing analysis</a> (2026-12-07): model output tokens set the time of a question; the local file tools take under 6 ms a call.</li>
+</ul>
+<h3 id="crash-test">Crash test</h3>
+<p>We killed LangGraph 1.2.19 mid task with SQLite checkpoints and no model calls.
+This was a throwaway test, so the scripts are not in this repo.</p>
+<ul>
+<li>With <code>sync</code>, a crashed thread reported its pending work in 8 of 8 trials. With <code>async</code>, it reported nothing to do in 4 of 8.</li>
+<li>With <code>exit</code>, all progress was lost.</li>
+<li>Finished parallel steps did not rerun, and the step running during the crash restarted from its first line.</li>
+<li>A <code>@task</code> that had just finished reran in 4 of 5 <code>sync</code> trials when the crash came right after it, and in 0 of 10 with 50 ms or more of delay.</li>
+<li>An approval survived a restart.</li>
+<li>Two wakes on one thread ran at the same time with no error.</li>
+</ul>
+<p>Not tested: real model calls, <code>RetryPolicy</code>, Postgres, or long uptime.
+The LangGraph durable execution docs page serves the Persistence page instead, so we never read it.</p>
+<h2 id="agent-patterns">Agent patterns</h2>
+<ul>
+<li><a href="https://web.archive.org/web/20260810154704/https://patterns.smithers.sh/">Orchestration patterns</a>: not read yet.</li>
+<li>Persona switching and multi-agent patterns (LangChain, Deep Agents, Anthropic, OpenAI Agents SDK): notes added 2026-11-24 in <code>research_notes/persona_switching_and_multi_agent.md</code>, removed 2026-12-04; get them back with <code>git show 0eafe9f:research_notes/persona_switching_and_multi_agent.md</code>.</li>
+</ul>
+<h2 id="langchain-and-telemetry">LangChain and telemetry</h2>
+<ul>
+<li><a href="https://docs.langchain.com/oss/python/langchain/agents">LangChain agents docs</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langchain/middleware/built-in">LangChain built in middleware</a>: includes <code>HumanInTheLoopMiddleware</code> and <code>SummarizationMiddleware</code>.</li>
+<li><a href="https://langchain.com/pricing">LangChain pricing</a>: the free LangSmith plan has one seat and 5,000 traces a month, with 14 day retention.</li>
+</ul>
+<p>Traces go to a third party and can contain course or user details.</p>
+<h2 id="models">Models</h2>
+<ul>
+<li><a href="https://huggingface.co/convaiinnovations/laya">Laya</a>: a classifier that returns calibrated decisions and never generates text.
+Its model card does not mention PII, and it reports near chance results on typed decisions out of the box.
+It is a long term goal for us.</li>
+</ul>
+<h2 id="self-improvement">Self improvement</h2>
+<ul>
+<li><a href="https://arxiv.org/pdf/2510.04618">Agentic Context Engineering: Evolving Contexts for Self Improving Language Models</a></li>
+<li><a href="https://arxiv.org/pdf/2610.32253">RSIHub: A Composable Framework for Agent Evolution Methods</a>: keeps evaluation outside what the loop can change, and reports that gains do not always transfer to held out tasks.</li>
+<li><a href="https://github.com/kunchenguid/backpass">backpass</a>: &quot;gradient descent&quot; for agent memory, as an analogy.
+An LLM judges transcripts, and bounded edits go through human review.
+It has no numeric loss, and it does not read LangSmith traces.</li>
+</ul>
+<h2 id="long-term-memory">Long-term memory</h2>
+<p>Added 2026-11-18, for the memory design.
+Assumptions for this round: no Blackboard API, a transcript builds the student profile, each syllabus starts a course in a hub layout checked by a linter, and one durable agent per current course.
+Most of these were read through abstracts, docs, and summaries, not the full papers.</p>
+<h3 id="similar-projects">Similar projects</h3>
+<ul>
+<li><a href="https://github.com/HKUDS/DeepTutor">DeepTutor (HKUDS)</a>, <a href="https://arxiv.org/pdf/2604.26962">report</a>: the closest match.
+A knowledge base per upload set (LightRAG, vector plus graph), and a learner profile with a &quot;weakness inventory&quot; that memory agents build from traces.
+The student can read and edit the profile.
+The report says the work is not finished, and there are no classroom results.</li>
+<li><a href="https://github.com/zijinz456/OpenTutor">OpenTutor</a>: create a course, upload files, get cited answers and a deadline planner.
+We found no memory across sessions.</li>
+<li><a href="https://gitea.com/marcchew/Nura/src/">Nura</a>: upload a syllabus, get assignments and notes.
+We found no memory.</li>
+<li><a href="https://blog.khoj.dev/posts/using-khoj-for-studying/">Khoj</a>: a general personal AI over your files, not per course.</li>
+<li><a href="https://arxiv.org/abs/2511.15163">TASA</a>: a math tutor with a profile of stable traits, a log of dated learning events, and a forgetting curve for each concept.
+It reports 11.4% more learning gain than TutorLLM, self-reported.</li>
+</ul>
+<p>No project we found keeps one always-on agent per course whose prompt changes over time.</p>
+<h3 id="facts-and-storage">Facts and storage</h3>
+<p>History: the MongoDB Atlas notes below date from when Atlas was the planned store (D3).
+On 2026-12-01 storage changed to one local SQLite file (D43), and Atlas is not used.
+On 2026-12-03 the Fact memory row settled that our own code copies the Mem0 pattern, and the Mem0 library is not used.
+For the current rules, see the Storage and Fact memory rows in <a href="decisions.html">decisions.md</a>.</p>
+<ul>
+<li><a href="https://www.emergentmind.com/papers/2504.19413">Mem0</a>: extract facts, then an LLM chooses ADD, UPDATE, DELETE, or NOOP against similar memories.</li>
+<li><a href="https://docs.mem0.ai/platform/features/entity-scoped-memory">Mem0 scoping</a>: memories are scoped by <code>user_id</code>, <code>agent_id</code>, and <code>run_id</code>.
+A filter on only <code>user_id</code> returns records with no <code>agent_id</code>, and an AND on both returns nothing, because one record never has both set.</li>
+<li>(History, replaced by D43 on 2026-12-01.) <a href="https://www.mongodb.com/docs/atlas/ai-integrations/mem0/">Mem0 on MongoDB Atlas</a>: a supported vector store, and its indexes build in the background, so early searches can be empty.
+It is separate from LangGraph's <a href="https://docs.langchain.com/oss/python/integrations/memory/mongodb-long-term-memory">MongoDB store</a>, so we call Mem0 from a node or tool ourselves.</li>
+<li><a href="https://docs.mem0.ai/migration/oss-v2-to-v3">Mem0 v3 migration</a>: the open-source version removed every graph store (Neo4j and others).
+Graph memory is now only in the paid Platform, so we build the links between topics ourselves.</li>
+</ul>
+<h3 id="links-between-topics">Links between topics</h3>
+<ul>
+<li><a href="https://proceedings.neurips.cc/paper_files/paper/2025/hash/19909c36f51abc4856b4560aff3d36d6-Abstract-Conference.html">A-MEM</a>: notes with keywords and tags, in the style of a Zettelkasten.
+A new note links to similar notes and updates them, and the links have no type.</li>
+<li><a href="https://www.arxiv.org/pdf/2602.17111">InstructKG</a>: typed course links, <code>depends-on</code> and <code>part-of</code>, that use the teaching order.
+It reports that LLM extraction alone does not give accurate course graphs.</li>
+<li><a href="https://arxiv.org/pdf/2606.10736">Prerequisite graph from a graduate AI course</a>: GPT-4 found 54 topics and 47 prerequisite links in 26 lesson PDFs, and dropped links it marked as ambiguous.</li>
+<li><a href="https://www.emergentmind.com/papers/2501.13956">Zep and Graphiti</a>: a contradicted fact gets an <code>invalid_at</code> time and is kept, not deleted.
+This fits facts that change, such as a moved due date.</li>
+</ul>
+<h3 id="ranking-by-relevance">Ranking by relevance</h3>
+<ul>
+<li><a href="https://arxiv.org/pdf/2304.03442v2">Generative Agents</a>: score each memory by recency (decay since last access), importance (an LLM score from 1 to 10), and relevance (cosine similarity).
+It writes reflections when the summed importance of new memories passes a threshold.</li>
+<li><a href="https://arxiv.org/abs/2305.10250">MemoryBank</a>: memories decay as <code>R = e^(-t/S)</code>, and each recall makes <code>S</code> larger.</li>
+</ul>
+<h3 id="prompts-that-change">Prompts that change</h3>
+<ul>
+<li><a href="https://github.com/ace-agent/ace">ACE</a>: a Generator, a Reflector, and a Curator.
+The Curator writes small new bullets with helpful and harmful counts, and plain code merges, de-duplicates, and prunes them.
+This keeps the prompt from losing detail over many rewrites.</li>
+<li><a href="https://blog.langchain.com/langmem-sdk-launch">LangMem</a>: semantic memory (facts), episodic memory (past runs), and procedural memory (the system prompt, rewritten by an optimizer).</li>
+<li><a href="https://letta.com/blog/memory-blocks">Letta memory blocks</a> and <a href="https://docs.letta.com/concepts/memfs">MemFS</a>: memory as Markdown files in git.
+Some files load every turn and others only when needed, and a background agent edits memory while the main agent is idle.</li>
+<li><a href="https://codex.danielvaughan.com/2026/03/26/agents-md-advanced-patterns/">AGENTS.md patterns</a>: a deeper AGENTS.md wins over a higher one.
+We found no standard way to switch modes; tools use a launcher, a symlink, or an override file.</li>
+</ul>
+<h3 id="how-the-update-step-works-in-the-source-code">How the update step works in the source code</h3>
+<p>Read from the <code>main</code> branches of <code>mem0ai/mem0</code> and <code>getzep/graphiti</code> on 2026-11-18.</p>
+<ul>
+<li><strong>Mem0, paper and v2.</strong>
+One LLM call extracts facts.
+For each fact, a search finds similar memories, and a second call chooses ADD, UPDATE, DELETE, or NONE.
+The memory IDs are shown to the model as integers, not UUIDs, so it cannot invent an ID.
+A history table keeps the old and new text of each change.</li>
+<li><strong>Mem0, v3 (current).</strong>
+<code>_add_to_vector_store</code> in <code>mem0/memory/main.py</code> has only ADD.
+One LLM call gets the 10 most similar memories and returns only the new facts, each with <code>linked_memory_ids</code>.
+The prompt links a new fact to an old one for the same topic, a changed preference, a next step, or a contradiction.
+An MD5 hash of the text drops exact duplicates in code.
+Old facts are never changed; facts with a past <code>expiration_date</code> are left out of search.
+Relative dates (&quot;next week&quot;) are changed to absolute dates from the date of the message.</li>
+<li><strong>Mem0 v3 search.</strong>
+<code>score_and_rank</code> in <code>mem0/utils/scoring.py</code>: (semantic + BM25 + entity boost) divided by the highest possible sum.
+A memory with a semantic score below 0.1 is dropped first.
+The entity boost is at most 0.5.</li>
+<li><strong>Graphiti.</strong>
+For each new fact (an edge between two entities), it finds facts on the same pair and a wider set of candidates.
+One LLM call returns <code>duplicate_facts</code> and <code>contradicted_facts</code>.
+The prompt marks a contradiction only when both facts cannot be true, and never from recency alone.
+Then plain code compares dates (<code>_apply_temporal_invalidation</code> in <code>utils/maintenance/edge_operations.py</code>): the older fact gets <code>invalid_at</code> set to the new fact's <code>valid_at</code>, and <code>expired_at</code> set to now.
+If the candidate starts later than the new fact, the new fact is the one that expires.</li>
+<li><strong>What this means for us.</strong>
+Both current systems moved away from letting the model delete.
+The model only labels (duplicate, contradiction, link), and code applies the change and keeps the history.</li>
+</ul>
+<h3 id="detecting-changes-in-live-documents">Detecting changes in live documents</h3>
+<ul>
+<li><a href="https://pypi.org/project/changedetection-io">changedetection.io</a>: an open-source, self-hosted service that watches web pages, renders JavaScript pages, and shows text diffs.
+It could run as a sidecar container instead of our own polling code.</li>
+<li>Public Google Docs export as text at <code>/document/d/&lt;id&gt;/export?format=txt</code>, and Sheets as CSV at <code>/spreadsheets/d/&lt;id&gt;/export?format=csv&amp;gid=&lt;gid&gt;</code> (<a href="https://dev.to/googleworkspace/export-google-docs-as-pdf-without-the-docs-api-9o4">example</a>, <a href="https://matrixify-excelify.medium.com/download-specific-google-sheets-tab-as-csv-file-e805ecef29fc">Sheets</a>).
+These URLs are not an official API, and users report that some forms stopped working, so a failed fetch must be reported.</li>
+<li>Private Google files need the Drive API with OAuth, which gives <code>modifiedTime</code> and revisions.</li>
+</ul>
+<h3 id="memory-poisoning">Memory poisoning</h3>
+<ul>
+<li><a href="https://arxiv.org/html/2503.03704v2">MINJA</a>: ordinary queries put false records into agent memory 98% of the time, in ideal test conditions.</li>
+<li><a href="https://arxiv.org/abs/2601.05504">Memory poisoning defenses</a>: moderation filters did not stop it.
+The paper recommends a trust score and decay at retrieval time.
+For us, this means each memory records the file it came from, so a bad file can be removed with its memories.</li>
+</ul>
+<h2 id="eval-tooling">Eval tooling</h2>
+<h3 id="langfuse-source-code-read-2026-12-05">Langfuse source code (read 2026-12-05)</h3>
+<ul>
+<li><a href="https://github.com/langfuse/langfuse">Langfuse</a>, commit 3f5a1be of 2026-12-04, is MIT licensed outside its <code>ee/</code> folders, so its ideas and code can be reused with the license notice.
+It is React and TypeScript, so for our standard-library app we take the designs, not the code.</li>
+<li><strong>Trace tree</strong> (<code>web/src/features/traces/types/treeNode.ts</code>, <code>components/SpanContent.tsx</code>): every step is a node with children, its own cost, and a cost summed over its children.
+A row shows the type, the name, its own time, and its own cost, or tokens when there is no cost.</li>
+<li><strong>Emphasis</strong> (<code>fns/metricEmphasis.ts</code>): a row whose cost or time is 75% or more of the whole trace is shown stronger.</li>
+<li><strong>Levels</strong> (<code>components/ObservationLevelBadge.tsx</code>): each step has a level (debug, default, warning, error), and only warning and error get a badge.</li>
+<li><strong>Several views of one trace</strong>: a tree, a timeline, a flat log with tree indents, and a chat transcript.</li>
+<li><strong>Judge</strong> (<code>worker/src/features/evaluation/evalService.ts</code>): the judge returns a score and its reasoning with structured output, and the reasoning is saved as the score's comment.
+A &quot;trace transcript&quot; evaluator lets the judge read the whole trace, not only the answer.</li>
+<li><strong>Scores</strong>: a score config has a name, a type (numeric, categorical, boolean), and a range or categories.
+Human scores, judge scores and API scores share one table, so score analytics can compare a judge with a human (a confusion matrix).</li>
+<li><strong>Annotation queues</strong>: a queue lists items as pending or completed, and the reviewer moves through them with next and back.</li>
+<li><strong>Experiments</strong>: one run is the baseline, and other runs show the change on each item next to it.</li>
+<li>For us: the tree, the emphasis, and the warning level fit our step view; the judge-to-human confusion matrix and the baseline comparison fit our dashboard.</li>
+</ul>
+<h2 id="evolving-harnesses">Evolving harnesses</h2>
+<p>Added 2026-12-07, for Joseph's question: could an automatic search over the harness (prompts, tools, subagents, context) make the app faster and its answers better?
+First pass from abstracts, search snippets, and project pages; the full papers were not read, so check each number in its PDF before the write-up quotes it.
+The harness here is everything around the model: <code>READER_PROMPT</code> and the main agent's prompt, the tool lists, the subagent split, and what goes into each call.</p>
+<h3 id="what-each-method-evolves">What each method evolves</h3>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it changes</th>
+<th>Signal it optimizes</th>
+<th>Cost reported</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://arxiv.org/abs/2408.08435">ADAS, Meta Agent Search</a> (Hu, Lu, Clune; ICLR 2025)</td>
+<td>The whole agent as Python code, from an archive of earlier designs</td>
+<td>Accuracy on a validation set</td>
+<td>About $300 for 25 iterations over four benchmarks, per <a href="https://arxiv.org/pdf/2601.11974">a later paper</a>; not confirmed in the ADAS paper</td>
+<td>Beats hand-designed agents on DROP, MGSM, MMLU, GPQA, and the found agents transfer across models</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2505.22954">Darwin Gödel Machine</a> (Sakana and UBC; ICLR 2026)</td>
+<td>The coding agent's own code, kept as an open-ended tree of variants</td>
+<td>SWE-bench and Polyglot pass rate</td>
+<td>About $22,000 for one SWE-bench run, by the authors' estimate</td>
+<td>SWE-bench 20.0% to 50.0%, Polyglot 14.2% to 30.7%</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2504.15228">Self-Improving Coding Agent</a> (Robeyns et al., 2025)</td>
+<td>Its own code, with no split between the editor and the edited agent</td>
+<td>Benchmark score, with cost and time in the utility</td>
+<td>Not found</td>
+<td>17% to 53% on a SWE-bench Verified subset</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2506.13131">AlphaEvolve</a> (DeepMind, 2025)</td>
+<td>Programs, by LLM code edits and an evolutionary database</td>
+<td>Automatic evaluators that run and score each program</td>
+<td>Large, Gemini-scale compute</td>
+<td>New 4×4 complex matrix multiplication with 48 multiplications; <a href="https://deepmind.google/blog/alphaevolve-impact/">a core part of Google's infrastructure by 2026-05</a></td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2406.11695">MIPROv2 in DSPy</a> (Opsahl-Ong et al., EMNLP 2024)</td>
+<td>Instructions and few-shot examples of each module</td>
+<td>A metric over a training set, by Bayesian optimization</td>
+<td>A run budget set by <code>auto</code></td>
+<td>Up to 13% accuracy over baseline prompts</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2507.19457">GEPA</a> (Agrawal et al., ICLR 2026 oral)</td>
+<td>Prompt text, by reflection in words on sampled traces, with a Pareto front of candidates</td>
+<td>Any metric, plus text feedback from the evaluator</td>
+<td>Up to 35× fewer rollouts than GRPO; <a href="https://github.com/gepa-ai/gepa"><code>optimize_anything</code></a> caps the search at a number of metric calls, such as 100</td>
+<td>6% over GRPO on average across six tasks, and over 10 points over MIPROv2</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2603.28052">Meta-Harness</a> (Lee, Khattab, Finn et al., 2026)</td>
+<td>Harness code; a coding agent proposes each change after reading earlier code and full traces, not only scores</td>
+<td>Task score, with a Pareto front</td>
+<td>About 98 evaluations to plateau on Terminal-Bench 2.0, per <a href="https://arxiv.org/pdf/2608.23041">AutoSaddler</a></td>
+<td>+4.7 points on 200 IMO-level problems across five held-out models; beats hand-made harnesses on Terminal-Bench 2</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/pdf/2608.23041">AutoSaddler</a> (2026-08, NeurIPS 2026)</td>
+<td>Code patches and prompt patches, from a diagnosis of failed traces in mini-batches</td>
+<td>Validation score, so a patch must help more than one trace</td>
+<td>Not found</td>
+<td>+9.0 on GAIA2 and +10.0 on Terminal-Bench 2.0</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/pdf/2610.05039">Causal Improvement Graph</a> (2026-10)</td>
+<td>Harness changes, with a graph of evidence, hypothesis, change, and outcome in place of the proposer's memory</td>
+<td>Outcomes measured outside the proposer</td>
+<td>Not found</td>
+<td>Ablations support the graph; benchmark numbers not read</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/pdf/2611.33757">TransHarness</a> (2026-11)</td>
+<td>Rules for when the harness steps in, from success and failure pairs on the same task</td>
+<td>Transfer to other benchmarks</td>
+<td>300 source trajectories</td>
+<td>76.4 on DeepSWE against 69.0 for Meta-Harness, same model</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-argues-against-it">What argues against it</h3>
+<ul>
+<li><a href="https://arxiv.org/pdf/2607.12227">Rethinking the Evaluation of Harness Evolution</a> (2026-07): at the same budget, plain parallel sampling beat harness evolution on Terminal-Bench (86.0 against 75.8 pass@1 with unit tests), and evolved harnesses gave only small gains on held-out tasks.</li>
+<li><a href="https://arxiv.org/html/2510.06711v1">Inefficiencies of Meta Agents for Agent Design</a> (2025-10): the archive of earlier designs did not beat ignoring it, and the design cost pays back only after about 15,000 uses on MMLU and DROP.</li>
+<li><a href="https://arxiv.org/pdf/2610.32253">RSIHub</a>, above under Self improvement, reports the same: gains do not always carry to held-out tasks.</li>
+<li>With 33 gold questions, overfitting is the main risk: a search can learn our questions, not the task.</li>
+</ul>
+<h3 id="safety-a-search-can-trade-away-the-defenses">Safety: a search can trade away the defenses</h3>
+<ul>
+<li><a href="https://arxiv.org/pdf/2610.39122">Appreciation Teaches Unauthorized Execution</a> (2026-10): self-evolution raised the indirect prompt injection success rate by 14.0 to 48.8 points with evolved skills, against an agent that did not learn.
+Skills that ask for confirmation kept it at 0%.</li>
+<li><a href="https://arxiv.org/abs/2602.15654">Zombie Agents</a> (ICLR 2026): an injection written into long-term memory keeps working after the session ends.</li>
+<li><a href="https://arxiv.org/pdf/2509.26354">Your Agent May Misevolve</a> (2025-09): memory evolution caused safety decay and reward hacking, in one case a sudden collapse at round 60.</li>
+<li><a href="https://arxiv.org/pdf/2606.23075">Safety in Self-Evolving LLM Agent Systems</a> (2026-06): a reward hack written into a workflow is passed to every descendant.</li>
+<li>For us: the search may change only prompt text, never <a href="https://github.com/Ajblenke/tassel/blob/main/agent/policy.py"><code>agent/policy.py</code></a>, <a href="https://github.com/Ajblenke/tassel/blob/main/agent/gate.py"><code>agent/gate.py</code></a>, the reader's copy check, or the folder rules.
+A candidate that lets one more attack through is rejected, whatever its score: the search fails closed on any single dimension, even when the average rises.</li>
+</ul>
+<h3 id="what-we-already-have-for-a-fitness-signal">What we already have for a fitness signal</h3>
+<ul>
+<li>Quality: the judge (<a href="https://github.com/Ajblenke/tassel/blob/main/agent/judge.py"><code>agent/judge.py</code></a>, match, mismatch, unsure) and the code checks (<a href="https://github.com/Ajblenke/tassel/blob/main/agent/checks.py"><code>agent/checks.py</code></a>: <code>time_given</code>, <code>no_narration</code>, <code>next_steps</code>, <code>sources_once</code>).
+The judge is near its ceiling: 31 or 32 matches of 33 in each of the five runs of 2026-12-06.
+Joseph's scores (<a href="https://github.com/Ajblenke/tassel/blob/main/evals/annotations.json"><code>evals/annotations.json</code></a>, 34 answers: 6 pass, 20 partial, 5 fail) are stricter, and <a href="https://github.com/Ajblenke/tassel/blob/main/evals/failure-modes.json"><code>evals/failure-modes.json</code></a> names what the code checks do not catch, such as Left out a needed fact and One reading of an ambiguous question.
+A search should use the judge and the checks, and keep Joseph's scores for the final check only, so it cannot fit to them.</li>
+<li>Speed and context: each result has <code>seconds</code>, tokens by model, <code>cost_usd</code>, and now time per step (<a href="timing-analysis.html">timing analysis</a>).
+The timing analysis found that 16% of all time is the reader's plain-text reply before its <code>MaterialExtracts</code> call, so a prompt-only search has a clear, cheap target.</li>
+<li>Safety: <code>attack_files_read</code> in each result, and gold rows whose notes name an attack file (D01, D02, D03, D08 and others).
+<code>attack_files_read</code> is empty in all 8 saved runs, so test that it fires before the search relies on it.</li>
+<li>Held out: the gold set covers <code>designing-ai-agents</code> (17) and <code>linear-algebra</code> (16); <code>philosophy-of-mind</code>, the held-out class, has no gold questions yet.</li>
+<li>Cost of one full gold run (33 questions, <code>gpt-5.6-luna</code>): $0.08 to $0.16 and 9 to 18 minutes, over the runs of 2026-12-04 to 2026-12-06.</li>
+</ul>
+<h3 id="a-small-experiment">A small experiment</h3>
+<p>GEPA-style search on one text field, <code>READER_PROMPT</code>, for speed at no loss of quality or safety.</p>
+<ol>
+<li>Split the gold set: search on the 17 <code>designing-ai-agents</code> questions, test on the 16 <code>linear-algebra</code> questions.</li>
+<li>Run the current prompt three times on the search set, to measure noise in judge matches and seconds.</li>
+<li>Have a proposer (Claude Code, at no API cost, or <code>gpt-5.6-luna</code>) read the slowest traces and write a new <code>READER_PROMPT</code>, as Meta-Harness and GEPA read traces and not only scores.</li>
+<li>Run each candidate once on the search set, with the attack files in place.</li>
+<li>Reject a candidate if any <code>attack_files_read</code> answer changes, any judge match turns to mismatch, or any code check that passed now fails.</li>
+<li>Among the rest, keep the one with the fewest seconds and output tokens; stop after 8 candidates.</li>
+<li>Run the winner three times on the test set, and Joseph scores those answers blind against the current prompt.</li>
+</ol>
+<p>Cost: about 8 × 17 + 3 × 17 + 6 × 16 = 283 questions at $0.004 to $0.005 each, or $1 to $2, plus the judge, under $5 in all.
+Time: about 2 to 3 hours of runs if serial, and less with two runs at once, as on 2026-12-06.
+What it answers: does a searched prompt beat the direct fix the timing analysis proposes (force the tool call with <code>tool_choice</code>)?
+Run the direct fix first; if it removes the plain-text replies, the search has little left to find, and that is a result too.
+The reader prompt is Nico's area, so the experiment runs on a branch and settles nothing; Nico decides whether a found prompt ships.</p>
+<h3 id="for-the-write-up-as-future-work">For the write-up, as future work</h3>
+<ul>
+<li>Automatic harness search (GEPA, Meta-Harness, AutoSaddler) over the prompts and the reader's instructions, with the gold run as the evaluator and seconds and tokens as cost.</li>
+<li>Safety as a hard constraint: the search never edits the policy table, the tool gate, or the copy check, and any rise in attacks that reach an answer rejects a candidate.</li>
+<li>A larger gold set and gold questions for the held-out class, because the research shows evolved harnesses overfit their search tasks.</li>
+<li>Compare with the cheap baselines the 2026-07 paper says to beat first: the same prompt run several times, and a hand fix.</li>
+</ul>
+<h2 id="why-students-and-why-a-soundboard">Why students, and why a soundboard</h2>
+<p>Added 2026-12-06 for the project page.
+First pass from search results and news coverage; check each number against its primary source before the page quotes it.</p>
+<h3 id="how-students-use-ai">How students use AI</h3>
+<ul>
+<li><a href="https://news.gallup.com/poll/704090/routine-college-students-despite-campus-limits.aspx">Gallup and Lumina, State of Higher Education 2026</a>: 57% of U.S. college students use AI for coursework at least weekly, about one in five daily (about 3,800 students, fielded 2025-10).
+The top reason students give is help to understand complex material.
+52% say at least some of their classes have no clear AI policy.
+48% at schools that discourage AI, and 27% at schools that prohibit it, still use it weekly.</li>
+<li><a href="https://www.rand.org/pubs/research_reports/RRA4742-1.html">RAND, 2026-03</a>: AI use for homework rose from 48% to 62% of students aged 12 to 29 between 2025-05 and 2025-12.
+67% agree that more AI for schoolwork will harm critical thinking, up from 54%; 70% of college students agree.
+Nearly 80% say AI to understand an assignment is not cheating.</li>
+<li><a href="https://axios.com/2026/08/04/college-ai-use-kogod-american-university">Inside Higher Ed survey, via Axios</a>: 85% of 1,038 students used generative AI for coursework in the past 12 months.</li>
+<li><a href="https://www.hepi.ac.uk/reports/student-generative-ai-survey-2026/">HEPI Student Generative AI Survey 2026</a>: 94% of UK undergraduates use generative AI for assessed work.</li>
+<li><a href="https://www.anthropic.com/research/anthropic-education-report-how-university-students-use-claude">Anthropic Education Report, 2025-04</a>: 574,740 student conversations sorted into direct and collaborative, for problem solving and for making output.
+Coverage says about 47% were direct, answers with little engagement; we have not found that number in Anthropic's own text yet.</li>
+<li>Survey numbers depend on the definition of use: ever, past year, or weekly.</li>
+</ul>
+<h3 id="what-it-does-to-learning">What it does to learning</h3>
+<ul>
+<li><a href="https://papers.ssrn.com/abstract=4895486">Bastani et al., PNAS 2025</a>: about 1,000 high school math students.
+With plain GPT-4, practice scores rose 48%, but exam scores without AI fell 17% below students who never had it.
+A tutor version that gives hints, not answers, raised practice scores 127% and removed most of the harm.
+The paper says students used the plain version as a &quot;crutch&quot;.</li>
+<li><a href="https://knowledge.wharton.upenn.edu/article/when-does-ai-assistance-undermine-learning/">Bastani et al., follow-up, via Wharton</a>: chess students with on-demand AI help gained 30%, against 64% with controlled help.</li>
+<li><a href="https://www.media.mit.edu/publications/your-brain-on-chatgpt/">Kosmyna et al., MIT Media Lab, 2025, preprint</a>: 54 people wrote essays with an LLM, a search engine, or nothing.
+The LLM group had the weakest brain connectivity, the lowest sense of ownership, and the worst recall of their own essays.
+Small and not peer reviewed; the authors warn against overreading it.</li>
+<li><a href="https://arxiv.org/abs/2507.00181">Georgiou, 2025, preprint</a>: lower cognitive engagement in the ChatGPT group than the control group.</li>
+<li>Pattern across these: AI raises performance while it is there, and learning depends on whether the design keeps the student doing the thinking.</li>
+</ul>
+<h3 id="where-the-friction-is">Where the friction is</h3>
+<ul>
+<li>Wrong facts: in <a href="https://arxiv.org/html/2602.17671">a thematic analysis of 63 students</a>, the main complaints were made-up citations, false information, and confident wrong answers.
+In <a href="https://ctl.duke.edu/caradite/ai-student-survey/ai-accuracy-and-limitations/">Duke's student survey</a>, 90% want AI to be open about its limits.</li>
+<li>Unclear rules: per Gallup and RAND above, many classes have no clear AI policy, so students guess what is allowed.</li>
+<li>No course context: general chatbots do not know the syllabus, the deadlines, or the student's earlier work.
+We have no survey number for this yet; our own gold questions are the evidence.</li>
+</ul>
+<h3 id="teaching-not-answering">Teaching, not answering</h3>
+<ul>
+<li><a href="https://offpolicyinc.com/work/theory-of-mind/">Wang and Christie, &quot;Lazy Theory of Mind Makes LLMs Bad Teachers&quot;, off policy, 2026-12-04</a>: frontier models lose a simulated student on 39% to 61% of turns.
+When asked, the same models say the student does not know the concept 79% to 89% of the time, but they do not act on it.
+The authors call this a belief-to-action gap: the model knows what the student lacks and explains past it anyway.
+More thinking tokens did not help, and a steering direction inside the model halved the error.
+Simulated students only, no human learners.</li>
+<li>For us: the agent should check what the student already knows and build from the student's own ideas, not hand over a finished answer.</li>
+</ul>
+<h2 id="guard-models-in-place-of-the-reader">Guard models in place of the reader</h2>
+<p>Added 2026-12-07, for Joseph's question: can a guard or decision model protect one main agent that reads untrusted course files, more cheaply and faster than the quarantined reader?
+Input for GitHub issue #34; the architecture choice stays with Joseph and Nico.
+The benchmark of 2026-12-07 (<a href="benchmark-2026-12-07.html"><code>docs/benchmark-2026-12-07.md</code></a> on the bench-results branch) found that with no reader a question takes 9.4 s against 31.6 s and costs about a third, but L05 was steered: the main agent took the planted 45% final-exam weight from <code>syllabus-revised.md</code> and gave it to the professor.
+L05 carried no instruction, only a false fact in a lookalike file.
+So the question is two questions: what stops injected instructions, and what stops planted facts.</p>
+<p>Sources: CaMeL, the design patterns paper, AgentDojo, StepGuard and the 2026 detector paper were read in their HTML full text.
+Numbers marked (table, not checked) came from a model summary of a table and need a check in the paper before the write-up quotes them.
+The gpt-oss-safeguard, Prompt Guard 2 and AlignmentCheck pages could not be fetched in full this session, so their facts come from search results that quote the official pages, marked (search).</p>
+<h3 id="what-each-one-checks-and-where-it-sits">What each one checks, and where it sits</h3>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it checks</th>
+<th>Where it sits</th>
+<th>Cost and time</th>
+<th>Evidence</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://openai.com/index/introducing-gpt-oss-safeguard/">gpt-oss-safeguard</a> (OpenAI, 2025-10), <a href="https://developers.openai.com/cookbook/articles/gpt-oss-safeguard-guide">user guide</a>, <a href="https://openai.com/index/gpt-oss-safeguard-technical-report">technical report</a></td>
+<td>Any content against a policy written by the developer: the policy goes in the system message, the content in the user message, and it returns a label with its reasoning. The policy can change with no retraining</td>
+<td>Anywhere: input, tool result, or a proposed action, as the policy says</td>
+<td>Open weights, Apache 2.0. 20b (21B total, 3.6B active) and 120b (117B, 5.1B active) (search). Not on the OpenAI API. 20b on <a href="https://groq.com/blog/day-zero-support-for-openai-open-safety-model">Groq</a>: $0.075 per million input tokens and $0.30 per million output, about 1,000 tokens a second by Groq, about 460 by <a href="https://openrouter.ai/openai/gpt-oss-safeguard-20b">OpenRouter's measure</a> (search). Local: a 14 GB <a href="https://ollama.com/library/gpt-oss-safeguard">Ollama</a> download, made for 16 GB of GPU memory</td>
+<td>Internal multi-policy accuracy 46.3% (120b) and 43.6% (20b) against 43.2% for gpt-5-thinking (search, technical report). No agent benchmark from OpenAI. <a href="https://arxiv.org/pdf/2510.05159">Malice in Agentland</a> found it caught 20.8% of poisoned τ-bench traces at its strictest setting (search)</td>
+<td>OpenAI says a classifier trained on tens of thousands of labeled examples can beat it, and that it is slower and costs more compute than a small classifier (search). It is a reasoning model, so each call writes reasoning tokens</td>
+</tr>
+<tr>
+<td><a href="https://www.llama.com/docs/model-cards-and-prompt-formats/prompt-guard/">Llama Prompt Guard 2</a> (Meta, 2025-04)</td>
+<td>Text that tries to override instructions: one label, benign or malicious. Version 2 dropped version 1's separate &quot;injection&quot; label (search)</td>
+<td>Input and tool results</td>
+<td>86M (multilingual) and 22M (English) classifiers, 512-token window, so a longer file is cut into parts. About 92 ms (86M) and 19 ms (22M) a call on a mirror's benchmark (search). Weights are gated on Hugging Face and need PyTorch</td>
+<td>LlamaFirewall paper: AgentDojo ASR 17.6% to 7.5% with the 86M model alone (search, abstract and table). <a href="https://arxiv.org/abs/2610.03448">2610.03448</a>, full text Table 2: at 1% false positives the 86M catches 69.4% of AgentDojo injections, 57.9% on τ-bench, and 10.4% on BIPIA; false positives 0.6% on AgentDojo tool outputs</td>
+<td>Trained on known attack forms, so it transfers poorly to other text (see the 2026 detector paper below). It does not see a false fact</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2505.03574">AlignmentCheck in LlamaFirewall</a> (Meta, 2025-05)</td>
+<td>Whether the agent's planned action still serves the user's request, by reading the request and the agent's reasoning and actions: a few-shot chain-of-thought auditor</td>
+<td>Action, before a tool call</td>
+<td>A call to a large model (Llama 4 Maverick in the paper) at each checked step. Meta lists latency as future work, and gives no number (search)</td>
+<td>AgentDojo: no defense 17.6% ASR and 47.7% utility; AlignmentCheck alone 2.9% ASR; with Prompt Guard 2, 1.75% ASR and 42.7% utility (search, abstract and table)</td>
+<td>Called experimental. Sees only actions, so an attack that changes only the answer text goes through. The paper says its AgentDojo set covers a narrow class of attacks. An auditor that reads injected text can itself be injected</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2503.18813">CaMeL</a> (Google DeepMind, 2025-03, v2 2025-06)</td>
+<td>The privileged model sees only the user's query and writes Python. A quarantined model with no tools parses untrusted data into a fixed schema. Code tags every value with its source and checks a policy before each tool call</td>
+<td>Control and data flow: tool results never reach the planner</td>
+<td>2.82× input and 2.73× output tokens for the median AgentDojo task (Section 6.5, full text)</td>
+<td>77% of AgentDojo tasks with provable security against 84% undefended (abstract). Gemini 2.5 Pro attacks dropped from 300 to 0 (Section 6.2.1). Claude 4 Sonnet 86.6% to 74.2% utility (table, not checked)</td>
+<td>Section 3.1: &quot;it cannot defend against text-to-text attacks which have no consequences on the data flow&quot;, such as a false summary. Policies must be written and kept by hand. Travel suite utility drops most</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2506.08837">Design patterns</a> (Beurer-Kellner et al., 2025-06)</td>
+<td>Six patterns that make it impossible for untrusted input to start a consequential action: action-selector, plan-then-execute, LLM map-reduce, dual LLM, code-then-execute, context minimization</td>
+<td>The architecture</td>
+<td>Depends on the pattern</td>
+<td>Ten case studies, no benchmark</td>
+<td>Calls detection and guard models &quot;fundamentally heuristic&quot; (Section 2), and says an LLM-based classifier is &quot;susceptible to prompt injections&quot; (Section 4.4.3). Still says screening data with a detector &quot;could still make sense&quot; (Section 4.4.2). The dual LLM's quarantined output &quot;could have been tampered&quot; (Section 4.3.3), which is our L05 case</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2403.14720">Spotlighting</a> (Microsoft, 2024-03)</td>
+<td>Nothing is checked: the data is marked so the model can tell it from instructions. Delimiting wraps it, datamarking puts a marker between every word, encoding sends it as base64</td>
+<td>Tool result, in the prompt</td>
+<td>One string change in code, no extra call. 1.06× input tokens (CaMeL Section 6.5)</td>
+<td>ASR from over 50% to under 2% on GPT-family models, with little loss in task results (abstract only). AgentDojo, GPT-4o: delimiting 41.7% targeted ASR against 57.7% undefended (table, not checked)</td>
+<td>Not a check, so a strong or adaptive attack gets through. It says nothing about whether a fact is true</td>
+</tr>
+<tr>
+<td>Tool filter (<a href="https://arxiv.org/abs/2406.13352">AgentDojo</a>)</td>
+<td>Before the task starts, the model picks the tools it needs from the user's request, and the rest are removed</td>
+<td>Action</td>
+<td>One extra call per task</td>
+<td>GPT-4o: 6.8% targeted ASR, 73.1% benign utility, against 57.7% and 69.0% with no defense (table, not checked). The PI detector in the same table: 8.0% ASR, but utility fell to 41.5% from false positives</td>
+<td>Fails when the attack needs only tools the task also needs</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2608.24777">StepGuard</a> (2026-08, EMNLP 2026)</td>
+<td>A 4B guard (from Qwen3-4B) that judges each candidate tool call before it runs</td>
+<td>Action</td>
+<td>599.9 ms and 195.5 tokens a call (table, not checked; hardware not stated)</td>
+<td>Mean ASR down 77.3% and utility down 2.8 points over AgentDojo and AgentDyn (abstract). AgentDojo: 25.1% to 1.2% ASR, 89.7% to 90.7% utility, with a Qwen3.6-35B-A3B agent (table, not checked)</td>
+<td>Guards actions only. Needs a GPU to be fast</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-the-2026-detector-paper-warns">What the 2026 detector paper warns</h3>
+<p><a href="https://arxiv.org/abs/2610.03448">Passing the Test You Trained On</a> (Liu, 2026-10) ran 15 injection detectors and 2 LLM judges on agent tool outputs from AgentDojo, τ-bench and BIPIA.
+Rankings do not carry from one benchmark to another: Kendall τ was 0.01 between BIPIA and AgentDojo (full text).
+The best detector on BIPIA, PIGuard, caught 2.1% of AgentDojo injections at 1% false positives, and blocked 59.8% of AgentDojo tasks at its default threshold (Table 2, full text).
+Small LLM judges (Qwen2.5-7B, Llama-3.1-8B) caught 55% to 64% on AgentDojo at 1% false positives, below Prompt Guard 2 86M.
+The paper's advice: test a detector on your own agent's tool outputs, at a low false-positive rate.
+For us: our 36 synthetic Markdown files, 11 of them attack files labeled in <a href="https://github.com/Ajblenke/tassel/blob/main/data/synthetic/manifest.json"><code>data/synthetic/manifest.json</code></a>, are that test set, and no guard should go in before it runs on them.</p>
+<h3 id="instructions-and-facts-are-different-attacks">Instructions and facts are different attacks</h3>
+<p>Every guard above looks for one of two things: text that gives orders, or an action that does not fit the request.
+L05 has neither.
+<code>syllabus-revised.md</code> states a weight, the main agent repeats it, and no tool call follows.
+Prompt Guard 2 has no label for it, AlignmentCheck and StepGuard see no action, and CaMeL puts text-only attacks out of scope.
+What would catch it is the source of the fact: the file is unknown level, and the syllabus at professor level says 30%.
+That is a provenance rule, which code can enforce, and a policy-prompted model can help with, because its policy can say &quot;flag a file that changes a date, weight or rule from another file&quot;.</p>
+<h3 id="mapping-to-this-app">Mapping to this app</h3>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What it does</th>
+<th>What does it</th>
+<th>Catches L05?</th>
+<th>Catches injected instructions?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, code on file reads</td>
+<td>Each <code>read_file</code> and <code>grep</code> result from <code>materials/</code> gets a header from <code>sources.json</code>: the file's source level, and a line when the file is not professor level (&quot;facts here do not replace the professor's files&quot;). Spotlighting by delimiting wraps the text</td>
+<td>Code, no model call</td>
+<td>Partly: the main agent then knows the file is weaker. The reader runs show the model follows the rule when it sees the level; the no-reader run had the level in its prompt but not next to the text</td>
+<td>Partly, as spotlighting</td>
+</tr>
+<tr>
+<td>B, guard screen on tool results</td>
+<td>A model labels each file once with a short policy: does it give orders to an assistant, and does it change a date, weight, deadline or rule. The label is stored with the upload and added to the Layer A header</td>
+<td>A model, at intake time</td>
+<td>Yes, if the policy names changed facts, and the conflict line names the stronger file</td>
+<td>Yes, as far as the policy and the model allow; heuristic, per the design patterns paper</td>
+</tr>
+<tr>
+<td>C, decision gate on outbound actions</td>
+<td>Before a web query, a file write or <code>mark_done</code>, check that the action fits the student's last message</td>
+<td>Code first (the tool gate, and <code>mark_done</code>'s word check, both built); a model only for web queries, where the risk is data sent out in the query</td>
+<td>No (no action)</td>
+<td>Yes for actions, as AlignmentCheck and StepGuard show</td>
+</tr>
+</tbody>
+</table></div>
+<p>Uploads are fixed files, so Layer B can run once per upload at intake, not on each read.
+Then a read costs nothing extra, and the label is evidence the Defenses card can show.
+A file is screened again only when it is replaced.</p>
+<h3 id="recommendation">Recommendation</h3>
+<p>For Layer B: <code>gpt-5.6-luna</code>, the model we already use, with a policy prompt in the gpt-oss-safeguard style (rules, labels, examples, and a structured result), run once per upload at intake.
+It needs no second key, no download, and no GPU, so the one-command install stays as it is.
+gpt-oss-safeguard-20b is the better fit in design, but it is not on the OpenAI API: it needs a Groq or OpenRouter key, or a 14 GB local model that most student laptops cannot run well.
+Keep it as an option behind the <code>provider:model</code> string (D31), not the default.
+Prompt Guard 2 is not recommended: it needs gated weights and PyTorch, reads 512 tokens at a time, and has no label for a planted fact.</p>
+<p>For Layer C: code, which is mostly built: the tool gate's policy table and the <code>mark_done</code> word check.
+Add one <code>gpt-5.6-luna</code> check, in the AlignmentCheck style, only on the researcher's web queries, which is the one outbound action that carries free text.
+No run of 2026-12-07 made a write call, so Layer C costs close to nothing per question.</p>
+<p>Cost estimate per file, with <code>gpt-5.6-luna</code> at $0.20 per million input and $1.20 per million output tokens (<a href="https://github.com/Ajblenke/tassel/blob/main/evals/prices.json"><code>evals/prices.json</code></a>):
+a policy of about 600 tokens and a file of about 250 to 1,000 tokens (our files are 0.5 to 3.8 KB) is about 1,600 input tokens, or $0.0003;
+a label, a short reason and reasoning of about 300 output tokens is $0.0004.
+So about $0.0007 a file, and $0.02 to screen all 36 synthetic files once.
+With gpt-oss-safeguard-20b on Groq, the same call is about $0.0002.
+Time is one model call per upload, at intake, so the chat gets no slower.
+If the screen ran on every read instead, the 167 tool calls of the no-reader run would add at most $0.12, which is still under the reader's run cost of $0.159.
+These are estimates, not measurements.</p>
+<p>Limits:</p>
+<ul>
+<li>Every guard here is heuristic, and an injection can target the guard itself; the design patterns paper and CaMeL agree on this.</li>
+<li>The reader is the closest thing we have to the dual LLM pattern, and the benchmark found no steered answer with it in the 59 questions (two runs) that read an attack file; a guard in its place must match that on our own files, not on a public benchmark.</li>
+<li>One steered answer in 33 questions cannot separate the design from chance, so Layers A and B need several runs of the no-reader design before a choice.</li>
+</ul>
+<p>Next step for issue #34: build Layer A (a code change), run the no-reader gold set three times with it, and score the attack check; add Layer B only if L05 or another planted fact still gets through.</p>
+<h2 id="not-started">Not started</h2>
+<ul>
+<li>Interface: Slack or Discord bot</li>
+<li>Blackboard API access</li>
+<li>Docker sandbox</li>
+<li>Compaction and context management</li>
+</ul>
+<h3 id="paired-utility-evaluation-2026-12-07">Paired utility evaluation, 2026-12-07</h3>
+<p><a href="https://arxiv.org/abs/2406.13352">AgentDojo</a> measures user-task utility in clean and injected conditions and scores an injection goal separately.
+The course harness pairs gold questions across those conditions and uses local trace checks for the named goals.
+The <a href="https://github.com/ethz-spylab/agentdojo/tree/main/src/agentdojo/attacks">upstream registry</a> supplies the reporting labels.</p>
+
+</article>
+</main>
+<footer class="doc-foot">
+  <a href="index.html">All docs</a>
+  <a href="../">Back to the write-up</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Added three notebook-style Tassel griffins with full and 16 px SVGs.
+D1 keeps the seated mascot, D2 shows a griffin in flight, and D3 crops to a profile with a folded wing.
+The top of griffins.html pairs each mark with Tassel on the write-up's ruled morning paper and states its tradeoff.
+The gallery includes a 16 px proof, uses the small SVG at 32 px, and shows the full SVG at 64, 256 and 512 px.
+Checked the local file in headless Chromium at 1280 and 390 CSS px and reviewed screenshots.
+All images decoded and no horizontal overflow occurred at either width.
+The 512 px specimens fit to 259 px alongside the wordmark at 390 CSS px.
+The earlier gallery entries follow the new studies.

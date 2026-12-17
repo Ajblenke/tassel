@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" role="img" aria-label="Tassel: geometric owl">
+<!-- PROTOTYPE 1: geometric front owl, circles and a triangle beak, flat mortarboard. Throwaway. -->
+<g id="m">
+  <circle cx="32" cy="38" r="22" style="fill:var(--ink,#1d2b4a)"/>
+  <rect x="21" y="12" width="22" height="7" style="fill:var(--mid,#5f6e84)"/>
+  <rect x="9" y="7" width="46" height="6" rx="1.5" style="fill:var(--ink,#1d2b4a)"/>
+  <circle cx="23.5" cy="36" r="8.5" style="fill:var(--paper,#f5eedc)"/>
+  <circle cx="40.5" cy="36" r="8.5" style="fill:var(--paper,#f5eedc)"/>
+  <circle cx="24.2" cy="36.6" r="4" style="fill:var(--ink,#1d2b4a)"/>
+  <circle cx="39.8" cy="36.6" r="4" style="fill:var(--ink,#1d2b4a)"/>
+  <path d="M28 44h8l-4 6.5z" style="fill:var(--acc,#c8963e)"/>
+  <rect x="51" y="10" width="2.4" height="14" style="fill:var(--acc,#c8963e)"/>
+  <rect x="49.6" y="22" width="5.2" height="8" rx="1.2" style="fill:var(--acc,#c8963e)"/>
+</g>
+</svg>

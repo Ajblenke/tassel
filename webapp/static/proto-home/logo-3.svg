@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" role="img" aria-label="Tassel: owl head with a cap brow">
+<!-- PROTOTYPE 3: head only; the mortarboard is the brow, the tassel hangs at the side. Throwaway. -->
+<g id="m">
+  <path d="M12 30C12 22 20 18 32 18S52 22 52 30V42C52 53 43 60 32 60S12 53 12 42Z" style="fill:var(--mid,#5f6e84)"/>
+  <path d="M4 24 32 12 60 24 32 34Z" style="fill:var(--ink,#1d2b4a)"/>
+  <circle cx="21.5" cy="41.5" r="8.5" style="fill:var(--paper,#f5eedc)"/>
+  <circle cx="42.5" cy="41.5" r="8.5" style="fill:var(--paper,#f5eedc)"/>
+  <circle cx="22.4" cy="42" r="4" style="fill:var(--ink,#1d2b4a)"/>
+  <circle cx="41.6" cy="42" r="4" style="fill:var(--ink,#1d2b4a)"/>
+  <path d="M29 47h6l-3 5.5z" style="fill:var(--acc,#c8963e)"/>
+  <path d="M32 23 5.5 24.6V40" fill="none" stroke-width="2.4" stroke-linejoin="round" style="stroke:var(--acc,#c8963e)"/>
+  <circle cx="32" cy="23" r="2.2" style="fill:var(--acc,#c8963e)"/>
+  <rect x="2.6" y="38" width="5.8" height="10" rx="1.4" style="fill:var(--acc,#c8963e)"/>
+</g>
+</svg>

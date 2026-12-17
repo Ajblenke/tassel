@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 190" role="img" aria-labelledby="title">
+  <title id="title">Straight-on griffin peeking over the card with both paws</title>
+  <g stroke="#232036" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m24 52 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#f9ed78"/>
+    <path d="m164 30 3 11 11 3-11 3-3 11-3-11-11-3 11-3z" fill="#ffc2d3"/>
+    <path d="M47 149q3-24 24-30h49q20 6 23 30" fill="#f8cd89"/>
+    <path d="M71 132q24-9 48 0l6 18H65z" fill="#f4a96b"/>
+    <g transform="translate(0 22)">
+    <path d="M53 67q6-30 41-30 37 0 43 30 7 24-7 42l-9-2-7 10-10-5-9 8-9-8-10 5-7-10-9 2q-14-17-7-42z" fill="#fff3d4"/>
+    <path d="M61 56l2-20 64 0 2 20q-33-10-68 0z" fill="#ada0f2"/>
+    <path d="m42 32 52-19 53 18-52 17z" fill="#bdb0ff"/>
+    <path d="m96 31 41 6-1 23" fill="none"/>
+    <path d="m131 70 5-12 5 12z" fill="#f9ed78"/>
+    <path d="M67 68q6-5 12-3m32 0q6-2 12 3" fill="none" stroke-width="2.6"/>
+    <g stroke="none" fill="#232036">
+      <ellipse cx="74" cy="79" rx="4.7" ry="7"/>
+      <ellipse cx="116" cy="79" rx="4.7" ry="7"/>
+    </g>
+    <g stroke="none" fill="#f5a5ad">
+      <ellipse cx="67" cy="94" rx="8" ry="4"/>
+      <ellipse cx="123" cy="94" rx="8" ry="4"/>
+    </g>
+    <path d="M81 89q13-16 28-1-3 13-14 20-10-5-14-19z" fill="#ffc064"/>
+    <path d="M83 91q7-4 11 0" fill="none" stroke-width="2.5"/>
+    </g>
+    <path d="M61 138q9 0 12 10 4 9-4 14-10 4-23-1-4-2-2-8 3-11 11-14zm68 0q-9 0-12 10-4 9 4 14 10 4 23-1 4-2 2-8-3-11-11-14z" fill="#fff3d4"/>
+    <path d="M53 155l-1 6m10-5-1 7m76-8 1 6m-10-5 1 7" fill="none" stroke-width="2.4"/>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 190" role="img" aria-labelledby="title">
+  <title id="title">Tassel’s griffin leaning forward and waving</title>
+  <g stroke="#232036" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m26 44 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#f9ed78"/>
+    <path d="m164 34 3 11 11 3-11 3-3 11-3-11-11-3 11-3z" fill="#ffc2d3"/>
+    <path d="M76 156q-30 2-34-19-1-10-10-8-11 2-7 13 8 32 50 29z" fill="#e99667"/>
+    <path d="M125 122q15-7 19-28 4-22 11-22 7 1 5 16 9-19 15-15 5 5-5 22 9-8 12-3 2 8-14 28-15 22-42 28z" fill="#f8cd89"/>
+    <path d="M147 119q8-5 12-15" fill="none" stroke-width="2.6"/>
+    <path d="M84 113q22-13 43 0 15 14 10 43-6 18-51 18-32 0-31-18 1-33 29-43z" fill="#f4a96b"/>
+    <path d="M72 114q-17-12-24-4-2 9 6 16-9-3-8 3 9 22 28 22 10-11-2-37z" fill="#f8cd89"/>
+    <path d="M57 127q3 7 10 10" fill="none" stroke-width="2.6"/>
+    <path d="M112 126q4 15 1 31 16 4 16 15 0 10-27 9-12-1-10-10l1-20m-10-28q-8 16-8 32-14 3-15 13-2 13 28 12 12-1 10-11l2-22" fill="#fff3d4"/>
+    <path d="M70 171v8m10-8v8m28-7v8m10-8v8" fill="none" stroke-width="2.5"/>
+    <path d="M48 69q9-33 51-31 34 3 44 29 9 26-6 44l-10-3-7 11-10-5-10 7-7-8-10 4-6-10-8 1Q46 96 48 69z" fill="#fff3d4"/>
+    <g transform="rotate(-13 94 38)">
+      <path d="M58 57l3-20 66 0 3 20q-36-11-72 0z" fill="#ada0f2"/>
+      <path d="m40 32 52-19 55 18-53 17z" fill="#bdb0ff"/>
+      <path d="m94 31 43 6-1 23" fill="none"/>
+      <path d="m131 70 5-12 5 12z" fill="#f9ed78"/>
+    </g>
+    <path d="M63 70q4-4 8-3m32-2q6-4 13 0" fill="none" stroke-width="2.6"/>
+    <g stroke="none" fill="#232036">
+      <ellipse cx="68" cy="79" rx="3.8" ry="6"/>
+      <ellipse cx="110" cy="78" rx="5" ry="7.5"/>
+    </g>
+    <g stroke="none" fill="#f5a5ad">
+      <ellipse cx="62" cy="92" rx="6" ry="3.5"/>
+      <ellipse cx="123" cy="93" rx="9" ry="4.5"/>
+    </g>
+    <path d="M71 90q12-16 28-2-3 10-17 19-9-5-11-17z" fill="#ffc064"/>
+    <path d="M73 92q6-4 11-1" fill="none" stroke-width="2.5"/>
+  </g>
+</svg>

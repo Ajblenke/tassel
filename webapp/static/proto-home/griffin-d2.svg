@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+  <title id="title">Griffin flying across the page with a mint wing</title>
+  <g stroke="#232036" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" opacity=".55" d="M16 105q10-4 19-5m-19 17 11-2m1 47q7-4 15-5m9-3q8-3 15-2"/>
+    <path fill="#ffc2d3" d="m157 36 3 8 8 3-8 2-3 9-3-9-8-2 8-3Z"/>
+    <path fill="#f4a96b" d="M86 128q27 13 40-8 6-9 18-8-5 6-4 13-4 10-13 5-17 19-43 6Z"/>
+    <path fill="#e99667" d="M89 111q-6 10-19 15l-4 16q-6 6-21 2-4-2 0-7l9-3 4-15Z"/>
+    <path fill="#f4a96b" d="M70 102q19-15 38-9l26-10 12-10q7-7 13-1 6 6-3 14l-15 13-33 21-13 18-2 13q-9 8-23 4-5-3 0-8l10-4 1-15q-14 3-21-8Z"/>
+    <path fill="#bceae6" d="M92 109Q66 96 50 76 31 49 24 23q15 15 42 25 20 8 39 23 20 20 6 34-8 8-19 4Z"/>
+    <path fill="none" stroke-width="2.6" d="M42 48q15 18 38 27M52 72q13 15 33 22m-18-1q9 7 23 9"/>
+    <path fill="#fff3d4" d="M110 73q-4-22 17-29 22-4 29 15 4 12-9 23l-8 3-3 10-8-4-6 5-5-11-8 1Z"/>
+    <path fill="#ffc064" d="M153 59q13-2 20 12l-11-2-8 5-6-8Z"/>
+    <path fill="#ada0f2" d="m121 38 33-4 3 13q-18-4-35 4Z"/>
+    <path fill="#bdb0ff" d="m111 37 24-13 29 8-26 13Z"/>
+    <path fill="none" d="m136 33-19 8-2 13"/>
+    <path fill="#f9ed78" d="m111 58 4-8 3 8Z"/>
+    <path fill="none" stroke-width="2.3" d="m76 149 1 5m8-7 1 6m63-75 4 4"/>
+  </g>
+  <ellipse fill="#232036" cx="142" cy="58" rx="3" ry="4.4"/>
+  <ellipse fill="#f5a5ad" cx="134" cy="70" rx="6" ry="3"/>
+</svg>

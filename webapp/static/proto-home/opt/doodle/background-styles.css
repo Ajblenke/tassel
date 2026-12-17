@@ -1,0 +1,122 @@
+/* Give the prototypes their own backdrops while retaining the write-up layout. */
+.background-sprite { display: none; }
+.background-prototype main { position: relative; }
+
+.background-a { background: #fffcf5; }
+.margin-scene { display: none; }
+@media (min-width: 1120px) {
+  .background-a .chapter { position: relative; }
+  .margin-scene {
+    position: absolute;
+    display: block;
+    inset-inline-start: 1vw;
+    top: 3.25rem;
+    width: min(155px, calc((100vw - 1080px) / 2 - 1vw));
+    color: #714d72;
+    opacity: 0;
+    transform: translateY(7px) rotate(-5deg);
+    transition: transform .4s ease, opacity .4s ease;
+    pointer-events: none;
+  }
+  .background-a .chapter:nth-of-type(odd) .margin-scene {
+    inset-inline: auto 1vw;
+    transform: translateY(7px) rotate(5deg);
+  }
+  .background-a .chapter .margin-scene.is-visible {
+    opacity: .44;
+    transform: translateY(0) rotate(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .background-a .chapter .margin-scene {
+    opacity: .44;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* B: individual sheets with markings pressed into the paper. */
+.background-b { background: #f4ecdf; }
+.background-b .day-path { display: none; }
+.background-b .chapter:not(.hero-ch) {
+  --sheet: #fff9e8;
+  --markings: repeating-linear-gradient(0deg, transparent 0 31px, #91623b13 31px 32px);
+  position: relative;
+  isolation: isolate;
+  padding-block: 2rem 2.75rem;
+  margin-block: 1.15rem;
+}
+.background-b .chapter:not(.hero-ch)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 max(4px, calc((100% - 1200px) / 2));
+  background: var(--markings), var(--sheet);
+  clip-path: polygon(0 .56rem, 9% .3rem, 19% .54rem, 28% .14rem, 40% .4rem, 55% 0, 69% .38rem, 86% .18rem, 100% .42rem,
+    100% calc(100% - .22rem), 93% 100%, 81% calc(100% - .48rem), 70% calc(100% - .3rem), 57% 100%, 39% calc(100% - .2rem), 27% calc(100% - .45rem), 10% 100%, 0 calc(100% - .38rem));
+}
+.background-b .chapter:not(.hero-ch)::after {
+  content: "";
+  position: absolute;
+  inset: -.55rem auto auto 10%;
+  width: 66px;
+  height: 21px;
+  background: #e2bc6980;
+  transform: rotate(-7deg);
+  clip-path: polygon(0 0, 100% 4%, 97% 24%, 100% 51%, 97% 76%, 100% 100%, 0 95%, 3% 72%, 0 51%, 3% 26%);
+  pointer-events: none;
+}
+.background-b .chapter:not(.hero-ch):nth-of-type(odd)::after { inset-inline: auto 12%; transform: rotate(6deg); }
+.background-b #why {
+  --sheet: #fff9e8;
+  --markings: repeating-linear-gradient(90deg, transparent 0 13.9%, #956a4a20 13.9% 14%), repeating-linear-gradient(0deg, transparent 0 99px, #956a4a1c 99px 100px);
+}
+.background-b #built {
+  --sheet: #f3faf7;
+  --markings: repeating-linear-gradient(0deg, transparent 0 23px, #54857d16 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, #54857d16 23px 24px);
+}
+.background-b #how {
+  --sheet: #fffaf1;
+  --markings: linear-gradient(90deg, transparent 0 5%, #bc5c6f29 5% calc(5% + 1px), transparent calc(5% + 1px)), repeating-linear-gradient(0deg, transparent 0 27px, #49638b17 27px 28px);
+}
+.background-b #defenses {
+  --sheet: #fbf4e7;
+  --markings: radial-gradient(#97775727 1px, transparent 1.4px) 0 0 / 16px 16px;
+}
+.background-b #defenses::before {
+  background:
+    linear-gradient(173deg, #f0db984d, #f0db984d) 1% 1.5rem / 14% 112px no-repeat,
+    linear-gradient(184deg, #d9b6c94d, #d9b6c94d) 99% 9rem / 12% 135px no-repeat,
+    var(--markings), var(--sheet);
+}
+.background-b #tests {
+  --sheet: #f6f7fc;
+  --markings: linear-gradient(90deg, transparent 0 5%, #b158722d 5% calc(5% + 2px), transparent calc(5% + 2px)), repeating-linear-gradient(0deg, transparent 0 30px, #536a9d1a 30px 31px);
+}
+
+.background-b #future {
+  --sheet: #f9f4fc;
+  --markings: radial-gradient(#78668f25 1px, transparent 1.5px) 0 0 / 18px 18px;
+}
+.background-b #demo {
+  --sheet: #fff1cf;
+  --markings: linear-gradient(90deg, transparent 0 4%, #b158722d 4% calc(4% + 1px), transparent calc(4% + 1px)),
+    repeating-linear-gradient(0deg, transparent 0 33px, #956a4a19 33px 34px);
+}
+
+/* The sky changes at the same stops as the trail. */
+.background-c { background: #fff5e2; }
+.background-c .day-path { visibility: hidden; }
+.background-c main { background: var(--trail-sky, #fff5e2); }
+.background-c footer { background-color: #ebe8f3; }
+.day-map {
+  position: absolute;
+  inset: 0 auto auto max(0px, calc((100% - 1430px) / 2));
+  width: var(--map-width);
+  pointer-events: none;
+  color: #775879;
+}
+.trail { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-dasharray: 2 5; stroke-linecap: round; opacity: .53; }
+.map-pin { fill: #fff8e7; stroke: currentColor; stroke-width: 1.25; opacity: .85; }
+.map-scene { opacity: .44; }
+.traveller { opacity: .93; }

@@ -1,0 +1,123 @@
+/* Throwaway environment comparison. The illustrated layer sits behind the paper. */
+body[data-environment] {
+  --environment-paper: #fffaf0;
+  background: var(--environment-paper);
+}
+
+.environment, .environment img {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.environment {
+  z-index: 0;
+}
+
+.environment img {
+  opacity: 0;
+}
+
+.environment-symbols {
+  position: absolute;
+}
+
+.environment img:first-child {
+  opacity: 1;
+}
+
+body[data-environment] .day-paper,
+body[data-environment] .day-map,
+.environment-band {
+  display: none;
+}
+
+body[data-environment] main {
+  position: relative;
+  z-index: 1;
+  width: min(1080px, calc(100% - 36px), calc(700px + 24vw));
+  margin: 16px auto 0;
+  background: var(--environment-paper);
+  border: 1px solid #9d899c;
+  border-radius: 7px 13px 4px 7px;
+  box-shadow: 4px 5px 0 #42324d27;
+}
+
+body[data-environment] :is(footer, .site-skip) {
+  position: relative;
+  z-index: 1;
+}
+
+body[data-environment] .site-skip {
+  position: absolute;
+  z-index: 40;
+}
+
+body[data-environment] .chapter + .chapter {
+  margin-top: clamp(24px, 5vw, 64px);
+}
+
+body[data-environment].day-is-night .demo-links a {
+  color: var(--teal);
+}
+
+.environment-switch {
+  position: fixed;
+  z-index: 35;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100% - 20px);
+  margin-inline: auto;
+  display: flex;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px #23203640;
+  background: #282438;
+  color: #fffaf0;
+  padding: 3px;
+  font: 700 13px/1.3 var(--sans);
+}
+
+.environment-switch a {
+  color: inherit;
+  padding: 7px 11px;
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+.environment-switch a[aria-current],
+.environment-switch a:hover {
+  background: #f4e1a6;
+  color: #282438;
+}
+
+@media (max-width: 760px) {
+  .environment {
+    display: none;
+  }
+
+  body[data-environment] main {
+    width: 100%;
+    border-inline: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .environment-band {
+    display: block;
+    width: 100%;
+    height: clamp(96px, 25vw, 155px);
+    object-fit: cover;
+    object-position: 50% 57%;
+    margin-bottom: 14px;
+    border-block: 1px solid #9d899c;
+  }
+
+}
+
+@media (max-width: 420px) {
+  .environment-switch a {
+    padding-inline: 8px;
+  }
+}

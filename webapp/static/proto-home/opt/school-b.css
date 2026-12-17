@@ -1,0 +1,171 @@
+.school.school-b {
+  --wall-fill: #a9ad94;
+  --frame: #484838;
+  --millwork: #766450;
+  --land: #e4e7d9;
+  --academy-gutter: 6.08%;
+  --academy-wood: #bc9c73;
+  background: url("school-b-forest.svg") center top / 680px 750px repeat, var(--land);
+}
+
+.school-b .school-scene {
+  height: auto;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.school-b .school-place .school-room {
+  background: url("school-b-masonry.svg") center top / 230px 132px, #a9ad94;
+  padding-top: var(--furniture-top);
+  box-shadow: inset 3px 0 #6a6f59, inset -4px 0 #777b63;
+}
+
+.school-b .belief-place .beliefs {
+  background: var(--hatch) right bottom / 75px 45px no-repeat, #eeead9;
+  box-shadow: 3px 5px #65614e;
+}
+
+.school.school-b #why,
+.school.school-b #defenses {
+  background: transparent;
+  padding-top: 0;
+}
+.school-b .school-commute .school-room {
+  background: transparent;
+  box-shadow: none;
+}
+.school.school-b #why .timetable {
+  margin-top: clamp(-21px, -1.3vw, -5px);
+  border-color: #6a5039;
+  box-shadow: 2px 3px #4f4436, inset 0 0 0 2px #c4ac80;
+}
+.school.school-b #why .timetable::before {
+  background: #a57f56;
+}
+
+.school-b :is(.school-classroom, .school-lesson) .school-room {
+  padding-inline: var(--academy-gutter);
+  border-inline: 0;
+  box-shadow: none;
+}
+.school-b .school-classroom .chalkboard,
+.school-b .school-lesson .school-room > .whiteboard {
+  margin: 0;
+  border: 0;
+  border-inline: clamp(8px, 2.25vw, 28px) solid #a19f8a;
+  border-bottom: 7px solid #6b5844;
+  border-radius: 0 0 5px 8px;
+  box-shadow: inset 2px 0 #454b3d, inset -2px 0 #41463b, 2px 2px #484838, -2px 0 #484838;
+  padding: clamp(15px, 3.1vw, 46px);
+}
+.school-b .school-classroom .chalkboard {
+  background: var(--hatch) right bottom / 105px 32px no-repeat, #263d33;
+  color: #fff9e8;
+}
+.school-b .school-classroom .chalkboard::before { bottom: -6px; }
+.school-b .school-lesson .school-room > .whiteboard {
+  background: var(--rules), #f4e9cc;
+}
+.school-b .school-lesson .school-room > .whiteboard::before { bottom: -6px; }
+.school-b .school-lesson .student-desk,
+.school-b .school-classroom .classroom-desk {
+  background: #d2b387;
+  box-shadow: 3px 4px #5d4839;
+}
+.school-b .school-lesson .student-desk {
+  border-bottom: 8px solid #6d5542;
+}
+
+.school-b .school-study .school-room { padding-inline: 7.83%; }
+.school-b .school-study :is(.cork-heading, .cork-board) {
+  background: radial-gradient(ellipse at 2px 2px, #65462e42 0 .7px, transparent 1.6px) 0 0 / 8px 7px, #d8b889;
+  border-color: #675548;
+  border-inline-width: clamp(5px, 1.15vw, 14px);
+  box-shadow: -1px 0 #393b31, 1px 0 #393b31;
+}
+.school-b .school-study .cork-heading {
+  border-top: 0;
+  border-radius: 0;
+}
+
+.school.school-b #tests .school-room {
+  background-color: #927658;
+}
+.school.school-b #tests .lab-wall {
+  background: var(--hatch) right bottom / 120px 35px no-repeat, #d1b586;
+  box-shadow: 3px 4px #544637;
+}
+.school.school-b #tests .lab-wall .ch-head {
+  background: var(--rules), #f5edd7;
+}
+
+.school-b .school-library :is(.library-heading, .library-shelf) {
+  background: var(--hatch) right bottom / 130px 38px no-repeat, var(--academy-wood);
+}
+.school-b .school-library .library-heading {
+  background: var(--rules), #ecdfbe;
+  border-radius: 6px 9px 3px 6px;
+}
+.school-b .school-library .library-shelf {
+  border-bottom: 14px solid #6c523c;
+}
+
+.school-b .school-home .school-room {
+  background: #293d46;
+  box-shadow: inset 5px 0 #314951, inset -5px 0 #314951;
+}
+.school-b .school-home .home-desk {
+  background: var(--hatch) right bottom / 120px 50px no-repeat, var(--academy-wood);
+}
+.school-b .school-home .demo-links,
+.school-b .school-home .demo-links a {
+  color: #fff4d5;
+}
+.school-b .school-home .demo-links .links {
+  color: inherit;
+}
+
+@media (max-width: 600px) {
+  .school-b .school-lab .school-room,
+  .school-b .school-home .school-room { padding-inline: 9px; }
+  .school-b .school-study .school-room { padding-inline: calc(7.83% - 2px); }
+  .school-b .school-study :is(.cork-heading, .cork-board) { padding-inline: .65rem; }
+}
+
+/* The drawing and the readable furniture share the same room. */
+.school-b .school-place {
+  container-type: inline-size;
+  --furniture-top: 25cqw;
+}
+.school-b .school-room > .school-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto auto 50%;
+  width: 100cqw;
+  max-width: none;
+  transform: translateX(-50%);
+}
+.school-b .belief-place { --furniture-top: 19cqw; }
+.school-b .belief-place .fantasy-beliefs { max-width: 760px; }
+.school-b .school-commute { --furniture-top: 23cqw; }
+.school-b :is(.school-classroom, .school-lesson) { --furniture-top: 24cqw; }
+.school-b .school-study { --furniture-top: 25cqw; }
+.school-b .school-lab { --furniture-top: 26cqw; }
+.school-b .school-library { --furniture-top: 24cqw; }
+.school-b .school-library .library-heading { margin-bottom: 0; }
+.school-b .school-home { --furniture-top: 23cqw; }
+.school-b .school-home .home-desk { align-items: end; }
+.school-b .school-home .desk-lamp { align-self: end; margin-bottom: 9px; }
+
+@media (max-width: 600px) {
+  .school-b .school-classroom .chalkboard,
+  .school-b .school-lesson .school-room > .whiteboard { border-inline-width: 2.25cqw; }
+  .school-b .school-home .home-desk { padding-top: 24px; }
+  .school-b .school-home .desk-lamp {
+    position: absolute;
+    top: -19px;
+    right: 9px;
+    width: 36px;
+    margin: 0;
+  }
+}

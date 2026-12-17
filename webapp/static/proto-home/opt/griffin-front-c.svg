@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 190" role="img" aria-labelledby="title">
+  <title id="title">Tassel’s wide-eyed seated griffin, wings half open</title>
+  <g stroke="#232036" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m24 44 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#f9ed78"/>
+    <path d="m164 28 3 11 11 3-11 3-3 11-3-11-11-3 11-3z" fill="#ffc2d3"/>
+    <path d="M124 153q36 1 38-19 0-11 10-10 12 2 8 15-9 28-54 27z" fill="#e99667"/>
+    <path d="M71 121q-22-38-46-35-6 7 4 24-14-9-16-4 2 12 16 24-13-4-11 2 10 18 45 21zm48 0q24-37 47-34 6 7-4 23 14-9 16-4-2 12-16 24 13-4 11 2-9 18-45 21z" fill="#f8cd89"/>
+    <path d="M35 112q11 5 15 13m107-13q-11 6-15 13" fill="none" stroke-width="2.6"/>
+    <path d="M65 115q30-19 60 0 8 7 9 19 19 1 22 16 4 17-21 17l-78 1q-25-1-22-16 2-16 20-18 1-12 10-19z" fill="#f4a96b"/>
+    <path d="M47 153q6-5 12-3m72 0q7-3 13 3" fill="none" stroke-width="2.5"/>
+    <path d="M67 133q-9 7-8 22-10 1-11 11-3 15 19 15 19 0 19-14l-1-21m38-13q9 7 8 22 10 1 11 11 3 15-19 15-19 0-19-14l1-21" fill="#fff3d4"/>
+    <path d="m58 171 1 8m9-8v9m54-9v9m10-9-1 8" fill="none" stroke-width="2.5"/>
+    <path d="M47 70q6-35 47-35 42 0 49 35 8 25-7 43l-10-3-8 10-10-4-13 8-11-8-11 4-8-10-10 3q-15-17-8-43z" fill="#fff3d4"/>
+    <path d="M60 55l2-20 65 0 2 20q-34-10-69 0z" fill="#ada0f2"/>
+    <path d="m41 31 53-19 54 18-53 18z" fill="#bdb0ff"/>
+    <path d="m95 30 43 6-1 23" fill="none"/>
+    <path d="m132 69 5-12 5 12z" fill="#f9ed78"/>
+    <path d="M63 68q7-6 14-4m36 0q8-2 14 4" fill="none" stroke-width="2.6"/>
+    <g stroke="none" fill="#232036">
+      <ellipse cx="73" cy="80" rx="7" ry="9.5"/>
+      <ellipse cx="117" cy="80" rx="7" ry="9.5"/>
+    </g>
+    <g stroke="none" fill="#fff3d4">
+      <circle cx="71" cy="77" r="2.2"/>
+      <circle cx="115" cy="77" r="2.2"/>
+    </g>
+    <g stroke="none" fill="#f5a5ad">
+      <ellipse cx="64" cy="97" rx="9" ry="4.5"/>
+      <ellipse cx="126" cy="97" rx="9" ry="4.5"/>
+    </g>
+    <path d="M81 92q14-15 28 0-3 11-14 17-10-5-14-17z" fill="#ffc064"/>
+    <path d="M83 94q7-4 12 0" fill="none" stroke-width="2.5"/>
+  </g>
+</svg>

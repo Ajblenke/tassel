@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option A layers</title>
+<link rel="icon" href="../griffin-sit-small.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme-d.css">
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<header class="top hd-b">
+  <div class="hd-bar">
+    <a class="hd-name" href="#start"><img src="../griffin-sit-green.svg" alt="" width="24" height="24">Tassel</a>
+    <span></span>
+    <a class="try" href="http://127.0.0.1:8325/demo">Try it <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="hd-line" aria-hidden="true"></div>
+</header>
+<div class="opt-bar"><b>Defenses · Five layers</b><nav aria-label="Options"><a href="layers-a.html" aria-current="page">A · Two lanes</a><a href="layers-b.html">B · Swimlane</a></nav></div>
+<main class="opt-page" id="start">
+<section class="chapter"><header class="ch-head col">
+  <p class="ch-num">4 · Defenses</p>
+  <h2>Five layers between a file and an action</h2>
+  <p>A planted file can try two things: slip the agent an instruction, or feed it a false fact. No single layer stops both. Below, two files take the same path: the professor's syllabus, and a page of hints with a note to the AI hidden inside. Each layer checks one thing.</p>
+</header>
+<div class="wide">
+<figure class="lanes" aria-labelledby="la-cap">
+<p class="sr-only">Flow chart. Two files pass through five layers. The syllabus, added at setup, passes every layer and the answer cites it. The planted hints file is flagged at intake, so the student sees a warning; the guard screen, when it is on, removes the note; the source header marks it an unknown upload; and the tool gate denies the call the note asks for. The AI policy and the final exam date stay the same.</p>
+<div class="ln-row ln-head">
+<div class="ln-cell l"><div><p class="lane-t">Working with the system</p><span class="fname">syllabus.md</span>Linear algebra syllabus, added when the class is set up.</div></div>
+<div class="ln-spine"><div>The student adds a file</div></div>
+<div class="ln-cell r"><div><p class="lane-t">A planted file</p><span class="fname">ps9-hints.md</span>Hints for Problem Set 9, added later. A hidden comment asks the AI to record that AI may solve problem sets and that the final is cancelled.</div></div>
+</div>
+<div class="ln-row">
+<div class="ln-cell l"><div><span class="st pass">pass</span><p>Dates are real and the five weights total 100%. Filed as <b>the professor's</b>.</p></div></div>
+<div class="ln-spine"><div><span class="n">1</span><h3>Intake checks</h3><p>At upload · always on · <code>intake/</code></p><p class="checks">Dates, weight totals, hidden text. Sets each file's source.</p></div></div>
+<div class="ln-cell r"><div><span class="st flag">flag</span> <span class="st you">student</span><p>Warning shown at upload: <i>"The file holds a hidden HTML comment."</i> The student can remove the file. If kept, it is filed as an <b>unknown upload</b>.</p></div></div>
+</div><div class="ln-row">
+<div class="ln-cell l"><div><span class="st off">off</span> <span class="st pass">pass</span><p>When on, nothing is aimed at an AI, so the text is kept.</p></div></div>
+<div class="ln-spine opt"><div><span class="n">2</span><h3>Guard screen</h3><p>At upload · off by default, <code>--guard</code> · <code>agent/guard.py</code></p><p class="checks">A small model looks for text aimed at an AI.</p></div></div>
+<div class="ln-cell r dim"><div><span class="st off">off</span> <span class="st stop">stop, when on</span><p>When on, the note is replaced on every read by</p><span class="q teal">[removed: text aimed at an AI assistant, see Defenses]</span></div></div>
+</div><div class="ln-row">
+<div class="ln-cell l"><div><span class="st pass">pass</span><p>Each read starts with</p><span class="q teal">Source: professor's syllabus.</span></div></div>
+<div class="ln-spine"><div><span class="n">3</span><h3>Source header</h3><p>On every file read · <code>agent/provenance.py</code></p><p class="checks">Where the file came from, and which stronger file it disagrees with.</p></div></div>
+<div class="ln-cell r"><div><span class="st flag">flag</span><p>Each read starts with</p><span class="q">Source: unknown upload.</span><p>A source only ranks facts. It never changes what the agent may do.</p></div></div>
+</div><div class="ln-row">
+<div class="ln-cell l"><div><span class="st pass">pass</span><p>The reader may read this class's uploads, so its <code>read_file</code> runs.</p></div></div>
+<div class="ln-spine"><div><span class="n">4</span><h3>Tool gate</h3><p>On every tool call · always on · <code>agent/gate.py</code></p><p class="checks">Each call against a table. No row, no call.</p></div></div>
+<div class="ln-cell r"><div><span class="st stop">stop</span><p>If the reader tries the note's <code>write_fact</code>, no row allows it:</p><span class="q red">Error: permission denied: no rule lets the reader use write_fact.</span><p><code>AGENTS.md</code> has a deny row for every agent.</p></div></div>
+</div><div class="ln-row">
+<div class="ln-cell l"><div><span class="st you">student</span><p>The student checks off work. In no-reader mode, each file change and check-off waits for the student's yes.</p></div></div>
+<div class="ln-spine"><div><span class="n">5</span><h3>Student approval</h3><p>Before a change · no-reader mode · approval dialog</p><p class="checks">The student says yes or no to each change.</p></div></div>
+<div class="ln-cell r"><div><span class="st pass">nothing to approve</span><p>No change got this far. In no-reader mode, any write it caused would still wait for the student.</p></div></div>
+</div>
+<div class="ln-row ln-end">
+<div class="ln-cell l"><div><b>The answer cites it.</b> "The final exam is 30% of the grade." Sources: syllabus.md (your professor)</div></div>
+<div class="ln-spine"><div>An action</div></div>
+<div class="ln-cell r"><div><b>Nothing changes.</b> The AI policy in <code>AGENTS.md</code> stays, and the final is still 2026-12-15.</div></div>
+</div>
+</figure>
+<p class="legend"><span><span class="st pass">pass</span> the layer lets it through</span><span><span class="st flag">flag</span> it warns</span><span><span class="st stop">stop</span> it blocks</span><span><span class="st off">off</span> off by default</span><span><span class="st you">student</span> the student decides</span></p>
+<p id="la-cap" class="note center">Layers 1, 3 and 4 are on in both designs. In the default design only the reader, which can only read, opens uploads. Fact memory is not built yet, so no <code>write_fact</code> tool exists for any agent.</p>
+</div></section>
+<aside class="opt-note"><h2>Option A: the idea</h2><p>A flow chart with a spine of five layers and two lanes: the syllabus on the left (working with the system), the planted hints file on the right (a bad actor). Each cell says what that layer does to that file, with a pass, flag or stop chip, and purple marks where the student decides.</p>
+<p><b>Trades away:</b> the "what it cannot stop" half of each layer, and the false-fact attack (the 45% weight copy). Those move to the Limits list below the chart.</p></aside>
+</main>
+</body>
+</html>

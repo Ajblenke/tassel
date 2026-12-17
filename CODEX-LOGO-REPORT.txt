@@ -1,0 +1,4 @@
+Traced the owner’s thresholded griffin PNG with Potrace into compound SVG artwork with transparent cuts and even padding.
+Created black, deep green with a gold tassel, chalk white, and a simplified 16–32 px mark with fewer fine cuts.
+Updated griffins.html to show the owner’s reference beside the trace and all four versions at 32, 64, 256, and 512 px on cream and slate.
+Verified all 32 samples in Chromium at 1280 CSS px and 2×, inspected the 512 px edges and the 16 px mark, and left the work local.

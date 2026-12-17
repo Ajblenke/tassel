@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Tassel griffin, modern mark</title>
+  <g fill="#12382a" stroke="#f8f1de" stroke-width="6" stroke-linejoin="round">
+    <!-- A broad brow and two swept feather planes form the head in profile. -->
+    <path d="M71 111c9-23 29-36 62-37l45-12-9 27c12 11 17 24 17 43 0 36 17 62 41 82-40 2-61-8-78-23l-2 37c-31-17-52-50-55-80l-33 3 4-29Z"/>
+    <!-- The cap band meets the forehead on the same tilted axis as the crown. -->
+    <path d="m85 64 78 6-3 28c-22 9-58 6-77-6Z"/>
+    <path d="m47 61 79-33 76 39-79 25Z"/>
+  </g>
+  <!-- Long neck plane, broad enough to survive reduction without a stroke. -->
+  <path d="M131 133c13-3 25-12 32-23-1 35 13 68 34 88-31-12-54-33-66-65Z" fill="#28614b"/>
+  <path d="M77 110c-27 1-49 12-54 35-2 9 0 17 4 22 4-12 15-19 31-19h23c-5-7-10-15-10-23 0-6 2-10 6-15Z" fill="#e5b44a" stroke="#f8f1de" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M92 114c10-7 24-7 34 0-5 7-11 11-17 11s-12-4-17-11Z" fill="#f8f1de"/>
+  <circle cx="110" cy="115" r="4" fill="#12382a"/>
+  <path d="m126 59 65 9c13 2 18 9 18 21v27" fill="none" stroke="#e5b44a" stroke-width="7" stroke-linecap="round"/>
+  <path d="M203 114q6-6 12 0l4 25q-10 6-20 0Z" fill="#e5b44a"/>
+</svg>

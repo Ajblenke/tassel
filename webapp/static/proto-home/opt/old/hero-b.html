@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tassel — Classroom chalkboard</title>
+  <link rel="icon" href="../griffin-sit-small.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="theme-d.css">
+  <link rel="stylesheet" href="hero.css">
+</head>
+<body class="hero-option hero-b">
+<header class="top hd-b">
+  <div class="hd-bar">
+    <a class="hd-name" href="#start"><img src="../griffin-sit-green.svg" alt="" width="24" height="24">Tassel</a>
+    <nav class="hero-choices" aria-label="Hero options">
+      <a href="hero-a.html">Smooth board</a>
+      <a href="hero-b.html" aria-current="page">Classroom board</a>
+    </nav>
+    <a class="try" href="http://127.0.0.1:8325/demo">Try it <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="hd-line" aria-hidden="true"></div>
+</header>
+
+<main>
+<section id="start" class="chapter hero-ch">
+  <div class="hero">
+    <div class="hero-frame">
+      <div class="hero-board">
+        <svg class="hero-grain" aria-hidden="true" focusable="false" width="100%" height="100%">
+          <defs>
+            <pattern id="chalk-grain" width="43" height="41" patternUnits="userSpaceOnUse">
+              <g fill="#fff" opacity=".1">
+                <circle cx="2" cy="8" r=".45"/><circle cx="11" cy="17" r=".5"/>
+                <circle cx="27" cy="7" r=".6"/><circle cx="37" cy="12" r=".35"/>
+                <circle cx="32" cy="27" r=".55"/><circle cx="16" cy="33" r=".42"/>
+              </g>
+              <g fill="#111e19" opacity=".31">
+                <circle cx="9" cy="5" r=".55"/><circle cx="26" cy="21" r=".4"/>
+                <circle cx="8" cy="26" r=".45"/><circle cx="40" cy="37" r=".55"/>
+              </g>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#chalk-grain)"/>
+        </svg>
+        <svg class="hero-wipes" aria-hidden="true" focusable="false" viewBox="0 0 1000 550" preserveAspectRatio="none">
+          <defs>
+            <radialGradient id="chalk-wipe">
+              <stop stop-color="#d4d7c7" stop-opacity=".16"/>
+              <stop offset=".58" stop-color="#bbc3b0" stop-opacity=".06"/>
+              <stop offset="1" stop-color="#b2bfae" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <g fill="url(#chalk-wipe)">
+            <ellipse cx="722" cy="126" rx="386" ry="42" transform="rotate(-8 722 126)"/>
+            <ellipse cx="802" cy="146" rx="271" ry="61" transform="rotate(-13 802 146)"/>
+            <ellipse cx="578" cy="421" rx="426" ry="91" transform="rotate(-3 578 421)"/>
+            <ellipse cx="684" cy="468" rx="222" ry="27" transform="rotate(-4 684 468)"/>
+            <ellipse cx="129" cy="357" rx="191" ry="58" transform="rotate(29 129 357)"/>
+          </g>
+          <g fill="none" stroke="#d4d7ca" stroke-width=".8" opacity=".1" stroke-linecap="round">
+            <path d="M586 141Q741 111 922 96M686 141Q761 128 855 121M590 391Q717 387 833 373M514 410Q733 403 893 379M563 414Q704 410 815 395"/>
+            <path d="M116 352q52 33 155 68m-131-54q49 23 100 39m-55-22q45 20 100 26"/>
+          </g>
+        </svg>
+        <div class="hero-copy">
+          <p class="hero-mark"><img src="../griffin-sit-chalk.svg" alt="Griffin" width="132" height="164"><span>Tassel</span></p>
+          <p class="kicker">DATA 305, Designing AI Agents, Fall 2026 · Joseph Blenke and Nico Kaplun-Muller</p>
+          <h1>A course assistant that fits you and your classes.</h1>
+          <p class="lead">Tassel, our course assistant, keeps each class's syllabus, deadlines, progress and AI policy in one place. It builds on the student's own ideas, so the student still does the thinking. Below: the problem, what we built, how it works, how we kept it safe, and how we tested it.</p>
+        </div>
+        <div class="hero-handout" aria-hidden="true">
+          <svg viewBox="0 0 420 244" focusable="false">
+            <rect class="handout-sheet" x="1" y="1" width="418" height="242" rx="5"/>
+            <image href="../griffin-sit-green.svg" x="20" y="18" width="24" height="24"/>
+            <path class="handout-ink" d="M57 25h88m-88 11h51m232-5h61"/>
+            <path class="handout-rule" d="M1 58h418M1 113h418M182 113v130"/>
+            <g class="handout-courses">
+              <rect x="18" y="70" width="87" height="29" rx="5"/>
+              <rect x="117" y="70" width="87" height="29" rx="5"/>
+              <rect x="216" y="70" width="87" height="29" rx="5"/>
+              <rect x="315" y="70" width="87" height="29" rx="5"/>
+            </g>
+            <path class="handout-ink" d="M26 82h31m-31 9h57m42-9h31m-31 9h57m42-9h31m-31 9h57m42-9h31m-31 9h57M19 135h65m118 0h72"/>
+            <path class="handout-rule" d="M18 171h144m-144 27h144"/>
+            <path class="handout-check" d="M19 151h12v12H19zM19 178h12v12H19zM19 205h12v12H19z"/>
+            <path class="handout-tick" d="m21.5 156.5 2.5 2.5 4.5-5"/>
+            <path class="handout-ink" d="M43 157h69m-69 27h59m-59 27h78m28-54h12m-12 27h12m-12 27h12"/>
+            <rect class="handout-question" x="212" y="147" width="190" height="33" rx="4"/>
+            <rect class="handout-answer" x="201" y="188" width="201" height="35" rx="4"/>
+            <path class="handout-ink" d="M225 158h154m-154 10h116m-127 31h166m-166 10h139"/>
+          </svg>
+        </div>
+      </div>
+      <div class="tray" aria-hidden="true"><span class="chalk"></span><span class="chalk c2"></span><span class="eraser"></span></div>
+      <svg class="apple" viewBox="0 0 44 50" aria-hidden="true" focusable="false">
+        <path class="ap-body" d="M22 15.5C15 10 4 12.5 4 26c0 11.5 8 22 14 22 1.8 0 2.6-.9 4-.9s2.2.9 4 .9c6 0 14-10.5 14-22 0-13.5-11-16-18-10.5Z"/>
+        <path class="ap-shade" d="M30 14.2c5.6 1.8 10 6.4 10 11.8 0 11.5-8 22-14 22-1.8 0-2.6-.9-4-.9 9-3 14.5-15 8-32.9Z"/>
+        <path class="ap-stem" d="M22 16c0-4.5 1-8 3.5-11.5" />
+        <path class="ap-leaf" d="M24.5 10.5C27 4.5 34 2.8 38 4.2 35.6 9.6 29.6 12 24.5 10.5Z"/>
+        <ellipse class="ap-hi" cx="12.5" cy="24" rx="2.2" ry="5" transform="rotate(18 12.5 24)"/>
+      </svg>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>

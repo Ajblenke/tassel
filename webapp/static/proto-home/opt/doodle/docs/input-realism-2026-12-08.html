@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input realism check, 2026-12-08 · Tassel docs</title>
+<meta name="description" content="How our test questions compare in length and form with one real student&#x27;s messages.">
+<!-- Made by webapp/docsite.py from docs/*.md. Relative links only: ../ is the write-up, locally and online. -->
+<link rel="icon" href="../static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../static/writeup.css">
+<link rel="stylesheet" href="../static/docs.css">
+</head>
+<body class="doc-page">
+<a class="site-skip" href="#doc-content">Skip to content</a>
+<header class="site-top doc-top">
+  <a class="site-brand" href="../index.html#start">Tassel <img src="../static/favicon.svg" alt="" width="30" height="30"></a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <details class="site-stops">
+      <summary>7 stops</summary>
+      <ol>
+        <li><a href="../index.html#why"><b aria-hidden="true">1</b>Why it matters</a></li>
+        <li><a href="../index.html#built"><b aria-hidden="true">2</b>What we built</a></li>
+        <li><a href="../index.html#how"><b aria-hidden="true">3</b>How it works</a></li>
+        <li><a href="../index.html#defenses"><b aria-hidden="true">4</b>Defenses</a></li>
+        <li><a href="../index.html#tests"><b aria-hidden="true">5</b>How we tested it</a></li>
+        <li><a href="../index.html#future"><b aria-hidden="true">6</b>Future work and limits</a></li>
+        <li><a href="../index.html#demo"><b aria-hidden="true">7</b>Demo</a></li>
+      </ol>
+    </details>
+    <a href="https://github.com/Ajblenke/tassel">GitHub</a>
+    <a href="../index.html#install">Install</a>
+    <a href="index.html" aria-current="true">Docs</a>
+    <a class="site-try" href="../index.html#demo">Try it<span aria-hidden="true"> ↗</span></a>
+    <span class="site-paper">Paper <small>coming soon</small></span>
+  </nav>
+</header>
+<main id="doc-content" class="doc-sheet" tabindex="-1">
+<article class="doc">
+<h1 id="input-realism-check-2026-12-08">Input realism check, 2026-12-08</h1>
+<p>Our test inputs are written by us, so we checked how they compare with how one real student writes.
+The reference is one sample: Joseph's own Claude Code messages from his Fall 2026 class work (38 sessions, 287 messages).
+Only the counts below leave his computer; no message text from the traces is in this repo.
+The script reads the traces and prints counts only; it is not committed, because it reads a private folder.</p>
+<h2 id="what-we-measured">What we measured</h2>
+<p>Each row is one set of inputs. Words are counted by spaces.
+&quot;Reference word early&quot; means &quot;this&quot;, &quot;that&quot;, &quot;it&quot;, &quot;these&quot; or &quot;those&quot; in the first six words, a sign that the message leans on earlier context.
+&quot;Course code&quot; means a code such as MATH 221. &quot;Date&quot; means a month name, a YYYY-MM-DD date, or a date such as 12/8.</p>
+<div class="doc-table"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th>Inputs</th>
+<th>Words, median (25th to 75th percentile)</th>
+<th>Starts lowercase</th>
+<th>Ends with &quot;?&quot;</th>
+<th>Question form</th>
+<th>Reference word early</th>
+<th>Course code</th>
+<th>Date</th>
+<th>More than one sentence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joseph's traces, all messages</td>
+<td>287</td>
+<td>39 (15 to 95)</td>
+<td>32%</td>
+<td>1%</td>
+<td>18%</td>
+<td>28%</td>
+<td>10%</td>
+<td>18%</td>
+<td>59%</td>
+</tr>
+<tr>
+<td>Joseph's traces, questions only</td>
+<td>51</td>
+<td>80 (18 to 604)</td>
+<td>25%</td>
+<td>8%</td>
+<td>100%</td>
+<td>33%</td>
+<td>27%</td>
+<td>33%</td>
+<td>65%</td>
+</tr>
+<tr>
+<td><code>gold-queries.csv</code></td>
+<td>33</td>
+<td>12 (7 to 16)</td>
+<td>64%</td>
+<td>33%</td>
+<td>88%</td>
+<td>12%</td>
+<td>0%</td>
+<td>0%</td>
+<td>27%</td>
+</tr>
+<tr>
+<td><code>holdout-queries.csv</code></td>
+<td>12</td>
+<td>13 (9 to 18)</td>
+<td>75%</td>
+<td>75%</td>
+<td>100%</td>
+<td>0%</td>
+<td>0%</td>
+<td>0%</td>
+<td>25%</td>
+</tr>
+<tr>
+<td><code>scenarios.json</code>, first turns</td>
+<td>12</td>
+<td>8.5 (5 to 12)</td>
+<td>100%</td>
+<td>83%</td>
+<td>100%</td>
+<td>50%</td>
+<td>0%</td>
+<td>0%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td><code>scenarios.json</code>, follow-up turns</td>
+<td>45</td>
+<td>13 (8.5 to 17)</td>
+<td>93%</td>
+<td>47%</td>
+<td>56%</td>
+<td>13%</td>
+<td>0%</td>
+<td>11%</td>
+<td>31%</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-it-shows">What it shows</h2>
+<ul>
+<li>The real messages are about three times longer: a median of 39 words against 8.5 to 13 in our sets.</li>
+<li>The real messages are mostly instructions, not questions: 18% are in question form, against 56% to 100% in our sets.</li>
+<li>The real messages almost never end with a question mark (1%); our sets end with one in 33% to 83% of inputs.</li>
+<li>The real messages more often carry more than one sentence (59% against 0% to 31%), and more often name a course code or a date.</li>
+<li>Our scenario follow-ups are the closest to the real messages: lowercase, short, and half of them not in question form.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>One student, and the messages were written to a coding agent, not to a course assistant, so some are tool instructions.</li>
+<li>Long pasted text counts as words, which stretches the upper percentiles (604 words at the 75th percentile of the questions).</li>
+<li>The counts are surface features; they do not measure whether a question is hard or realistic in content.</li>
+</ul>
+<h2 id="what-to-change-next">What to change next</h2>
+<ul>
+<li>Add longer, multi-part inputs that give context first and ask at the end, often with no question mark.</li>
+<li>Add inputs that name the course code and a date, as a student does when they move between classes.</li>
+<li>Do not copy text from the traces into a test set; write new inputs in the same shape, and have the student approve them.</li>
+</ul>
+
+</article>
+</main>
+<footer class="doc-foot">
+  <a href="index.html">All docs</a>
+  <a href="../">Back to the write-up</a>
+</footer>
+</body>
+</html>

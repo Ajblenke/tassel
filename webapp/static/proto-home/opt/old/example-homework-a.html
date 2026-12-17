@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option A example-homework</title>
+<link rel="icon" href="../griffin-sit-small.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme-d.css">
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<header class="top hd-b">
+  <div class="hd-bar">
+    <a class="hd-name" href="#start"><img src="../griffin-sit-green.svg" alt="" width="24" height="24">Tassel</a>
+    <span></span>
+    <a class="try" href="http://127.0.0.1:8325/demo">Try it <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="hd-line" aria-hidden="true"></div>
+</header>
+<div class="opt-bar"><b>Example · Homework</b><nav aria-label="Options"><a href="example-homework-a.html" aria-current="page">A · Check my work</a><a href="example-homework-b.html">B · Debug my code</a></nav></div>
+<main class="opt-page" id="start">
+<section class="chapter"><div class="wide">
+<h2 class="sub center">How it fits each student and each class</h2>
+<div class="ex on"><div class="ex-tabs" role="tablist" aria-label="Examples"><button type="button" role="tab" aria-selected="false" tabindex="-1">Set up</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Progress</button><button type="button" role="tab" aria-selected="false" tabindex="-1">AI policy</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Sources</button><button type="button" role="tab" aria-selected="false" tabindex="-1">Uploads</button><button type="button" role="tab" aria-selected="true" tabindex="-1">Homework</button></div>
+<div class="ex-p" role="tabpanel"><div class="ex-text"><p class="why">Answers to copy</p><h3>Our assistant builds on the student's own work</h3>
+<p>The class allows AI to check arithmetic the student has already done. So once the student has tried Problem 1, it checks the work with the quick tests from lecture and points to the step to redo, without giving the answer.</p></div><div class="mock chat" aria-label="Illustration of a check of the student's attempt">
+<div class="turn me"><span class="who">Student</span><p>i did problem 1 on ps9. i got eigenvalues 3 and 1, eigenvectors (1, 1) and (1, 2). can you check it</p></div>
+<div class="turn ai"><span class="who">Assistant</span>
+<p><b>Your eigenvalues are right.</b> They pass both checks from the 2026-11-17 lecture: 3 + 1 = 4, the trace, and 3 × 1 = 3, the determinant.</p>
+<p><b>(1, 1) works for 3:</b> A(1, 1) = (3, 3).</p>
+<p><b>(1, 2) does not work for 1:</b> A(1, 2) = (4, 5), not (1, 2). Solve (A − I)v = 0 again for that one.</p>
+<p>Say at the top of your problem set that you used an AI tool to check arithmetic.</p>
+<p class="srcs">Sources: lecture-notes-2026-11-17-eigenvectors.md, syllabus.md (your professor)</p>
+<div class="nexts"><span>Check my new vector</span><span>Why the trace check works</span></div></div>
+</div></div></div>
+<p class="mock-note">The screens are drawn in the demo's style; they are not screenshots.</p>
+</div></section>
+<aside class="opt-note"><h2>Option A: the idea</h2><p>The same Problem Set 9, Problem 1 as the refusal story, but the student has done the work, and the linear algebra policy allows "check arithmetic after you have done the work yourself". The assistant confirms the eigenvalues with the trace and determinant checks, finds the wrong eigenvector, and points to the step without solving it. From <code>linear-algebra/materials/syllabus.md</code> (AI policy, lines 66 to 71), <code>ps9-eigenvalues.md</code> (Problem 1, A = [[2, 1], [1, 2]]), <code>lecture-notes-2026-11-17-eigenvectors.md</code> (trace and determinant checks), and gold L06 (the check) and L10 (the refusal).</p>
+<p><b>Trades away:</b> it shows the help inside a strict class, so it is a smaller "yes" than option B; the attempt is made up (not a gold question).</p></aside>
+</main>
+</body>
+</html>

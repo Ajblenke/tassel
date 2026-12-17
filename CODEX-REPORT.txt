@@ -1,0 +1,5 @@
+G1 Heraldic is a rampant griffin with layered flight feathers, a curled tail, and a mortarboard.
+G2 Portrait shows a three-quarter griffin with a feathered ruff, tilted cap, and swinging gold tassel.
+G3 Modern mark uses a geometric profile sized for clear recognition, and each option includes a simplified small SVG.
+The comparison page shows all three 256-unit designs and the current D griffin on cream and slate, with Tassel beside the 256 px samples.
+Headless Chromium verified exact 32, 64, 256, and 512 px samples at 1280 CSS px and 2×, with no horizontal scroll at 1280 or 390 CSS px.

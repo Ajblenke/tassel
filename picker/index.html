@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Pick options</title><style>
+body{font:15px system-ui;margin:0;background:#f4f1ea;color:#1d2a24}
+header{position:sticky;top:0;background:#1f4d3a;color:#fff;padding:10px 20px;display:flex;gap:16px;align-items:center;z-index:5}
+header b{font-size:17px} #status{margin-left:auto;font-size:13px}
+section{padding:16px 20px;border-bottom:1px solid #d8d2c4} h2{margin:0 0 4px;font-size:18px}
+.row{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
+.opt{flex:0 0 640px;background:#fff;border:2px solid #d8d2c4;border-radius:6px;padding:8px}
+.opt.on{border-color:#c9a227;box-shadow:0 0 0 3px #c9a22755}
+.opt iframe{width:1280px;height:900px;border:0;transform:scale(.5);transform-origin:0 0;margin-bottom:-450px;margin-right:-640px;background:#fff;pointer-events:none}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:6px} button{font:inherit;padding:5px 12px;border-radius:4px;border:1px solid #1f4d3a;background:#fff;cursor:pointer}
+.opt.on button.pick{background:#1f4d3a;color:#fff} a{color:#1f4d3a} textarea{width:100%;margin-top:6px;font:inherit}
+</style></head><body><header><b>Pick one option per item</b><span>Click "Pick" under the one you like. Picks save at once.</span><span id="status"></span></header>
+<main id="m"></main><script src="app.js"></script></body></html>

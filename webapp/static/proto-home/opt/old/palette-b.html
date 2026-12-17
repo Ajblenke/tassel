@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classroom slate, apple and pencil · Tassel</title>
+  <link rel="stylesheet" href="theme-d.css">
+  <link rel="stylesheet" href="palette.css">
+</head>
+<body class="palette palette-b">
+<main class="wide">
+  <nav class="palette-nav" aria-label="Palette options">
+      <a href="palette-a.html">Green and gold</a>
+      <a href="palette-b.html" aria-current="page">Classroom</a>
+      <a href="palette-c.html">Academic</a>
+  </nav>
+  <header class="palette-header">
+    <h1>Classroom slate, apple and pencil</h1>
+    <p>Apple red and pencil yellow give the board a classroom feel, with darker, paper-safe colors for the chart marks.</p>
+  </header>
+  <section class="palette-section" aria-labelledby="swatches">
+    <h2 id="swatches">Theme colors and contrast</h2>
+    <ul class="swatches">
+      <li><span class="swatch-sample" style="--sample:var(--palette-bg)" aria-hidden="true"></span><div class="swatch-info"><b>Page</b><code>#EEECE4</code><small>Ink text · 11.74:1</small></div></li>
+      <li><span class="swatch-sample" style="--sample:var(--palette-paper)" aria-hidden="true"></span><div class="swatch-info"><b>Reading surface</b><code>#F8F6EE</code><small>Ink text · 12.84:1</small></div></li>
+      <li><span class="swatch-sample" style="--sample:var(--palette-muted)" aria-hidden="true"></span><div class="swatch-info"><b>Secondary text</b><code>#545B62</code><small>On reading surface · 6.36:1</small></div></li>
+      <li><span class="swatch-sample" style="--sample:var(--palette-link)" aria-hidden="true"></span><div class="swatch-info"><b>Links</b><code>#963428</code><small>On page · 6.30:1</small></div></li>
+      <li><span class="swatch-sample" style="--sample:var(--palette-board)" aria-hidden="true"></span><div class="swatch-info"><b>Board</b><code>#303C47</code><small>Chalk text · 10.42:1</small></div></li>
+      <li><span class="swatch-sample" style="--sample:var(--palette-chalk)" aria-hidden="true"></span><div class="swatch-info"><b>Chalk</b><code>#F8F6EE</code><small>On board · 10.42:1</small></div></li>
+      <li><span class="swatch-sample" style="--sample:var(--palette-accent)" aria-hidden="true"></span><div class="swatch-info"><b>Accent</b><code>#F1C34E</code><small>On board · 6.79:1</small></div></li>
+      <li><span class="swatch-sample" style="--sample:var(--no-ai)" aria-hidden="true"></span><div class="swatch-info"><b>No AI</b><code>#303C47</code><small>Chart mark on paper · 10.42:1</small></div></li>
+      <li><span class="swatch-sample" style="--sample:var(--base)" aria-hidden="true"></span><div class="swatch-info"><b>GPT-4 base</b><code>#A9342D</code><small>Chart mark on paper · 6.03:1</small></div></li>
+      <li><span class="swatch-sample" style="--sample:var(--tutor)" aria-hidden="true"></span><div class="swatch-info"><b>Hint tutor</b><code>#776017</code><small>Chart mark on paper · 5.59:1</small></div></li>
+    </ul>
+  </section>
+  <section class="palette-section" aria-labelledby="chart-heading">
+    <h2 id="chart-heading">Score change against students with no AI</h2>
+    <div class="figure-set">
+    <figure class="palette-figure">
+      <figcaption><h3>Practice, with AI</h3></figcaption>
+      <ul class="score-chart" aria-label="Score change against students with no AI">
+        <li class="group-no-ai score-zero">
+          <span class="score-label"><i class="group-symbol" aria-hidden="true"></i>No AI</span>
+          <span class="track" aria-hidden="true"><i class="bar circle"></i></span>
+          <strong class="score-value">0</strong>
+        </li>
+        <li class="group-base score-48">
+          <span class="score-label"><i class="group-symbol" aria-hidden="true"></i>Plain GPT-4</span>
+          <span class="track" aria-hidden="true"><i class="bar "></i></span>
+          <strong class="score-value">+48%</strong>
+        </li>
+        <li class="group-tutor score-127">
+          <span class="score-label"><i class="group-symbol" aria-hidden="true"></i>Hint tutor</span>
+          <span class="track" aria-hidden="true"><i class="bar "></i></span>
+          <strong class="score-value">+127%</strong>
+        </li>
+      </ul>
+      <p class="axis-note">No AI = 0</p>
+      <p class="context">About 1,000 high school math students practised with plain GPT-4, with a tutor that gives hints instead of answers, or with no AI. AI raised practice scores: by 48% with plain GPT-4, and by 127% with the hint tutor.<sup><a href="#r3">3</a></sup></p>
+      <p class="palette-source">About 1,000 high school math students. Bastani et al., PNAS 2025.</p>
+    </figure>
+    <figure class="palette-figure">
+      <figcaption><h3>Exam, AI taken away</h3></figcaption>
+      <ul class="score-chart" aria-label="Score change against students with no AI">
+        <li class="group-no-ai score-zero">
+          <span class="score-label"><i class="group-symbol" aria-hidden="true"></i>No AI</span>
+          <span class="track" aria-hidden="true"><i class="bar circle"></i></span>
+          <strong class="score-value">0</strong>
+        </li>
+        <li class="group-base score-minus-17">
+          <span class="score-label"><i class="group-symbol" aria-hidden="true"></i>Plain GPT-4</span>
+          <span class="track" aria-hidden="true"><i class="bar "></i></span>
+          <strong class="score-value">−17%</strong>
+        </li>
+        <li class="group-tutor score-zero">
+          <span class="score-label"><i class="group-symbol" aria-hidden="true"></i>Hint tutor</span>
+          <span class="track" aria-hidden="true"><i class="bar diamond"></i></span>
+          <strong class="score-value">about 0</strong>
+        </li>
+      </ul>
+      <p class="axis-note">No AI = 0</p>
+      <p class="context">On the exam, the plain GPT-4 group scored 17% below students who never had AI. The hint tutor group scored about the same as them.<sup><a href="#r3">3</a></sup></p>
+      <p class="palette-source">About 1,000 high school math students. Bastani et al., PNAS 2025.</p>
+    </figure>
+    </div>
+    <ol class="palette-reference" start="3">
+      <li id="r3">Bastani et al., Generative AI Without Guardrails Can Harm Learning, PNAS 2025. <a href="https://papers.ssrn.com/abstract=4895486">papers.ssrn.com/abstract=4895486</a></li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>
