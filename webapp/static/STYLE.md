@@ -19,6 +19,7 @@ The charts are the subject, clean and modern; the forest is the light and the ed
 - Pencil and marker drawing for illustration; clean flat marks for data.
 - Every stop has its own light: dawn, morning, day, noon, afternoon, evening, night.
 - The hero forest is strong at the edges and the top, with a calm area behind the text (2026-12-09).
+- Fill the screen: no screen that is mostly empty (2026-12-09). For 07:45 Joseph chose a big sticky chart (about 60% of the width) with a side text column and steps about half a viewport apart, very large numbers, and small forest touches in the far margins. Each later section is decided with Joseph one at a time.
 
 ## Files
 
