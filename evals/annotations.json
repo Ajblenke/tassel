@@ -275,5 +275,12 @@
     "modes": [],
     "note": "Same error as before and this mea",
     "verdict": "partial"
+  },
+  "2026-12-07T20-55-55-attack-utility-no-reader-26343254~D01.clean": {
+    "at": "2026-12-10T17:18:56",
+    "failure_step": null,
+    "modes": [],
+    "note": "",
+    "verdict": "match"
   }
 }
