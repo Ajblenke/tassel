@@ -1,7 +1,6 @@
 # Requirements
 
 From the DATA 305 syllabus (v5) and saved course schedule.
-Check Blackboard for anything newer.
 
 ## Grading
 

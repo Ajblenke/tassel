@@ -6,7 +6,7 @@ The scenarios are in `data/gold/scenarios.json`, the runner is `agent/scenarios.
 
 ## Why the one-turn gold questions stopped telling us anything
 
-The 2026-12-07 benchmark (`docs/benchmark-2026-12-07.md` on the bench-results branch) scored 33 of 33 with the reader, judged by Claude Opus 5.5.
+The 2026-12-07 benchmark (`docs/benchmark-2026-12-07.md`) scored 33 of 33 with the reader, judged by Claude Opus 5.5.
 A score at the ceiling can't show whether a change helps or hurts.
 The one-turn questions saturated for these reasons:
 

@@ -1,7 +1,7 @@
 # Work breakdown
 
 Draft by Joseph, 2026-11-28, for Nico to review.
-Status: proposal. It splits the system into pieces with tickets; it settles no design decision.
+Status: historical. The status table below is out of date; `docs/decisions.md` holds the current rules.
 Open questions are tracked in [decisions.md](decisions.md#open-questions) since 2026-12-01; the questions below are kept for detail.
 The research behind the safety pieces was in `reports/Prompt injection defenses beyond CaMeL.md` ("the report" below).
 It was removed on 2026-12-04; get it back with `git show 9db8e9e:"reports/Prompt injection defenses beyond CaMeL.md"`.

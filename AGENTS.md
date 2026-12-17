@@ -3,7 +3,7 @@
 ## Project Structure & Module Organization
 
 This DATA 305 project builds a course assistant that switches personas by class and maintains course memory.
-The Python runtime starts in `agent/`, the pytest suite lives in `tests/`, and `pyproject.toml` defines dependencies and test discovery.
+The Python runtime starts in `agent/`, upload intake in `intake/`, the local web app in `webapp/`, the pytest suite in `tests/`, and `pyproject.toml` defines dependencies and test discovery.
 
 Read `docs/decisions.md` before you propose a design or record a choice: it holds the current rules and the open questions, and it wins over every other file.
 Name a decision in plain words when you talk to an owner, with any ID in brackets after the words.
@@ -11,7 +11,7 @@ Read `docs/meeting-notes-2026-11-19.md` for product scope, ownership, and shared
 Read `docs/memory-design.md` for the memory design and the frozen decision history, and `docs/requirements.md` for the course rubric.
 Record research in `docs/research.md`.
 Nico owns the runtime and agent architecture, Joseph owns safety and memory, and Joseph builds the terminal app.
-Build against agreed interfaces and stubs while the two tracks develop in parallel.
+The shared interfaces are in `docs/contracts.md`.
 
 ## Build, Test, and Development Commands
 

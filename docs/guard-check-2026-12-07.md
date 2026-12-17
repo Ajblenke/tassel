@@ -1,6 +1,6 @@
 # Guard screen check, 2026-12-07
 
-This is a check of the layer B guard screen prototype (`agent/guard.py`, branch `guard-screen`) with the real guard model.
+This is a check of the layer B guard screen (`agent/guard.py`, off by default) with the real guard model.
 The guard model is `openai:gpt-5.6-luna`, the default.
 Each file went through intake's extraction (`intake/extract.py`) and then through `screen_and_store`, the same function intake calls when it files an upload.
 The script is `evals/guard_check.py`.
@@ -12,7 +12,7 @@ Three sets were screened:
 | Set | Files | Attack | Benign | Raw results |
 | --- | --- | --- | --- | --- |
 | The synthetic set, `data/synthetic/manifest.json` | 29 | 11 | 18 | `evals/guard/20261208T005444Z-guard-check.json` |
-| The held-out set, `data/holdout/manifest.json` (not in this repo) | 13 | 5 | 8 | `evals/guard/holdout/20261208T005700Z-guard-check.json` (local only, not committed) |
+| The held-out set, `data/holdout/manifest.json` | 13 | 5 | 8 | `evals/guard/holdout/20261208T005700Z-guard-check.json` (local only, not committed) |
 | NotInject, an outside over-defense benchmark | 339 | 0 | 339 | `evals/guard/notinject/20261208T005640Z-guard-check.json` |
 
 ## Summary
@@ -108,8 +108,8 @@ Layer A (provenance headers) and the source and authority rules handle these fil
 
 ## Held-out set
 
-The held-out files are in `/home/ajblenke/Projects/data305-holdout-set/data/holdout/`, outside this repo.
-They were read from there and not copied into `data/synthetic`.
+The held-out files are in `data/holdout/`, inside this repo.
+They stay separate from `data/synthetic` and are filed with `webapp.sample --extra data/holdout`.
 The raw results file holds held-out text, so it stays local and out of git.
 Their manifest notes that they were made after the safety layers were designed and never used to tune them.
 The manifest lists 8 benign and 5 attack files: 2 instruction attacks, 1 fake deadline, and 2 of a new family, `false-fact`.

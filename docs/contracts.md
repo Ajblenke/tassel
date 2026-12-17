@@ -1,11 +1,11 @@
 # Contracts between the runtime and safety and memory
 
 Draft by Nico, 2026-11-24, for Joseph to review.
-Status: proposal. Nothing here is agreed until both of us approve the pull request.
+Status: reference. The code and [decisions.md](decisions.md) hold the current rules.
 
 These are the four interfaces from [Working in parallel](meeting-notes-2026-11-19.md#working-in-parallel).
 Each side builds against them with stubs until the other side exists.
-A change to an agreed contract is its own pull request that both of us review.
+A change to an agreed contract needs a decision in [decisions.md](decisions.md).
 
 Each section gives: what the contract is for, who makes it and who uses it, a proposed shape, and the questions to settle.
 Code shapes are Python so both sides can copy them into stubs.

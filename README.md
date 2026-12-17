@@ -70,15 +70,9 @@ Add `--reader` to try the reader design, where only a read-only helper agent ope
 
 The agent architecture is Nico's decision. The first choices (D13 to D15, 2026-11-24) are in [docs/memory-design.md](docs/memory-design.md#1-decisions-so-far), and the current ones in [docs/decisions.md](docs/decisions.md).
 
-## Deadlines
+## Course requirements
 
-| Date | What |
-| --- | --- |
-| Mon Nov 2, 11:59 PM | Milestone 1: topic submission (10 points) |
-| Nov 9, 11, or 13 | Milestone 2: present in the in class design session (40 points) |
-| Tue Dec 8, 5:00 PM | Final project due |
-
-The rubric and requirements are in [docs/requirements.md](docs/requirements.md).
+The rubric, requirements, and deadlines are in [docs/requirements.md](docs/requirements.md).
 
 ## Layout
 
@@ -91,17 +85,9 @@ The rubric and requirements are in [docs/requirements.md](docs/requirements.md).
 | `evals/` | Run files and the eval app |
 | `tests/` | The tests, with a scripted fake model, so they need no API key |
 
-| Doc | What it holds |
-| --- | --- |
-| `docs/decisions.md` | The current rules and future work |
-| `docs/benchmark-2026-12-07.md` | The four designs compared on 33 gold questions |
-| `docs/memory-design.md` | Memory, provenance and the safety layers, with the frozen decision history |
-| `docs/research.md` | Papers, videos and docs we read, with what we found |
-| `docs/requirements.md` | What the course asks for and how it is graded |
-| `docs/demo-video-script.md` | The script for the demo video |
-
 This repo is the source of truth for project docs.
-The [original Google Doc](https://docs.google.com/document/d/10VzMDhpFP4fr2XyuiVqsCt7fWjXp7EHbrjqmuyxxtAY/edit) is kept as an archive and is no longer edited.
+[`docs/`](docs/) holds the current rules, design notes, result records, and course requirements.
+Start with [docs/decisions.md](docs/decisions.md).
 
 ## How we work
 
