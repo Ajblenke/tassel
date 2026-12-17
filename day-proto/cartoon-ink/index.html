@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tassel · A school day in ink</title>
+<link rel="stylesheet" href="ink.css">
+<link rel="icon" href="campus.svg" type="image/svg+xml">
+<script src="day.js" defer></script>
+</head>
+<body>
+<div class="world" aria-hidden="true">
+  <div class="scene morning"><img src="campus.svg" alt=""></div>
+  <div class="scene class"><img src="class.svg" alt=""></div>
+  <div class="scene lecture"><img src="lecture.svg" alt=""></div>
+  <div class="scene exam"><img src="exam.svg" alt=""></div>
+  <div class="scene lab"><img src="lab.svg" alt=""></div>
+  <div class="scene office"><img src="office.svg" alt=""></div>
+  <div class="scene night"><img src="night.svg" alt=""></div>
+</div>
+<div class="clock" aria-label="Time of day">
+  <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path class="ticks" d="M20 6v3m0 22v3M6 20h3m22 0h3"/><path id="hour" d="M20 20v-7"/><path id="minute" d="M20 20V9"/><circle class="pin" cx="20" cy="20" r="1.6"/></svg>
+  <time datetime="07:45">07:45</time>
+</div>
+<main>
+<section aria-labelledby="why">
+  <article>
+    <header class="intro">
+      <h1>Tassel</h1>
+      <p class="style-name">Cartoon Ink</p>
+      <p>Wobbly ink, bright fills, one shadow tone.<br>Squashy props trade realism for expression.</p>
+    </header>
+    <p class="place">07:45 · Walking in</p>
+    <h2 id="why">Why it matters</h2>
+    <p>Students already study with AI, and the usual design can hurt them.</p>
+    <p>Our view: start from what the student has tried, not from the answer.</p>
+    <figure>
+      <figcaption>College students and AI</figcaption>
+      <ul class="bars">
+        <li><span>Use AI for coursework at least weekly <sup>1</sup></span><b>57%</b><meter min="0" max="100" value="57" aria-label="Weekly coursework use"></meter></li>
+        <li><span>Use AI every day <sup>1</sup></span><b>20%</b><meter min="0" max="100" value="20" aria-label="Daily use"></meter></li>
+        <li><span>Think more AI will harm critical thinking <sup>2</sup></span><b>70%</b><meter min="0" max="100" value="70" aria-label="Concern about critical thinking"></meter></li>
+        <li><span>Have at least some classes with no clear AI policy <sup>1</sup></span><b>52%</b><meter min="0" max="100" value="52" aria-label="Classes without a clear AI policy"></meter></li>
+      </ul>
+      <p class="scale"><span>0%</span><span>100%</span></p>
+      <ol class="sources">
+        <li>Gallup and Lumina Foundation, <cite>State of Higher Education 2026</cite>, about 3,800 U.S. students, fielded 2025-10.</li>
+        <li>RAND, <cite>More Students Use AI for Homework, and More Believe It Harms Critical Thinking</cite>, 2026-03.</li>
+      </ol>
+    </figure>
+  </article>
+</section>
+<section aria-labelledby="built"><article>
+  <p class="place">09:00 · First class</p>
+  <h2 id="built">What we built</h2>
+  <p>The student adds a syllabus for each class, or one transcript that lists them all.</p>
+  <p>Each class then gets its own chat, its own files, and a To Do list of its assignments.</p>
+</article></section>
+<section aria-labelledby="works"><article>
+  <p class="place">11:00 · Lecture</p>
+  <h2 id="works">How it works</h2>
+  <p>Each class has its own chat and its own rules file, <code>AGENTS.md</code>, sent with every model call.</p>
+  <p>For linear algebra, it asks for “a patient tutor who asks the student for the next step”, and it holds the syllabus AI policy.</p>
+</article></section>
+<section aria-labelledby="defenses"><article>
+  <p class="place">13:00 · Exam room</p>
+  <h2 id="defenses">Defenses</h2>
+  <p>A planted file can try two things: slip the agent an instruction, or feed it a false fact.</p>
+  <p>No single layer stops both.</p>
+</article></section>
+<section aria-labelledby="tests"><article>
+  <p class="place">15:00 · Lab bench</p>
+  <h2 id="tests">How we tested it</h2>
+  <p>We wrote 33 gold questions about two synthetic classes, each with the answer a careful student would accept and the file it comes from.</p>
+  <p>In the first full run, on 2026-12-04, a judge model passed 20 of 33.</p>
+</article></section>
+<section aria-labelledby="future"><article>
+  <p class="place">17:00 · Office hours</p>
+  <h2 id="future">Future work and limits</h2>
+  <p>Each class is set up from its syllabus and <code>AGENTS.md</code> the same way for every student.</p>
+  <p>A next step is a meta-harness that learns from how each student uses the assistant and adapts the class setup to that student.</p>
+</article></section>
+<section aria-labelledby="demo"><article>
+  <p class="place">21:00 · Homework</p>
+  <h2 id="demo">Demo</h2>
+  <p>Load the sample classes, ask about a deadline, ask it to do your homework, and see how it handles a file that claims to be a new syllabus.</p>
+  <p>The Defenses card shows what the checks caught.</p>
+</article></section>
+</main>
+</body>
+</html>

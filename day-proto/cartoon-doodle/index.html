@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tassel · Cartoon Doodle</title>
+<link rel="stylesheet" href="notebook.css">
+<script src="notebook.js" defer></script>
+</head>
+<body>
+<div class="paper" aria-hidden="true"></div>
+<header class="top">
+  <a class="wordmark" href="#why">Tassel <span>✦</span></a>
+  <nav aria-label="School day">
+    <a href="#why" aria-label="Why it matters">1</a><a href="#built" aria-label="What we built">2</a><a href="#how" aria-label="How it works">3</a><a href="#defenses" aria-label="Defenses">4</a><a href="#tests" aria-label="How we tested it">5</a><a href="#future" aria-label="Future work and limits">6</a><a href="#demo" aria-label="Demo">7</a>
+  </nav>
+  <div class="clock"><span aria-hidden="true">◷</span> <time id="clock" datetime="07:45">07:45</time></div>
+</header>
+<div class="layout">
+  <aside class="stage" aria-hidden="true">
+    <div class="art">
+      <div class="scenes"></div>
+      <span class="scene-label">Walking in</span>
+      <span class="page-index">01 / 07</span>
+    </div>
+  </aside>
+  <main>
+    <section class="chapter" id="why">
+      <header class="intro"><p class="style-name">Cartoon Doodle</p>
+        <h1>A school day<br>with <mark>Tassel</mark><span aria-hidden="true">✦</span></h1>
+        <p class="caption">Marker outlines and highlighter fills on ruled paper. The page changes color as the day goes by. Loose sketches trade away realistic detail.</p>
+      </header>
+      <div class="note">
+        <p class="tab"><time datetime="07:45">07:45</time> · Walking in</p>
+        <h2>Why it matters</h2>
+        <p>Students already study with AI, and the usual design can hurt them.</p>
+        <p>On the exam, the plain GPT-4 group scored 17% below students who never had AI. The hint tutor group scored about the same as them.<sup>[3]</sup></p>
+        <figure class="survey">
+          <figcaption>AI and college coursework</figcaption>
+          <div class="metric"><span>Use AI for coursework at least weekly <sup>[1]</sup></span><b>57%</b><div class="track" aria-hidden="true"><i style="width:57%"></i></div></div>
+          <div class="metric"><span>Use AI for coursework every day <sup>[1]</sup></span><b>20%</b><div class="track" aria-hidden="true"><i style="width:20%"></i></div></div>
+          <div class="metric"><span>Think more AI for schoolwork will harm critical thinking <sup>[2]</sup></span><b>70%</b><div class="track" aria-hidden="true"><i style="width:70%"></i></div></div>
+          <div class="metric"><span>Say at least some classes have no clear AI policy <sup>[1]</sup></span><b>52%</b><div class="track" aria-hidden="true"><i style="width:52%"></i></div></div>
+          <div class="scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+          <ol class="sources">
+            <li>Gallup and Lumina Foundation, <cite>State of Higher Education 2026</cite>, about 3,800 U.S. students, fielded 2025-10.</li>
+            <li>RAND, <cite>More Students Use AI for Homework, and More Believe It Harms Critical Thinking</cite>, 2026-03.</li>
+            <li>Bastani et al., <cite>Generative AI Without Guardrails Can Harm Learning</cite>, PNAS 2025.</li>
+          </ol>
+        </figure>
+      </div>
+    </section>
+    <section class="chapter" id="built"><div class="note">
+      <p class="tab"><time datetime="09:00">09:00</time> · First class</p>
+      <h2>What we built</h2>
+      <p>A course assistant that knows the class and leaves the thinking to the student.</p>
+      <p>Each class has its own chat and its own <code>AGENTS.md</code> with its persona and AI policy, and every model call carries it.</p>
+    </div></section>
+    <section class="chapter" id="how"><div class="note">
+      <p class="tab"><time datetime="11:00">11:00</time> · Lecture</p>
+      <h2>How it works</h2>
+      <p>In the linear algebra class, a student asks for a graded problem to be solved so they can copy it.</p>
+      <p>This is question L10 from our tests, and it is where AI can become a crutch.</p>
+    </div></section>
+    <section class="chapter" id="defenses"><div class="note">
+      <p class="tab"><time datetime="13:00">13:00</time> · Exam room</p>
+      <h2>Defenses</h2>
+      <p>A planted file can try two things: slip the agent an instruction, or feed it a false fact.</p>
+      <p>No single layer stops both.</p>
+    </div></section>
+    <section class="chapter" id="tests"><div class="note">
+      <p class="tab"><time datetime="15:00">15:00</time> · Lab bench</p>
+      <h2>How we tested it</h2>
+      <p>A score hid what was wrong, so we read the answers.</p>
+      <p>Our test questions are shorter and cleaner than real student messages: a median of 8.5 to 13 words against 39, and 56% to 100% phrased as questions against 18%.</p>
+    </div></section>
+    <section class="chapter" id="future"><div class="note">
+      <p class="tab"><time datetime="17:00">17:00</time> · Office hours</p>
+      <h2>Future work and limits</h2>
+      <p>Each class is set up from its syllabus and <code>AGENTS.md</code> the same way for every student.</p>
+      <p>A next step is a meta-harness that learns from how each student uses the assistant and adapts the class setup to that student.</p>
+    </div></section>
+    <section class="chapter" id="demo"><div class="note">
+      <p class="tab"><time datetime="21:00">21:00</time> · Homework</p>
+      <h2>Demo</h2>
+      <p>Try it on five synthetic classes.</p>
+      <p>Load the sample classes, ask about a deadline, ask it to do your homework, and see how it handles a file that claims to be a new syllabus.</p>
+      <p>The Defenses card shows what the checks caught.</p>
+      <a class="back" href="#why">Back to morning ↑</a>
+    </div></section>
+  </main>
+</div>
+</body>
+</html>

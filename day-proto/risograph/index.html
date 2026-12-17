@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tassel Risograph Day</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="riso.css">
+</head>
+<body>
+
+<header class="caption">
+  <p class="tag"><b>Risograph</b></p>
+  <p>Two spot inks overprint on cream paper, with grain, halftone light and slightly offset edges.</p>
+  <p>Each hour swaps the ink pair. The limited palette gives up smooth shading and fine detail.</p>
+</header>
+
+<!-- 9:00 · first class -->
+<section class="scene scene-class" data-inks="green blue" aria-labelledby="t-title">
+  <div class="art" aria-hidden="true">
+    <svg class="ink ink-a" viewBox="0 0 1200 640" preserveAspectRatio="xMaxYMax slice"></svg>
+    <svg class="ink ink-b" viewBox="0 0 1200 640" preserveAspectRatio="xMaxYMax slice"></svg>
+  </div>
+  <div class="board">
+    <p class="stamp"><span>9:00</span> First class</p>
+    <h1 id="t-title">Tassel</h1>
+    <p class="opening">A course assistant that fits you and your classes.</p>
+    <p class="lead">Tassel, our course assistant, keeps each class's syllabus, deadlines, progress and AI policy in one place. It builds on the student's own ideas, so the student still does the thinking.</p>
+  </div>
+</section>
+
+<!-- the day strip -->
+<section class="strip-wrap" aria-labelledby="strip-h">
+  <h2 id="strip-h"><span class="kicker">One school day</span> Seven hours, seven ink pairs</h2>
+  <ol class="strip" id="strip"></ol>
+</section>
+
+<!-- the chart -->
+<section class="chart-wrap" aria-labelledby="chart-h">
+  <p class="stamp dark"><span>7:45</span> Why it matters</p>
+  <figure class="chart" id="chart">
+    <div class="chart-head" aria-hidden="true"><span class="band a"></span><span class="band b"></span></div>
+    <figcaption>
+      <h2 id="chart-h">How U.S. college students use and worry about AI</h2>
+      <p class="sub">Percent of students, 2025 to 2026 surveys</p>
+    </figcaption>
+    <ul class="legend">
+      <li><i class="sw use"></i>Use of AI</li>
+      <li><i class="sw concern"></i>Concern</li>
+    </ul>
+    <div class="bars" id="bars" role="list"></div>
+    <div class="axis" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+    <div class="tip" id="tip" role="status" aria-live="polite"></div>
+    <details class="table-view">
+      <summary>Show as a table</summary>
+      <table>
+        <thead><tr><th scope="col">Students who…</th><th scope="col">Percent</th><th scope="col">Source</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </details>
+    <p class="src">Sources: [1] Gallup and Lumina Foundation, State of Higher Education 2026, about 3,800 U.S. students, fielded 2025-10. [2] RAND, More Students Use AI for Homework, and More Believe It Harms Critical Thinking, 2026-03.</p>
+  </figure>
+</section>
+
+<!-- 21:00 · homework at the desk lamp -->
+<section class="scene scene-night" data-inks="fed yellow" aria-labelledby="n-title">
+  <div class="art" aria-hidden="true">
+    <svg class="ink ink-a" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice"></svg>
+    <svg class="ink ink-b" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice"></svg>
+  </div>
+  <div class="card">
+    <p class="stamp dark"><span>21:00</span> Homework at the desk lamp</p>
+    <h2 id="n-title">Try it yourself</h2>
+    <p>Load the synthetic semester, pick a class, and ask what is due this week. The assistant answers in that class's voice and follows that class's AI policy.</p>
+  </div>
+</section>
+
+
+<script src="riso.js"></script>
+</body>
+</html>

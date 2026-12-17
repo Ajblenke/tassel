@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8edd8">
+  <title>Tassel · A school day</title>
+  <link rel="icon" href="griffin.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="storybook.css">
+  <script src="day.js" defer></script>
+</head>
+<body>
+  <div class="stage" aria-hidden="true">
+    <div class="scenes">
+      <img class="scene" src="arrival.svg" alt="">
+      <img class="scene" src="class.svg" alt="">
+      <img class="scene" src="lecture.svg" alt="">
+      <img class="scene" src="exam.svg" alt="">
+      <img class="scene" src="lab.svg" alt="">
+      <img class="scene" src="office.svg" alt="">
+      <img class="scene" src="home.svg" alt="">
+    </div>
+    <div class="grain"></div>
+  </div>
+  <header class="masthead">
+    <span class="wordmark">Tassel <span>· A school day</span></span>
+    <div class="clock" role="group" aria-label="Story clock">
+      <span class="dial" aria-hidden="true"><i></i><i></i></span>
+      <time datetime="07:45">07:45</time>
+    </div>
+  </header>
+  <main>
+    <section class="chapter opening" id="why" data-minute="465" data-color="#eac3a0" aria-labelledby="why-title">
+      <div class="spread">
+        <header class="caption">
+          <h1>Cartoon Storybook</h1>
+          <p>Rounded ink lines and soft, grainy colour follow the light through one school day.<br>Detail gives way to simpler shapes and room to read.</p>
+        </header>
+        <article class="card">
+          <p class="setting"><time datetime="07:45">07:45</time> · Walking in</p>
+          <p class="chapter-name">Why it matters</p>
+          <h2 id="why-title">Students already study with AI, and the usual design can hurt them</h2>
+          <p>AI raised practice scores: by 48% with plain GPT-4, and by 127% with the hint tutor. On the exam, the plain GPT-4 group scored 17% below students who never had AI. The hint tutor group scored about the same as them.</p>
+          <figure aria-labelledby="survey-title">
+            <figcaption id="survey-title">AI and college coursework</figcaption>
+            <div class="scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+            <ul class="chart">
+              <li><div><span>Use AI for coursework at least weekly <sup>1</sup></span> <b>57%</b></div><div class="track" aria-hidden="true"><i style="width:57%"></i></div></li>
+              <li><div><span>Use it every day <sup>1</sup></span> <b>20%</b></div><div class="track" aria-hidden="true"><i style="width:20%"></i></div></li>
+              <li><div><span>Think more AI for schoolwork will harm critical thinking <sup>2</sup></span> <b>70%</b></div><div class="track" aria-hidden="true"><i style="width:70%"></i></div></li>
+              <li><div><span>Say at least some classes have no clear AI policy <sup>1</sup></span> <b>52%</b></div><div class="track" aria-hidden="true"><i style="width:52%"></i></div></li>
+            </ul>
+            <p class="sources">1. Gallup and Lumina Foundation, <cite>State of Higher Education 2026</cite> (fielded October 2025).<br>2. RAND, <cite>More Students Use AI for Homework, and More Believe It Harms Critical Thinking</cite> (March 2026).</p>
+          </figure>
+        </article>
+      </div>
+    </section>
+    <section class="chapter" id="built" data-minute="540" data-color="#c5d4b6" aria-labelledby="built-title">
+      <article class="card">
+        <p class="setting"><time datetime="09:00">09:00</time> · First class</p>
+        <p class="chapter-name">What we built</p>
+        <h2 id="built-title">A course assistant that knows the class and leaves the thinking to the student</h2>
+        <p>The student adds a syllabus for each class, or one transcript that lists them all. Each class then gets its own chat, its own files, and a To Do list of its assignments.</p>
+      </article>
+    </section>
+    <section class="chapter" id="works" data-minute="660" data-color="#b8ced1" aria-labelledby="works-title">
+      <article class="card">
+        <p class="setting"><time datetime="11:00">11:00</time> · Lecture</p>
+        <p class="chapter-name">How it works</p>
+        <h2 id="works-title">One real question, followed through the system</h2>
+        <p>Each class has its own chat and its own rules file, <code>AGENTS.md</code>, sent with every model call. For linear algebra, it asks for “a patient tutor who asks the student for the next step”, and it holds the syllabus AI policy.</p>
+      </article>
+    </section>
+    <section class="chapter" id="defenses" data-minute="780" data-color="#dfd8ab" aria-labelledby="defenses-title">
+      <article class="card">
+        <p class="setting"><time datetime="13:00">13:00</time> · Exam room</p>
+        <p class="chapter-name">Defenses</p>
+        <h2 id="defenses-title">Five layers between a file and an action</h2>
+        <p>A planted file can try two things: slip the agent an instruction, or feed it a false fact. No single layer stops both.</p>
+      </article>
+    </section>
+    <section class="chapter" id="tested" data-minute="900" data-color="#c3b5cb" aria-labelledby="tested-title">
+      <article class="card">
+        <p class="setting"><time datetime="15:00">15:00</time> · Lab bench</p>
+        <p class="chapter-name">How we tested it</p>
+        <h2 id="tested-title">A score hid what was wrong, so we read the answers</h2>
+        <p>We wrote 33 gold questions about two synthetic classes, each with the answer a careful student would accept and the file it comes from. In the first full run, on 2026-12-04, a judge model passed 20 of 33.</p>
+      </article>
+    </section>
+    <section class="chapter" id="future" data-minute="1020" data-color="#d6a38e" aria-labelledby="future-title">
+      <article class="card">
+        <p class="setting"><time datetime="17:00">17:00</time> · Office hours</p>
+        <p class="chapter-name">Future work and limits</p>
+        <h2 id="future-title">What we did not build, and what our tests cannot show</h2>
+        <p>Each class is set up from its syllabus and <code>AGENTS.md</code> the same way for every student. A next step is a meta-harness that learns from how each student uses the assistant and adapts the class setup to that student.</p>
+      </article>
+    </section>
+    <section class="chapter" id="demo" data-minute="1260" data-color="#464663" aria-labelledby="demo-title">
+      <article class="card">
+        <p class="setting"><time datetime="21:00">21:00</time> · Homework</p>
+        <p class="chapter-name">Demo</p>
+        <h2 id="demo-title">Try it on five synthetic classes</h2>
+        <p>Load the sample classes, ask about a deadline, ask it to do your homework, and see how it handles a file that claims to be a new syllabus. The Defenses card shows what the checks caught.</p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

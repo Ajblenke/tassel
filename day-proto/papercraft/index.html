@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tassel papercraft day</title>
+<link rel="icon" href="griffin.svg" type="image/svg+xml">
+<link rel="stylesheet" href="papercraft.css">
+<script src="papercraft.js" defer></script>
+</head>
+<body>
+
+<!-- Shared filters: a slightly rough cut edge and a soft shadow under each paper piece. -->
+<svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <filter id="cut" x="-5%" y="-5%" width="112%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feDropShadow in="d" dx="0" dy="4" stdDeviation="3.5" flood-color="#3b2a17" flood-opacity=".3"/>
+    </filter>
+    <filter id="cut-sm" x="-10%" y="-10%" width="125%" height="135%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="1" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feDropShadow in="d" dx="0" dy="1.6" stdDeviation="1.2" flood-color="#3b2a17" flood-opacity=".3"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="caption paper">
+  <p class="eyebrow">Style option · Papercraft</p>
+  <h2>Pop-up paper diorama</h2>
+  <p>Every shape is a flat piece of cut paper with a thin white edge and a soft shadow under it, set at three depths: back wall, middle, front. Colors are flat, with a faint fiber texture; light is a sheet of tinted vellum, not a gradient. When a scene comes into view, its layers stand up like a pop-up book. Chart bars stay flat, straight and exact; only the card around them is paper.</p>
+  <p class="trade"><b>Trades away:</b> fine detail and soft light (glow, dusk and lamp light become stepped paper layers), and it paints more shadows and layers than a flat page.</p>
+</header>
+
+<main>
+
+<!-- Scene 1: 9:00, first class, the chalkboard -->
+<section class="scene morning pop" aria-labelledby="t-title">
+  <div class="layers" aria-hidden="true">
+    <svg class="layer l-back" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <rect width="1200" height="700" fill="#ecdfc3"/>
+      <path d="M0 438 L1200 430 L1200 470 L0 474Z" fill="#d6c099"/>
+      <path d="M0 548 L1200 536 L1200 700 L0 700Z" fill="#b8875b"/>
+      <path d="M0 600 L1200 590 M0 650 L1200 642" stroke="#a6774d" stroke-width="3"/>
+      <path class="beam" d="M92 358 L300 358 L560 560 L150 575Z" fill="#fff4c9" opacity=".55"/>
+      <g class="cut">
+        <rect x="70" y="92" width="244" height="282" fill="#f7f0de"/>
+        <rect x="88" y="110" width="208" height="246" fill="#a8d5e2" stroke="none"/>
+      </g>
+      <g class="cut-sm">
+        <circle cx="244" cy="172" r="32" fill="#f5c451"/>
+        <path d="M110 230 q14 -22 36 -12 q12 -18 32 -4 q22 -2 22 18 z" fill="#fbf7ee"/>
+        <rect x="186" y="110" width="12" height="246" fill="#f7f0de" stroke="none"/>
+        <rect x="88" y="226" width="208" height="12" fill="#f7f0de" stroke="none"/>
+      </g>
+      <g class="cut">
+        <circle cx="1078" cy="128" r="50" fill="#fbf6ea"/>
+      </g>
+      <g class="cut-sm">
+        <circle cx="1078" cy="128" r="40" fill="#fffdf6" stroke="#a3412f" stroke-width="4"/>
+        <path d="M1078 128 L1050 128" stroke="#2b2620" stroke-width="7" stroke-linecap="round"/>
+        <path d="M1078 128 L1078 96" stroke="#2b2620" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="1078" cy="128" r="5" fill="#a3412f" stroke="none"/>
+      </g>
+      <g class="cut">
+        <rect x="952" y="390" width="214" height="16" fill="#8c5a3a"/>
+      </g>
+      <g class="cut-sm">
+        <rect x="962" y="322" width="24" height="68" fill="#a3412f"/>
+        <rect x="990" y="334" width="20" height="56" fill="#e0b04a"/>
+        <rect x="1014" y="316" width="28" height="74" fill="#1f4d3a"/>
+        <rect x="1046" y="330" width="22" height="60" fill="#6c93b8"/>
+        <path d="M1074 390 L1100 334 L1120 342 L1096 390Z" fill="#d9774f"/>
+        <circle cx="1140" cy="366" r="22" fill="#6c93b8"/>
+        <path d="M1122 360 q18 -8 36 4 q-10 14 -30 8z" fill="#7fb07a" stroke="none"/>
+      </g>
+    </svg>
+    <svg class="layer l-mid" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <g class="cut">
+        <path d="M30 478 L340 474 L344 498 L34 502Z" fill="#9a6440"/>
+        <path d="M48 500 L326 497 L322 618 L52 620Z" fill="#83532f"/>
+      </g>
+      <g class="cut-sm">
+        <path d="M84 474 L94 420 L136 420 L146 474Z" fill="#a3412f"/>
+        <path d="M115 420 q-34 -36 -4 -66 q10 30 4 66z M115 420 q30 -40 52 -30 q-22 28 -52 30z M115 420 q-6 -50 22 -70 q4 40 -22 70z" fill="#3f8a5e"/>
+        <rect x="200" y="448" width="88" height="26" fill="#fbf6ea"/>
+        <rect x="206" y="436" width="76" height="14" fill="#e0b04a"/>
+      </g>
+    </svg>
+    <svg class="layer l-front" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <g class="cut">
+        <path d="M150 560 L210 560 L210 640 L150 640Z" fill="#2f6b52"/>
+        <path d="M90 612 L350 606 L364 634 L80 640Z" fill="#c98f55"/>
+        <path d="M100 640 L112 640 L110 700 L98 700Z M326 636 L338 636 L342 700 L330 700Z" fill="#8a5a33"/>
+        <path d="M545 556 L605 556 L605 636 L545 636Z" fill="#2f6b52"/>
+        <path d="M470 608 L740 602 L752 630 L460 636Z" fill="#c98f55"/>
+        <path d="M480 636 L492 636 L490 700 L478 700Z M714 632 L726 632 L730 700 L718 700Z" fill="#8a5a33"/>
+        <path d="M940 552 L1000 552 L1000 632 L940 632Z" fill="#2f6b52"/>
+        <path d="M860 604 L1130 598 L1142 626 L850 632Z" fill="#c98f55"/>
+        <path d="M870 632 L882 632 L880 700 L868 700Z M1104 628 L1116 628 L1120 700 L1108 700Z" fill="#8a5a33"/>
+      </g>
+      <g class="cut-sm">
+        <path d="M612 600 c-14 -12 -34 -6 -34 -24 c0 -20 20 -26 34 -16 c14 -10 34 -4 34 16 c0 18 -20 12 -34 24z" fill="#b8402f"/>
+        <path d="M612 562 q4 -12 14 -16" stroke="#5a3a20" stroke-width="3" fill="none"/>
+        <path d="M614 556 q10 -12 22 -6 q-8 10 -22 6z" fill="#3f8a5e"/>
+        <path d="M934 602 L1040 598 L1046 612 L938 616Z" fill="#fbf6ea"/>
+        <path d="M200 606 L290 586 L294 592 L204 612Z" fill="#e0b04a"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="scene-copy">
+    <div class="board layer l-mid2">
+      <img src="griffin.svg" alt="" width="70" height="87" class="board-mark">
+      <p class="board-time"><span class="tag">9:00</span> First class · the chalkboard</p>
+      <h1 id="t-title">Tassel</h1>
+      <p class="board-line">A course assistant that fits you and your classes.</p>
+      <div class="tray" aria-hidden="true"><i></i><i class="c2"></i><b></b></div>
+    </div>
+    <div class="panel paper layer l-card">
+      <p class="eyebrow">2 · What we built</p>
+      <h2>A course assistant that knows the class and leaves the thinking to the student</h2>
+      <p>Tassel keeps each class's syllabus, deadlines, progress and AI policy in one place. It starts from what the student has tried, and suggests the next step.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Day strip -->
+<section class="strip-wrap" aria-labelledby="strip-h">
+  <h2 id="strip-h" class="section-h">One school day, seven scenes</h2>
+  <p class="section-sub">Each section of the write-up is one time and place. The paper changes color with the light.</p>
+  <ol class="strip pop" role="list">
+    <li class="thumb"><svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+      <rect width="160" height="100" fill="#f6d3a6"/>
+      <g class="cut-sm"><circle cx="122" cy="62" r="20" fill="#f29b57"/></g>
+      <g class="cut-sm"><path d="M20 72 L20 40 L60 26 L100 40 L100 72Z" fill="#c4ad8e"/><rect x="52" y="52" width="16" height="20" fill="#7a4e33"/><path d="M118 72 q4 -30 12 -30 q8 0 10 30z" fill="#4f7d5c"/></g>
+      <g class="cut-sm"><path d="M0 72 L160 70 L160 100 L0 100Z" fill="#d9c7a2"/><path d="M58 100 L64 72 L72 72 L86 100Z" fill="#efe4cc"/></g>
+    </svg><p><b>7:45</b> Walking in</p></li>
+    <li class="thumb"><svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+      <rect width="160" height="100" fill="#ecdfc3"/>
+      <path d="M8 22 L30 22 L70 86 L16 88Z" fill="#fff4c9" opacity=".7"/>
+      <g class="cut-sm"><rect x="8" y="16" width="22" height="30" fill="#a8d5e2"/><rect x="44" y="16" width="92" height="50" fill="#1f4d3a"/></g>
+      <path d="M54 32 h40 M54 42 h60 M54 52 h30" stroke="#f3efe2" stroke-width="2.5" stroke-linecap="round"/>
+      <g class="cut-sm"><path d="M0 80 L160 78 L160 100 L0 100Z" fill="#b8875b"/></g>
+    </svg><p><b>9:00</b> First class</p></li>
+    <li class="thumb"><svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+      <rect width="160" height="100" fill="#f1e8d2"/>
+      <g class="cut-sm"><rect x="14" y="12" width="132" height="58" fill="#1f4d3a"/></g>
+      <g stroke="#f3efe2" stroke-width="2" fill="none" stroke-linecap="round">
+        <rect x="22" y="20" width="26" height="14"/><rect x="68" y="20" width="26" height="14"/><rect x="112" y="20" width="26" height="14"/>
+        <path d="M48 27 h18 M94 27 h16 M81 34 v12 M22 50 h44 M22 58 h30 M76 52 h60 M76 60 h40"/>
+      </g>
+      <g class="cut-sm"><path d="M0 80 L160 78 L160 100 L0 100Z" fill="#b8875b"/></g>
+    </svg><p><b>11:00</b> Lecture</p></li>
+    <li class="thumb"><svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+      <rect width="160" height="100" fill="#f8f5ec"/>
+      <g class="cut-sm"><circle cx="138" cy="20" r="11" fill="#fffdf6"/></g>
+      <path d="M138 20 v-7 M138 20 h7" stroke="#2b2620" stroke-width="2" stroke-linecap="round"/>
+      <g class="cut-sm"><path d="M0 70 L160 68 L160 100 L0 100Z" fill="#d8ccb6"/></g>
+      <g class="cut-sm">
+        <path d="M14 60 L54 60 L56 68 L12 68Z M62 60 L102 60 L104 68 L60 68Z M110 60 L150 60 L152 68 L108 68Z" fill="#c98f55"/>
+        <path d="M14 84 L54 84 L56 92 L12 92Z M62 84 L102 84 L104 92 L60 92Z M110 84 L150 84 L152 92 L108 92Z" fill="#c98f55"/>
+        <path d="M26 56 h16 v5 h-16z M74 56 h16 v5 h-16z M122 56 h16 v5 h-16z M26 80 h16 v5 h-16z M74 80 h16 v5 h-16z M122 80 h16 v5 h-16z" fill="#fffdf6"/>
+      </g>
+    </svg><p><b>13:00</b> Exam room</p></li>
+    <li class="thumb"><svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+      <rect width="160" height="100" fill="#dbe7dc"/>
+      <g class="cut-sm"><rect x="16" y="12" width="70" height="54" fill="#fbfbf4"/></g>
+      <path d="M16 23 h70 M16 34 h70 M16 45 h70 M16 56 h70 M30 12 v54 M44 12 v54 M58 12 v54 M72 12 v54" stroke="#9cc3b7" stroke-width="1"/>
+      <path d="M22 58 L36 46 L52 50 L80 22" stroke="#a3412f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <g class="cut-sm"><path d="M0 74 L160 72 L160 100 L0 100Z" fill="#5c6f78"/><path d="M114 72 L114 46 L108 40 L130 40 L124 46 L124 72Z" fill="#cfe6ee"/><path d="M110 60 L128 60 L128 72 L110 72Z" fill="#5fb38a"/></g>
+    </svg><p><b>15:00</b> Lab bench</p></li>
+    <li class="thumb"><svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+      <rect width="160" height="100" fill="#efc08c"/>
+      <path d="M104 10 L130 10 L90 86 L40 86Z" fill="#ffdca3" opacity=".7"/>
+      <g class="cut-sm"><rect x="104" y="10" width="26" height="34" fill="#f59a5a"/><rect x="18" y="16" width="40" height="68" fill="#8c5a3a"/><rect x="26" y="24" width="24" height="18" fill="#f7e2bd"/></g>
+      <g class="cut-sm"><path d="M0 84 L160 82 L160 100 L0 100Z" fill="#9a6440"/><path d="M76 84 L76 62 L96 62 L96 84Z M108 84 L108 62 L128 62 L128 84Z" fill="#a3412f"/></g>
+    </svg><p><b>17:00</b> Office hours</p></li>
+    <li class="thumb"><svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+      <rect width="160" height="100" fill="#26324f"/>
+      <g class="cut-sm"><rect x="104" y="10" width="40" height="34" fill="#141c33"/><path d="M128 18 a9 9 0 1 0 6 15 a7 7 0 1 1 -6 -15z" fill="#f3e6b5"/></g>
+      <path d="M38 34 L66 34 L96 76 L14 76Z" fill="#ffd98a" opacity=".42"/>
+      <g class="cut-sm"><path d="M0 74 L160 72 L160 100 L0 100Z" fill="#6b4a33"/><path d="M30 34 L52 22 L72 34Z" fill="#e0b04a"/><path d="M50 30 L24 64 L30 72 L18 72" stroke="#3a4660" stroke-width="3" fill="none"/><path d="M80 78 L120 76 L122 86 L80 88Z" fill="#fbf6ea"/></g>
+    </svg><p><b>21:00</b> Homework</p></li>
+  </ol>
+</section>
+
+<!-- The survey chart from section 1 -->
+<section class="board-wrap" aria-labelledby="chart-h">
+  <div class="pinned pop">
+    <div class="backing" aria-hidden="true"></div>
+    <figure class="chart-card paper layer l-card">
+      <span class="pin p1" aria-hidden="true"></span><span class="pin p2" aria-hidden="true"></span>
+      <p class="eyebrow">1 · Why it matters · <span class="tag tag-sm">7:45</span></p>
+      <h2 id="chart-h">Students already study with AI</h2>
+      <p class="chart-sub">Percent of U.S. college students who say each thing</p>
+      <div class="chart" id="chart" role="img" aria-label="Bar chart. 57% use AI for coursework at least once a week. 20% use it every day. 70% think more AI for schoolwork will harm critical thinking. 52% say some of their classes have no clear AI policy."></div>
+      <figcaption>Sources: Gallup and Lumina Foundation, State of Higher Education 2026, about 3,800 students (weekly use, daily use, no clear policy). RAND, 2026-03 (critical thinking). Definitions of "use" differ between surveys.</figcaption>
+      <details class="table-view">
+        <summary>Show as a table</summary>
+        <table>
+          <thead><tr><th scope="col">Statement</th><th scope="col">Students</th><th scope="col">Source</th></tr></thead>
+          <tbody id="chart-table"></tbody>
+        </table>
+      </details>
+    </figure>
+  </div>
+</section>
+
+<!-- Scene 2: 21:00, homework at the desk lamp -->
+<section class="scene night pop" aria-labelledby="n-title">
+  <div class="layers" aria-hidden="true">
+    <svg class="layer l-back" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <rect width="1200" height="700" fill="#26324f"/>
+      <path d="M0 0 L1200 0 L1200 60 L0 70Z" fill="#212c47"/>
+      <g class="cut">
+        <rect x="820" y="80" width="290" height="250" fill="#2f3b5c"/>
+        <rect x="836" y="96" width="258" height="218" fill="#121a30" stroke="none"/>
+      </g>
+      <g class="cut-sm">
+        <path d="M1040 120 a34 34 0 1 0 22 58 a27 27 0 1 1 -22 -58z" fill="#f3e6b5"/>
+        <path d="M880 140 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z M960 200 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z M920 262 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z M1010 250 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#e8dca8"/>
+        <path d="M836 314 L870 250 L910 280 L960 230 L1010 270 L1060 236 L1094 262 L1094 314Z" fill="#1b2540"/>
+        <rect x="958" y="96" width="12" height="218" fill="#2f3b5c" stroke="none"/>
+      </g>
+      <g class="cut">
+        <rect x="90" y="110" width="300" height="200" fill="#a77a52"/>
+      </g>
+      <g class="cut-sm">
+        <rect x="112" y="128" width="84" height="64" fill="#f3e6b5" transform="rotate(-4 154 160)"/>
+        <rect x="214" y="132" width="74" height="74" fill="#e8a38b" transform="rotate(3 251 169)"/>
+        <rect x="300" y="124" width="70" height="56" fill="#a9cfe0" transform="rotate(-2 335 152)"/>
+        <rect x="128" y="214" width="96" height="70" fill="#fbf6ea" transform="rotate(2 176 249)"/>
+        <rect x="246" y="222" width="110" height="66" fill="#bfd9b6" transform="rotate(-3 301 255)"/>
+      </g>
+      <g class="cut">
+        <circle cx="600" cy="130" r="44" fill="#3a4767"/>
+      </g>
+      <g class="cut-sm">
+        <circle cx="600" cy="130" r="35" fill="#d9d2bd"/>
+        <path d="M600 130 L576 130" stroke="#26324f" stroke-width="6" stroke-linecap="round"/>
+        <path d="M600 130 L600 102" stroke="#26324f" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <svg class="layer l-mid" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <path class="lamp-light" d="M236 352 L332 352 L640 560 L60 580Z" fill="#f2d38a" opacity=".78"/>
+      <g class="cut">
+        <path d="M0 480 L1200 470 L1200 700 L0 700Z" fill="#6b4a33"/>
+        <path d="M0 500 L1200 492 L1200 512 L0 518Z" fill="#5a3d29" stroke="none"/>
+      </g>
+      <ellipse class="lamp-light" cx="320" cy="560" rx="270" ry="46" fill="#c99a5c" opacity=".78"/>
+      <g class="cut">
+        <path d="M150 560 L250 556 L254 576 L146 580Z" fill="#3a4660"/>
+        <path d="M196 560 L170 420 L250 330" stroke="#3a4660" stroke-width="12" fill="none" stroke-linejoin="round"/>
+        <path d="M222 350 L284 280 L346 352Z" fill="#e0b04a"/>
+        <path d="M244 352 L324 352 L314 362 L254 362Z" fill="#fff2c4" stroke="none"/>
+      </g>
+    </svg>
+    <svg class="layer l-front" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <g class="cut">
+        <path d="M330 580 L500 566 L506 650 L332 664Z" fill="#fbf6ea"/>
+        <path d="M500 566 L670 574 L668 660 L506 650Z" fill="#f4eedc"/>
+      </g>
+      <path d="M348 600 L488 589 M349 616 L489 605 M350 632 L490 621 M518 592 L652 598 M518 608 L652 614 M518 624 L652 630" stroke="#9cb7cf" stroke-width="2.5"/>
+      <g class="cut-sm">
+        <path d="M560 646 L650 560 L658 566 L568 652Z" fill="#e0b04a"/>
+      </g>
+      <g class="cut">
+        <path d="M730 560 L1010 552 L1040 600 L716 610Z" fill="#9aa6b8"/>
+        <path d="M748 390 L992 384 L1006 556 L740 562Z" fill="#3a4660"/>
+        <path d="M762 404 L978 398 L990 544 L756 548Z" fill="#cfe3ef" stroke="none"/>
+      </g>
+      <g class="cut-sm">
+        <path d="M776 420 L900 417 L901 446 L777 449Z" fill="#fbf6ea"/>
+        <path d="M842 462 L970 459 L972 490 L844 493Z" fill="#1f4d3a"/>
+        <path d="M778 506 L920 503 L921 528 L779 531Z" fill="#fbf6ea"/>
+      </g>
+      <g class="cut">
+        <path d="M1080 560 L1140 560 L1136 640 L1084 640Z" fill="#a3412f"/>
+        <path d="M1138 580 q28 0 26 24 q-2 20 -28 20" stroke="#a3412f" stroke-width="9" fill="none"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="scene-copy night-copy">
+    <div class="panel paper layer l-card">
+      <p class="eyebrow"><span class="tag tag-night">21:00</span> Homework at the desk lamp · 7 · Demo</p>
+      <h2 id="n-title">Try it with synthetic data</h2>
+      <p>Open the demo, press “Try it with synthetic data”, then pick a class to chat, tick off assignments, and add files. All course data in the demo is synthetic.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="tip" id="tip" role="status" hidden></div>
+</body>
+</html>

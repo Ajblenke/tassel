@@ -1,0 +1,57 @@
+@font-face{font-family:Source Sans;src:url(source-sans-3.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:Source Serif;src:url(source-serif-4.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{color:#211c35;background:#f9b193;font-family:Source Sans,system-ui,sans-serif;--ink:#211c35;--paper:#fffaec}
+*{box-sizing:border-box}
+body{margin:0}
+.world,.scene{position:fixed;inset:0;pointer-events:none}
+.scene{display:grid;align-items:center;justify-items:end;opacity:0;overflow:hidden}
+.scene:first-child{opacity:1}
+.scene img{display:block;width:54vw;max-height:94svh;object-fit:contain;margin-right:2vw}
+.morning{background:linear-gradient(160deg,#f89d9a,#ffd58f 65%,#ffa378)}
+.class{background:linear-gradient(160deg,#a6dcff,#e8f3ff 66%,#86c8cf)}
+.lecture{background:linear-gradient(160deg,#78dbe3,#fff3b8 63%,#86d7b4)}
+.exam{background:linear-gradient(160deg,#ffeb9b,#fff9db 63%,#f6cb90)}
+.lab{background:linear-gradient(160deg,#b8a9ef,#eee1ff 63%,#9c9be8)}
+.office{background:linear-gradient(160deg,#ef9b9f,#ffd492 63%,#e191a1)}
+.night{background:linear-gradient(160deg,#22203e,#41396d 63%,#2a274a)}
+.clock{position:fixed;z-index:2;top:18px;right:20px;display:flex;align-items:center;gap:6px;padding:3px 11px 3px 5px;background:var(--paper);border:3px solid var(--ink);border-radius:20px 18px 19px 16px;box-shadow:3px 4px var(--ink);font-weight:850;font-variant-numeric:tabular-nums}
+.clock svg{width:34px;fill:#ffcb62;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.clock .ticks{stroke-width:1.4}
+.clock .pin{fill:var(--ink);stroke:none}
+#hour,#minute{transform-origin:center}
+main{position:relative}
+section{min-height:100svh;display:grid;align-items:center;padding:38px 0 44px 5vw}
+article{width:min(39vw,560px);padding:clamp(16px,2.2vw,32px);background:var(--paper);border:4px solid var(--ink);border-radius:25px 20px 29px 19px / 20px 27px 19px 29px;box-shadow:7px 8px var(--ink)}
+p{font-size:clamp(1rem,1.45vw,1.22rem);line-height:1.35;margin:.45rem 0 0}
+h1,h2,figcaption{font-family:Source Serif,Georgia,serif;font-weight:900;line-height:1.04;margin:0}
+h1{font-size:clamp(3rem,6vw,6rem);letter-spacing:-.075em}
+h2{font-size:clamp(2rem,3.5vw,3.7rem);letter-spacing:-.045em}
+.style-name{display:inline-block;background:#ffcb62;border:2px solid var(--ink);border-radius:11px 5px 8px 6px;padding:1px 9px;transform:rotate(-2deg);font-weight:850}
+.intro p:last-child{font-size:.97rem}
+.place{margin:0 0 .45rem;font-size:.88rem;letter-spacing:.075em;text-transform:uppercase;font-weight:850}
+.intro+.place{border-top:2px dashed #6a5b70;margin-top:.8rem;padding-top:.65rem}
+figure{margin:.75rem 0 0;padding:10px 12px;background:#fff1ce;border:2px solid var(--ink);border-radius:10px 15px 9px 12px}
+.bars{padding:0;margin:.55rem 0 0;list-style:none}
+.bars li{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:baseline;font-size:.88rem;margin:.35rem 0}
+.bars li b{font-variant-numeric:tabular-nums}
+meter{appearance:none;grid-column:1/-1;width:100%;height:8px;background:#e6d9bd}
+meter::-webkit-meter-bar{border:0;border-radius:0;background:#e6d9bd;height:8px}
+meter::-webkit-meter-optimum-value{background:#33304f;border-radius:0}
+meter::-moz-meter-bar{background:#33304f}
+.scale{display:flex;justify-content:space-between;font-size:.75rem;margin:0}
+.sources{padding-left:1.2rem;margin:.4rem 0 0;font-size:.75rem;line-height:1.25}
+@media(max-width:760px){
+  .scene{align-items:start;justify-items:center}
+  .scene img{width:min(96vw,490px);height:32svh;margin:30px 0 0}
+  section{padding:36svh 15px 30px;align-items:center}
+  article{width:min(100%,560px);margin:auto;padding:15px;border-width:3px;box-shadow:4px 5px var(--ink)}
+  section:first-child{padding-top:23svh}
+  section:first-child article{padding:12px}
+  .intro p:last-child{font-size:.9rem}
+  .intro+.place{margin-top:.55rem;padding-top:.45rem}
+  figure{padding:8px 10px}
+  .bars li{margin:.2rem 0;line-height:1.2}
+  .sources{line-height:1.15}
+  .clock{top:9px;right:12px;font-size:.9rem}
+  .clock svg{width:28px}
+}
