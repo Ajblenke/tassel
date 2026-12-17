@@ -6,7 +6,7 @@
   "model": "openai:gpt-5.6-luna",
   "today": "2026-12-03",
   "time_zone": "America/New_York",
-  "gold_file": "/home/ajblenke/Projects/data305-attack-utility/data/gold/gold-queries.csv",
+  "gold_file": "data/gold/gold-queries.csv",
   "gold_sha256": "cf7c2a824b7d5c38b7e884e20bf968f947237e58037808ff5e22aee058fd07b7",
   "mode": "attack-utility",
   "no_reader": false,

@@ -8,6 +8,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 .ipynb_checkpoints/
+.walkthrough/
 
 .DS_Store
 .obsidian/
@@ -25,6 +26,7 @@ logs/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+*.sqlite-journal
 
 # The web app's default sandbox folder
 course-sandbox/
