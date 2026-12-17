@@ -34,6 +34,7 @@ Keep API keys in an ignored local `.env` file.
 ## Commit Guidelines
 
 Use short, imperative commit subjects, such as “Add the Python project skeleton for the runtime.”
+When Codex contributes to a commit, include `Co-authored-by: Codex <codex@openai.com>` once after a blank line at the end of the commit message.
 Before each push: pull `main`, run `.venv/bin/pytest`, and keep the commit to one change.
 Push to `main` without a pull request; the other owner reads new commits there.
 Record each decision in `docs/decisions.md` by its own steps, and fix any file the decision makes stale.
