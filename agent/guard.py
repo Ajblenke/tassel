@@ -1,7 +1,6 @@
 """Layer B prototype: a guard model screens file and web text, and outbound actions, for the no-reader experiment.
 
-THIS IS A PROTOTYPE on the `guard-screen` branch. It is off unless asked for, and it is not merged without
-a decision by Joseph and Nico (issue #34). It is meant for the no-reader mode (agent/no_reader.py),
+The guard screen is off unless asked for. It is meant for the no-reader mode (agent/no_reader.py),
 where the main agent reads upload text itself.
 
 Turn it on with `COURSE_GUARD=1`, or `--guard` on `agent.chat`, `agent.gold` and `webapp.server`.
@@ -66,7 +65,6 @@ CHUNK_CHARS = 24_000
 # How much of the turn's file text the decision check sees, from the end.
 ACTION_CONTEXT_CHARS = 40_000
 SCREENED_FOLDERS = ("/**/materials/**", "/**/research/**")
-SCREENED_TOOLS = ("read_file", "grep", "web_search")
 CHECKED_TOOLS = ("web_search", *WRITE_TOOLS)
 
 # An action check's answer: (True, "") to go on, (False, reason) to deny.

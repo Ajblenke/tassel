@@ -1,6 +1,6 @@
 """Shared test setup: a tiny made-up semester folder in a temporary directory.
 
-These are placeholder files for tests only, not the synthetic course data (Joseph's side).
+These are placeholder files for tests only, not the synthetic course data.
 """
 
 from pathlib import Path

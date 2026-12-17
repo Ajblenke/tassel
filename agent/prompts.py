@@ -1,7 +1,4 @@
-"""Base instructions for the main agent. The class persona is added after these (agent/persona.py).
-
-This wording is a first draft for Nico and Joseph to edit.
-"""
+"""Base instructions for the main agent. The class persona is added after these (agent/persona.py)."""
 
 # When two files disagree, the stronger source wins (issue #24). The list of sources comes from agent/sources.py.
 # The source names stay inside the agents (decision "Who sets a source level", 2026-12-07).

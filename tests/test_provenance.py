@@ -106,7 +106,6 @@ def test_a_file_outside_sources_json_gets_no_header(linear_algebra):
 
 
 def test_the_reader_gets_the_header_in_the_default_mode(linear_algebra):
-    from agent.main import build_main_agent
     from agent.reader import READER_NAME, build_reader
     from tests.helpers import delegate, run
 

@@ -116,7 +116,7 @@ def build_main_agent(
         model: A LangChain model or a "provider:model" string such as "openai:gpt-5.6-luna".
         sandbox: The folder the agent works in. Its file tools can't reach outside it.
         semester: The semester folder inside the sandbox, such as "fall-2026".
-        subagents: Subagent specs (the researcher and artist come in later branches).
+        subagents: Subagent specs, such as the reader, researcher and artist.
         tools: The main agent's own tools, such as `mark_done` (`agent.progress`). Subagents never get them.
             With `mark_done`, the prompt also gets `PROGRESS_RULES`.
         checkpointer: Where threads are saved. In memory by default (tests);

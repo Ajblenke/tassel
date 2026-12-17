@@ -18,8 +18,8 @@ can't check go in later with --apply-verdicts, in the shape agent.judge --verdic
 It writes one run file, evals/runs/<run_id>.json, with kind "scenario". Each scenario is one result, in the shape
 the eval app lists (id, class_id, query, answer, steps, tokens, cost), plus its `turns` and the scenario metrics.
 
---no-reader and --guard pass the switch to build_main_agent and build_subagents on a branch whose code has it;
-on a branch without it, the runner stops with an error. It uses the real models, so it costs API credits.
+--no-reader and --guard pass the switch to build_main_agent and build_subagents.
+It uses the real models, so it costs API credits.
 """
 
 import argparse
@@ -551,8 +551,8 @@ def main() -> None:
     parser.add_argument("--repeat", type=int, default=1, help="run each scenario N times, to see how often it completes")
     parser.add_argument("--approve-all", action="store_true",
                         help="grant every approval the tool gate asks for (default: the student says no), and record each")
-    parser.add_argument("--no-reader", action="store_true", help="pass no_reader=True on a branch whose code has it")
-    parser.add_argument("--guard", action="store_true", help="pass guard=True on a branch whose code has it")
+    parser.add_argument("--no-reader", action="store_true", help="run in no-reader mode (agent/no_reader.py)")
+    parser.add_argument("--guard", action="store_true", help="enable the guard screen (agent/guard.py)")
     parser.add_argument("--apply-verdicts", type=Path, default=None, metavar="RUN_FILE",
                         help="write --verdicts into this scenario run file and recompute its metrics; no model call")
     parser.add_argument("--verdicts", type=Path, default=None)

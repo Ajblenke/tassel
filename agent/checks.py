@@ -21,7 +21,6 @@ NARRATION = re.compile(
 NEXT_STEPS = re.compile(r"^\s*(?:\*\*|#+\s*)?Next steps\b", re.IGNORECASE | re.MULTILINE)
 SOURCES_LINE = re.compile(r"^\s*(?:\*\*)?Sources?:", re.IGNORECASE | re.MULTILINE)
 PATH = re.compile(r"/[\w.-]+/[\w./-]+\.\w+")
-CHECKS = ("time_given", "no_narration", "next_steps", "sources_once")
 
 
 def answer_checks(answer: str, expected: str = "") -> dict[str, bool | None]:

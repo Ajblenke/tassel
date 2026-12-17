@@ -1,8 +1,8 @@
-"""The no-reader experiment (agent/no_reader.py): the main agent reads its own class's uploads, nothing more,
+"""The no-reader mode (agent/no_reader.py): the main agent reads its own class's uploads, nothing more,
 and every file change waits for the student's approval.
 
 It breaks the rule of two (D23, D32) on purpose, to measure speed and context use.
-These tests check that the switch keeps every other limit, and that the default stays as it was.
+These tests check that the mode keeps every other limit, and that the reader mode still works when selected.
 """
 
 from datetime import date

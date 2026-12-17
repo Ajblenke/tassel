@@ -31,7 +31,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from agent.checks import result_checks
-from agent.gold import REPO, cost_usd, read_prices
+from agent.gold import REPO, cost_usd, no_tokens, read_prices
 from agent.usage import KEYS, count_tokens, summed
 
 PRICES = REPO / "evals" / "prices.json"
@@ -98,10 +98,6 @@ def judge_messages(result: dict[str, Any]) -> list:
         SystemMessage(content=SYSTEM_PROMPT),
         HumanMessage(content="Grade this answer. The case, as JSON:\n" + json.dumps(case, indent=2, ensure_ascii=False)),
     ]
-
-
-def no_tokens() -> dict[str, int]:
-    return {k: 0 for k in KEYS}
 
 
 def judge_result(
