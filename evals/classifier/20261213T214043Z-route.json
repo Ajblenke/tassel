@@ -1,6 +1,6 @@
 {
  "kind": "classifier-route",
- "model_dir": "/home/josephb/Projects/tassel/models/request-classifier",
+ "model_dir": "models/request-classifier",
  "device": "cpu",
  "threshold": 0.9563,
  "validation_n": 49,

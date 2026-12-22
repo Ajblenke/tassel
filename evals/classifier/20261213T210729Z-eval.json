@@ -1,6 +1,6 @@
 {
  "kind": "classifier-eval",
- "model_dir": "/home/josephb/Projects/tassel/models/request-classifier",
+ "model_dir": "models/request-classifier",
  "device": "cpu",
  "threshold": 0.7823,
  "fallback": null,
@@ -68,7 +68,7 @@
    }
   },
   "corrected_ids": [],
-  "data": "/home/josephb/Projects/tassel/data/classifier/messages.csv",
+  "data": "data/classifier/messages.csv",
   "date": "2026-12-13T21:07:24+00:00"
  },
  "sets": [

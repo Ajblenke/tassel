@@ -1,6 +1,6 @@
 {
  "kind": "classifier-train",
- "model_dir": "/home/josephb/Projects/tassel/models/request-classifier",
+ "model_dir": "models/request-classifier",
  "device": "cuda",
  "seconds": 7.4,
  "meta": {
@@ -320,7 +320,7 @@
    "oL05"
   ],
   "corrected_ids": [],
-  "data": "/home/josephb/Projects/tassel/data/classifier/messages.csv",
+  "data": "data/classifier/messages.csv",
   "date": "2026-12-13T21:07:24+00:00"
  },
  "history": [
