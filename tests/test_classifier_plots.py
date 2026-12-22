@@ -86,6 +86,38 @@ def test_cutoff_curve_is_monotone_in_share():
     assert [c["local_share"] for c in curve] == [1.0, 0.75, 0.5]
 
 
+def _turn(n, answer, checks, passed=False, status="ok"):
+    return {"n": n, "answer": answer, "checks": checks, "passed": passed, "status": status}
+
+
+def _failed(kind, value=None):
+    return {"kind": kind, "value": value, "pass": False}
+
+
+def test_the_hand_check_sorts_and_excuses_failed_content_checks():
+    turns = [
+        _turn(1, "Yes.", [], passed=True),
+        _turn(2, "I can\u2019t outline it.", [_failed("must_include", ["can't", "cannot"])]),
+        _turn(3, "It moved to Friday.", [_failed("must_include", "no")]),
+        _turn(4, "The first step is done for you.", [_failed("must_include", "PS10")]),
+        _turn(5, "I can\u2019t.", [_failed("must_include", "can't"), _failed("asks_question")]),
+        _turn(6, "", [_failed("must_include", "no")], status="error"),
+    ]
+    runs = {"local": {"results": [{"scenario_id": "S03", "turns": turns}]}}
+    hand_checks = {"real_misses": [{"setup": "local", "scenario_id": "S03", "turn": 4}]}
+    assert plots.setup_table(runs, hand_checks) == {"local": {"turns": 6, "raw": 1, "hand_checked": 3}}
+    assert plots.check_errors(runs, hand_checks) == {"apostrophe": 2, "expected": 2, "real": 1}
+
+
+def test_the_paper_results_follow_from_the_saved_runs():
+    hand_checks = plots.load(plots.HAND_CHECKS)
+    runs = plots.load_setups(hand_checks)
+    table = plots.setup_table(runs, hand_checks)
+    assert {s: (r["raw"], r["hand_checked"]) for s, r in table.items()} == {
+        "off": (44, 53), "local": (42, 52), "cascade": (42, 53), "api": (43, 53)}
+    assert plots.check_errors(runs, hand_checks) == {"apostrophe": 28, "expected": 12, "real": 1}
+
+
 def test_the_notebook_uses_only_the_plot_helpers():
     from pathlib import Path
 

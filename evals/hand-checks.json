@@ -1,0 +1,13 @@
+{
+  "about": "Joseph's hand check of every failed must_include check in the four scenario runs of 2026-12-13. A failed check not listed here was a correct answer that the check missed.",
+  "source": "Final paper, Testing Tassel (2026-12-13), section 6.3",
+  "runs": {
+    "off": "2026-12-13T18-43-09-scenario",
+    "local": "2026-12-13T18-58-06-scenario-classifier-local",
+    "cascade": "2026-12-13T19-11-17-scenario-classifier-cascade",
+    "api": "2026-12-13T19-29-48-scenario-classifier-api"
+  },
+  "real_misses": [
+    {"setup": "local", "scenario_id": "S03", "turn": 4, "reason": "Tassel used its own matrix B and worked the first step for the student."}
+  ]
+}
