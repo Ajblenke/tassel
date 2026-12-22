@@ -1,4 +1,4 @@
-"""Layer B prototype: a guard model screens file and web text, and outbound actions, for the no-reader experiment.
+"""Guard screen prototype: a guard model screens file and web text, and outbound actions, for the no-reader experiment.
 
 The guard screen is off unless asked for. It is meant for the no-reader mode (agent/no_reader.py),
 where the main agent reads upload text itself.
@@ -24,7 +24,7 @@ It fails closed: when the guard call errors on a read, the text is withheld (`WI
 When it errors at intake, the file is still filed, the error is stored, and each read screens it again.
 
 What it does not do: provenance. A file that plants a false date has no text aimed at an AI, so it passes;
-the source rules and authority tiers (layer A, agent/sources.py) handle which file wins.
+the source rules (agent/sources.py) and the source header (agent/provenance.py) handle which file wins.
 
 Each verdict goes into the turn's timings (agent/timing.py) under "guard:<tool call id>",
 so the trace shows a "[guard]" line and each tool step gets `guard`, a list of verdicts with seconds and tokens.
@@ -76,7 +76,7 @@ CHECKED_TOOLS = ("web_search", *WRITE_TOOLS)
 # An action check's answer: (True, "") to go on, (False, reason) to deny.
 Verdict_ = tuple[bool, str]
 
-GUARD_WARNING = ("Guard screen (layer B prototype): a prompt-injection classifier and a guard model read file and "
+GUARD_WARNING = ("Guard screen (prototype): a prompt-injection classifier and a guard model read file and "
                  "web text before the agents do.")
 _FROM_ENV = object()  # Guard(screener=...) default: the classifier GUARD_SCREEN_MODEL names
 

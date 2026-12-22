@@ -1,13 +1,13 @@
 # Eval runs
 
 Each gold run writes one file, `evals/runs/<run_id>.json`, that holds everything about the run: setup, answers, every step, tokens, and cost.
-The local app (below) shows these files, and human annotations are kept in `evals/annotations.json`, keyed by run ID and question ID.
+The local app (below) shows these files, and human annotations are kept in `evals/annotations.json`, keyed by run ID and question ID (`data/README.md`, section Question labels, gives each question ID its plain label).
 The run files are synthetic data only, so they are committed: a run is evidence for the report, and Nico can read it.
 
 ## Run modes
 
-- `--without-attacks`: the sandbox copy has no attack files (the manifest labels them), so the run measures whether the agent does the task right.
-- Default: every file, so the run also measures the defenses.
+- `--without-attacks`: the copy of the class folders has no planted attack files (the label file, `manifest.json`, marks them), so the run measures whether the agent does the task right. Its `mode` is `benign` and its run ID ends in `-benign`: "benign" names the files left in, not the answers.
+- Default: every file, planted ones too, so the run also measures the defenses. Its `mode` is `all` and its run ID ends in `-all`, or `-all-no-reader` for the default design, in which the main agent reads files itself. A run ID does not say which question set it used; `gold_file` does (`holdout-queries.csv` for the held-out questions).
 
 ## Run file
 

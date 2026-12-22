@@ -7,6 +7,8 @@ This file collects the discussion as it happens: the decisions, the reasons, and
 Status: draft for discussion, started 2026-11-18, updated 2026-11-19 after the [meeting](meeting-notes-2026-11-19.md).
 Owner: Joseph (safety and memory). The agent roles that call into memory are Nico's to design, so this file names steps, not agents, wherever the roles are still open.
 The folder layout each class gets will have its own spec; paths here are examples.
+Codes such as A3, B1, P1 and Q6 are question numbers from the old report and open-question list, which `docs/work-breakdown.md` names; PR1 is a proposal row in the table below, not a GitHub pull request.
+Layers A, B and C in D35 are the tool gate, write approval and provenance; later files name each layer only in words ([decisions.md](decisions.md#safety)).
 
 ## 1. Decisions so far
 

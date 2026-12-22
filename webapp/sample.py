@@ -2,7 +2,7 @@
 
 It makes the same sandbox and SQLite file as POST /api/sample (`App.load_sample`): the classes, their AGENTS.md,
 the assignments, each file filed by intake under its new name, and each class's sources.json. No model is called,
-except with --guard (agent/guard.py, the layer B prototype): the guard model then screens each file once and the
+except with --guard (agent/guard.py, the guard screen prototype): the guard model then screens each file once and the
 verdicts go into the same SQLite file (costs API credits).
 The gold run on such a sandbox needs --db, so it can find the attack files under their filed names (agent/gold.py).
 

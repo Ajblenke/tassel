@@ -105,7 +105,7 @@ def test_main_agent_cannot_see_uploads(uploads, reply):
         assert any("denied" in text.lower() for text in results)
 
 
-# --- the reader stops without its extracts (gold run of 2026-12-04: D02, D05, L02) ---
+# --- the reader stops without its extracts (gold run of 2026-12-04: gold questions D02, D05, L02) ---
 
 
 def unreadable_extracts():

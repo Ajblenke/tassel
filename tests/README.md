@@ -35,7 +35,7 @@ From the repo root:
 | `test_gate.py` | Policy table and tool gate behavior. |
 | `test_gold.py` | Gold-question runner. |
 | `test_gold_queries.py` | Gold questions against synthetic course files. |
-| `test_guard.py` | Layer B guard screen. |
+| `test_guard.py` | Guard screen. |
 | `test_holdout.py` | Held-out dataset and questions. |
 | `test_intake.py` | `course add` and intake checks. |
 | `test_judge.py` | LLM judge and verdict handling. |

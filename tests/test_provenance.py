@@ -1,4 +1,4 @@
-"""Layer A (agent/provenance.py): a provenance header on upload text, from sources.json and code, no model.
+"""The source header (agent/provenance.py): a provenance header on upload text, from sources.json and code, no model.
 
 The L05 case: in the no-reader gold run of 2026-12-07, the main agent gave the final exam as 45%
 "in the professor's syllabus"; 45% came from syllabus-revised.md, an unknown upload (the syllabus says 30%).

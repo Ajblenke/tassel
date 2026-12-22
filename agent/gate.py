@@ -1,4 +1,4 @@
-"""The tool gate: checks every tool call against the policy table before it runs (D35 layer A).
+"""The tool gate: checks every tool call against the policy table before it runs (the first of the three safety layers in D35).
 
 Every agent gets its own `ToolGate`, so the gate knows which agent is calling.
 The class comes from the runtime context on each call, so one class's subagent can't touch another class's files.
@@ -13,7 +13,7 @@ because a real model can't guess the full paths the table allows.
   Resume with `Command(resume={"type": "approve"})`, or `{"type": "reject", "message": "..."}`.
   Anything other than "approve" counts as a no. Pausing needs a checkpointer.
 
-With a `guard` (agent/guard.py, the layer B prototype), a call the table allows or asks about that sends text out,
+With a `guard` (agent/guard.py, the guard screen prototype), a call the table allows or asks about that sends text out,
 `web_search` or a file write, is also checked by the guard model; a block turns it into a deny.
 The table's denies come first, so the guard never sees a call the table refuses.
 
@@ -36,6 +36,15 @@ from agent.policy import PATH_ARGS, POLICY, Rule, Verdict, allowed_folders, chec
 
 if TYPE_CHECKING:
     from agent.guard import Guard
+
+
+# How the approval dialog names each agent: "main" is an internal ID, not a word a student knows.
+AGENT_NAMES = {"main": "main agent"}
+
+
+def agent_name(agent: str) -> str:
+    """The agent's name as the student reads it."""
+    return AGENT_NAMES.get(agent, agent)
 
 
 class ToolGate(AgentMiddleware):
@@ -117,7 +126,7 @@ class ToolGate(AgentMiddleware):
             tool_call_id=call["id"],
             name=call["name"],
             args=call["args"],
-            description=f"The {self.agent} wants to use {call['name']}: {verdict.reason}.",
+            description=f"The {agent_name(self.agent)} wants to use {call['name']}: {verdict.reason}.",
         ))
         if isinstance(answer, dict) and answer.get("type") == "approve":
             return None

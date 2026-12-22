@@ -1,4 +1,4 @@
-"""Tests for the policy table and the tool gate (D35 layer A, D41, D42)."""
+"""Tests for the policy table and the tool gate (the tool gate of D35, and D41, D42)."""
 
 import pytest
 from langchain_core.messages import ToolMessage
@@ -256,3 +256,13 @@ def test_ask_inside_a_subagent_pauses_the_whole_turn(sandbox, ask_policy):
     assert (sandbox / SEMESTER / "designing-ai-agents" / "research" / "notes.md").read_text() == "found"
     assert len(researcher.calls) == 2  # the researcher's model is not asked again on resume
     assert any('"answer":"a"' in m.text for m in result["messages"] if isinstance(m, ToolMessage))
+
+
+def test_reasons_the_student_sees_carry_no_decision_or_issue_ids():
+    """The approval dialog and the demo's Defenses card show each rule's reason, so it says why in plain words."""
+    import re
+    from agent.no_reader import NO_READER_WARNING, NO_READER_POLICY
+    codes = re.compile(r"\bD\d{1,2}\b|issue #\d+")
+    for rule in (*POLICY, *NO_READER_POLICY):
+        assert not codes.search(rule.why), rule.why
+    assert not codes.search(NO_READER_WARNING)

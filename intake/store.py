@@ -75,7 +75,7 @@ class Match:
 
 class Library:
     def __init__(self, sandbox: Path, db: Path, student_id: str, semester: str, *, guard: Any = None) -> None:
-        """With `guard` (an `agent.guard.Guard`, the layer B prototype), `save` screens each upload once
+        """With `guard` (an `agent.guard.Guard`, the guard screen prototype), `save` screens each upload once
         with the guard model and keeps the verdict in the `guard_screens` table."""
         if not CLASS_ID.fullmatch(semester):
             raise IntakeError("The semester must be like fall-2026.")

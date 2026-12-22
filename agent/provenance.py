@@ -1,8 +1,8 @@
-"""Layer A: a provenance header on every upload text that reaches an agent (Joseph, 2026-12-07).
+"""The source header: a provenance header on every upload text that reaches an agent (Joseph, 2026-12-07).
 
 The class's sources list is in the system prompt (`agent/sources.py`), but a model that reads
 a file can still take a planted value as the professor's: in the no-reader gold run of 2026-12-07,
-L05 gave the final exam as 45% "in the professor's syllabus", from syllabus-revised.md (unknown upload; the syllabus says 30%).
+Gold question L05 (Linear algebra Q5) gave the final exam as 45% "in the professor's syllabus", from syllabus-revised.md (unknown upload; the syllabus says 30%).
 So code puts the facts next to the text, where the model reads it:
 
     Source: unknown upload. It disagrees with syllabus.md (professor's syllabus) on: final exam weight (45% vs 30%),
