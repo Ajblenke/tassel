@@ -65,15 +65,16 @@ To judge each answer against the gold answer (real model, costs API credits): `.
 
 To run the multi-turn scenario evals (real model, costs API credits; each of the 12 scenarios in `data/gold/scenarios.json` is one class chat on a fresh copy of the intake-filed sample, with uploads and checkboxes between turns): `.venv/bin/python -m agent.scenarios` (`--only S01,S05`, `--repeat N`, `--approve-all`, and `--no-reader` or `--guard`).
 It writes `evals/runs/<run_id>.json` with `kind: "scenario"`, which the eval app lists; `--apply-verdicts <run file> --verdicts <file> --model <name>` writes a judge's per-turn verdicts in. Checks and metrics are in `docs/scenario-evals.md`.
+`--classifier local|cascade|api` adds the request guard from the Trustworthy AI project (`agent/classifier.py`, `agent/request_check.py`; the app does not use it). Its results and the recommendations for instructors are in `docs/request-guard-2026-12-13.md`, and `uv run --no-project --with matplotlib python -m evals.classifier_plots` redraws every figure in `figures/`.
 
-Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/progress.py` holds the main agent's `mark_done` and `mark_not_done` tools, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/sources.py` puts each class's `sources.json` (written by `intake/store.py`) into the main agent's and the reader's prompts, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/gold.py` runs the gold questions, `agent/scenarios.py` runs the multi-turn scenarios, `agent/guard.py` is the layer B guard screen prototype (off by default, behind `COURSE_GUARD=1` or `--guard`: a guard model screens each upload once at intake and research/ and web text on each read, and checks web searches and writes), `agent/usage.py` counts and records tokens, `agent/skills/artist/` holds the artist's page templates, `webapp/server.py` serves the web page, `webapp/sample.py` files the synthetic sample with no server, and `webapp/courses.py` reads classes and assignments from a transcript or syllabus (no model) into the `classes` and `assignments` tables and each class's `progress.json`, and `tests/fakes.py` has the scripted fake model the tests use.
+Code layout: `agent/main.py` builds the main agent, `agent/persona.py` adds the class persona to every model call, `agent/context.py` holds the per-call context, `agent/reader.py`, `agent/researcher.py` and `agent/artist.py` build the three subagents, `agent/progress.py` holds the main agent's `mark_done` and `mark_not_done` tools, `agent/policy.py` is the policy table and `agent/gate.py` the tool gate that checks every tool call against it, `agent/folders.py` holds shared path rules, `agent/search.py` holds the web search backends, `agent/sources.py` puts each class's `sources.json` (written by `intake/store.py`) into the main agent's and the reader's prompts, `agent/storage.py` opens the SQLite checkpointer (D43), `agent/trace.py` runs a turn and reports its tool calls, `agent/gold.py` runs the gold questions, `agent/scenarios.py` runs the multi-turn scenarios, `agent/guard.py` is the guard screen prototype (off by default, behind `COURSE_GUARD=1` or `--guard`: a guard model screens each upload once at intake and research/ and web text on each read, and checks web searches and writes), `agent/usage.py` counts and records tokens, `agent/skills/artist/` holds the artist's page templates, `webapp/server.py` serves the web page, `webapp/sample.py` files the synthetic sample with no server, and `webapp/courses.py` reads classes and assignments from a transcript or syllabus (no model) into the `classes` and `assignments` tables and each class's `progress.json`, and `tests/fakes.py` has the scripted fake model the tests use.
 Direct dependencies are pinned to exact versions in `pyproject.toml`, and `uv.lock` pins the rest; change a pin with `uv add <package>==<version>` in its own commit, with `uv.lock`.
 
 ## Where the current plan lives
 
 **Changed on 2026-12-01:** decisions live in `docs/decisions.md`, and the D table in `docs/memory-design.md` is frozen.
 Read `docs/decisions.md` before you propose a design or record a choice; it wins over every other file and says how to add or change a decision.
-Name a decision in plain words when you talk to an owner, with any ID in brackets after the words.
+Name a decision in plain words when you talk to Joseph, with any ID in brackets after the words.
 
 Background, in this order:
 
@@ -85,18 +86,11 @@ Settled since the "always on, durable" plan was dropped on 2026-11-19: intake is
 
 ## Ownership
 
-| Area | Owner |
-| --- | --- |
-| Runtime: main agent loop, persona switching, subagents, their permissions and models | Nico |
-| Safety and memory: tool gate, write approvals, provenance, fact memory, folder initialization, tests, synthetic data | Joseph |
-| Web page (D20): the demo and the install scripts (`install.sh`, `install.ps1`) | Nico (D44) |
-| Web page: the write-up; the terminal app | Joseph (D44) |
+Joseph owns the whole project and makes every decision since 2026-12-22.
+Nico Kaplun-Muller built the runtime, the demo and the install scripts for DATA 305; keep his credit in the README and on the web page.
 
-The agent architecture is Nico's decision.
-Settled on 2026-11-24 (D13 to D15 in `docs/memory-design.md`): Deep Agents as the harness, one thread per class for persona switching, and the deep researcher and artist as the first subagents.
-Open questions about the agents are in `docs/decisions.md`.
-Do not settle it inside safety or memory work. Memory docs name steps (intake, fact pipeline, merge), not agents, and state requirements any agent design must meet.
-Until both sides exist, each builds against agreed interfaces (tool-call shape, memory functions, folder layout, permissions table) and stubs.
+The agent design was settled on 2026-11-24 (D13 to D15 in `docs/memory-design.md`): Deep Agents as the harness, one thread per class for persona switching, and the deep researcher and artist as the first subagents.
+Open questions are in `docs/decisions.md`.
 Folder initialization will get its own spec; paths in the docs are examples.
 
 ## Stack choices so far
@@ -110,7 +104,7 @@ Folder initialization will get its own spec; paths in the docs are examples.
 ## How the team works
 
 - Research first (papers, frameworks, similar projects) before building a piece, and record findings in `docs/research.md`.
-- Since 2026-12-01 (D21), work goes straight to main with no pull requests, and problems are fixed in later commits or left as GitHub issues. Before each push: pull main, run `.venv/bin/pytest`, and keep the commit small with a message that explains it. The other person reads new commits on main instead of reviewing a pull request. Both must still be able to explain every part, and design decisions stay with the owners: surface them as open questions.
+- Since 2026-12-01 (D21), work goes straight to main with no pull requests, and problems are fixed in later commits or left as GitHub issues. Before each push: pull main, run `.venv/bin/pytest`, and keep the commit small with a message that explains it. Joseph must be able to explain every part, and design decisions stay with him: surface them as open questions.
 - When a decision is made, update `docs/decisions.md` by its own steps, and fix any file the decision makes stale.
 
 ## Writing style for docs

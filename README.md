@@ -35,6 +35,16 @@ The write-up at https://ajblenke.github.io/tassel/ explains the design and the r
 
 The current rules and future work are in [docs/decisions.md](docs/decisions.md).
 
+## Does a guard help?
+
+For a second course, Trustworthy AI, Joseph added a small classifier that spots requests for graded work and reminds Tassel of the course's AI policy.
+It made little difference: with or without it, Tassel passed 52 or 53 of 57 turns in scripted conversations, after a hand check.
+
+![Turns passed in the four setups](figures/setups.png)
+
+The full results, their limits and six recommendations for instructors are in [docs/request-guard-2026-12-13.md](docs/request-guard-2026-12-13.md).
+The guard runs only in the tests, not in the app.
+
 ## Install and try it
 
 You need your own OpenAI API key (https://platform.openai.com/api-keys). The script asks for it, or the page does if you skip that; either way it stays on your computer.
@@ -60,16 +70,18 @@ To start it again later, run the script again, or run `.venv/bin/python -m webap
 In the default design, the main agent opens the class files itself, so every file change asks you first.
 Add `--reader` to try the reader design, where only a read-only helper agent opens the uploads and saves need no approval.
 
-## Who owns what
+## Who built what
 
-| Area | Owner |
+| Area | Built by |
 | --- | --- |
 | Runtime: the main agent loop, personas, subagents, their permissions and models | Nico |
 | Safety and memory: the tool gate, approvals, injection defenses, memory, folder initialization, tests, synthetic data | Joseph |
 | The web page: the demo and the install scripts | Nico |
 | The web page: the write-up; the terminal app | Joseph |
+| The request classifier and guard (Trustworthy AI project) | Joseph |
 
-The agent architecture is Nico's decision. The first choices, made on 2026-11-24 (Deep Agents as the harness, one chat thread per class, and the researcher and artist as the first helper agents; decisions D13 to D15), are in [docs/memory-design.md](docs/memory-design.md#1-decisions-so-far), and the current ones in [docs/decisions.md](docs/decisions.md).
+Joseph has maintained the project alone since 2026-12-22.
+The first agent choices, made on 2026-11-24 (Deep Agents as the harness, one chat thread per class, and the researcher and artist as the first helper agents; decisions D13 to D15), are in [docs/memory-design.md](docs/memory-design.md#1-decisions-so-far), and the current ones in [docs/decisions.md](docs/decisions.md).
 
 ## Course requirements
 

@@ -10,12 +10,11 @@ The history and the full reasons are in the frozen table in [memory-design.md](m
 2. Name a decision by what it says, in plain words.
    An ID such as D35 goes in brackets after the words, never on its own.
 3. To raise a question, add it to [Open questions](#open-questions) under a plain name, with an owner.
-4. When the owner decides, replace the question with one line under [Current rules](#current-rules), with the date.
-   A choice that affects both owners needs a yes from both.
+4. When Joseph decides, replace the question with one line under [Current rules](#current-rules), with the date.
 5. When a choice changes, edit its line.
    Git keeps the old text.
-6. List a choice here only if it is hard to undo, affects both owners, or affects safety.
-   The owner of the code makes the other choices and explains them in the commit message.
+6. List a choice here only if it is hard to undo or affects safety.
+   Explain the other choices in the commit message.
 
 New decisions get no ID.
 
@@ -33,7 +32,7 @@ New decisions get no ID.
 | Classes in the SQLite file | Tables `students`, `classes` (filled from the transcript or a syllabus) and `assignments` (one row per assignment, with its due date and a done flag), keyed by student, semester and class ID (`webapp/courses.py`). Each class's `progress.json` is made from them, and the page's class list reads `classes`. `uploads` and `token_usage` use the same keys but have no foreign keys yet: future work. Joseph proposed, Nico built | 2026-12-06; recorded 2026-12-08 |
 | Terminal app | Plain Python with `rich` for output, and sync SQLite. It prints the real path of each file saved in a turn, with `snapshot` and `saved_files` from `agent/chat.py`. Joseph | 2026-12-04 |
 | Show a file | `course show <file>` prints the whole stored upload to the student, with no model. The student is never blocked from class files, because the upload is the ground truth. The reader's copy limit applies only to agents. Joseph; proposal by Nico | 2026-12-04, issue #13 |
-| Who builds it | Nico builds the demo page and the install scripts, and keeps the runtime they drive. Joseph writes the write-up page and keeps the terminal app | (D44); changed 2026-12-06, Nico proposed, Joseph agreed |
+| Who builds it | Joseph maintains all of it. Nico built the runtime, the demo page and the install scripts for the course, and keeps the credit for them | (D44); changed 2026-12-06, Nico proposed, Joseph agreed; changed 2026-12-22, Joseph |
 | Where it runs | On the student's computer | 2026-12-01, with local SQLite |
 | Intake | Files enter only when the student uploads them. Nothing scans folders or runs in the background | (D9) |
 | Filing | An upload is converted to Markdown once and checked by code. An agent is called only when a check cannot decide. The original is kept as evidence, outside the sandbox. Both | 2026-12-01 |
@@ -88,7 +87,7 @@ Older files use letters for two different sets: in D35, A, B and C are the tool 
 | Replacing an upload | The student is asked and decides. A file from a weaker source cannot replace one from a stronger source, and the student's notes and other files never replace each other. The student may correct the source. Joseph | 2026-12-01 |
 | Removing an upload | The student may remove an active upload of their own. Its Markdown leaves `materials/`, so no agent reads it. The record (marked `removed_at`) and the original in `originals/` stay as evidence, as for a replaced upload, and the same file can be added again. Joseph chose this, as Nico proposed (option 1) | 2026-12-07, issue #31 |
 | New version of an upload | It keeps the path of the file it replaces. Joseph. Not built yet | 2026-12-01 |
-| Policy table | Nico fills in the agents and tools, and Joseph checks each row | (D41) |
+| Policy table | Joseph fills in and checks each row | (D41); changed 2026-12-22, Joseph |
 | Denied tool call | The model gets an error result, and the turn continues | (D42) |
 | Upload text and the tool-call record | No flag says that a turn read upload text | (D39) |
 | Upload text and `AGENTS.md` | It reaches `AGENTS.md` only through a proposal that the student approves | (D40) |
@@ -101,15 +100,17 @@ Older files use letters for two different sets: in D35, A, B and C are the tool 
 
 | Topic | Rule | History |
 | --- | --- | --- |
+| Who decides | Joseph makes every decision. Nico no longer makes decisions on the project | 2026-12-22, Joseph |
 | Git | Run the tests, then push to main with no pull request | (D21) |
 
 ## Open questions
 
-None on 2026-12-08.
+None on 2026-12-22.
 
 ## Future work
 
 Decided on 2026-12-08: these wait until after the hand-in, and none is a rule yet.
+The Owner column is from then; since 2026-12-22 Joseph decides all of them.
 
 | Topic | Where it stands | Owner |
 | --- | --- | --- |

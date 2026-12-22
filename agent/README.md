@@ -40,7 +40,13 @@ Use [CLAUDE.md](../CLAUDE.md) and [AGENTS.md](../AGENTS.md) for commands and pro
 | `gold.py` | Runs the gold questions. |
 | `scenarios.py` | Runs the multi-turn scenario evals. |
 | `judge.py` | Scores answers against gold answers. |
-| `guard.py` | Optional Layer B guard screen, off by default. |
+| `guard.py` | Optional guard screen for uploads and web text, off by default. |
+| `screen_classifier.py` | Local injection classifier that runs before the guard model. |
+| `classifier.py` | Trains and tests the request classifier (learning help, graded work, logistics). |
+| `request_check.py` | Checks each request against the class's AI policy. Used only by `scenarios.py --classifier`, not by the app. |
+| `ai_policies.json` | Each class's AI policy, for the request check. |
+| `models.py` | Builds models, and sends them through OpenRouter when asked. |
+| `pages.py` | Code checks on the artist's pages. |
 | `attack_utility.py` | Helpers for paired utility-under-attack evals. |
 | `checks.py` | Code checks on answers. |
 | `folders.py` | Shared path rules and tool names. |

@@ -2,7 +2,7 @@
 
 Each row says which agent may use which tools, on which paths, and whether the call is
 allowed, denied, or needs the student's approval ("ask").
-Nico fills in the rows; Joseph checks each one (D41).
+Joseph fills in and checks each row (D41, changed 2026-12-22).
 
 How a call is judged (`check`):
 1. Rows are read from the top. The first row that matches the agent, the tool and the path decides.

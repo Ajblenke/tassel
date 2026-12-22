@@ -27,6 +27,7 @@ The project overview is in [../README.md](../README.md).
 | `attack-check-2026-12-07.md` | Check of the demo's "Things to try" list. |
 | `input-realism-2026-12-08.md` | Comparison of test inputs with student messages. |
 | `scenario-evals.md` | Multi-turn scenario eval checks and metrics. |
+| `request-guard-2026-12-13.md` | Final paper results for the request guard, and the recommendations for instructors. |
 | `timing-analysis.md` | Why questions took 20 to 60 seconds. |
 
 ## History

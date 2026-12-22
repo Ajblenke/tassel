@@ -6,11 +6,11 @@ This DATA 305 project builds a course assistant that switches personas by class 
 The Python runtime starts in `agent/`, upload intake in `intake/`, the local web app in `webapp/`, the pytest suite in `tests/`, and `pyproject.toml` defines dependencies and test discovery.
 
 Read `docs/decisions.md` before you propose a design or record a choice: it holds the current rules and the open questions, and it wins over every other file.
-Name a decision in plain words when you talk to an owner, with any ID in brackets after the words.
+Name a decision in plain words when you talk to Joseph, with any ID in brackets after the words.
 Read `docs/meeting-notes-2026-11-19.md` for product scope, ownership, and shared interfaces.
 Read `docs/memory-design.md` for the memory design and the frozen decision history, and `docs/requirements.md` for the course rubric.
 Record research in `docs/research.md`.
-Nico owns the runtime and agent architecture, Joseph owns safety and memory, and Joseph builds the terminal app.
+Joseph owns the whole project and makes every decision since 2026-12-22; Nico Kaplun-Muller built the runtime, the demo and the install scripts, and keeps the credit.
 The shared interfaces are in `docs/contracts.md`.
 
 ## Build, Test, and Development Commands
@@ -36,5 +36,5 @@ Keep API keys in an ignored local `.env` file.
 Use short, imperative commit subjects, such as “Add the Python project skeleton for the runtime.”
 When Codex contributes to a commit, include `Co-authored-by: Codex <codex@openai.com>` once after a blank line at the end of the commit message.
 Before each push: pull `main`, run `.venv/bin/pytest`, and keep the commit to one change.
-Push to `main` without a pull request; the other owner reads new commits there.
+Push to `main` without a pull request.
 Record each decision in `docs/decisions.md` by its own steps, and fix any file the decision makes stale.
