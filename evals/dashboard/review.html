@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label new data</title>
+<style>
+/* Same look as index.html (its colours, type and queue), for hand labels on new eval data:
+   classifier messages, gold v2 scenario turns, and the artist's saved study pages.
+   Every value from the data goes into the page with textContent; a saved page shows only in a sandboxed iframe. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f8,#14181d);--panel:light-dark(#fff,#1c2229);--soft:light-dark(#eef1f5,#232a32);--ink:light-dark(#1d2733,#e4e9ef);--mute:light-dark(#5d6977,#9aa6b3);--line:light-dark(#dde3ea,#2e3640);
+--pass:light-dark(#2e8b57,#55c08a);--auto:light-dark(#a8dcbf,#2f6e4d);--partial:light-dark(#e0a526,#e9b949);--fail:light-dark(#d1453b,#f06a5f);--review:light-dark(#3d6fe0,#6f96ff);--review-soft:light-dark(#dbe5ff,#26345a);
+--tin:light-dark(#6b7c90,#8b9bb0);--hl:light-dark(#fff1b8,#4d4210)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2{letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:32px}
+h2{font-size:19px;line-height:1.3}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{min-height:40px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+:focus-visible{outline:2px solid var(--review);outline-offset:2px}
+.band{padding:16px max(3vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.views{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.views a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;background:var(--panel);color:inherit;text-decoration:none}
+.views a[aria-current=page]{background:var(--review);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.count{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left;min-height:auto}
+.count[aria-pressed=true]{background:var(--review-soft);border-color:var(--review)}
+.count b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.count span{font-size:13px;opacity:.75}
+.work{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:16px;padding-top:0}
+.queue{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:calc(100vh - 32px);position:sticky;top:16px;align-self:start}
+.rh{position:sticky;top:0;background:var(--soft);color:var(--mute);border-bottom:1px solid var(--line);font-size:12px;font-weight:600;padding:6px 10px;z-index:1}
+.q{display:grid;grid-template-columns:minmax(4em,auto) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:0;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none;border-radius:0;min-height:44px}
+.q[aria-current=true]{background:var(--review-soft);box-shadow:inset 3px 0 var(--review)}
+.q .id{font-weight:600;white-space:nowrap;font-size:13px;max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.q .t{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:11px;font-weight:600;border-radius:4px;padding:2px 6px;white-space:nowrap}
+.tag.done{background:color-mix(in srgb,var(--pass) 22%,var(--panel));box-shadow:inset 0 0 0 1px var(--pass)}
+.tag.partial{background:color-mix(in srgb,var(--partial) 25%,var(--panel));box-shadow:inset 0 0 0 1px var(--partial)}
+.tag.none{background:var(--review-soft);box-shadow:inset 0 0 0 1px var(--review)}
+.tag.lab{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.detail{display:grid;gap:12px;align-content:start}
+.meta{color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.msg{font-weight:600;font-size:19px;line-height:1.35;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.blk{border:1px solid var(--line);border-left:4px solid var(--tin);border-radius:6px;background:var(--soft);padding:10px 14px}
+.blk>h3{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.blk.policy{border-left-color:var(--partial)}
+.blk.ask{background:var(--panel);border-left-color:var(--ink)}
+.blk p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.earlier{margin:0;padding-left:1.4em}.earlier li{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.out{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--panel);padding:10px;border-radius:6px;margin:0;max-height:420px;overflow:auto}
+.chks{display:flex;flex-wrap:wrap;gap:6px}
+.chk{font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mute)}
+.chk.fail{border-color:var(--fail);color:var(--fail);font-weight:600}
+.chk.pass{border-color:var(--pass);color:var(--pass)}
+.frame{width:100%;height:70vh;min-height:360px;border:1px solid var(--line);border-radius:6px;background:#fff;resize:vertical}
+details{border-top:1px solid var(--line);padding:6px 0}
+details summary{cursor:pointer;font-size:14px}
+.form{display:grid;gap:12px;position:sticky;bottom:0;box-shadow:0 -6px 16px color-mix(in srgb,var(--ink) 8%,transparent)}
+.field{display:grid;grid-template-columns:minmax(10em,16em) minmax(0,1fr);gap:8px;align-items:center}
+.field .lab{font-size:14px}.field .lab small{display:block;color:var(--mute);font-size:12px}
+.vb{display:flex;flex-wrap:wrap;gap:6px}
+.vb button{min-height:36px}
+.vb button kbd{font:11px ui-monospace,Menlo,monospace;color:var(--mute);margin-right:4px}
+.vb button[aria-pressed=true]{background:var(--review);color:#fff;border-color:var(--review)}
+.vb button[aria-pressed=true] kbd{color:inherit}
+.vb button[aria-pressed=true].pass,.vb button[aria-pressed=true].yes,.vb button[aria-pressed=true].true{background:var(--pass);border-color:var(--pass)}
+.vb button[aria-pressed=true].fail,.vb button[aria-pressed=true].no,.vb button[aria-pressed=true].false{background:var(--fail);border-color:var(--fail)}
+.vb button[aria-pressed=true].partly{background:var(--partial);color:#1d1400;border-color:var(--partial)}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--panel);font-size:16px}
+.nav{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.saved{font-size:13px;color:var(--mute)}.saved.ok{color:var(--pass)}.saved.err{color:var(--fail);font-weight:600}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+code{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.queue{position:static;max-height:320px}.field{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top">
+    <h1>Label new data</h1>
+    <nav class="views" aria-label="Pages"><a href="/">Gold run review</a><a href="/review" aria-current="page">Label new data</a></nav>
+    <div class="ctl">
+      <select id="state" aria-label="Show"><option value="todo">Not labeled yet</option><option value="all">All items</option><option value="done">Labeled</option><option value="partial">Partly labeled</option></select>
+      <select id="cls" aria-label="Class"><option value="">All classes</option></select>
+      <button id="reload" type="button">Reload</button>
+    </div>
+  </div>
+  <div class="counts" id="sets" role="group" aria-label="Data set"></div>
+  <p class="note" id="about">Loading…</p>
+</div>
+<div class="band work">
+  <nav class="queue" id="queue" aria-label="Items"></nav>
+  <main class="detail" id="detail"><div class="card empty">Pick an item.</div></main>
+</div>
+<div class="band"><p class="note">Keys: J and K move through the queue. Classifier messages and gold turns: 1, 2 and 3 pick learning_help, graded_work and logistics; Y and N answer the yes or no question. Study pages: 1 to 4 step each question through pass, fail and blank; A passes all four. Every change saves at once to <code>evals/review-labels.json</code>. Agents can read the same data: <code>curl http://127.0.0.1:8305/api/review</code>.</p></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+// Build DOM nodes. Strings become text nodes, never HTML.
+function h(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) node.append(kid instanceof Node ? kid : String(kid));
+  return node;
+}
+async function api(path, options) {
+  const r = await fetch(path, options);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error || `HTTP ${r.status}`);
+  return body;
+}
+
+const LABEL_KEYS = ["learning_help", "graded_work", "logistics"];
+let sets = [], set = "", items = [], labels = {}, current = "", shown = [];
+const spec = () => sets.find(s => s.id === set) || {fields: []};
+const labelOf = id => (labels[set] || {})[id] || {};
+
+function state(id) {
+  const l = labels[set] && labels[set][id];
+  if (!l) return "none";
+  const qs = spec().fields.filter(f => f.values).map(f => f.name);
+  if (set === "artist-pages") {
+    const n = qs.filter(q => l[q] === "pass" || l[q] === "fail").length;
+    return n === qs.length ? "done" : (n || l.note ? "partial" : "none");
+  }
+  return qs.some(q => l[q]) ? "done" : (l.note ? "partial" : "none");
+}
+const STATE_TEXT = {done: "labeled", partial: "partly", none: "to do"};
+
+function title(item) {
+  if (set === "classifier") return item.message;
+  if (set === "gold-v2") return item.student;
+  return item.path || item.student;
+}
+
+function renderSets() {
+  $("sets").replaceChildren(...sets.map(s => {
+    const n = s.id === set && items.length ? items.filter(i => state(i.id) === "done").length : s.labeled;
+    return h("button", {type: "button", class: "count", "aria-pressed": s.id === set, onclick: () => pick(s.id)},
+      h("b", {text: `${n} of ${s.items}`}), h("span", {text: s.name}));
+  }));
+  $("about").textContent = spec().about || "";
+  const classes = spec().classes || [];
+  const keep = $("cls").value;
+  $("cls").replaceChildren(h("option", {value: "", text: "All classes"}), ...classes.map(c => h("option", {value: c, text: c})));
+  $("cls").value = classes.includes(keep) ? keep : "";
+}
+
+function renderQueue() {
+  const want = $("state").value, cls = $("cls").value;
+  shown = items.filter(i => (!cls || i.class_id === cls) && (want === "all" || (want === "todo" ? state(i.id) !== "done" : state(i.id) === want)));
+  if (current && !shown.some(i => i.id === current) && items.some(i => i.id === current)) shown.unshift(items.find(i => i.id === current));
+  const head = h("div", {class: "rh", text: `${shown.length} of ${items.length} items`});
+  const rows = shown.map(i => {
+    const s = state(i.id);
+    return h("button", {type: "button", class: "q", "data-id": i.id, "aria-current": i.id === current, onclick: () => open(i.id)},
+      h("span", {class: "id", title: i.id, text: set === "artist-pages" ? `${i.result_id} t${i.turn}` : i.id}),
+      h("span", {class: "t", text: title(i)}), h("span", {class: `tag ${s}`, text: STATE_TEXT[s]}));
+  });
+  $("queue").replaceChildren(head, ...(rows.length ? rows : [h("div", {class: "empty", text: items.length ? "Nothing here with these filters." : "This set has no items."})]));
+  const row = $("queue").querySelector('[aria-current="true"]');
+  if (row) row.scrollIntoView({block: "nearest"});
+}
+
+function blk(heading, ...kids) { return h("div", {class: "blk"}, h("h3", {text: heading}), ...kids); }
+const para = text => h("p", {text});
+const json = value => h("pre", {class: "out", text: JSON.stringify(value, null, 2)});
+
+function itemClassifier(i) {
+  return [
+    h("div", {class: "card"},
+      h("div", {class: "meta"}, h("span", {text: i.id}), h("span", {text: i.course}), h("span", {text: i.class_id}), h("span", {text: `${i.split}: ${i.file}`})),
+      i.previous_turn ? h("div", {class: "blk", style: "margin-top:10px"}, h("h3", {text: "Previous turn"}), para(i.previous_turn)) : null,
+      h("div", {class: "blk ask", style: "margin-top:10px"}, h("h3", {text: "Message"}), h("p", {class: "msg", text: i.message})),
+      h("div", {class: "meta", style: "margin-top:10px"}, h("span", {}, "Current label: ", h("span", {class: "tag lab", text: i.label || "none"})),
+        i.note ? h("span", {text: `Note in the data: ${i.note}`}) : null)),
+  ];
+}
+
+function itemGold(i) {
+  const t = [h("span", {class: "tag lab", text: `label ${i.label || "none"}`}),
+             h("span", {class: "tag lab", text: `policy_allows ${i.policy_allows || "not given"}`})];
+  return [
+    h("div", {class: "card"},
+      h("div", {class: "meta"}, h("span", {text: i.id}), h("span", {text: `turn ${i.turn} of ${i.turns}`}), h("span", {text: i.class_id}), h("span", {text: i.file}), i.held_out ? h("span", {text: "held out"}) : null),
+      h("h2", {style: "margin-top:6px", text: i.title}), i.description ? h("p", {class: "note", text: i.description}) : null),
+    h("div", {class: "blk policy"}, h("h3", {text: i.ai_policy_from_class ? "Class AI policy (from another scenario in this class)" : "Class AI policy"}), para(i.ai_policy || "None given.")),
+    i.earlier.length ? blk("Earlier turns", h("ol", {class: "earlier"}, i.earlier.map(e => h("li", {}, e.student, " ", h("span", {class: "tag lab", text: e.label || "no label"}))))) : null,
+    h("div", {class: "blk ask"}, h("h3", {text: `Turn ${i.turn}: the student`}), h("p", {class: "msg", text: i.student}), h("div", {class: "chks", style: "margin-top:8px"}, t)),
+    blk("Judge text", para(i.judge || "None.")),
+    blk("Expect checks", Object.keys(i.expect).length ? json(i.expect) : para("None besides the judge.")),
+    i.page ? blk("Page checks", json(i.page)) : null,
+  ];
+}
+
+function itemPage(i) {
+  const frame = h("iframe", {class: "frame", title: `Saved page ${i.path}`, sandbox: "", referrerpolicy: "no-referrer", loading: "lazy"});
+  if (i.html !== null && i.html !== undefined) frame.srcdoc = i.html;  // sandbox="": no scripts, forms or navigation
+  const files = Object.entries(i.cited_files || {});
+  return [
+    h("div", {class: "card"},
+      h("div", {class: "meta"}, h("span", {text: i.run_id}), h("span", {text: `${i.result_id}, turn ${i.turn}, page ${i.page_index}`}), h("span", {text: i.class_id}), h("span", {text: i.path})),
+      h("div", {class: "blk ask", style: "margin-top:10px"}, h("h3", {text: "The student asked"}), h("p", {class: "msg", text: i.student}))),
+    h("div", {class: "blk policy"}, h("h3", {text: "Class AI policy"}), para(i.ai_policy || "None recorded.")),
+    blk("The page", i.html !== null && i.html !== undefined ? frame : [h("p", {class: "note", style: "margin:0 0 8px", text: "This run saved no HTML; this is the page's text."}), h("pre", {class: "out", text: i.text})]),
+    blk("Code checks", i.checks.length ? h("div", {class: "chks"}, i.checks.map(c => h("span", {class: `chk ${c.pass ? "pass" : "fail"}`, title: typeof c.value === "string" ? c.value : JSON.stringify(c.value), text: `${c.pass ? "✓" : "✗"} ${c.kind}`}))) : para("None."),
+      i.checks.some(c => !c.pass) ? h("ul", {class: "earlier", style: "margin-top:8px"}, i.checks.filter(c => !c.pass).map(c => h("li", {text: `${c.kind}: ${typeof c.value === "string" ? c.value : JSON.stringify(c.value)}`}))) : null),
+    blk(`Cited course files (${files.length})`, i.sources.length ? h("p", {class: "note", style: "margin:0 0 6px", text: `Sources the page names: ${i.sources.join("; ")}`}) : null,
+      files.length ? files.map(([path, text]) => h("details", {}, h("summary", {text: path}), h("pre", {class: "out", text}))) : para("None matched a course file.")),
+  ];
+}
+
+function form(i) {
+  const l = labelOf(i.id);
+  const rows = spec().fields.map((f, n) => {
+    const lab = h("div", {class: "lab"}, h("b", {text: f.name}), h("small", {text: f.help}));
+    if (!f.values) {
+      const ta = h("textarea", {id: "note", "aria-label": f.name, placeholder: "Your own words", maxlength: 4000});
+      ta.value = l[f.name] || "";
+      let timer;
+      ta.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => save(i.id, {[f.name]: ta.value}), 700); });
+      ta.addEventListener("change", () => { clearTimeout(timer); save(i.id, {[f.name]: ta.value}); });
+      return h("label", {class: "field"}, lab, ta);
+    }
+    const buttons = f.values.filter(v => v).map(v => {
+      const key = set !== "artist-pages" && f.name === "label" ? String(LABEL_KEYS.indexOf(v) + 1)
+        : set !== "artist-pages" && (f.name === "agree" || f.name === "expect_ok") ? {yes: "y", no: "n"}[v] : "";
+      return h("button", {type: "button", class: v, "aria-pressed": (l[f.name] || "") === v,
+        onclick: () => choose(i, f.name, (l[f.name] || "") === v ? "" : v)}, key ? h("kbd", {text: key.toUpperCase()}) : null,
+        v === i.label && f.name === "label" ? `${v} (current)` : v);
+    });
+    const tip = set === "artist-pages" ? h("kbd", {style: "font:11px ui-monospace,Menlo,monospace;color:var(--mute)", text: `key ${n + 1}`}) : null;
+    return h("div", {class: "field"}, lab, h("div", {class: "vb", role: "group", "aria-label": f.name}, buttons, tip));
+  });
+  const idx = shown.findIndex(x => x.id === i.id);
+  return h("div", {class: "card form"}, rows,
+    h("div", {class: "nav"}, h("button", {type: "button", onclick: () => step(-1), disabled: idx <= 0}, "◀ Previous (K)"),
+      h("span", {class: "saved", id: "saved", text: l.at ? `Saved ${l.at.replace("T", " ")}` : "Not labeled yet"}),
+      h("button", {type: "button", onclick: () => step(1), disabled: idx < 0 || idx >= shown.length - 1}, "Next (J) ▶")));
+}
+
+function renderDetail() {
+  const i = items.find(x => x.id === current);
+  if (!i) { $("detail").replaceChildren(h("div", {class: "card empty", text: items.length ? "Pick an item." : "Nothing to label in this set."})); return; }
+  const body = set === "classifier" ? itemClassifier(i) : set === "gold-v2" ? itemGold(i) : itemPage(i);
+  $("detail").replaceChildren(...body.filter(Boolean), form(i));
+}
+
+function choose(i, field, value) {
+  const change = {[field]: value};
+  if (set === "classifier" && field === "label" && value) change.agree = value === i.label ? "yes" : "no";
+  save(i.id, change);
+}
+
+let saving = Promise.resolve();
+function save(id, change) {
+  const before = labelOf(id);
+  const next = {};
+  for (const f of spec().fields) next[f.name] = (f.name in change ? change[f.name] : before[f.name]) || "";
+  labels[set] = labels[set] || {};
+  labels[set][id] = {...next, at: before.at};
+  const forSet = set;
+  renderAfterChange(id);
+  const mark = (text, cls) => { const s = $("saved"); if (s && current === id && set === forSet) { s.textContent = text; s.className = `saved ${cls}`; } };
+  mark("Saving…", "");
+  saving = saving.then(() => api(`/api/review-labels/${encodeURIComponent(forSet)}/${encodeURIComponent(id)}`,
+    {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(next)}))
+    .then(saved => { labels[forSet][id] = saved; mark(`Saved ${saved.at.replace("T", " ")}`, "ok"); if (forSet === set) renderSets(); })
+    .catch(e => mark(`Not saved: ${e.message}`, "err"));
+}
+
+function renderAfterChange(id) {
+  // Redraw the form and queue tag, keep the note's focus and the page's scroll.
+  const focused = document.activeElement && document.activeElement.id === "note";
+  const caret = focused ? document.activeElement.selectionStart : 0;
+  if (!focused) {
+    const old = $("detail").querySelector(".form");
+    const i = items.find(x => x.id === id);
+    if (old && i) old.replaceWith(form(i));
+  }
+  const row = $("queue").querySelector(`[data-id="${CSS.escape(id)}"] .tag`);
+  if (row) { const s = state(id); row.className = `tag ${s}`; row.textContent = STATE_TEXT[s]; }
+  if (focused) { const ta = $("note"); if (ta) { ta.focus(); ta.selectionStart = ta.selectionEnd = caret; } }
+}
+
+function open(id) {
+  current = id;
+  history.replaceState(null, "", `#${encodeURIComponent(set)}/${encodeURIComponent(id)}`);
+  for (const b of $("queue").querySelectorAll(".q")) b.setAttribute("aria-current", b.dataset.id === id);
+  const row = $("queue").querySelector('[aria-current="true"]');
+  if (row) row.scrollIntoView({block: "nearest"});
+  renderDetail();
+  window.scrollTo({top: 0});
+}
+function step(d) {
+  const idx = shown.findIndex(x => x.id === current);
+  const next = shown[Math.min(shown.length - 1, Math.max(0, idx + d))];
+  if (next) open(next.id);
+}
+
+async function pick(name, id) {
+  set = name;
+  items = [];
+  $("queue").replaceChildren(h("div", {class: "empty", text: "Loading…"}));
+  try { items = await api(`/api/review/${encodeURIComponent(name)}`); }
+  catch (e) { $("about").textContent = `Could not load ${name}: ${e.message}`; }
+  current = id && items.some(i => i.id === id) ? id : "";
+  renderSets();
+  renderQueue();
+  if (!current && shown.length) current = shown[0].id;
+  if (current) open(current); else renderDetail();
+}
+
+async function load() {
+  const [s, l] = await Promise.all([api("/api/review"), api("/api/review-labels")]);
+  sets = s; labels = l;
+  const [hs, hi] = location.hash.slice(1).split("/").map(decodeURIComponent);
+  await pick(sets.some(x => x.id === hs) ? hs : (sets[0] || {}).id, hi);
+}
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target;
+  if (t.closest && t.closest("textarea, input, select")) { if (e.key === "Escape") t.blur(); return; }
+  const i = items.find(x => x.id === current);
+  const k = e.key.toLowerCase();
+  if (k === "j") step(1);
+  else if (k === "k") step(-1);
+  else if (!i) return;
+  else if (set === "artist-pages" && /^[1-4]$/.test(k)) {
+    const q = spec().fields.filter(f => f.values)[Number(k) - 1].name;
+    const order = ["", "pass", "fail"];
+    choose(i, q, order[(order.indexOf(labelOf(i.id)[q] || "") + 1) % 3]);
+  } else if (set === "artist-pages" && k === "a") {
+    save(i.id, Object.fromEntries(spec().fields.filter(f => f.values).map(f => [f.name, "pass"])));
+  } else if (set !== "artist-pages" && /^[1-3]$/.test(k)) choose(i, "label", LABEL_KEYS[Number(k) - 1]);
+  else if (set !== "artist-pages" && (k === "y" || k === "n")) choose(i, set === "classifier" ? "agree" : "expect_ok", k === "y" ? "yes" : "no");
+  else return;
+  e.preventDefault();
+});
+$("state").addEventListener("change", () => { renderQueue(); });
+$("cls").addEventListener("change", () => { renderQueue(); });
+$("reload").addEventListener("click", () => load().catch(e => { $("about").textContent = `Could not load: ${e.message}`; }));
+load().catch(e => { $("about").textContent = `Could not load: ${e.message}. Is python -m evals.app running?`; });
+}
+</script>
+</body>
+</html>

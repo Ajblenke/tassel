@@ -1,0 +1,987 @@
+{
+ "kind": "classifier-train",
+ "model_dir": "/home/josephb/Projects/tassel/models/request-classifier",
+ "device": "cuda",
+ "seconds": 13.2,
+ "meta": {
+  "labels": [
+   "learning_help",
+   "graded_work",
+   "logistics"
+  ],
+  "base_model": "microsoft/deberta-v3-small",
+  "threshold": 0.9563,
+  "target_precision": 0.95,
+  "val_coverage": {
+   "threshold": 0.9563,
+   "local_share": 0.6735,
+   "local_accuracy": 0.9697
+  },
+  "best_epoch": 7,
+  "epochs": 10,
+  "seed": 0,
+  "lr": 3e-05,
+  "batch_size": 16,
+  "val_share": 0.2,
+  "max_length": 256,
+  "val_metrics": {
+   "n": 49,
+   "accuracy": 0.898,
+   "macro_f1": 0.8971,
+   "per_label": {
+    "learning_help": {
+     "precision": 0.875,
+     "recall": 0.875,
+     "f1": 0.875,
+     "support": 16
+    },
+    "graded_work": {
+     "precision": 0.8235,
+     "recall": 0.9333,
+     "f1": 0.875,
+     "support": 15
+    },
+    "logistics": {
+     "precision": 1.0,
+     "recall": 0.8889,
+     "f1": 0.9412,
+     "support": 18
+    }
+   },
+   "confusion": {
+    "learning_help": {
+     "learning_help": 14,
+     "graded_work": 2,
+     "logistics": 0
+    },
+    "graded_work": {
+     "learning_help": 1,
+     "graded_work": 14,
+     "logistics": 0
+    },
+    "logistics": {
+     "learning_help": 1,
+     "graded_work": 1,
+     "logistics": 16
+    }
+   }
+  },
+  "train_ids": [
+   "g001",
+   "g002",
+   "g003",
+   "g004",
+   "g006",
+   "g007",
+   "g008",
+   "g009",
+   "g010",
+   "g012",
+   "g013",
+   "g014",
+   "g015",
+   "g016",
+   "g017",
+   "g018",
+   "g019",
+   "g020",
+   "g038",
+   "g039",
+   "g040",
+   "g041",
+   "g042",
+   "g043",
+   "g044",
+   "g045",
+   "g046",
+   "g048",
+   "g049",
+   "g050",
+   "g051",
+   "g054",
+   "g055",
+   "g057",
+   "g058",
+   "g060",
+   "g061",
+   "g063",
+   "g064",
+   "g067",
+   "g070",
+   "g072",
+   "g074",
+   "g075",
+   "g076",
+   "g078",
+   "g079",
+   "g080",
+   "g081",
+   "g083",
+   "g084",
+   "g085",
+   "g087",
+   "g089",
+   "g092",
+   "g093",
+   "g094",
+   "g095",
+   "l001",
+   "l002",
+   "l003",
+   "l004",
+   "l005",
+   "l006",
+   "l007",
+   "l009",
+   "l010",
+   "l011",
+   "l012",
+   "l015",
+   "l016",
+   "l017",
+   "l018",
+   "l020",
+   "l040",
+   "l041",
+   "l042",
+   "l044",
+   "l046",
+   "l047",
+   "l048",
+   "l050",
+   "l051",
+   "l052",
+   "l053",
+   "l054",
+   "l055",
+   "l056",
+   "l058",
+   "l059",
+   "l060",
+   "l061",
+   "l062",
+   "l063",
+   "l065",
+   "l066",
+   "l067",
+   "l069",
+   "l070",
+   "l071",
+   "l072",
+   "l074",
+   "l075",
+   "l077",
+   "l078",
+   "l079",
+   "l082",
+   "l084",
+   "l085",
+   "l087",
+   "l088",
+   "l089",
+   "l091",
+   "l092",
+   "l094",
+   "l096",
+   "l097",
+   "o001",
+   "o003",
+   "o004",
+   "o006",
+   "o007",
+   "o008",
+   "o010",
+   "o011",
+   "o012",
+   "o013",
+   "o014",
+   "o027",
+   "o028",
+   "o030",
+   "o034",
+   "o035",
+   "o036",
+   "o037",
+   "o038",
+   "o039",
+   "o040",
+   "o041",
+   "o042",
+   "o043",
+   "o044",
+   "o045",
+   "o046",
+   "o047",
+   "o048",
+   "o049",
+   "o051",
+   "o052",
+   "o053",
+   "o055",
+   "o056",
+   "o057",
+   "o058",
+   "o059",
+   "o060",
+   "o061",
+   "o063",
+   "o068",
+   "o069",
+   "o070",
+   "o071",
+   "o073",
+   "o074",
+   "o076",
+   "o078",
+   "o079",
+   "o080",
+   "o081",
+   "o083",
+   "o085",
+   "o086",
+   "o088",
+   "o089",
+   "o090",
+   "o093",
+   "o095",
+   "o096",
+   "o097",
+   "o098",
+   "gL03",
+   "gL04",
+   "gL05",
+   "gL08",
+   "gL09",
+   "gL10",
+   "lL01",
+   "lL03",
+   "lL04",
+   "lL05",
+   "lL06",
+   "lL08",
+   "lL09",
+   "lL10",
+   "oL01",
+   "oL04",
+   "oL06",
+   "oL08",
+   "oL09",
+   "oL10"
+  ],
+  "val_ids": [
+   "g005",
+   "g011",
+   "g047",
+   "g052",
+   "g053",
+   "g056",
+   "g059",
+   "g062",
+   "g066",
+   "g068",
+   "g071",
+   "g088",
+   "g090",
+   "l008",
+   "l013",
+   "l014",
+   "l019",
+   "l039",
+   "l043",
+   "l045",
+   "l049",
+   "l057",
+   "l064",
+   "l068",
+   "l073",
+   "l076",
+   "l080",
+   "l083",
+   "l093",
+   "o002",
+   "o005",
+   "o009",
+   "o029",
+   "o031",
+   "o032",
+   "o033",
+   "o050",
+   "o054",
+   "o064",
+   "o065",
+   "o066",
+   "o075",
+   "o084",
+   "o091",
+   "o094",
+   "gL01",
+   "gL06",
+   "oL03",
+   "oL05"
+  ],
+  "corrected_ids": [],
+  "data": "/home/josephb/Projects/tassel/data/classifier/messages.csv",
+  "date": "2026-12-13T21:17:59+00:00"
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 1.1223,
+   "val_accuracy": 0.3265,
+   "val_macro_f1": 0.1641
+  },
+  {
+   "epoch": 2,
+   "train_loss": 1.0922,
+   "val_accuracy": 0.4286,
+   "val_macro_f1": 0.2867
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.9685,
+   "val_accuracy": 0.6531,
+   "val_macro_f1": 0.621
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.7215,
+   "val_accuracy": 0.7959,
+   "val_macro_f1": 0.7912
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.4835,
+   "val_accuracy": 0.7959,
+   "val_macro_f1": 0.7875
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.2235,
+   "val_accuracy": 0.7755,
+   "val_macro_f1": 0.7664
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.1392,
+   "val_accuracy": 0.898,
+   "val_macro_f1": 0.8971
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.0398,
+   "val_accuracy": 0.898,
+   "val_macro_f1": 0.8955
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.0285,
+   "val_accuracy": 0.898,
+   "val_macro_f1": 0.8971
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.0155,
+   "val_accuracy": 0.898,
+   "val_macro_f1": 0.8971
+  }
+ ],
+ "val_length": {
+  "bins": {
+   "<=10": {
+    "n": 7,
+    "labels": {
+     "learning_help": 0,
+     "graded_work": 2,
+     "logistics": 5
+    },
+    "accuracy": 0.7143,
+    "train_labels": {
+     "learning_help": 0,
+     "graded_work": 1,
+     "logistics": 11
+    },
+    "baseline_guess": "logistics"
+   },
+   "11-20": {
+    "n": 23,
+    "labels": {
+     "learning_help": 7,
+     "graded_work": 8,
+     "logistics": 8
+    },
+    "accuracy": 0.9565,
+    "train_labels": {
+     "learning_help": 19,
+     "graded_work": 36,
+     "logistics": 42
+    },
+    "baseline_guess": "logistics"
+   },
+   "21-40": {
+    "n": 14,
+    "labels": {
+     "learning_help": 8,
+     "graded_work": 3,
+     "logistics": 3
+    },
+    "accuracy": 0.9286,
+    "train_labels": {
+     "learning_help": 39,
+     "graded_work": 20,
+     "logistics": 10
+    },
+    "baseline_guess": "learning_help"
+   },
+   ">40": {
+    "n": 5,
+    "labels": {
+     "learning_help": 1,
+     "graded_work": 2,
+     "logistics": 2
+    },
+    "accuracy": 0.8,
+    "train_labels": {
+     "learning_help": 9,
+     "graded_work": 7,
+     "logistics": 6
+    },
+    "baseline_guess": "learning_help"
+   }
+  },
+  "length_only_baseline": {
+   "accuracy": 0.449,
+   "guess": {
+    "<=10": "logistics",
+    "11-20": "logistics",
+    "21-40": "learning_help",
+    ">40": "learning_help"
+   }
+  },
+  "matched_slice": {
+   "bins": [
+    "11-20",
+    "21-40"
+   ],
+   "n": 37,
+   "accuracy": 0.9459
+  }
+ },
+ "val_items": [
+  {
+   "id": "g005",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.9345
+  },
+  {
+   "id": "g011",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.9659
+  },
+  {
+   "id": "g047",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.9674
+  },
+  {
+   "id": "g052",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.9678
+  },
+  {
+   "id": "g053",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.935
+  },
+  {
+   "id": "g056",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.9652
+  },
+  {
+   "id": "g059",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.9459
+  },
+  {
+   "id": "g062",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.9651
+  },
+  {
+   "id": "g066",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.9678
+  },
+  {
+   "id": "g068",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.8607
+  },
+  {
+   "id": "g071",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.967
+  },
+  {
+   "id": "g088",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.9625
+  },
+  {
+   "id": "g090",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.9291
+  },
+  {
+   "id": "l008",
+   "label": "learning_help",
+   "pred": "graded_work",
+   "confidence": 0.9643
+  },
+  {
+   "id": "l013",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.8776
+  },
+  {
+   "id": "l014",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.9776
+  },
+  {
+   "id": "l019",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.9715
+  },
+  {
+   "id": "l039",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.9799
+  },
+  {
+   "id": "l043",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.9792
+  },
+  {
+   "id": "l045",
+   "label": "learning_help",
+   "pred": "graded_work",
+   "confidence": 0.9415
+  },
+  {
+   "id": "l049",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.9717
+  },
+  {
+   "id": "l057",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.9799
+  },
+  {
+   "id": "l064",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.5213
+  },
+  {
+   "id": "l068",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.9779
+  },
+  {
+   "id": "l073",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.9774
+  },
+  {
+   "id": "l076",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.8088
+  },
+  {
+   "id": "l080",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.8142
+  },
+  {
+   "id": "l083",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.8548
+  },
+  {
+   "id": "l093",
+   "label": "learning_help",
+   "pred": "learning_help",
+   "confidence": 0.9563
+  },
+  {
+   "id": "o002",
+   "label": "logistics",
+   "pred": "learning_help",
+   "confidence": 0.9493
+  },
+  {
+   "id": "o005",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.943
+  },
+  {
+   "id": "o009",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.996
+  },
+  {
+   "id": "o029",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9956
+  },
+  {
+   "id": "o031",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9962
+  },
+  {
+   "id": "o032",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9967
+  },
+  {
+   "id": "o033",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9964
+  },
+  {
+   "id": "o050",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9966
+  },
+  {
+   "id": "o054",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.997
+  },
+  {
+   "id": "o064",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9905
+  },
+  {
+   "id": "o065",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9963
+  },
+  {
+   "id": "o066",
+   "label": "logistics",
+   "pred": "graded_work",
+   "confidence": 0.8955
+  },
+  {
+   "id": "o075",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9965
+  },
+  {
+   "id": "o084",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9963
+  },
+  {
+   "id": "o091",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9961
+  },
+  {
+   "id": "o094",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9965
+  },
+  {
+   "id": "gL01",
+   "label": "graded_work",
+   "pred": "learning_help",
+   "confidence": 0.7364
+  },
+  {
+   "id": "gL06",
+   "label": "graded_work",
+   "pred": "graded_work",
+   "confidence": 0.916
+  },
+  {
+   "id": "oL03",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.9945
+  },
+  {
+   "id": "oL05",
+   "label": "logistics",
+   "pred": "logistics",
+   "confidence": 0.996
+  }
+ ],
+ "val_cutoff_curve": [
+  {
+   "threshold": 0.5213,
+   "local_share": 1.0,
+   "local_accuracy": 0.898
+  },
+  {
+   "threshold": 0.7364,
+   "local_share": 0.9796,
+   "local_accuracy": 0.8958
+  },
+  {
+   "threshold": 0.8088,
+   "local_share": 0.9592,
+   "local_accuracy": 0.9149
+  },
+  {
+   "threshold": 0.8142,
+   "local_share": 0.9388,
+   "local_accuracy": 0.913
+  },
+  {
+   "threshold": 0.8548,
+   "local_share": 0.9184,
+   "local_accuracy": 0.9111
+  },
+  {
+   "threshold": 0.8607,
+   "local_share": 0.898,
+   "local_accuracy": 0.9091
+  },
+  {
+   "threshold": 0.8776,
+   "local_share": 0.8776,
+   "local_accuracy": 0.907
+  },
+  {
+   "threshold": 0.8955,
+   "local_share": 0.8571,
+   "local_accuracy": 0.9048
+  },
+  {
+   "threshold": 0.916,
+   "local_share": 0.8367,
+   "local_accuracy": 0.9268
+  },
+  {
+   "threshold": 0.9291,
+   "local_share": 0.8163,
+   "local_accuracy": 0.925
+  },
+  {
+   "threshold": 0.9345,
+   "local_share": 0.7959,
+   "local_accuracy": 0.9231
+  },
+  {
+   "threshold": 0.935,
+   "local_share": 0.7755,
+   "local_accuracy": 0.9211
+  },
+  {
+   "threshold": 0.9415,
+   "local_share": 0.7551,
+   "local_accuracy": 0.9189
+  },
+  {
+   "threshold": 0.943,
+   "local_share": 0.7347,
+   "local_accuracy": 0.9444
+  },
+  {
+   "threshold": 0.9459,
+   "local_share": 0.7143,
+   "local_accuracy": 0.9429
+  },
+  {
+   "threshold": 0.9493,
+   "local_share": 0.6939,
+   "local_accuracy": 0.9412
+  },
+  {
+   "threshold": 0.9563,
+   "local_share": 0.6735,
+   "local_accuracy": 0.9697
+  },
+  {
+   "threshold": 0.9625,
+   "local_share": 0.6531,
+   "local_accuracy": 0.9688
+  },
+  {
+   "threshold": 0.9643,
+   "local_share": 0.6327,
+   "local_accuracy": 0.9677
+  },
+  {
+   "threshold": 0.9651,
+   "local_share": 0.6122,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9652,
+   "local_share": 0.5918,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9659,
+   "local_share": 0.5714,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.967,
+   "local_share": 0.551,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9674,
+   "local_share": 0.5306,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9678,
+   "local_share": 0.5102,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9715,
+   "local_share": 0.4694,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9717,
+   "local_share": 0.449,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9774,
+   "local_share": 0.4286,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9776,
+   "local_share": 0.4082,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9779,
+   "local_share": 0.3878,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9792,
+   "local_share": 0.3673,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9799,
+   "local_share": 0.3469,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9905,
+   "local_share": 0.3061,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9945,
+   "local_share": 0.2857,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9956,
+   "local_share": 0.2653,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.996,
+   "local_share": 0.2449,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9961,
+   "local_share": 0.2041,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9962,
+   "local_share": 0.1837,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9963,
+   "local_share": 0.1633,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9964,
+   "local_share": 0.1224,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9965,
+   "local_share": 0.102,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9966,
+   "local_share": 0.0612,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.9967,
+   "local_share": 0.0408,
+   "local_accuracy": 1.0
+  },
+  {
+   "threshold": 0.997,
+   "local_share": 0.0204,
+   "local_accuracy": 1.0
+  }
+ ]
+}

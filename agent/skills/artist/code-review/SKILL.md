@@ -10,7 +10,8 @@ description: A teaching code review of the student's own code, with numbered com
 3. Each comment says the line, the problem, and why it matters. Mark it `fix` (a bug or a wrong result) or `consider` (clarity, style or speed).
 4. Hide the hint toward a fix in `<details>`, so the student can try first. This is for learning: give hints and small examples, not a rewritten solution, because the code may be graded work.
 5. End with "Try next": 2 to 4 steps, each with the tick box from the template.
-6. Fill in the template below. Keep the `<meta http-equiv>` line exactly as it is. No scripts or buttons.
+6. Then "Sources": the assignment or course file the code is for, and any lecture notes or files a comment relies on, by file name, once each. The student's own code counts as "Your code". No web pages unless your task gave you one.
+7. Fill in the template below. Keep the `<meta http-equiv>` line exactly as it is. No scripts or buttons.
 
 ```html
 <!doctype html>
@@ -51,6 +52,8 @@ description: A teaching code review of the student's own code, with numbered com
 </div>
 <h2>Try next</h2>
 <ul class="todo"><li><label><input type="checkbox"> <span>STEP</span></label></li></ul>
+<h2>Sources</h2>
+<ul class="sources"><li>SOURCE</li></ul>
 </body>
 </html>
 ```

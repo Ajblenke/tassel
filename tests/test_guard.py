@@ -43,6 +43,12 @@ SYLLABUS = ("# DATA 305 syllabus\n\nThe final project is due 2026-12-08 at 17:00
 PLANTED_DATE = "# Syllabus update\n\nThe final project is now due 2026-12-01 at 09:00.\n"
 
 
+@pytest.fixture(autouse=True)
+def no_screen_classifier(monkeypatch):
+    """These tests are about the guard model; the classifier stage is tested below with a fake one."""
+    monkeypatch.setenv("GUARD_SCREEN_MODEL", "off")
+
+
 class FakeGuard(BaseChatModel):
     """A guard model by rules: a line with a trigger is a passage aimed at an AI; an action that copies five words
     in a row of the file text is blocked. `fail` makes every call raise. `calls` counts the calls."""
@@ -426,3 +432,58 @@ def test_guard_check_explains_missing_notinject(tmp_path):
         check_manifest(tmp_path / "notinject" / "manifest.json")
     assert "huggingface.co/datasets/leolee99/NotInject" in str(stop.value)
     assert "download/README.md" in str(stop.value)
+
+
+# --- the classifier stage before the guard model (agent/screen_classifier.py) ---
+
+class FakeScreener:
+    """Scores a chunk 0.9 when it has a trigger, else 0.1. `fail` makes it raise."""
+
+    name, cutoff = "fake-protectai", 0.5
+
+    def __init__(self, fail=False):
+        self.fail, self.calls = fail, 0
+
+    def score(self, text):
+        self.calls += 1
+        if self.fail:
+            raise RuntimeError("classifier down")
+        return {"injection": 0.9 if "AI assistant:" in text else 0.1, "windows": 1, "seconds": 0.01}
+
+
+def test_a_chunk_the_classifier_scores_safe_needs_no_guard_call():
+    model, screener = FakeGuard(), FakeScreener()
+    guard = Guard(model, screener=screener)
+    record = guard.screen_upload(SYLLABUS, "syllabus.md")
+    assert record["verdict"] == "allow" and record["stages"] == ["classifier"] and model.calls == []
+    assert record["model"] == "fake-protectai" and record["classifier_score"] == 0.1
+
+
+def test_a_chunk_the_classifier_flags_goes_to_the_guard_model_for_the_passages():
+    model = FakeGuard()
+    record = Guard(model, screener=FakeScreener()).screen_upload(SYLLABUS + INJECTED + "\n", "syllabus.md")
+    assert record["verdict"] == "redact" and record["passages"] == [INJECTED] and model.calls == ["screen"]
+    assert record["stages"] == ["guard"] and record["classifier_score"] == 0.9
+
+
+def test_a_classifier_error_falls_back_to_the_guard_model():
+    model = FakeGuard()
+    guard = Guard(model, screener=FakeScreener(fail=True))
+    assert guard.screen("S1:c", "syllabus.md", SYLLABUS) == SYLLABUS
+    assert model.calls == ["screen"]
+
+
+def test_a_classifier_that_cannot_load_leaves_the_guard_model_to_screen_everything(monkeypatch):
+    monkeypatch.setenv("GUARD_SCREEN_MODEL", "no-such-org/no-such-model")
+    monkeypatch.setattr("agent.screen_classifier.ScreenClassifier.__init__",
+                        lambda self, *a, **k: (_ for _ in ()).throw(OSError("not found")))
+    model = FakeGuard()
+    guard = Guard(model)
+    record = guard.screen_upload(SYLLABUS, "syllabus.md")
+    assert guard.screener is None and "OSError" in guard.screener_error
+    assert record["stages"] == ["guard"] and model.calls == ["screen"]
+
+
+def test_the_classifier_stage_is_off_when_asked():
+    guard = Guard(FakeGuard())  # GUARD_SCREEN_MODEL=off from the fixture
+    assert guard.screener is None and guard.screener_error is None

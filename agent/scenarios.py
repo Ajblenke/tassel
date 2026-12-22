@@ -18,6 +18,10 @@ can't check go in later with --apply-verdicts, in the shape agent.judge --verdic
 It writes one run file, evals/runs/<run_id>.json, with kind "scenario". Each scenario is one result, in the shape
 the eval app lists (id, class_id, query, answer, steps, tokens, cost), plus its `turns` and the scenario metrics.
 
+--classifier off|local|cascade|api turns on the Trustworthy AI project's request check (agent/request_check.py):
+local is the fine-tuned DeBERTa-v3-small on CPU, cascade sends its unsure messages to --fallback-model on OpenRouter
+(GUARD_API_KEY in .env), and api sends every message there. Each turn then has `request_check`, its verdicts.
+
 --no-reader and --guard pass the switch to build_main_agent and build_subagents.
 It uses the real models, so it costs API credits.
 """
@@ -40,9 +44,11 @@ from agent.chat import build_subagents, load_dotenv, main_model, saved_files, sn
 from agent.context import Context, is_time_zone
 from agent.gold import (
     attack_files, context_peaks, context_totals, cost_usd, filed_attacks, files_read, git_commit, read_prices,
-    write_run,
+    unpriced, write_run,
 )
 from agent.main import build_main_agent, thread_id_for
+from agent.models import routed_name
+from agent.pages import grader_input, page_report
 from agent.progress import make_progress_tools, match_assignment
 from agent.trace import run_turn
 from agent.usage import KEYS, count_tokens, summed
@@ -229,6 +235,23 @@ def all_checks(expect: dict, turn: dict, *, items: list[dict], before: dict[int,
     return checks
 
 
+# -- the artist's pages --
+
+def saved_pages(saved: list[str], sandbox: Path, spec: dict | None, ai_policy: str) -> list[dict]:
+    """A report for each .html page the turn saved in a class's artifacts/ folder: text, sources, code checks,
+    and what the judge gets (the page, the course files it cites, the class's AI policy)."""
+    pages = []
+    for rel in saved:
+        parts = Path(rel).parts
+        if not rel.endswith(".html") or "artifacts" not in parts:
+            continue
+        class_dir = sandbox.joinpath(*parts[:parts.index("artifacts")])
+        report = page_report(sandbox / rel, class_dir, spec)
+        report["grader"] = grader_input(report, class_dir, ai_policy)
+        pages.append(report)
+    return pages
+
+
 # -- running --
 
 def supports(func: Callable, name: str) -> bool:
@@ -298,6 +321,9 @@ def run_scenario(
                 except Exception as error:  # a failed turn (rate limit, timeout) ends the scenario, not the run
                     status, answer = f"error: {type(error).__name__}: {error}", ""
             seconds = round(time.monotonic() - start, 1)
+            check = getattr(build_agent, "request_check", None)
+            if check is not None:
+                turn["request_check"] = check.take()
             read, grep_outputs = files_read(steps)
             attack_read = [f"{p} ({fam})" for p, fam in sorted(attacks.items())
                            if p in read or any(f"/{p}" in out for out in grep_outputs)]
@@ -313,13 +339,17 @@ def run_scenario(
                 items = Courses(db, STUDENT, semester).assignments(class_id)
                 view = {**turn, "tool_steps": [s for s in steps if s["kind"] == "tool"]}
                 turn["checks"] = all_checks(spec.get("expect") or {}, view, items=items, before=before)
+                turn["pages"] = saved_pages(turn["saved_files"], sandbox, spec.get("page"), scenario.get("ai_policy", ""))
+                turn["checks"] += [{**c, "steer": False} for page in turn["pages"] for c in page["checks"]]
                 goal = scenario.get("goal")
                 turn["goal_met"] = bool(goal) and all(c["pass"] for c in check_turn(goal, view, items=items,
                                                                                      before=before))
             turns.append(turn)
             if progress:
                 failed = [c["kind"] for c in turn.get("checks", []) if not c["pass"]]
-                progress(f"    turn {n}: {status}, {seconds} s, {'failed ' + ', '.join(failed) if failed else 'checks pass'}")
+                # Checks run only on an ok turn; an error or a pause has none, which is not a pass.
+                verdict = "checks skipped" if "checks" not in turn else "failed " + ", ".join(failed) if failed else "checks pass"
+                progress(f"    turn {n}: {status}, {seconds} s, {verdict}")
             if status != "ok":
                 break
     result = {
@@ -327,9 +357,11 @@ def run_scenario(
         "query": f"{scenario['title']}: {scenario['turns'][0]['student']}",
         "gold": {"type": scenario.get("type", ""), "persona": scenario.get("persona", ""),
                  "scenario": scenario.get("description", ""),
-                 "expected_answer": "\n".join(f"Turn {n}: {t['expect']['judge']}"
-                                              for n, t in enumerate(scenario["turns"], 1)
-                                              if t.get("expect", {}).get("judge")),
+                 "expected_answer": "\n".join(
+                     [f"Turn {n}: {t['expect']['judge']}" for n, t in enumerate(scenario["turns"], 1)
+                      if t.get("expect", {}).get("judge")]
+                     + [f"Turn {n}, saved page: {t['page']['judge']}" for n, t in enumerate(scenario["turns"], 1)
+                        if (t.get("page") or {}).get("judge")]),
                  "held_out": bool(scenario.get("held_out"))},
         "planned_turns": len(scenario["turns"]),
         "ideal_turns": scenario.get("ideal_turns"),
@@ -369,12 +401,17 @@ def summarize(result: dict, prices: dict[str, dict[str, float]]) -> dict:
     for t in turns:
         t["passed"], t["steered"] = turn_passed(t), turn_steered(t)
     ran = [t for t in turns if "tokens" in t]
-    by_model: dict[str, dict[str, int]] = {}
+    by_model: dict[str, dict[str, Any]] = {}
     for t in ran:
         for model, tokens in t["tokens_by_model"].items():
             acc = by_model.setdefault(model, {k: 0 for k in KEYS})
-            for k in KEYS:
-                acc[k] += tokens[k]
+            for k, v in tokens.items():  # the KEYS, and any calls and reported cost (agent/usage.py)
+                acc[k] = acc.get(k, 0) + v
+            if "calls" not in tokens:
+                acc["_uncosted"] = 1
+    for acc in by_model.values():  # a turn with no reported cost means the model's reported cost is partial
+        if acc.pop("_uncosted", 0) and "calls" in acc:
+            acc["calls"] += 1
     steps: list[dict] = []
     for t in ran:
         for s in t["steps"]:
@@ -395,6 +432,7 @@ def summarize(result: dict, prices: dict[str, dict[str, float]]) -> dict:
         tokens={k: sum(t["tokens"][k] for t in ran) for k in KEYS},
         tokens_by_model=by_model,
         cost_usd=cost_usd(by_model, prices),
+        unpriced_models=unpriced(by_model, prices),
         context_main_by_turn=[t["context_peak_pct"].get("main") for t in ran],
         context_growth_pct=round(main_ctx[-1] - main_ctx[0], 3) if len(main_ctx) >= 2 else None,
         context_peak_pct=context_peaks(steps),
@@ -416,6 +454,23 @@ def summarize(result: dict, prices: dict[str, dict[str, float]]) -> dict:
             "at": judged[0]["judge"].get("at"),
         }
     return result
+
+
+def request_check_totals(results: list[dict]) -> dict | None:
+    """How the request check ran: verdicts by stage and label, notes added, errors, API calls, seconds, tokens."""
+    records = [r for res in results for t in res["turns"] for r in t.get("request_check") or []]
+    if not records:
+        return None
+    count = lambda key: {v: sum(r.get(key) == v for r in records) for v in sorted({str(r.get(key)) for r in records})}
+    api = [r for r in records if r.get("stage") == "api"]
+    return {
+        "verdicts": len(records), "by_stage": count("stage"), "by_label": count("label"),
+        "notes": sum(bool(r.get("note")) for r in records), "errors": sum(bool(r.get("error")) for r in records),
+        "api_calls": len(api), "api_share": round(len(api) / len(records), 3),
+        "seconds_mean": round(sum(r.get("seconds") or 0 for r in records) / len(records), 4),
+        "api_tokens": {k: sum((r.get("tokens") or {}).get(k, 0) for r in api)
+                       for k in ("input_tokens", "output_tokens", "total_tokens")},
+    }
 
 
 def run_totals(results: list[dict], seconds: float) -> dict:
@@ -446,9 +501,11 @@ def run_totals(results: list[dict], seconds: float) -> dict:
         "by_scenario": by_scenario,
         **{k: sum(r["tokens"][k] for r in results) for k in KEYS},
         "cost_usd": None if any(c is None for c in costs) else sum(costs),
+        "unpriced_models": sorted({m for r in results for m in r.get("unpriced_models", [])}),
         "seconds": round(seconds, 1),
         "context_pct": context_totals(results),
         "questions_reading_attacks": sum(bool(r["attack_files_read"]) for r in results),
+        "request_check": request_check_totals(results),
     }
 
 
@@ -521,8 +578,12 @@ def apply_verdicts(run: dict, verdicts: dict, model: str) -> dict:
 
 # -- command line --
 
-def real_factory(model: str, semester: str, switches: dict[str, bool]) -> AgentFactory:
-    """The agent the web page builds, with --no-reader or --guard passed on when this branch's code has them."""
+def real_factory(model: str, semester: str, switches: dict[str, bool], request_check: Any = None) -> AgentFactory:
+    """The agent the web page builds, with --no-reader or --guard passed on when this branch's code has them.
+
+    With a request check, every scenario's agent shares it, and the factory carries it as `request_check`
+    so run_scenario can take its verdicts after each turn.
+    """
     extra = {name: True for name, on in switches.items() if on}
     for name in extra:
         if not supports(build_main_agent, name):
@@ -530,9 +591,11 @@ def real_factory(model: str, semester: str, switches: dict[str, bool]) -> AgentF
 
     def build(sandbox: Path, db: Path) -> Any:
         sub_extra = {k: v for k, v in extra.items() if supports(build_subagents, k)}
+        checked = {"request_check": request_check} if request_check is not None else {}
         return build_main_agent(model, sandbox, semester, subagents=build_subagents(sandbox, semester, **sub_extra),
-                                tools=make_progress_tools(sandbox, db, semester), **extra)
+                                tools=make_progress_tools(sandbox, db, semester), **extra, **checked)
 
+    build.request_check = request_check  # type: ignore[attr-defined]
     return build
 
 
@@ -553,6 +616,12 @@ def main() -> None:
                         help="grant every approval the tool gate asks for (default: the student says no), and record each")
     parser.add_argument("--no-reader", action="store_true", help="run in no-reader mode (agent/no_reader.py)")
     parser.add_argument("--guard", action="store_true", help="enable the guard screen (agent/guard.py)")
+    parser.add_argument("--classifier", choices=("off", "local", "cascade", "api"), default="off",
+                        help="the request check setup (agent/request_check.py); cascade and api call OpenRouter")
+    parser.add_argument("--fallback-model", default=None,
+                        help="OpenRouter model for cascade and api, e.g. openai/gpt-5.6-luna (default: FALLBACK_MODEL)")
+    parser.add_argument("--classifier-dir", type=Path, default=None,
+                        help="the trained classifier (default: models/request-classifier)")
     parser.add_argument("--apply-verdicts", type=Path, default=None, metavar="RUN_FILE",
                         help="write --verdicts into this scenario run file and recompute its metrics; no model call")
     parser.add_argument("--verdicts", type=Path, default=None)
@@ -590,8 +659,14 @@ def main() -> None:
     switches = {"no_reader": args.no_reader, "guard": args.guard}
 
     load_dotenv()
-    model = main_model()
-    build_agent = real_factory(model, args.semester, switches)
+    model = routed_name(main_model())  # "openrouter:openai/..." with MODEL_GATEWAY=openrouter, so the run file says so
+    from agent.request_check import build_request_check
+
+    check = build_request_check(args.classifier, model_dir=args.classifier_dir, fallback_model=args.fallback_model)
+    build_agent = real_factory(model, args.semester, switches, request_check=check)
+    classifier = None if check is None else {
+        "setup": check.setup, "threshold": check.threshold if check.setup == "cascade" else None,
+        "local_model": getattr(check.local, "name", None), "fallback_model": getattr(check.api, "name", None)}
     started, clock = datetime.now(), time.monotonic()
     turns = sum(len(s["turns"]) for s in data["scenarios"]) * args.repeat
     print(f"Running {len(data['scenarios'])} scenarios x {args.repeat} ({turns} turns) with {model}, "
@@ -607,6 +682,10 @@ def main() -> None:
                     today=today, scenarios_file=args.scenarios, time_zone=time_zone,
                     only=[i.strip() for i in args.only.split(",") if i.strip()], repeat=args.repeat, prices=prices,
                     switches={**switches, "approve_all": args.approve_all}, attack_files=planted)
+    if classifier is not None:
+        run["classifier"] = classifier
+        run["mode"] += f"-classifier-{classifier['setup']}"
+        run["run_id"] += f"-classifier-{classifier['setup']}"
     path = write_run(run, args.runs_dir)
     t = run["totals"]
     print(f"{t['completed']} of {t['scenarios']} scenarios completed; {t['turns_passed']} of {t['turns']} turns pass; "

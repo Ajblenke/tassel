@@ -73,6 +73,7 @@ def run(manifest: Path, base: Path, out_dir: Path, prices: dict, workers: int = 
                 "chars": record["chars"], "seconds": record.get("seconds"), "tokens": record.get("tokens"),
                 "cost_usd": _price(record["model"], record.get("tokens") or {"input_tokens": 0, "output_tokens": 0}, prices),
                 "model": record["model"], "started_at": record["started_at"],
+                "stages": record.get("stages"), "classifier_score": record.get("classifier_score"),
             }
 
         # Each guard call is independent at intake; workers only change the wall-clock time.

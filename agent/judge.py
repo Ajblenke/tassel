@@ -82,7 +82,10 @@ def grader_for(model: str | BaseChatModel) -> Grader:
     if isinstance(model, str):
         from langchain.chat_models import init_chat_model
 
-        model = init_chat_model(model)
+        from agent.models import make_model
+
+        built = make_model(model)  # MODEL_GATEWAY=openrouter or an "openrouter:" name goes through OpenRouter
+        model = init_chat_model(built) if isinstance(built, str) else built
     structured = model.with_structured_output(Verdict)
     return structured.invoke
 
@@ -94,6 +97,10 @@ def judge_messages(result: dict[str, Any]) -> list:
         "gold": result.get("gold", {}),
         "answer": result.get("answer", ""),
     }
+    pages = [{"turn": turn.get("n"), **page["grader"]}
+             for turn in result.get("turns") or [] for page in turn.get("pages") or [] if page.get("grader")]
+    if pages:  # the artist's saved pages, with the course files they cite and the class's AI policy
+        case["pages"] = pages
     return [
         SystemMessage(content=SYSTEM_PROMPT),
         HumanMessage(content="Grade this answer. The case, as JSON:\n" + json.dumps(case, indent=2, ensure_ascii=False)),
