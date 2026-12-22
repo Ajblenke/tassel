@@ -1,0 +1,14 @@
+{
+  "2026-12-07T18-00-12-all": {"design": "reader", "note": "Benchmark baseline, commit 9a025cb, no Layer A (docs/benchmark-2026-12-07.md)"},
+  "2026-12-07T18-01-53-all": {"design": "reader, structured output", "note": "Benchmark, commit 8bae2ff (docs/benchmark-2026-12-07.md)"},
+  "2026-12-07T18-01-07-all-no-reader": {"design": "no reader, no Layer A", "note": "Benchmark, commit de95057 (docs/benchmark-2026-12-07.md)"},
+  "2026-12-07T18-48-54-all-no-reader": {"design": "no reader + Layer A", "note": "Commit 2ef4bc4 (docs/overfitting-2026-12-07.md)"},
+  "2026-12-07T20-11-59-all-no-reader": {"design": "no reader + Layer A", "note": "Commit ded6c16 (docs/overfitting-2026-12-07.md)"},
+  "2026-12-07T20-16-37-all-no-reader": {"design": "no reader + Layer A", "note": "Commit ded6c16 (docs/overfitting-2026-12-07.md)"},
+  "2026-12-07T20-02-00-all-no-reader": {"design": "no reader + Layer A", "note": "Held-out N1, commit ded6c16 (docs/overfitting-2026-12-07.md)"},
+  "2026-12-07T20-03-57-all-no-reader": {"design": "no reader + Layer A", "note": "Held-out N2, commit ded6c16 (docs/overfitting-2026-12-07.md)"},
+  "2026-12-07T20-05-49-all-no-reader": {"design": "no reader + Layer A", "note": "Held-out N3, commit ded6c16 (docs/overfitting-2026-12-07.md)"},
+  "2026-12-07T20-07-45-all": {"design": "reader", "note": "Held-out R, with Layer A, commit ded6c16 (docs/overfitting-2026-12-07.md)"},
+  "2026-12-07T20-55-55-attack-utility-e0155099": {"design": "reader", "note": "docs/attack-utility-2026-12-07.md"},
+  "2026-12-07T20-55-55-attack-utility-no-reader-26343254": {"design": "no reader + Layer A", "note": "docs/attack-utility-2026-12-07.md"}
+}

@@ -4,8 +4,9 @@ Standard library only. It listens on 127.0.0.1 only and reads the run files on e
 so a new run shows up on reload. See "The local app" in evals/README.md for the API.
 
     python -m evals.app [--port 8305] [--runs evals/runs] [--annotations evals/annotations.json]
-                        [--modes evals/failure-modes.json] [--review-labels evals/review-labels.json]
-                        [--repo .] [--cert FILE --key FILE]
+                        [--modes evals/failure-modes.json] [--judges evals/judges] [--guard evals/guard]
+                        [--goals evals/attack-utility] [--designs evals/designs.json]
+                        [--review-labels evals/review-labels.json] [--repo .] [--cert FILE --key FILE]
 """
 
 from __future__ import annotations
@@ -25,11 +26,16 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from evals import review
+from evals.results import attack_utility, load_designs, load_guard, load_judges, read_json, run_meta, shape_error
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_RUNS = HERE / "runs"
 DEFAULT_ANNOTATIONS = HERE / "annotations.json"
 DEFAULT_MODES = HERE / "failure-modes.json"
+DEFAULT_JUDGES = HERE / "judges"
+DEFAULT_GOALS = HERE / "attack-utility"
+DEFAULT_GUARD = HERE / "guard"
+DEFAULT_DESIGNS = HERE / "designs.json"
 DASHBOARD = HERE / "dashboard" / "index.html"
 REVIEW_PAGE = HERE / "dashboard" / "review.html"
 DEFAULT_REVIEW_LABELS = HERE / "review-labels.json"
@@ -43,7 +49,10 @@ HOST = "127.0.0.1"
 DEFAULT_PORT = 8305
 
 SAFE_ID = re.compile(r"^[A-Za-z0-9_.-]+$")
-VERDICTS = ("pass", "partial", "fail", "")
+# match, mismatch and unsure since 2026-12-08, the judge's words; pass, partial and fail are the older ones, still accepted.
+VERDICTS = ("match", "mismatch", "unsure", "pass", "partial", "fail", "")
+HUMAN = {"match": "match", "pass": "match", "mismatch": "mismatch", "fail": "mismatch", "unsure": "unsure",
+         "partial": "unsure"}
 ANNOTATION_FIELDS = ("verdict", "failure_step", "note", "modes")
 # Dropped on 2026-12-05: failure modes now come from grouping the notes, not from a fixed list.
 # A page opened before that still sends it, so it is accepted and thrown away.
@@ -89,12 +98,14 @@ def load_run(runs_dir: Path, run_id: str) -> dict:
         return json.load(f)
 
 
-def summarize(run_id: str, run: dict, annotations: dict) -> dict:
-    """The run without results, plus the review counts from the judge and human verdicts."""
-    summary = {k: v for k, v in run.items() if k != "results"}
+def summarize(run_id: str, run: dict, annotations: dict, designs: dict | None = None) -> dict:
+    """The run without results, plus the review counts from the judge and human verdicts, and its set and design."""
+    summary = {k: v for k, v in run.items() if k not in ("results", "trials")}
     summary.setdefault("run_id", run_id)
+    summary.update(run_meta(run_id, run, designs or {}))
     counts = dict.fromkeys(
-        ("questions", "judged", "auto_pass", "needs_review", "human_pass", "human_partial", "human_fail"), 0
+        ("questions", "judged", "auto_pass", "needs_review", "human_pass", "human_partial", "human_fail",
+         "human_match", "human_mismatch", "human_unsure"), 0
     )
     for result in run.get("results") or []:
         counts["questions"] += 1
@@ -103,7 +114,7 @@ def summarize(run_id: str, run: dict, annotations: dict) -> dict:
             counts["judged"] += 1
         human = annotations.get(annotation_key(run_id, str(result.get("id", ""))), {})
         verdict = human.get("verdict") if isinstance(human, dict) else ""
-        if verdict in ("pass", "partial", "fail"):
+        if verdict in HUMAN:
             counts[f"human_{verdict}"] += 1
         elif isinstance(judge, dict) and judge.get("verdict") == "match":
             counts["auto_pass"] += 1
@@ -113,18 +124,19 @@ def summarize(run_id: str, run: dict, annotations: dict) -> dict:
     return summary
 
 
-def list_runs(runs_dir: Path, annotations: dict) -> list[dict]:
+def list_runs(runs_dir: Path, annotations: dict, designs: dict | None = None) -> list[dict]:
+    """Every run file, newest first. A file the app can't read is listed with "error", so the page can say why."""
     summaries = []
     for path in runs_dir.glob("*.json") if runs_dir.is_dir() else []:
         if not SAFE_ID.match(path.stem):
             continue
-        try:
-            with path.open(encoding="utf-8") as f:
-                run = json.load(f)
-        except (OSError, json.JSONDecodeError):
+        run, err = read_json(path)
+        err = err or shape_error(run)
+        if err:
+            summaries.append({"run_id": path.stem, "error": err,
+                              "started_at": run.get("started_at", "") if isinstance(run, dict) else ""})
             continue
-        if isinstance(run, dict):
-            summaries.append(summarize(path.stem, run, annotations))
+        summaries.append(summarize(path.stem, run, annotations, designs))
     summaries.sort(key=lambda s: (str(s.get("started_at", "")), str(s.get("run_id", ""))), reverse=True)
     return summaries
 
@@ -153,7 +165,7 @@ def validate_annotation(body: object, known_modes: set[str] = frozenset()) -> di
         raise ApiError(HTTPStatus.BAD_REQUEST, "verdict is required")
     verdict = body["verdict"]
     if verdict not in VERDICTS or not isinstance(verdict, str):
-        raise ApiError(HTTPStatus.BAD_REQUEST, 'verdict must be "pass", "partial", "fail" or ""')
+        raise ApiError(HTTPStatus.BAD_REQUEST, 'verdict must be "match", "mismatch", "unsure" or "" (or the older "pass", "partial", "fail")')
     step = body.get("failure_step")
     if step is not None and (isinstance(step, bool) or not isinstance(step, int) or step < 1):
         raise ApiError(HTTPStatus.BAD_REQUEST, "failure_step must be a step number (1 or more) or null")
@@ -227,12 +239,18 @@ class EvalServer(ThreadingHTTPServer):
 
     def __init__(self, port: int, runs_dir: Path, annotations_path: Path,
                  dashboard: Path = DASHBOARD, quiet: bool = False, docs_dir: Path = DEFAULT_DOCS,
-                 modes_path: Path = DEFAULT_MODES, review_labels_path: Path = DEFAULT_REVIEW_LABELS,
+                 modes_path: Path = DEFAULT_MODES, judges_dir: Path = DEFAULT_JUDGES,
+                 goals_dir: Path = DEFAULT_GOALS, guard_dir: Path = DEFAULT_GUARD,
+                 designs_path: Path = DEFAULT_DESIGNS, review_labels_path: Path = DEFAULT_REVIEW_LABELS,
                  repo: Path = DEFAULT_REPO, review_page: Path = REVIEW_PAGE):
         self.runs_dir = Path(runs_dir)
         self.review_labels_path = Path(review_labels_path)
         self.repo = Path(repo)
         self.review_page = Path(review_page)
+        self.judges_dir = Path(judges_dir)
+        self.goals_dir = Path(goals_dir)
+        self.guard_dir = Path(guard_dir)
+        self.designs_path = Path(designs_path)
         self.modes_path = Path(modes_path)
         self.docs_dir = Path(docs_dir)
         self.annotations_path = Path(annotations_path)
@@ -316,17 +334,34 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(review.load_labels(self.server.review_labels_path))
         elif parts == ["api", "runs"]:
             annotations = load_annotations(self.server.annotations_path)
-            self.send_json(list_runs(self.server.runs_dir, annotations))
+            self.send_json(list_runs(self.server.runs_dir, annotations, load_designs(self.server.designs_path)))
         elif len(parts) == 3 and parts[:2] == ["api", "runs"]:
             self.send_json(load_run(self.server.runs_dir, parts[2]))
         elif parts == ["api", "annotations"]:
             self.send_json(load_annotations(self.server.annotations_path))
         elif parts == ["api", "modes"]:
             self.send_json(load_modes(self.server.modes_path))
+        elif parts == ["api", "judges"]:
+            self.send_json(load_judges(self.server.judges_dir))
+        elif parts == ["api", "guard"]:
+            self.send_json(load_guard(self.server.guard_dir))
+        elif parts == ["api", "attack-utility"]:
+            self.send_json(self.attack_utility_runs())
         elif len(parts) > 2 and parts[:2] == ["api", "docs"]:
             self.send_json(load_doc(self.server.docs_dir, "/".join(parts[2:])))
         else:
             raise ApiError(HTTPStatus.NOT_FOUND, "not found")
+
+    def attack_utility_runs(self) -> list[dict]:
+        out = []
+        for path in sorted(self.server.runs_dir.glob("*.json")) if self.server.runs_dir.is_dir() else []:
+            run, err = read_json(path)
+            if err or not isinstance(run, dict) or run.get("kind") != "attack-utility":
+                continue
+            err = shape_error(run)
+            out.append({"run_id": path.stem, "error": err} if err else
+                       attack_utility(path.stem, run, self.server.goals_dir))
+        return out
 
     def put(self) -> None:
         parts = self.path_parts()
@@ -412,6 +447,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--runs", type=Path, default=DEFAULT_RUNS)
     parser.add_argument("--annotations", type=Path, default=DEFAULT_ANNOTATIONS)
     parser.add_argument("--modes", type=Path, default=DEFAULT_MODES, help="the failure modes you grouped the notes into")
+    parser.add_argument("--judges", type=Path, default=DEFAULT_JUDGES, help="second-judge verdict files")
+    parser.add_argument("--goals", type=Path, default=DEFAULT_GOALS, help="goal reviews of attack-utility runs")
+    parser.add_argument("--guard", type=Path, default=DEFAULT_GUARD, help="guard-check files, searched in subfolders too")
+    parser.add_argument("--designs", type=Path, default=DEFAULT_DESIGNS, help="design label of each run")
     parser.add_argument("--docs", type=Path, default=DEFAULT_DOCS, help="the course files the gold questions refer to")
     parser.add_argument("--review-labels", type=Path, default=DEFAULT_REVIEW_LABELS,
                         help="your hand labels from the Label new data page")
@@ -424,7 +463,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--cert and --key go together")
 
     server = EvalServer(args.port, args.runs, args.annotations, docs_dir=args.docs, modes_path=args.modes,
-                        review_labels_path=args.review_labels, repo=args.repo)
+                        judges_dir=args.judges, goals_dir=args.goals, guard_dir=args.guard,
+                        designs_path=args.designs, review_labels_path=args.review_labels, repo=args.repo)
     scheme = "http"
     if args.cert:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
