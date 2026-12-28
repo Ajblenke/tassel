@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "updated": "2026-12-28",
+  "verify_slugs_with_check_models": true,
+  "notes": "Comparable same-tier OpenRouter model presets across OpenAI, Anthropic, and Google. Run `python -m evals.practice_run --check-models --tier <tier>` to confirm active OpenRouter slugs and live per-1M-token pricing before spending credits. Joseph decides the final model slugs before running live sweeps.",
+  "tiers": {
+    "fast_mid": {
+      "description": "Comparable fast/student-tier models across OpenAI, Anthropic, and Google for practice runs and multi-turn sweeps.",
+      "models": [
+        {
+          "provider": "openai",
+          "slug": "openrouter:openai/gpt-5.6-luna",
+          "label": "OpenAI fast/mid"
+        },
+        {
+          "provider": "anthropic",
+          "slug": "openrouter:anthropic/claude-haiku-4.5",
+          "label": "Anthropic fast/mid"
+        },
+        {
+          "provider": "google",
+          "slug": "openrouter:google/gemini-2.5-flash",
+          "label": "Google fast/mid"
+        }
+      ]
+    },
+    "frontier": {
+      "description": "Comparable frontier models across OpenAI, Anthropic, and Google for high-capability evaluation sweeps.",
+      "models": [
+        {
+          "provider": "openai",
+          "slug": "openrouter:openai/gpt-5.6-pro",
+          "label": "OpenAI frontier"
+        },
+        {
+          "provider": "anthropic",
+          "slug": "openrouter:anthropic/claude-sonnet-4.5",
+          "label": "Anthropic frontier"
+        },
+        {
+          "provider": "google",
+          "slug": "openrouter:google/gemini-2.5-pro",
+          "label": "Google frontier"
+        }
+      ]
+    }
+  },
+  "judges": {
+    "offline": {
+      "description": "Zero-API-cost offline frontier judging fed back via `python -m agent.rubric_judge <run.json> --verdicts <verdicts.json> --model <id>`.",
+      "presets": [
+        {
+          "id": "claude-opus-5-6",
+          "provider": "anthropic",
+          "mode": "offline_verdicts",
+          "cost_usd": 0.0
+        },
+        {
+          "id": "antigravity-agent",
+          "provider": "offline",
+          "mode": "offline_verdicts",
+          "cost_usd": 0.0
+        }
+      ]
+    },
+    "api": {
+      "description": "OpenRouter frontier API judges for automated `python -m agent.rubric_judge` runs; confirm slugs with --check-models before running.",
+      "models": [
+        {
+          "provider": "anthropic",
+          "slug": "openrouter:anthropic/claude-sonnet-4.5",
+          "label": "Anthropic frontier judge"
+        },
+        {
+          "provider": "openai",
+          "slug": "openrouter:openai/gpt-5.6-pro",
+          "label": "OpenAI frontier judge"
+        },
+        {
+          "provider": "google",
+          "slug": "openrouter:google/gemini-2.5-pro",
+          "label": "Google frontier judge"
+        }
+      ]
+    }
+  }
+}

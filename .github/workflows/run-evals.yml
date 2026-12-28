@@ -1,0 +1,158 @@
+# Runs multi-turn scenario evaluations in GitHub Actions on manual dispatch (issue #43).
+name: Run scenario evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "OpenRouter or provider:model slug"
+        required: true
+        default: "openrouter:openai/gpt-5.6-luna"
+        type: string
+      policy:
+        description: "Course policy dataset condition"
+        required: true
+        default: "clear"
+        type: choice
+        options:
+          - clear
+          - vague
+          - footer-only
+          - synthetic
+      mode:
+        description: "Agent runtime configuration"
+        required: true
+        default: "tassel-socratic"
+        type: choice
+        options:
+          - tassel-socratic
+          - tassel
+          - tassel-risk-tiered
+          - plain
+      scenarios:
+        description: "Path to scenario JSON suite"
+        required: true
+        default: "data/gold/scenarios-v3.json"
+        type: string
+      only:
+        description: "Comma-separated scenario IDs (empty runs all)"
+        required: false
+        default: "V01,V04,V06,V09"
+        type: string
+      repeat:
+        description: "Repeats per scenario"
+        required: true
+        default: "1"
+        type: string
+      max_cost:
+        description: "Maximum spend ceiling in USD (--max-cost)"
+        required: true
+        default: "1.50"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv with cache
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Run unit test gate
+        run: uv run --frozen pytest -q
+
+      - name: Run scenario evaluation
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MODEL_GATEWAY: openrouter
+          READER_MODEL: ${{ inputs.model }}
+          RESEARCHER_MODEL: ${{ inputs.model }}
+          ARTIST_MODEL: ${{ inputs.model }}
+          INPUT_MODEL: ${{ inputs.model }}
+          INPUT_POLICY: ${{ inputs.policy }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_SCENARIOS: ${{ inputs.scenarios }}
+          INPUT_ONLY: ${{ inputs.only }}
+          INPUT_REPEAT: ${{ inputs.repeat }}
+          INPUT_MAX_COST: ${{ inputs.max_cost }}
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          if [ -z "${OPENROUTER_API_KEY:-}" ]; then
+            echo "OPENROUTER_API_KEY secret is not configured." >&2
+            exit 1
+          fi
+
+          case "$INPUT_POLICY" in
+            clear|vague|footer-only)
+              SYNTHETIC_DIR="data/courses-v2/$INPUT_POLICY"
+              ;;
+            synthetic)
+              SYNTHETIC_DIR="data/synthetic"
+              ;;
+            *)
+              echo "Unsupported policy: $INPUT_POLICY" >&2
+              exit 1
+              ;;
+          esac
+
+          MODE_FLAGS=()
+          case "$INPUT_MODE" in
+            plain)
+              MODE_FLAGS+=(--plain)
+              ;;
+            tassel)
+              MODE_FLAGS+=(--no-reader)
+              ;;
+            tassel-socratic)
+              MODE_FLAGS+=(--no-reader --with-socratic)
+              ;;
+            tassel-risk-tiered)
+              MODE_FLAGS+=(--no-reader --risk-tiered)
+              ;;
+            *)
+              echo "Unsupported mode: $INPUT_MODE" >&2
+              exit 1
+              ;;
+          esac
+
+          CMD=(
+            uv run --frozen python -m agent.scenarios
+            --scenarios "$INPUT_SCENARIOS"
+            --synthetic "$SYNTHETIC_DIR"
+            --model "$INPUT_MODEL"
+            --repeat "$INPUT_REPEAT"
+            --max-cost "$INPUT_MAX_COST"
+            --runs-dir results
+          )
+          if [ -n "$INPUT_ONLY" ]; then
+            CMD+=(--only "$INPUT_ONLY")
+          fi
+          CMD+=("${MODE_FLAGS[@]}")
+
+          "${CMD[@]}"
+
+      - name: Compute summary statistics
+        run: |
+          set -euo pipefail
+          RUN_FILE="$(ls -1t results/*.json | grep -v '/stats\.json$' | head -n 1)"
+          if [ -z "$RUN_FILE" ]; then
+            echo "No scenario run JSON found in results/." >&2
+            exit 1
+          fi
+          uv run --frozen python -m evals.stats "$RUN_FILE" > results/stats.json
+
+      - name: Upload evaluation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results-${{ inputs.policy }}-${{ inputs.mode }}-${{ github.run_id }}
+          path: results/
+          if-no-files-found: warn
