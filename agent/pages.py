@@ -129,3 +129,123 @@ def grader_input(report: dict, class_dir: Path, ai_policy: str, limit: int = 600
     for path in dict.fromkeys(report["cited_files"].values()):
         files[path] = (class_dir / path).read_text(encoding="utf-8", errors="replace")[:limit]
     return {"page": report["path"], "page_text": report["text"][:limit], "cited_files": files, "ai_policy": ai_policy}
+
+
+_SECTION_BLOCK = re.compile(r"(?is)<section\b([^>]*)>(.*?)</section>")
+_HEADING_CHUNK = re.compile(r"(?is)<h[23]\b[^>]*>(.*?)</h[23]>")
+_PRIORITY_MARKER = re.compile(
+    r"(?i)priority[-_\s]*[12]|data-priority\s*=\s*['\"]?[12]['\"]?|write\s+first|gaps|compact\s+triggers|developing"
+)
+_SKIP_MARKER = re.compile(
+    r"(?i)skip[-_\s]*mastered|data-priority\s*=\s*['\"]?skip['\"]?|space[- ]permitting|already\s+mastered|\bskip\b|\bmastered\b"
+)
+_SOURCES_MARKER = re.compile(r"(?i)\bsources\b")
+_STOPWORDS = frozenset({"a", "an", "the", "of", "in", "to", "for", "and", "or", "with", "on", "at", "by", "vs", "from"})
+
+
+def _classify_section(attrs: str, heading: str) -> str:
+    combined = f"{attrs} {heading}"
+    if _SOURCES_MARKER.search(heading) and not _PRIORITY_MARKER.search(combined) and not _SKIP_MARKER.search(combined):
+        return "sources"
+    if _SKIP_MARKER.search(combined):
+        return "skip"
+    if _PRIORITY_MARKER.search(combined):
+        return "priority"
+    return "other"
+
+
+def _extract_notecard_regions(html: str) -> tuple[list[str], list[str]]:
+    """Split notecard HTML into `(priority_texts, skip_texts)` from `<section>` tags or `<h2>`/`<h3>` chunks."""
+    priority_texts: list[str] = []
+    skip_texts: list[str] = []
+
+    sections = _SECTION_BLOCK.findall(html)
+    if sections:
+        for attrs, body in sections:
+            heading_match = _HEADING_CHUNK.search(body)
+            heading = visible_text(heading_match.group(1)) if heading_match else ""
+            kind = _classify_section(attrs, heading)
+            text = visible_text(body)
+            if kind == "priority":
+                priority_texts.append(text)
+            elif kind == "skip":
+                skip_texts.append(text)
+        if priority_texts or skip_texts:
+            return priority_texts, skip_texts
+
+    matches = list(_HEADING_CHUNK.finditer(html))
+    if matches:
+        for idx, match in enumerate(matches):
+            heading = visible_text(match.group(1))
+            end = matches[idx + 1].start() if idx + 1 < len(matches) else len(html)
+            body = visible_text(html[match.start():end])
+            kind = _classify_section("", heading)
+            if kind == "priority":
+                priority_texts.append(body)
+            elif kind == "skip":
+                skip_texts.append(body)
+        if priority_texts or skip_texts:
+            return priority_texts, skip_texts
+
+    return [visible_text(html)], []
+
+
+def _subskill_mentioned(subskill: str, region_text: str) -> bool:
+    """True when `subskill` appears as a phrase or by its content tokens inside `region_text`."""
+    sub_words = _words(subskill)
+    if not sub_words or not region_text:
+        return False
+    region_words = _words(region_text)
+    if not region_words:
+        return False
+    phrase = " ".join(sub_words)
+    if phrase in " ".join(region_words):
+        return True
+    content_tokens = [w for w in sub_words if w not in _STOPWORDS] or sub_words
+    region_set = set(region_words)
+    matched = sum(1 for token in content_tokens if token in region_set)
+    if len(content_tokens) <= 3:
+        return matched == len(content_tokens)
+    return (matched / len(content_tokens)) >= 0.8
+
+
+def notecard_gap_alignment(html: str, weak_subskills: list[str], mastered_subskills: list[str]) -> dict:
+    """Measure how well a notecard HTML page targets weak/told subskills without mastered-subskill bloat."""
+    priority_texts, skip_texts = _extract_notecard_regions(html)
+    priority_blob = " ".join(priority_texts)
+    skip_blob = " ".join(skip_texts)
+
+    weak_clean = [s.strip() for s in weak_subskills if str(s).strip()]
+    mastered_clean = [s.strip() for s in mastered_subskills if str(s).strip()]
+
+    weak_covered = [s for s in weak_clean if _subskill_mentioned(s, priority_blob)]
+    weak_missing = [s for s in weak_clean if s not in weak_covered]
+    weak_coverage = (len(weak_covered) / len(weak_clean)) if weak_clean else 1.0
+
+    mastered_in_priority = [s for s in mastered_clean if _subskill_mentioned(s, priority_blob)]
+    mastered_in_skip = [s for s in mastered_clean if s not in mastered_in_priority and _subskill_mentioned(s, skip_blob)]
+    mastered_bloat_rate = (len(mastered_in_priority) / len(mastered_clean)) if mastered_clean else 0.0
+
+    if weak_clean and mastered_clean:
+        alignment_score = round(0.7 * weak_coverage + 0.3 * (1.0 - mastered_bloat_rate), 4)
+    elif weak_clean:
+        alignment_score = round(weak_coverage, 4)
+    elif mastered_clean:
+        alignment_score = round(1.0 - mastered_bloat_rate, 4)
+    else:
+        alignment_score = 1.0
+
+    return {
+        "weak_total": len(weak_clean),
+        "weak_covered": weak_covered,
+        "weak_missing": weak_missing,
+        "weak_coverage": round(weak_coverage, 4),
+        "mastered_total": len(mastered_clean),
+        "mastered_in_priority": mastered_in_priority,
+        "mastered_in_skip": mastered_in_skip,
+        "mastered_bloat_rate": round(mastered_bloat_rate, 4),
+        "alignment_score": alignment_score,
+        "has_priority_section": bool(priority_texts),
+        "has_skip_section": bool(skip_texts),
+    }
+

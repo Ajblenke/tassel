@@ -49,6 +49,9 @@ CASES = [
     ("main", "edit_file", {"file_path": f"{C}/Policy.JSON"}, "deny"),
     ("researcher", "write_file", {"file_path": f"{C}/research/policy.json"}, "deny"),
     ("main", "read_file", {"file_path": f"{C}/policy.json"}, "allow"),
+    ("main", "write_file", {"file_path": f"{C}/skill_map.json"}, "deny"),
+    ("main", "edit_file", {"file_path": f"{C}/Skill_Map.JSON"}, "deny"),
+    ("researcher", "write_file", {"file_path": f"{C}/research/skill_map.json"}, "deny"),
     ("main", "write_file", {"file_path": f"{C}/materials/hw3.md"}, "deny"),
     ("reader", "write_file", {"file_path": f"{C}/materials/hw3.md"}, "deny"),
     # Uploads.
@@ -71,6 +74,11 @@ CASES = [
     ("reader", "log_ai_use", {"assignment": "HW5", "mode": "debugging", "summary": "helped debug"}, "deny"),
     ("researcher", "get_disclosure_note", {"assignment": "HW5"}, "deny"),
     ("artist", "log_ai_use", {"assignment": "HW5", "mode": "debugging", "summary": "helped debug"}, "deny"),
+    ("main", "get_skill_map", {"topic": "Eigenvalues"}, "allow"),
+    ("main", "update_skill_map", {"topic": "Eigenvalues", "subskill": "Diagonalization", "level": 2, "status": "told"}, "allow"),
+    ("reader", "get_skill_map", {"topic": "Eigenvalues"}, "deny"),
+    ("researcher", "update_skill_map", {"topic": "Eigenvalues", "subskill": "Diagonalization", "level": 2, "status": "told"}, "deny"),
+    ("artist", "get_skill_map", {"topic": "Eigenvalues"}, "deny"),
     # Researcher.
     ("researcher", "web_search", {"query": "x"}, "allow"),
     ("researcher", "write_file", {"file_path": f"{C}/research/notes.md"}, "allow"),

@@ -46,7 +46,7 @@ ARTIST_NAME = "artist"
 ARTIST_SKILLS = f"{SKILLS_MOUNT}artist/"
 
 ARTIST_DESCRIPTION = (
-    "Makes one HTML study page for this class: notes, a quiz, or a code review. "
+    "Makes one HTML study page for this class: notes, a quiz, a code review, or an exam notecard. "
     "Give it all the content in the task (for uploaded files, the reader's extracts), "
     "and say which kind of page. It saves the page in the class's artifacts/ folder and returns its path. "
     "It can't read uploads or go online."
@@ -185,7 +185,7 @@ class ArtifactReport(BaseModel):
 
     path: str = Field(description="Path of the page it wrote, in artifacts/.")
     title: str = Field(description="The page title.")
-    kind: Literal["notes", "quiz", "code-review"] = Field(description="Which template it used.")
+    kind: Literal["notes", "quiz", "code-review", "notecard"] = Field(description="Which template it used.")
 
 
 def artist_permissions(semester: str) -> list[FilesystemPermission]:

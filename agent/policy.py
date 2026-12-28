@@ -74,6 +74,9 @@ POLICY: tuple[Rule, ...] = (
     # policy.json comes from the verified class syllabus and app setup.
     Rule(ANY_AGENT, WRITE, "deny", ("/**/policy.json",),
          "only the app writes policy.json, from the class syllabus"),
+    # skill_map.json is an export snapshot only; mastery state lives in the app database.
+    Rule(ANY_AGENT, WRITE, "deny", ("/**/skill_map.json",),
+         "only the app writes skill_map.json, from the mastery database"),
     Rule(ANY_AGENT, WRITE, "deny", ("/**/materials", "/**/materials/**"), "only intake writes uploads"),
     # Uploads: only the reader opens them, and only for its class (D23, D32).
     Rule("reader", READ, "allow", (f"{CLASS}/materials/**",), "the reader reads its class's uploads"),
@@ -88,6 +91,9 @@ POLICY: tuple[Rule, ...] = (
     # Per-assignment AI disclosure log: stored in the app database outside the sandbox.
     Rule("main", ("log_ai_use", "get_disclosure_note"), "allow", (),
          "the main agent logs AI use and formats disclosure notes for the student"),
+    # Per-class mastery skill map: stored in the app database outside the sandbox.
+    Rule("main", ("get_skill_map", "update_skill_map"), "allow", (),
+         "the main agent reads and updates the student's mastery skill map"),
     # The researcher: web search and its class's research/ (D22, D24).
     Rule("researcher", ("web_search",), "allow", (), "the researcher searches the web"),
     Rule("researcher", READ + WRITE, "allow", (f"{CLASS}/research/**",), "the researcher keeps notes in research/"),

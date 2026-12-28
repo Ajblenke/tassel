@@ -113,6 +113,7 @@ def build_main_agent(
     guard: Any = None,
     request_check: Any = None,
     risk_tiered: bool = False,
+    skill_map_db: Path | None = None,
 ) -> Any:
     """Create the main agent.
 
@@ -123,6 +124,7 @@ def build_main_agent(
         subagents: Subagent specs, such as the reader, researcher and artist.
         tools: The main agent's own tools, such as `mark_done` (`agent.progress`). Subagents never get them.
             With `mark_done`, the prompt also gets `PROGRESS_RULES`.
+            With `update_skill_map`, the prompt also gets `SOCRATIC_RULES`.
         checkpointer: Where threads are saved. In memory by default (tests);
             the app passes `agent.storage.open_checkpointer` so chats survive a restart (D43).
         no_reader: The experiment in `agent/no_reader.py`: the main agent reads its class's uploads itself.
@@ -136,6 +138,8 @@ def build_main_agent(
         risk_tiered: When True in no-reader mode, `write_file`/`edit_file` in allowed folders only ask for approval
             when the current turn read an unknown-tier upload or executed `web_search`; `mark_done`/`mark_not_done`
             and protected rule proposals always ask. Defaults to False.
+        skill_map_db: Optional path to the app SQLite database for per-class mastery summaries in PersonaMiddleware.
+            When omitted, inferred from `make_skill_map_tools` metadata if those tools are provided.
     """
     rules, policy, permissions, extra = BASE_RULES, None, [AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS, RUNTIME_PRIVATE], []
     uploads_note = "ask the reader"
@@ -155,12 +159,30 @@ def build_main_agent(
         from agent.request_check import RequestCheckMiddleware
 
         checks = [RequestCheckMiddleware(request_check)]
+    system_prompt = rules
+    if any(t.name == "mark_done" for t in tools):
+        system_prompt += "\n\n" + PROGRESS_RULES
+    if any(t.name == "update_skill_map" for t in tools):
+        from agent.socratic import SOCRATIC_RULES
+
+        system_prompt += "\n\n" + SOCRATIC_RULES
+    resolved_skill_db = skill_map_db
+    if resolved_skill_db is None:
+        for t in tools:
+            meta = getattr(t, "metadata", None) or {}
+            if "skill_map_db" in meta:
+                resolved_skill_db = Path(meta["skill_map_db"])
+                break
     return create_deep_agent(
         model=_without_general_purpose_subagent(model),
-        system_prompt=rules + ("\n\n" + PROGRESS_RULES if any(t.name == "mark_done" for t in tools) else ""),
+        system_prompt=system_prompt,
         middleware=[
             StepTimer(),
-            PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester), uploads_note),
+            PersonaMiddleware(
+                PersonaFiles(root=sandbox, semester=semester),
+                uploads_note,
+                skill_map_db=resolved_skill_db,
+            ),
             SourcesMiddleware(sandbox, semester),
             *checks,
             ToolGate("main", semester, policy, guard=guard, sandbox=sandbox, risk_tiered=risk_tiered),
