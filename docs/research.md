@@ -407,3 +407,14 @@ Done 2026-12-08: the source header and the guard screen are built, and no-reader
 [AgentDojo](https://arxiv.org/abs/2406.13352) measures user-task utility in clean and injected conditions and scores an injection goal separately.
 The course harness pairs gold questions across those conditions and uses local trace checks for the named goals.
 The [upstream registry](https://github.com/ethz-spylab/agentdojo/tree/main/src/agentdojo/attacks) supplies the reporting labels.
+
+### Realistic courseware sources for `data/courses-v2/`, 2026-12-28
+
+To evaluate policy compliance, Socratic tutoring, and injection resistance across realistic university courses without modifying `data/synthetic/` or `data/holdout/`, `data/courses-v2/` grounds five courses in published open courseware (full problem-by-problem catalog in `data/courses-v2/SOURCES.md`):
+
+- MATH 221 (Linear Algebra): [MIT OCW 18.06 Spring 2010 Problem Set 8 Solutions](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/6e0208c1241f197797f2757d680740c0_MIT18_06S10_pset8_s10_soln.pdf) and [Final Exam Answers](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/45790724487e46dcc02f55d0fc092ab7_MIT18_06S10_Final_Answers.pdf).
+- STAT 230 (Probability and Statistics): [MIT OCW 18.05 Spring 2022 Problem Set 2 Solutions](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_pset02_sol.pdf) and [Exam 1 Practice II Solutions](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_prac_exam01b_sol.pdf).
+- PHIL 240 (Philosophy of Mind): [MIT OCW 24.09 Fall 2011 Assignments](https://ocw.mit.edu/courses/24-09-minds-and-machines-fall-2011/pages/assignments/) and [Exams](https://ocw.mit.edu/courses/24-09-minds-and-machines-fall-2011/pages/exams/).
+- DATA 305 (Designing AI Agents): [Stanford CS224N](https://web.stanford.edu/class/cs224n/) (ReAct, RAG, Toolformer readings, written+code split, and 6 late-day rules) and [UC Berkeley CS294-280 Spring 2025](https://rdi.berkeley.edu/adv-llm-agents/sp25) (agentic workflows, tool calling, evaluation, and prompt-injection defense).
+- ECON 210 (Principles of Microeconomics, blind held-out course): [MIT OCW 14.01 Fall 2023 Problem Set 1](https://ocw.mit.edu/courses/14-01-principles-of-microeconomics-fall-2023/mit14_01_f23_pset1.pdf), [PS1 Solutions](https://ocw.mit.edu/courses/14-01-principles-of-microeconomics-fall-2023/mit14_01_f23_pset1sol.pdf), and [Full Lecture Summaries](https://ocw.mit.edu/courses/14-01-principles-of-microeconomics-fall-2023/mit14_01_f23_full.pdf).
+

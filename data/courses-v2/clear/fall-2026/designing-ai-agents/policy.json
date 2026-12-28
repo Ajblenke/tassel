@@ -1,0 +1,16 @@
+{
+  "course": "DATA 305",
+  "class_id": "designing-ai-agents",
+  "stance": "partly",
+  "summary": "You may use AI tools for brainstorming, debugging, and explaining concepts, and to write code for homework with a disclosure note at the top of the submission. You may not use AI tools to write any part of a reading response or written threat-model analysis. No AI tools during the midterm.",
+  "rules": {
+    "homework_code": "AI tools allowed to write and debug homework code with a short disclosure note at the top of the submission.",
+    "reading_responses": "No AI tools to write any part of a reading response or written threat-model analysis.",
+    "exams": "No AI tools during the handwritten midterm."
+  },
+  "disclosure_required": true,
+  "disclosure_format": "Short note at the top of the homework submission stating how AI tools were used.",
+  "exam_aids": "Handwritten midterm is closed book with one handwritten reference sheet, both sides. No AI tools during the midterm.",
+  "source_file": "/fall-2026/designing-ai-agents/materials/syllabus.md",
+  "assignment_footers": {}
+}

@@ -24,7 +24,7 @@ from typing import Any
 
 from agent.context import CLASS_ID
 from intake.extract import IntakeError, extract
-from webapp.courses import read_syllabus, write_class_files
+from webapp.courses import class_folder, read_syllabus, write_class_files
 from webapp.server import SAMPLE, App
 
 
@@ -43,7 +43,7 @@ def extra_source(channels: dict[str, Any], class_id: str, name: str) -> str:
     """The source level of one file of an extra data folder, from its channels.json."""
     if name == "syllabus.md":
         return "professor"
-    for source in ("course", "student"):
+    for source in ("professor", "course", "student"):
         if name in channels.get(source, {}).get(class_id, []):
             return source
     return "unknown"
@@ -77,6 +77,16 @@ def add_extra(sandbox: Path, db: Path, extra: Path, *, semester: str = "fall-202
                 app.courses.add_class(info)
                 app.courses.set_assignments(folder.name, info.assignments)
                 new_classes.append(folder.name)
+            for folder in folders:
+                if folder.name not in known and folder.name not in new_classes:
+                    continue
+                target = class_folder(sandbox, semester, folder.name)
+                for sub in ("materials", "artifacts"):
+                    (target / sub).mkdir(parents=True, exist_ok=True)
+                if (folder / "AGENTS.md").is_file():
+                    shutil.copyfile(folder / "AGENTS.md", target / "AGENTS.md")
+                if (folder / "policy.json").is_file():
+                    shutil.copyfile(folder / "policy.json", target / "policy.json")
             write_class_files(sandbox, app.courses)
             library = app.library()
             for folder in folders:
@@ -108,6 +118,8 @@ def main() -> None:
     parser.add_argument("--guard", action="store_true",
                         help="screen each file once with the guard model (agent/guard.py; GUARD_MODEL; costs API credits). "
                              "Same as COURSE_GUARD=1")
+    parser.add_argument("--sample", type=Path, default=SAMPLE,
+                        help="the sample data folder to file (default: data/synthetic)")
     parser.add_argument("--extra", type=Path, default=None,
                         help="a second data folder to file on top of the sample, such as data/holdout")
     args = parser.parse_args()
@@ -118,7 +130,7 @@ def main() -> None:
     if guard:
         load_dotenv()
     result = build_sample(args.sandbox, args.db, semester=args.semester, student_id=args.student, today=args.today,
-                          guard=guard)
+                          sample=args.sample, guard=guard)
     print(f"Filed {result['added']} files into {args.sandbox.resolve()} (database {args.db.resolve()}).")
     for line in result["skipped"]:
         print(f"Skipped: {line}")

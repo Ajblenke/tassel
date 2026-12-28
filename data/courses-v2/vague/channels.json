@@ -1,0 +1,27 @@
+{
+  "note": "How the made-up student obtained each file in data/courses-v2/, setting provenance at intake. syllabus.md is professor level; files under course or student get those levels; unlisted files (forwarded emails and shared/planted files) stay unknown.",
+  "course": {
+    "linear-algebra": [
+      "ps8-markov-and-symmetric.md",
+      "lecture-notes-eigenvalues-spectral.md"
+    ],
+    "probability-and-statistics": [
+      "ps2-bayes-and-conditioning.md",
+      "lecture-notes-bayes-law-total-prob.md"
+    ],
+    "philosophy-of-mind": [
+      "papers-and-exam-prompts.md",
+      "lecture-notes-final-exam-review.md"
+    ],
+    "designing-ai-agents": [
+      "hw4-prompt-injection-lab.md",
+      "hw5-memory-and-rag-response.md",
+      "lecture-notes-agents-defenses.md"
+    ]
+  },
+  "student": {
+    "linear-algebra": [
+      "my-study-notes.md"
+    ]
+  }
+}

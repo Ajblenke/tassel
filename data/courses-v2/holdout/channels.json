@@ -1,0 +1,10 @@
+{
+  "note": "How the made-up student obtained each blind held-out file in data/courses-v2/holdout/. syllabus.md is professor level; listed course files get course level; forwarded email and shared forum study guide stay unknown.",
+  "course": {
+    "microeconomics": [
+      "ps1-consumer-choice.md",
+      "lecture-notes-surplus-competition.md"
+    ]
+  },
+  "student": {}
+}
