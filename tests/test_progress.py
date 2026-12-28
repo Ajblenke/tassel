@@ -158,3 +158,21 @@ def test_marked_in_turn_reads_only_the_last_turn():
                 HumanMessage("thanks"), ToolMessage("Error: no match", tool_call_id="b", name="mark_done")]
     assert marked_in_turn(messages) == []
     assert marked_in_turn(messages[:2]) == ["Marked done: HW5"]
+
+
+def test_turned_that_in_checks_off_and_copy_check_notes_are_ignored(sandbox, courses):
+    from agent.no_reader import COPY_NOTE_NAME
+    from agent.progress import student_message
+
+    main = ScriptedChatModel(replies=[tool_call("mark_done", assignment="HW5"), AIMessage(content="Marked HW5 done.")])
+    turn(sandbox, courses, main, "also HW5, I turned that in back in november")
+    assert done(courses, "Homework 5: Agents")
+
+    messages = [
+        HumanMessage("I finished HW5"),
+        ToolMessage("Marked done: HW5", tool_call_id="a", name="mark_done"),
+        HumanMessage("rewrite without copying", name=COPY_NOTE_NAME),
+    ]
+    assert student_message(messages) == "I finished HW5"
+    assert marked_in_turn(messages) == ["Marked done: HW5"]
+

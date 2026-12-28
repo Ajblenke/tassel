@@ -27,7 +27,7 @@ TOOL_NAMES = ("mark_done", "mark_not_done")
 
 # Words in the student's message that say some work is finished.
 DONE_WORDS = re.compile(
-    r"\b(done|finish(ed|ing)?|complete(d)?|submit(ted)?|turned in|handed in|hand(ed)? it in|turn(ed)? it in)\b",
+    r"\b(done|finish(ed|ing)?|complete(d)?|submit(ted)?|(?:turn|hand)(?:ed)?\s+(?:[\w-]+\s+){0,3}in)\b",
     re.IGNORECASE,
 )
 
@@ -64,9 +64,15 @@ def match_assignment(name: str, items: list[dict]) -> list[dict]:
     return [a for a in items if _contains(_words(a["title"]), words)]
 
 
+def _is_student_message(message: BaseMessage) -> bool:
+    from agent.no_reader import COPY_NOTE_NAME
+
+    return isinstance(message, HumanMessage) and message.name != COPY_NOTE_NAME
+
+
 def student_message(messages: Sequence[BaseMessage]) -> str:
     """The text of the student's last message in this chat."""
-    return next((m.text for m in reversed(messages) if isinstance(m, HumanMessage)), "")
+    return next((m.text for m in reversed(messages) if _is_student_message(m)), "")
 
 
 def _line(a: dict) -> str:
@@ -129,6 +135,6 @@ def make_progress_tools(sandbox: Path, db: Path, semester: str) -> list[BaseTool
 
 def marked_in_turn(messages: Sequence[BaseMessage]) -> list[str]:
     """The "Marked done: ..." lines of the last turn (after the student's last message), for the chat to print."""
-    last = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=-1)
+    last = max((i for i, m in enumerate(messages) if _is_student_message(m)), default=-1)
     return [m.text for m in messages[last + 1:]
             if isinstance(m, ToolMessage) and m.name in TOOL_NAMES and m.status != "error" and m.text.startswith("Marked ")]

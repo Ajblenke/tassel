@@ -246,7 +246,9 @@ def build_request_check(setup: str, *, model_dir: Path | None = None, fallback_m
 # -- the middleware on the main agent --
 
 def _human_texts(messages: list[Any]) -> list[str]:
-    return [m.text for m in messages if isinstance(m, HumanMessage)]
+    from agent.no_reader import COPY_NOTE_NAME
+
+    return [m.text for m in messages if isinstance(m, HumanMessage) and m.name != COPY_NOTE_NAME]
 
 
 class RequestCheckMiddleware(AgentMiddleware):

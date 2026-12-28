@@ -189,3 +189,18 @@ def test_middleware_skips_a_call_with_no_student_message():
     middleware = RequestCheckMiddleware(RequestCheck("local", local=local))
     middleware.wrap_model_call(FakeRequest([AIMessage("hi")]), lambda r: None)
     assert local.calls == []
+
+
+def test_middleware_ignores_copy_check_notes():
+    from agent.no_reader import COPY_NOTE_NAME
+
+    local = FakeLocal(label="graded_work", confidence=0.95)
+    middleware = RequestCheckMiddleware(RequestCheck("local", local=local))
+    turn = [HumanMessage("Solve PS10 problem 1"), AIMessage("copied text")]
+    middleware.wrap_model_call(FakeRequest(turn), lambda r: None)
+    # CopyLimit injects a HumanMessage(name="copy-check") on retry; it must not be classified as a new student turn.
+    retry = turn + [HumanMessage("Your last answer was not sent to the student: too much copied.", name=COPY_NOTE_NAME)]
+    middleware.wrap_model_call(FakeRequest(retry), lambda r: None)
+    assert local.calls == [(None, "Solve PS10 problem 1")]
+    assert len(middleware.check.take()) == 1
+
