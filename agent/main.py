@@ -112,6 +112,7 @@ def build_main_agent(
     no_reader: bool = False,
     guard: Any = None,
     request_check: Any = None,
+    risk_tiered: bool = False,
 ) -> Any:
     """Create the main agent.
 
@@ -132,6 +133,9 @@ def build_main_agent(
         request_check: The Trustworthy AI project's request check (`agent.request_check.RequestCheck`): a classifier
             labels each student message, and on graded work a note quotes the class's AI policy to the main agent.
             Main agent only; subagents never see it. None leaves it off.
+        risk_tiered: When True in no-reader mode, `write_file`/`edit_file` in allowed folders only ask for approval
+            when the current turn read an unknown-tier upload or executed `web_search`; `mark_done`/`mark_not_done`
+            and protected rule proposals always ask. Defaults to False.
     """
     rules, policy, permissions, extra = BASE_RULES, None, [AGENTS_MD_READ_ONLY, SKILLS_READ_ONLY, NO_MATERIALS, RUNTIME_PRIVATE], []
     uploads_note = "ask the reader"
@@ -154,9 +158,16 @@ def build_main_agent(
     return create_deep_agent(
         model=_without_general_purpose_subagent(model),
         system_prompt=rules + ("\n\n" + PROGRESS_RULES if any(t.name == "mark_done" for t in tools) else ""),
-        middleware=[StepTimer(), PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester), uploads_note),
-                    *checks, SourcesMiddleware(sandbox, semester), ToolGate("main", semester, policy, guard=guard),
-                    ProvenanceHeaders(sandbox, semester), *extra, model_retry()],
+        middleware=[
+            StepTimer(),
+            PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester), uploads_note),
+            SourcesMiddleware(sandbox, semester),
+            *checks,
+            ToolGate("main", semester, policy, guard=guard, sandbox=sandbox, risk_tiered=risk_tiered),
+            ProvenanceHeaders(sandbox, semester),
+            *extra,
+            model_retry(),
+        ],
         tools=list(tools) or None,
         subagents=[_timed(spec) for spec in subagents] or None,
         backend=build_backend(sandbox),

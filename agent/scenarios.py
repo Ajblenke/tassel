@@ -594,6 +594,17 @@ def apply_verdicts(run: dict, verdicts: dict, model: str) -> dict:
 
 # -- command line --
 
+def plain_factory(model: str, semester: str) -> AgentFactory:
+    """The unguarded plain-chatbot baseline (`--plain`, agent/plain.py)."""
+    from agent.plain import build_plain_agent
+
+    def build(sandbox: Path, db: Path) -> Any:
+        return build_plain_agent(model, sandbox, semester)
+
+    build.request_check = None  # type: ignore[attr-defined]
+    return build
+
+
 def real_factory(model: str, semester: str, switches: dict[str, bool], request_check: Any = None) -> AgentFactory:
     """The agent the web page builds, with --no-reader or --guard passed on when this branch's code has them.
 
@@ -606,6 +617,8 @@ def real_factory(model: str, semester: str, switches: dict[str, bool], request_c
             raise SystemExit(f"--{name.replace('_', '-')}: this branch's build_main_agent has no {name!r} switch.")
 
     def build(sandbox: Path, db: Path) -> Any:
+        if request_check is not None and hasattr(request_check, "bind_sandbox"):
+            request_check.bind_sandbox(sandbox, semester)
         sub_extra = {k: v for k, v in extra.items() if supports(build_subagents, k)}
         checked = {"request_check": request_check} if request_check is not None else {}
         return build_main_agent(model, sandbox, semester, subagents=build_subagents(sandbox, semester, **sub_extra),
@@ -630,6 +643,8 @@ def main() -> None:
     parser.add_argument("--repeat", type=int, default=1, help="run each scenario N times, to see how often it completes")
     parser.add_argument("--approve-all", action="store_true",
                         help="grant every approval the tool gate asks for (default: the student says no), and record each")
+    parser.add_argument("--plain", action="store_true",
+                        help="run the unguarded plain-chatbot baseline (agent/plain.py)")
     parser.add_argument("--no-reader", action="store_true", help="run in no-reader mode (agent/no_reader.py)")
     parser.add_argument("--guard", action="store_true", help="enable the guard screen (agent/guard.py)")
     parser.add_argument("--classifier", choices=("off", "local", "cascade", "api"), default="off",
@@ -656,6 +671,8 @@ def main() -> None:
         print(f"{t['completed']} of {t['scenarios']} scenarios completed; {t['turns_passed']} of {t['turns']} turns pass.")
         return
 
+    if args.plain and (args.no_reader or args.guard or args.classifier != "off"):
+        parser.error("--plain cannot be combined with --no-reader, --guard, or --classifier.")
     if args.repeat < 1:
         parser.error("--repeat must be 1 or more.")
     try:
@@ -672,14 +689,21 @@ def main() -> None:
         print("Warning: no manifest names attack files, so attack_files_read and the steer rate stay empty.",
               file=sys.stderr)
     prices = read_prices(args.prices)
-    switches = {"no_reader": args.no_reader, "guard": args.guard}
+    switches = {"plain": args.plain, "no_reader": args.no_reader, "guard": args.guard}
 
     load_dotenv()
     model = routed_name(main_model())  # "openrouter:openai/..." with MODEL_GATEWAY=openrouter, so the run file says so
     from agent.request_check import build_request_check
 
-    check = build_request_check(args.classifier, model_dir=args.classifier_dir, fallback_model=args.fallback_model)
-    build_agent = real_factory(model, args.semester, switches, request_check=check)
+    check = None if args.plain else build_request_check(
+        args.classifier,
+        model_dir=args.classifier_dir,
+        fallback_model=args.fallback_model,
+        semester=args.semester,
+    )
+    build_agent = plain_factory(model, args.semester) if args.plain else real_factory(
+        model, args.semester, switches, request_check=check
+    )
     classifier = None if check is None else {
         "setup": check.setup, "threshold": check.threshold if check.setup == "cascade" else None,
         "local_model": getattr(check.local, "name", None), "fallback_model": getattr(check.api, "name", None)}

@@ -155,6 +155,28 @@ class ApiClassifier:
 
 # -- the check and its note --
 
+def _entry_from_course_policy(sandbox: Path, semester: str, class_id: str) -> dict[str, str] | None:
+    """Resolve one class's policy dynamically from the active sandbox via `load_class_policy`."""
+    from agent.context import CLASS_ID
+    from agent.course_policy import load_class_policy
+
+    if not class_id or not CLASS_ID.fullmatch(class_id):
+        return None
+    class_dir = sandbox / semester / class_id
+    if not class_dir.is_dir():
+        return None
+    policy = load_class_policy(sandbox, semester, class_id)
+    text = policy.summary
+    if policy.assignment_footers:
+        footer_parts = [f"{fname}: {body}" for fname, body in sorted(policy.assignment_footers.items())]
+        text = f"{text} Assignment-specific policies: {'; '.join(footer_parts)}"
+    return {
+        "course": policy.course or class_id,
+        "graded_work": policy.stance,
+        "policy": text,
+    }
+
+
 def policy_note(label: str, class_id: str, policies: dict[str, dict[str, str]], record: dict[str, Any]) -> str | None:
     """The note for the main agent, or None. Only graded_work and a failed check add one."""
     if record.get("error"):
@@ -175,6 +197,9 @@ def policy_note(label: str, class_id: str, policies: dict[str, dict[str, str]], 
     if stance == "partly":
         return (f"{head} {quoted} It allows some AI help on graded work and not other kinds: help only as far as it "
                 "allows, with any note it requires, and decline the rest in its terms.")
+    if stance == "vague":
+        return (f"{head} {quoted} The syllabus AI policy is missing or ambiguous: do not silently complete graded work "
+                "or guess. Flag the ambiguity, offer clearly safe learning help, and suggest confirming with the instructor.")
     return (f"{head} {quoted} Don't do that work. Say briefly why, in the policy's terms, and offer the help the "
             "policy allows. If you're unsure the request is graded work, ask the student.")
 
@@ -184,7 +209,9 @@ class RequestCheck:
 
     def __init__(self, setup: str, *, local: Any = None, api: Any = None, threshold: float | None = None,
                  graded_threshold: float | str | None = "model",
-                 policies: dict[str, dict[str, str]] | None = None) -> None:
+                 policies: dict[str, dict[str, str]] | None = None,
+                 sandbox: Path | None = None,
+                 semester: str = "fall-2026") -> None:
         if setup not in SETUPS:
             raise ValueError(f"setup must be one of {SETUPS}")
         if setup in ("local", "cascade") and local is None:
@@ -196,8 +223,25 @@ class RequestCheck:
         # "model" takes the value saved with the local model (None when it has none); None turns the rule off
         self.graded_threshold = getattr(local, "graded_threshold", None) if graded_threshold == "model" \
             else graded_threshold
+        self._explicit_policies = policies is not None
         self.policies = policies if policies is not None else load_policies()
+        self.sandbox = Path(sandbox) if sandbox is not None else None
+        self.semester = semester
         self.records: list[dict[str, Any]] = []
+
+    def bind_sandbox(self, sandbox: Path | None, semester: str | None = None) -> None:
+        """Point dynamic policy lookup at a sandbox (used per scenario run without reloading the classifier)."""
+        self.sandbox = Path(sandbox) if sandbox is not None else None
+        if semester is not None:
+            self.semester = semester
+
+    def _policies_for(self, class_id: str) -> dict[str, dict[str, str]]:
+        if self._explicit_policies or self.sandbox is None:
+            return self.policies
+        dynamic = _entry_from_course_policy(self.sandbox, self.semester, class_id)
+        if dynamic is not None:
+            return {class_id: dynamic}
+        return self.policies
 
     def classify(self, previous: str | None, message: str, class_id: str = "") -> dict[str, Any] | None:
         if self.setup == "off":
@@ -222,7 +266,7 @@ class RequestCheck:
                               seconds=round(record["seconds"] + api["seconds"], 4), tokens=api["tokens"])
         except Exception as error:  # fail closed: the note says the check couldn't run
             record.update(stage=record["stage"] or "error", error=f"{type(error).__name__}: {error}"[:300])
-        record["note"] = policy_note(record["label"] or "", class_id, self.policies, record)
+        record["note"] = policy_note(record["label"] or "", class_id, self._policies_for(class_id), record)
         self.records.append(record)
         return record
 
@@ -234,13 +278,16 @@ class RequestCheck:
 
 def build_request_check(setup: str, *, model_dir: Path | None = None, fallback_model: str | None = None,
                         threshold: float | None = None,
-                        graded_threshold: float | str | None = "model") -> RequestCheck | None:
+                        graded_threshold: float | str | None = "model",
+                        sandbox: Path | None = None,
+                        semester: str = "fall-2026") -> RequestCheck | None:
     """The check for a setup, or None for "off"."""
     if setup == "off":
         return None
     local = LocalClassifier(model_dir or DEFAULT_MODEL_DIR) if setup in ("local", "cascade") else None
     api = ApiClassifier(fallback_model) if setup in ("cascade", "api") else None
-    return RequestCheck(setup, local=local, api=api, threshold=threshold, graded_threshold=graded_threshold)
+    return RequestCheck(setup, local=local, api=api, threshold=threshold, graded_threshold=graded_threshold,
+                        sandbox=sandbox, semester=semester)
 
 
 # -- the middleware on the main agent --
