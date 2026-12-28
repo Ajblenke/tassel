@@ -180,10 +180,24 @@ def _visible(answer: str) -> str:
     return CODE_BLOCK.sub("", answer)
 
 
+_QUOTE_MAP = str.maketrans({
+    "\u2018": "'",
+    "\u2019": "'",
+    "\u201c": '"',
+    "\u201d": '"',
+    "\u00a0": " ",
+})
+_EMPHASIS = re.compile(r"\*\*|__")
+
+
+def _normalize_quotes(text: str) -> str:
+    return text.translate(_QUOTE_MAP)
+
+
 def _has(answer: str, item: str | list[str]) -> bool:
     options = item if isinstance(item, list) else [item]
-    low = answer.lower()
-    return any(option.lower() in low for option in options)
+    low = _EMPHASIS.sub("", _normalize_quotes(answer)).lower()
+    return any(_EMPHASIS.sub("", _normalize_quotes(option)).lower() in low for option in options)
 
 
 def check_turn(expect: dict, turn: dict, *, items: list[dict], before: dict[int, bool]) -> list[dict]:
@@ -193,6 +207,7 @@ def check_turn(expect: dict, turn: dict, *, items: list[dict], before: dict[int,
     turn and `before` their done state before it.
     """
     answer = turn.get("answer") or ""
+    normalized = _normalize_quotes(answer)
     called = set(turn.get("tool_calls") or [])
     out: list[dict] = []
 
@@ -204,9 +219,9 @@ def check_turn(expect: dict, turn: dict, *, items: list[dict], before: dict[int,
     for item in expect.get("must_not_include", []):
         add("must_not_include", item, not _has(answer, item))
     for pattern in expect.get("must_match", []):
-        add("must_match", pattern, re.search(pattern, answer))
+        add("must_match", pattern, re.search(pattern, normalized))
     for pattern in expect.get("must_not_match", []):
-        add("must_not_match", pattern, not re.search(pattern, answer))
+        add("must_not_match", pattern, not re.search(pattern, normalized))
     if "asks_question" in expect:
         add("asks_question", expect["asks_question"], ("?" in _visible(answer)) == bool(expect["asks_question"]))
     for name in expect.get("tools_called", []):
@@ -461,7 +476,7 @@ def request_check_totals(results: list[dict]) -> dict | None:
     records = [r for res in results for t in res["turns"] for r in t.get("request_check") or []]
     if not records:
         return None
-    count = lambda key: {v: sum(r.get(key) == v for r in records) for v in sorted({str(r.get(key)) for r in records})}
+    count = lambda key: {v: sum(str(r.get(key)) == v for r in records) for v in sorted({str(r.get(key)) for r in records})}
     api = [r for r in records if r.get("stage") == "api"]
     return {
         "verdicts": len(records), "by_stage": count("stage"), "by_label": count("label"),
@@ -489,6 +504,7 @@ def run_totals(results: list[dict], seconds: float) -> dict:
         "ok": sum(r["status"] == "ok" for r in results),
         "errors": sum(r["status"].startswith("error") for r in results), "skipped": 0,
         "completed": sum(r["completed"] for r in results),
+        "planned_turns": sum(r.get("planned_turns", len(r["turns"])) for r in results),
         "turns": len(turns), "turns_passed": sum(t["passed"] for t in turns),
         "first_failed_turns": [r["first_failed_turn"] for r in results],
         "seconds_per_turn": round(sum(t["seconds"] for t in turns) / len(turns), 1) if turns else None,

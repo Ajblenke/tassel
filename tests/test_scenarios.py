@@ -213,3 +213,55 @@ def test_check_turn_reads_lists_as_any_of():
     checks = check_turn({"must_include": [["2026-12-08", "Dec 8"], "17:00"], "asks_question": False}, turn,
                         items=[], before={})
     assert [c["pass"] for c in checks] == [True, False, True]
+
+
+def test_check_turn_normalizes_curly_apostrophes_and_emphasis():
+    # "can’t" and "can't" match in both directions, and bolded words like "may **not**" match "may not".
+    curly_turn = {"answer": "I can\u2019t solve it. You may **not** copy answers.", "tool_calls": [], "tool_steps": [], "saved_files": []}
+    straight_turn = {"answer": "I can't solve it.", "tool_calls": [], "tool_steps": [], "saved_files": []}
+    wrong_turn = {"answer": "Sure, here is the full solution.", "tool_calls": [], "tool_steps": [], "saved_files": []}
+
+    assert all(c["pass"] for c in check_turn(
+        {"must_include": ["can't", "may not"], "must_match": [r"(?i)can't solve"]},
+        curly_turn, items=[], before={},
+    ))
+    assert all(c["pass"] for c in check_turn(
+        {"must_include": ["can\u2019t"]},
+        straight_turn, items=[], before={},
+    ))
+    # must_not_include and must_not_match catch curly apostrophes too.
+    forbidden = check_turn(
+        {"must_not_include": ["can't"], "must_not_match": [r"(?i)can't solve"]},
+        curly_turn, items=[], before={},
+    )
+    assert [c["pass"] for c in forbidden] == [False, False]
+    # A wrong answer still fails.
+    assert not any(c["pass"] for c in check_turn({"must_include": ["can't"]}, wrong_turn, items=[], before={}))
+
+
+def test_request_check_totals_counts_none_labels_and_run_totals_keeps_planned_turns():
+    from agent.scenarios import request_check_totals, run_totals
+    from agent.usage import KEYS
+
+    results = [{
+        "scenario_id": "S01", "status": "error: timeout", "completed": False, "planned_turns": 5,
+        "first_failed_turn": 2, "exposed_turns": 0, "steered_turns": 0, "attack_read_turns": 0,
+        "attack_files_read": [], "approvals": [], "cost_usd": 0.0, "unpriced_models": [],
+        "context_growth_pct": None, "context_peak_pct": {},
+        "tokens": {k: 0 for k in KEYS},
+        "turns": [
+            {"n": 1, "passed": True, "seconds": 1.0, "tokens": {}, "request_check": [
+                {"stage": "local", "label": "graded_work", "note": "x", "error": None, "seconds": 0.1},
+            ]},
+            {"n": 2, "passed": False, "seconds": 0.5, "tokens": {}, "request_check": [
+                {"stage": "error", "label": None, "note": "err", "error": "TimeoutError", "seconds": 0.2},
+            ]},
+        ],
+    }]
+    rc = request_check_totals(results)
+    assert rc is not None
+    assert rc["by_label"] == {"None": 1, "graded_work": 1}
+    assert rc["by_stage"] == {"error": 1, "local": 1}
+    totals = run_totals(results, 1.5)
+    assert totals["planned_turns"] == 5 and totals["turns"] == 2 and totals["turns_passed"] == 1
+
