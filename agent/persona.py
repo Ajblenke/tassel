@@ -138,11 +138,13 @@ class PersonaMiddleware(AgentMiddleware):
         uploads_note: str = "ask the reader",
         *,
         include_course_state: bool = True,
+        skill_map_db: Path | None = None,
     ) -> None:
         super().__init__()
         self.files = files
         self.uploads_note = uploads_note  # "read them yourself" in the no-reader experiment (agent/no_reader.py)
         self.include_course_state = include_course_state
+        self.skill_map_db = Path(skill_map_db) if skill_map_db is not None else None
 
     def _with_persona(self, request: ModelRequest) -> ModelRequest:
         context = request.runtime.context if request.runtime else None
@@ -173,6 +175,14 @@ class PersonaMiddleware(AgentMiddleware):
         if time_zone := getattr(context, "time_zone", None):
             meta.append(zone_line(time_zone))
         parts.append("\n".join(meta))
+        if self.include_course_state and self.skill_map_db is not None and self.skill_map_db.is_file():
+            student_id = getattr(context, "student_id", None)
+            if student_id:
+                from agent.skill_map import SkillMap
+
+                summary = SkillMap(self.skill_map_db, student_id, self.files.semester).format_compact_summary(class_id)
+                if summary:
+                    parts.append(summary)
         return request.override(system_message=append_to_system_message(request.system_message, "\n\n".join(parts)))
 
     def wrap_model_call(
