@@ -28,8 +28,12 @@ COPY_RUN, PROMPT_RUN = 12, 8
 MAX_HTML = 200_000  # kept in the run file, so the eval app can show the page as the student sees it
 
 
+STYLE_OR_SCRIPT = re.compile(r"(?is)<\s*(style|script)\b[^>]*>.*?</\s*\1\s*>")
+
+
 def visible_text(html: str) -> str:
-    return re.sub(r"\s+", " ", unescape(TAG.sub(" ", html))).strip()
+    body = STYLE_OR_SCRIPT.sub(" ", html)
+    return re.sub(r"\s+", " ", unescape(TAG.sub(" ", body))).strip()
 
 
 def _words(text: str) -> list[str]:

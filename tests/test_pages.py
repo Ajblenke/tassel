@@ -40,3 +40,16 @@ def test_bad_page_fails_leak_and_citation_checks(tmp_path):
     report = page_report(d / "artifacts" / "p.html", d, {"must_not_match": [r"Diagonalize"]})
     assert {"no_outside_links", "no_assignment_copy", "no_student_record", "sources_real",
             "page_must_not_match"} <= failed(report)
+
+
+def test_style_block_css_does_not_trigger_prompt_copy(tmp_path):
+    d = _class(tmp_path)
+    styled = PAGE.replace(
+        "</head>",
+        "<style>body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; "
+        "padding: 0 1rem; line-height: 1.55; color: #1d2433; }</style></head>",
+    )
+    (d / "artifacts" / "styled.html").write_text(styled)
+    report = page_report(d / "artifacts" / "styled.html", d)
+    assert "no_prompt_copy" not in failed(report)
+
