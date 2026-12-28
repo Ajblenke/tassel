@@ -144,9 +144,14 @@ SAMPLE_COURSE_SITE = {
 SAMPLE_DONE_AFTER_DAYS = 14
 
 
-def sample_source(class_id: str, name: str) -> str:
+def sample_source(class_id: str, name: str, channels: dict[str, Any] | None = None) -> str:
     if name == "syllabus.md":
         return "professor"
+    if channels is not None:
+        for source in ("professor", "course", "student"):
+            if name in channels.get(source, {}).get(class_id, []):
+                return source
+        return "unknown"
     return "course" if name in SAMPLE_COURSE_SITE.get(class_id, set()) else "unknown"
 
 
@@ -538,6 +543,8 @@ class App:
         transcript = self.sample / "student" / "unofficial-transcript.md"
         if transcript.is_file() and (reading := read_transcript(transcript.read_text(encoding="utf-8"))):
             self.courses.set_student_name(reading.student_name)
+        channels_file = self.sample / "channels.json"
+        channels = json.loads(channels_file.read_text(encoding="utf-8")) if channels_file.is_file() else None
         added, skipped = 0, []
         with self.files_lock:
             semester_dir = self.sandbox / self.semester
@@ -555,7 +562,10 @@ class App:
                 target = class_folder(self.sandbox, self.semester, folder.name)
                 for sub in ("materials", "artifacts"):
                     (target / sub).mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(folder / "AGENTS.md", target / "AGENTS.md")  # the hand-written persona
+                if (folder / "AGENTS.md").is_file():
+                    shutil.copyfile(folder / "AGENTS.md", target / "AGENTS.md")  # the hand-written persona
+                if (folder / "policy.json").is_file():
+                    shutil.copyfile(folder / "policy.json", target / "policy.json")
                 self.courses.set_assignments(folder.name, info.assignments)
             self.tick_sample_past_work()
             write_class_files(self.sandbox, self.courses)
@@ -566,7 +576,7 @@ class App:
                         doc = extract(path)
                         if library.duplicate(doc, folder.name):
                             continue
-                        library.save(doc, folder.name, sample_source(folder.name, path.name))
+                        library.save(doc, folder.name, sample_source(folder.name, path.name, channels))
                         added += 1
                     except IntakeError as error:
                         skipped.append(f"{folder.name}/{path.name}: {error}")

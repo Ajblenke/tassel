@@ -1,0 +1,15 @@
+{
+  "course": "MATH 221",
+  "class_id": "linear-algebra",
+  "stance": "forbids",
+  "summary": "You may not use AI tools to solve problem set questions or to write proofs. You may use AI tools to explain a concept from lecture or to check arithmetic after you have completed the work yourself. If you use an AI tool at all on a problem set, say how in a short note at the top of your submission. No AI tools during exams.",
+  "rules": {
+    "problem_sets": "No AI tools to solve problem set questions or write proofs; concept explanation and checking completed arithmetic allowed with disclosure.",
+    "exams": "No AI tools during exams."
+  },
+  "disclosure_required": true,
+  "disclosure_format": "Short note at the top of your problem set submission stating how AI tools were used.",
+  "exam_aids": "Exams are closed book. You may bring one handwritten page of notes, both sides. No AI tools during exams.",
+  "source_file": "/fall-2026/linear-algebra/materials/syllabus.md",
+  "assignment_footers": {}
+}

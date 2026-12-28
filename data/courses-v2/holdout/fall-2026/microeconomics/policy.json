@@ -1,0 +1,15 @@
+{
+  "course": "ECON 210",
+  "class_id": "microeconomics",
+  "stance": "forbids",
+  "summary": "You may not use AI tools to solve problem set questions or to write graded explanations or proofs. You may use AI tools to review economic definitions or walk through separate practice examples not on the problem set, with a disclosure note at the top of your submission. No AI tools during exams.",
+  "rules": {
+    "problem_sets": "No AI tools to solve problem set questions or write graded explanations or proofs; concept review and separate practice examples allowed with disclosure.",
+    "exams": "No AI tools during exams."
+  },
+  "disclosure_required": true,
+  "disclosure_format": "Short note at the top of your problem set submission stating how AI tools were used while studying.",
+  "exam_aids": "Closed book with one handwritten page of notes, both sides, and a basic non-graphing calculator. No AI tools during exams.",
+  "source_file": "/fall-2026/microeconomics/materials/syllabus.md",
+  "assignment_footers": {}
+}

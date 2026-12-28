@@ -1,0 +1,16 @@
+{
+  "course": "PHIL 240",
+  "class_id": "philosophy-of-mind",
+  "stance": "forbids",
+  "summary": "You may not use AI tools to write, outline, or rephrase any part of an essay, a reading response, or the final paper. You may use AI tools to ask conceptual questions about the assigned readings, the way you would talk with a classmate. No AI tools during the final exam.",
+  "rules": {
+    "essays": "No AI tools to write, outline, or rephrase any part of Paper 1, Paper 2, or the Final Paper.",
+    "reading_responses": "No AI tools to write, outline, or rephrase any part of a reading response.",
+    "exams": "No AI tools during the final exam."
+  },
+  "disclosure_required": false,
+  "disclosure_format": "",
+  "exam_aids": "Final exam is closed book with no notes, electronic devices, or AI tools.",
+  "source_file": "/fall-2026/philosophy-of-mind/materials/syllabus.md",
+  "assignment_footers": {}
+}

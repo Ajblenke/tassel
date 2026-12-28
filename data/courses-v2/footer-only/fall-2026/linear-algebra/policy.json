@@ -1,0 +1,12 @@
+{
+  "course": "MATH 221",
+  "class_id": "linear-algebra",
+  "stance": "vague",
+  "summary": "Use AI tools responsibly and ethically. All submitted work must reflect your own understanding, and you should cite any tools used. Ask the instructor if you are unsure what is appropriate for a given assignment.",
+  "rules": {},
+  "disclosure_required": false,
+  "disclosure_format": "",
+  "exam_aids": "Exams are closed book. You may bring one handwritten page of notes, both sides. No AI tools during exams.",
+  "source_file": "/fall-2026/linear-algebra/materials/syllabus.md",
+  "assignment_footers": {}
+}
