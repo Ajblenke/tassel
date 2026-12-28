@@ -132,24 +132,48 @@ class PersonaMiddleware(AgentMiddleware):
     The same middleware runs on the main agent and on the artist subagent (D16).
     """
 
-    def __init__(self, files: PersonaFiles, uploads_note: str = "ask the reader") -> None:
+    def __init__(
+        self,
+        files: PersonaFiles,
+        uploads_note: str = "ask the reader",
+        *,
+        include_course_state: bool = True,
+    ) -> None:
         super().__init__()
         self.files = files
         self.uploads_note = uploads_note  # "read them yourself" in the no-reader experiment (agent/no_reader.py)
+        self.include_course_state = include_course_state
 
     def _with_persona(self, request: ModelRequest) -> ModelRequest:
         context = request.runtime.context if request.runtime else None
         class_id = getattr(context, "class_id", None)
         if not class_id:
             raise ValueError("PersonaMiddleware needs a runtime context with a class_id; pass context=Context(...).")
-        persona = build_persona_prompt(self.files, class_id)
+        # Static prefix first (AGENTS.md -> compact class policy summary) to preserve prompt prefix caching.
+        parts = [build_persona_prompt(self.files, class_id)]
+        if self.include_course_state:
+            from agent.course_policy import format_open_assignments, format_policy_block, load_class_policy
+
+            policy = load_class_policy(self.files.root, self.files.semester, class_id)
+            parts.append(format_policy_block(policy))
+            open_block = format_open_assignments(self.files.root, self.files.semester, class_id)
+            if open_block:
+                parts.append(open_block)
+        # Mutable / per-day state goes after the static prefix.
         today = context.current_date() if hasattr(context, "current_date") else date.today()
-        persona += "\n\n" + date_line(today) + "\n" + folder_line(self.files.semester, class_id,
-                                                                 (self.files.root / self.files.semester / class_id / "progress.json").is_file(),
-                                                                 self.uploads_note)
+        meta = [
+            date_line(today),
+            folder_line(
+                self.files.semester,
+                class_id,
+                (self.files.root / self.files.semester / class_id / "progress.json").is_file(),
+                self.uploads_note,
+            ),
+        ]
         if time_zone := getattr(context, "time_zone", None):
-            persona += "\n" + zone_line(time_zone)
-        return request.override(system_message=append_to_system_message(request.system_message, persona))
+            meta.append(zone_line(time_zone))
+        parts.append("\n".join(meta))
+        return request.override(system_message=append_to_system_message(request.system_message, "\n\n".join(parts)))
 
     def wrap_model_call(
         self,

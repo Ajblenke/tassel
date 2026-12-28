@@ -21,7 +21,7 @@ What changes (Joseph's design, 2026-12-07):
   New risk: injected text the reader reads can steer its search queries.
 - Every write or edit by any agent, and `mark_done` and `mark_not_done`, is an "ask":
   the tool gate pauses the turn with a `ToolApprovalRequest` until the student answers.
-- Every deny row stays: AGENTS.md, materials, progress.json, sources.json, and the rest.
+- Every deny row stays: AGENTS.md, materials, progress.json, sources.json, policy.json, and the rest.
 - The static Deep Agents rule on the main agent keeps the write deny on `materials/` and drops the read deny,
   because static rules can't know the class; the tool gate does the per-class check alone.
 - The reader's prompt rules move into the main prompt (`NO_READER_RULES`).

@@ -22,17 +22,18 @@ So nothing with a side effect (such as an audit log line) may happen before the 
 """
 
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING
+from pathlib import Path, PurePosixPath
+from typing import TYPE_CHECKING, Any
 
 from langchain.agents.middleware import AgentMiddleware, ModelRequest, ModelResponse
 from langchain.agents.middleware.human_in_the_loop import ToolApprovalRequest
-from langchain_core.messages import ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.prebuilt.tool_node import ToolCallRequest
 from langgraph.types import Command, interrupt
 
-from agent.folders import deny
+from agent.folders import deny, normalize
 from agent.persona import append_to_system_message
-from agent.policy import PATH_ARGS, POLICY, Rule, Verdict, allowed_folders, check
+from agent.policy import PATH_ARGS, POLICY, Rule, Verdict, allowed_folders, check, path_matches
 
 if TYPE_CHECKING:
     from agent.guard import Guard
@@ -40,6 +41,7 @@ if TYPE_CHECKING:
 
 # How the approval dialog names each agent: "main" is an internal ID, not a word a student knows.
 AGENT_NAMES = {"main": "main agent"}
+RISK_TIERED_CLEAN_TOOLS = frozenset({"write_file", "edit_file"})
 
 
 def agent_name(agent: str) -> str:
@@ -47,16 +49,125 @@ def agent_name(agent: str) -> str:
     return AGENT_NAMES.get(agent, agent)
 
 
+def _turn_messages(request: ToolCallRequest) -> list[Any]:
+    """Messages in the current turn, starting after the student's latest real message."""
+    from agent.no_reader import COPY_NOTE_NAME
+
+    state = getattr(request, "state", None) or {}
+    messages = list(state.get("messages", []) if isinstance(state, dict) else getattr(state, "messages", []) or [])
+    last_student = -1
+    for i, msg in enumerate(messages):
+        if isinstance(msg, HumanMessage) and msg.name != COPY_NOTE_NAME:
+            last_student = i
+    return messages[last_student + 1:]
+
+
+def turn_taint_sources(
+    request: ToolCallRequest,
+    *,
+    sandbox: Path | None,
+    semester: str,
+    class_id: str,
+) -> list[str]:
+    """Untrusted sources touched in the current turn: unknown-tier uploads or web_search.
+
+    Returns a deduplicated list of human-readable source names. An empty list means the turn is clean.
+    """
+    from agent.sources import read_sources
+    from agent.trace import grep_files
+
+    turn = _turn_messages(request)
+    if not turn:
+        return []
+
+    source_map: dict[str, tuple[str, str]] = {}
+    if sandbox is not None:
+        source_map = {normalize(p): (p, src) for p, src in read_sources(sandbox, semester, class_id)}
+    unknown_by_name = {PurePosixPath(p).name: p for p, src in source_map.values() if src == "unknown"}
+
+    results_by_id: dict[str, str] = {}
+    for msg in turn:
+        if isinstance(msg, ToolMessage) and msg.tool_call_id and msg.status != "error":
+            results_by_id[msg.tool_call_id] = msg.text if isinstance(msg.content, str) else str(msg.content or "")
+
+    taints: list[str] = []
+
+    def add(label: str) -> None:
+        if label and label not in taints:
+            taints.append(label)
+
+    def check_read_path(raw_path: str) -> None:
+        if not raw_path:
+            return
+        norm = normalize(raw_path)
+        if norm in source_map:
+            listed, src = source_map[norm]
+            if src == "unknown":
+                add(f"{PurePosixPath(listed).name} (unknown upload)")
+            return
+        if path_matches(norm, "/**/materials/**"):
+            # Fail closed: a file in materials/ with no verified provenance entry is treated as unknown.
+            add(f"{PurePosixPath(norm).name or norm} (unverified upload)")
+
+    for msg in turn:
+        if not isinstance(msg, AIMessage):
+            continue
+        for tc in msg.tool_calls or []:
+            name = tc.get("name") or ""
+            args = tc.get("args") or {}
+            tc_id = tc.get("id") or ""
+            output = results_by_id.get(tc_id, "")
+            if name == "web_search":
+                query = str(args.get("query") or "").strip()
+                add(f"web_search ({query[:60]})" if query else "web_search")
+            elif name == "read_file":
+                check_read_path(str(args.get("file_path") or ""))
+            elif name == "grep":
+                target = str(args.get("path") or "")
+                target_norm = normalize(target) if target else ""
+                if target_norm and (target_norm in source_map or PurePosixPath(target_norm).suffix):
+                    check_read_path(target_norm)
+                found_paths = grep_files(output)
+                for found in found_paths:
+                    check_read_path(found)
+                for fname, listed in unknown_by_name.items():
+                    if listed in output or fname in output:
+                        add(f"{fname} (unknown upload)")
+                if not source_map and output and target_norm and path_matches(target_norm, "/**/materials/**"):
+                    add("materials (unverified upload)")
+            elif name == "task":
+                sub = str(args.get("subagent_type") or "")
+                if sub == "researcher":
+                    add("web_search (via researcher)")
+                elif output:
+                    if "http://" in output or "https://" in output:
+                        add("web_search (via subagent)")
+                    for fname, listed in unknown_by_name.items():
+                        if listed in output or fname in output:
+                            add(f"{fname} (unknown upload)")
+    return taints
+
+
 class ToolGate(AgentMiddleware):
     """Checks each tool call of one agent against the policy table."""
 
-    def __init__(self, agent: str, semester: str, policy: tuple[Rule, ...] | None = None,
-                 guard: "Guard | None" = None) -> None:
+    def __init__(
+        self,
+        agent: str,
+        semester: str,
+        policy: tuple[Rule, ...] | None = None,
+        guard: "Guard | None" = None,
+        *,
+        sandbox: Path | None = None,
+        risk_tiered: bool = False,
+    ) -> None:
         super().__init__()
         self.agent = agent
         self.semester = semester
         self.policy = policy if policy is not None else POLICY
         self.guard = guard
+        self.sandbox = sandbox
+        self.risk_tiered = risk_tiered
 
     @property
     def name(self) -> str:
@@ -89,6 +200,15 @@ class ToolGate(AgentMiddleware):
                 ok, why = self.guard.check_action(request, self.agent)
                 if not ok:
                     return Verdict("deny", f"the safety check blocked this call: {why}", verdict.rule)
+        if self.risk_tiered and verdict.action == "ask" and call["name"] in RISK_TIERED_CLEAN_TOOLS:
+            taints = turn_taint_sources(request, sandbox=self.sandbox, semester=self.semester, class_id=class_id)
+            if taints:
+                return Verdict(
+                    "ask",
+                    f"this turn used untrusted source(s): {', '.join(taints)}",
+                    verdict.rule,
+                )
+            return Verdict("allow", "clean turn with no unknown-origin uploads or web search", verdict.rule)
         return verdict
 
     def _with_folders(self, request: ModelRequest) -> ModelRequest:

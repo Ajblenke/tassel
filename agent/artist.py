@@ -219,7 +219,7 @@ def build_artist(sandbox: Path, semester: str, *, model: str | BaseChatModel | N
         "skills": [ARTIST_SKILLS],
         "permissions": artist_permissions(semester),
         "middleware": [
-            PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester)),
+            PersonaMiddleware(PersonaFiles(root=sandbox, semester=semester), include_course_state=False),
             ToolGate(ARTIST_NAME, semester, policy),
             SafeHtmlOnly(sandbox),
         ],
